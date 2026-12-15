@@ -119,8 +119,17 @@
     native.dispatchEvent(new MouseEvent('contextmenu',{button:2,bubbles:true,cancelable:true}));
     check(nativeClick && nativeMenu && button.getAttribute('aria-expanded')==='false',
       'neighboring native clicks and context-menu events still reach their original control');
+    account=0;
     button.click();
-    await wait(()=>typeof loadSettings==='function');
+    const notReady=document.getElementById('st-quick-stickers').shadowRoot;
+    check(await wait(()=>notReady.querySelector('#status').textContent.includes(locale==='zh'?'无法核对当前账号':'Could not verify the account')),
+      'a cold session shows an account error without implying that a send was attempted');
+    check(!notReady.querySelector('.sticker') && notReady.querySelector('#collect').disabled && sent.length===0 && firstLoad,
+      'an unverified session cannot read notes or enable capture and sending');
+    notReady.querySelector('#close').click();
+    account=7;
+    button.click();
+    check(await wait(()=>typeof loadSettings==='function'),'reopening after login retries unbound discovery without a page reload');
     switchTo(8); await Promise.resolve();
     check(!document.getElementById('st-quick-stickers'),'changing the chat during first load closes quick stickers');
     loadSettings(); switchTo(7); await new Promise(r=>setTimeout(r,40));

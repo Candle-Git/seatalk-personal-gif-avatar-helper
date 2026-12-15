@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 // 它用于防止版本号、横幅链接、中英文说明和隐私边界在发布时漏改。
 const testDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectDirectory = path.resolve(testDirectory, "..");
-const releaseVersion = "5.3.1";
+const releaseVersion = "5.3.2";
 
 function readProjectFile(relativePath) {
   return fs.readFileSync(path.join(projectDirectory, relativePath), "utf8");
@@ -45,7 +45,17 @@ for (const [name, content] of [
   assert.match(content, new RegExp(releaseVersion.replaceAll(".", "\\.")), `${name} 没有写入当前版本`);
 }
 
-assert.match(changelog, /^## 5\.3\.1(?: |$)/m, "更新日志缺少 5.3.1 变更");
+const notesPath = "docs/release-notes-" + releaseVersion + ".md";
+const notes = readProjectFile(notesPath);
+assert.ok(changelog.startsWith("# 更新日志 / Changelog\n\n## " + releaseVersion + " "), "最新版本应排在更新日志首位");
+for (const text of [readmeZh, readmeEn, greasyForkZh, greasyForkEn, changelog]) {
+  assert.ok(text.includes(notesPath), "缺少当前版本的发布说明链接");
+  assert.ok(!text.includes(releaseVersion + "-beta"), "公开说明不得指向预览版");
+}
+assert.ok(notes.includes("SeaTalk 表情助手 " + releaseVersion) && notes.includes("SeaTalk Sticker Helper " + releaseVersion));
+for (const locale of ["zh-CN", "en"]) {
+  assert.ok(notes.includes("https://greasyfork.org/" + locale + "/scripts/588931"), "请保持原安装入口");
+}
 
 const bannerZh = "docs/images/seatalk-sticker-helper-banner.zh.svg";
 const bannerEn = "docs/images/seatalk-sticker-helper-banner.en.svg";
@@ -150,5 +160,9 @@ for (const [name, content] of [
 
 const connectHosts = Array.from(script.matchAll(/^\/\/ @connect\s+([^\s]+)$/gm), (match) => match[1]);
 assert.deepEqual(connectHosts, ["f.haiserve.com"], "跨域读取权限必须只允许 SeaTalk 图片域名");
+const grants = Array.from(script.matchAll(/^\/\/ @grant\s+([^\s]+)$/gm), (match) => match[1]).sort();
+assert.deepEqual(grants, ["GM_getValue", "GM_setValue", "GM_xmlhttpRequest", "unsafeWindow"]);
+const matches = Array.from(script.matchAll(/^\/\/ @match\s+([^\s]+)$/gm), (match) => match[1]).sort();
+assert.deepEqual(matches, ["https://*.seatalkweb.com/*", "https://seatalkweb.com/*"]);
 
-console.log("5.3.1 发布完整性检查通过：版本、双语文档、无版本横幅和隐私边界均已同步。");
+console.log(releaseVersion + " 脚本、权限、双语说明和发布入口检查通过。");

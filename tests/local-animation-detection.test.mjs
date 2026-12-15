@@ -171,8 +171,8 @@ assert.match(source, /Accept:\s*"image\/gif,image\/webp,image\/apng,image\/\*,\*
 assert.doesNotMatch(source, /anonymous:\s*true/, "读取 SeaTalk 图片时不能丢失浏览器现有会话");
 assert.match(source, /checkedCandidateCount/, "面板应单独显示进入动图验证的候选数量");
 assert.match(source, /animatedCandidateCount/, "面板应区分动图总数与最多 3 个展示结果");
-assert.match(source, /@version\s+5\.3\.1/, "正式版版本号应为 5.3.1");
-assert.match(source, /SCRIPT_VERSION\s*=\s*"5\.3\.1"/, "界面版本常量必须与脚本版本一致");
+assert.match(source, /@version\s+5\.3\.2/, "正式版版本号应为 5.3.2");
+assert.match(source, /SCRIPT_VERSION\s*=\s*"5\.3\.2"/, "界面版本常量必须与脚本版本一致");
 assert.match(source, /t\("updateVersion", \{ version: SCRIPT_VERSION \}\)/, "弹窗应显示已安装版本");
 assert.match(source, /className:\s*"spga-version-badge"/, "助手底部应显示可识别的版本号标签");
 assert.match(source, /textContent:\s*`v\$\{SCRIPT_VERSION\}`/, "版本号标签必须读取统一版本常量");
