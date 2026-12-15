@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { test } from 'node:test';
 
-const helper = fs.readFileSync(new URL('../tools/avatar-resource-discovery.js', import.meta.url), 'utf8');
+const helper = ['favorites-account-module','avatar-resource-discovery']
+  .map(name => fs.readFileSync(new URL('../tools/' + name + '.js', import.meta.url), 'utf8')).join('\n');
 const script = fs.readFileSync(new URL('../SeaTalk-Personal-GIF-Avatar-Helper.user.js', import.meta.url), 'utf8');
 const resolve = vm.runInNewContext(helper + '\nresolveAvatarResourceServices', { URL });
 const ROOT = 'https://static.cdn.haiserve.com/seatalk/fe/static/js/';
@@ -101,18 +102,20 @@ for (const [overrides, code] of [
 
 // Exercise the generated page adapter and startup check, including the actual
 // DOM + PerformanceResourceTiming collection; only ESM loading is substituted.
-function pageFixture({ loaded = true, legacy = false, loadAccount, current = false, preloads, timing } = {}) {
+function pageFixture({ loaded = true, legacy = false, loadAccount, current = false, bundled = false, preloads, timing } = {}) {
+  current ||= bundled;
   let resourceLoaded = loaded;
   let now = 0;
   const account = session(), events = [], imports = [];
   const runtime = { esmUpdater: null, esmDiscoveryPromise: null };
   const accountUrl = legacy ? OLD : NEW;
-  const declared = preloads ?? [STYLES, ...(legacy ? [OLD] : current ? [NEW] : [])];
+  const declared = preloads ?? [STYLES, ...(legacy ? [OLD] : current && !bundled ? [NEW] : [])];
   const unrelated = { get userId() { throw Error('must not read unrelated account IDs'); } };
   if (current) Object.defineProperty(unrelated, 'updateUserInfo', {
     get() { throw Error('must not probe methods on unrelated exports'); },
   });
   const module = { unrelated, updater, fileUrl };
+  if (bundled) module.account = account;
   const discovery = script.slice(script.indexOf('    async function discoverAvatarResourceServices()'),
     script.indexOf('    async function applyDirectAvatar('));
   const startup = script.slice(script.indexOf('    async function discoverEsmUpdater('),
@@ -127,6 +130,7 @@ function pageFixture({ loaded = true, legacy = false, loadAccount, current = fal
     window: { setTimeout(callback, ms) { now += ms; callback(); } },
     document: {
       documentElement: { getAttribute(key) {
+        if (bundled) return key === 'data-web-semantic-version' ? '3.73.0' : null;
         return current ? { 'data-web-semantic-version': '3.72.0', 'data-release-hash': 'cba35692d' }[key] : null;
       } },
       head: { querySelectorAll(selector) {
@@ -160,6 +164,28 @@ function pageFixture({ loaded = true, legacy = false, loadAccount, current = fal
       return context.applyDirectAvatar(operation);
     } };
 }
+
+test('3.73 checks the account in the already loaded main bundle without importing a viewer', async () => {
+  const f = pageFixture({bundled:true, preloads:[STYLES, STYLES, VIEWER, OLD]});
+  assert.equal(await f.run(),true);
+  assert.deepEqual(f.imports,[STYLES]);
+  assert.equal((await f.resolveAgain()).session,f.account);
+  f.account.loggedIn=false;
+  await assert.rejects(f.resolveAgain(),{message:'ACCOUNT_MISSING'});
+  assert.deepEqual(f.imports,[STYLES, STYLES, STYLES]);
+});
+
+test('3.73 rejects ambiguous declarations and a later switch to a different layout', async () => {
+  const preloads=[STYLES,ROOT + 'chunk-styles-extra.js'];
+  const f=pageFixture({bundled:true,preloads});
+  assert.equal(await f.run(),false);
+  assert.deepEqual(f.imports,[]);
+  preloads.pop();
+  assert.equal(await f.run(),true);
+  preloads.push(NEW);
+  await assert.rejects(f.resolveAgain(),{message:'RESOURCE_MODULE_DECLARATIONS_INVALID'});
+  assert.deepEqual(f.imports,[STYLES]);
+});
 
 test('known 3.72 release resolves only the two declared modules, ignoring unrelated app exports and chunks', async () => {
   const f = pageFixture({ current: true, preloads: [VIEWER, OLD, STYLES, NEW, STYLES, NEW,

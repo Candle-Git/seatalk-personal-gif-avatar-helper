@@ -67,7 +67,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
   }
   let sendingBusy = false, sendPreparing = false, metadataSaving = false, zoomItem = null;
   let scanning = false, scanCancelled = false, deleting = false, stop = false, deleteNeedsReview = false;
-  let workspaceAccountCheck = null, workspaceAccountState = 'pending';
+  let workspaceAccountCheck = null, workspaceAccountState = 'pending', workspaceFailure = '';
   const assertWorkspaceAccount = () => { if (!workspaceAccountCheck) throw Error(tr('当前账号尚未核对，请稍后重新打开。')); return workspaceAccountCheck(); };
   let page = 0, pending = [], selectedView = null, geometryCustom = false;
   let activeGroup = '', selectionAnchor = null, rubberBand = null, organizationDraft = null;
@@ -300,7 +300,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
       const waiting = workspaceAccountState === 'pending';
       $('#emptyTitle').textContent = waiting ? ui('正在读取收藏','Loading favorites') : ui('收藏尚未载入','Favorites have not loaded yet');
       $('#emptyMessage').textContent = waiting ? '' : workspaceAccountState === 'failed'
-        ? ui('请刷新 SeaTalk，再打开表情助手核对当前账号。','Reload SeaTalk and reopen the helper to check the active account.')
+        ? favoritesServiceMessage(workspaceFailure)
         : ui('打开 SeaTalk 表情面板的爱心收藏，助手会自动同步。','Open the Favorites heart in SeaTalk’s sticker picker. The helper will sync your stickers.');
       $('#emptyScan').hidden = $('#emptyReset').hidden = true;
       return;
@@ -393,7 +393,8 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     host.dataset.open = host.dataset.managed = 'true'; host.style.display = ''; mini.hidden = true;
     document.getElementById('seatalk-personal-gif-avatar-panel')?.classList.remove('spga-open');
     if (geometryCustom) { const rect = host.getBoundingClientRect(); clampWindow(rect.left, rect.top); }
-    startFavoritesSync(); syncFavorites();
+    if (workspaceAccountState === 'ready') { startFavoritesSync(); syncFavorites(); }
+    else void ensureWorkspaceReady();
     count(); window.dispatchEvent(new CustomEvent('spga:layout-change'));
   }
   function setWorkspaceLocale(value) {
@@ -501,7 +502,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     }
     try { assertWorkspaceAccount(); }
     catch (_) {
-      workspaceAccountState = 'failed'; stopFavoritesSync(); count();
+      workspaceFailure = 'ACCOUNT_CHANGED'; workspaceAccountState = 'failed'; stopFavoritesSync(); count();
       $('#syncStatus').textContent = ui('账号已变化，自动同步已停止。请刷新网页后重新打开。', 'Account changed. Sync stopped. Reload the page and reopen the helper.');
       if (!favoritesRead) renderEmpty();
       if (manual) notifyAction($('#syncStatus').textContent, 'error');
@@ -564,25 +565,34 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     if (manual) notifyAction($('#syncStatus').textContent);
   }
   $('#syncFavorites').onclick = () => syncFavorites(true);
-  const workspaceReady = discoverShareServices().then(async services => {
-    if (mountedAtOpen) {
-      workspaceAccountCheck = createWorkspaceAccountGuard(services, source, () => liveSource(false).list);
-    } else {
-      // No collection was read yet. Bind to the account before reading its native store.
-      const account = nativeWorkspaceAccountId(services);
-      if (!account) throw Error('METADATA_ACCOUNT_CHANGED');
-      workspaceAccountCheck = () => {
-        if (nativeWorkspaceAccountId(services) !== account) throw Error('METADATA_ACCOUNT_CHANGED');
-        return account;
-      };
-    }
-    favoritesSyncServices = services; workspaceAccountState = 'ready'; await loadPersonalSettings(services); count(); startFavoritesSync(); syncFavorites();
-  }).catch(() => {
-    workspaceAccountState = 'failed';
-    $('#scanStatus').textContent = tr('无法核对当前账号，添加和删除已停用。请刷新 SeaTalk 后重新打开。'); count(); renderEmpty();
-  });
+  let workspaceReady = null;
+  function ensureWorkspaceReady() {
+    // Coalesce overlapping opens. Only an unbound workspace may retry discovery.
+    if (workspaceReady) return workspaceReady;
+    workspaceAccountState = 'pending';
+    if (workspaceFailure) { workspaceFailure = ''; $('#scanStatus').textContent = ''; renderEmpty(); }
+    workspaceReady = discoverShareServices().then(async services => {
+      if (!host.isConnected) return;
+      workspaceAccountCheck = createWorkspaceAccountGuard(services, mountedAtOpen,
+        () => mountedAtOpen ? liveSource(false).list : null);
+      favoritesSyncServices = services;
+      await loadPersonalSettings(services);
+      assertWorkspaceAccount();
+      workspaceAccountState = 'ready';
+      count();
+      if (host.dataset.open === 'true') { startFavoritesSync(); syncFavorites(); }
+    }).catch(error => {
+      workspaceFailure = workspaceAccountCheck ? 'ACCOUNT_CHANGED' : error?.message;
+      if (!workspaceAccountCheck) workspaceReady = null;
+      workspaceAccountState = 'failed';
+      $('#scanStatus').textContent = favoritesServiceMessage(workspaceFailure);
+      count(); renderEmpty();
+    });
+    return workspaceReady;
+  }
   render();
   if (entry === 'quick') void openQuickPicker();
+  else void ensureWorkspaceReady();
   window.dispatchEvent(new CustomEvent('spga:layout-change'));
   return { sourceCount: source.length, uniqueCount: items.length, existingCount: items.filter(item => item.existing).length };
 }

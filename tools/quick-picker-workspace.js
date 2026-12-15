@@ -302,10 +302,12 @@
       const item = byId.get(button.dataset.id);
       if (item) void sendQuickSticker(view,item);
     });
-    Promise.resolve(workspaceReady).then(() => {
+    ensureWorkspaceReady().then(() => {
       if (view !== quickView) return;
       if (openingChatChanged()) { closeQuickPicker(); return; }
-      assertWorkspaceAccount();
+      if (workspaceAccountState !== 'ready') { status.textContent = favoritesServiceMessage(workspaceFailure); return; }
+      try { assertWorkspaceAccount(); }
+      catch (_) { status.textContent = favoritesServiceMessage('ACCOUNT_CHANGED'); return; }
       const services = favoritesSyncServices;
       if (!services || typeof services.sendSticker !== 'function' || typeof services.store.subscribe !== 'function') throw Error('SEND_SERVICE_UNAVAILABLE');
       view.services = services; view.account = nativeWorkspaceAccountId(services);
@@ -331,7 +333,8 @@
         if (Array.isArray(stored) && stored !== lastSource && (stored.length || verified)) refresh(currentQuickList(services));
       });
     }).catch(error => {
-      if (view === quickView) status.textContent = sendMessage(error.message);
+      if (view === quickView) status.textContent = ['SEND_TARGET_UNAVAILABLE','SEND_SERVICE_UNAVAILABLE'].includes(error.message)
+        ? sendMessage(error.message) : favoritesServiceMessage('FAVORITES_INCOMPATIBLE');
     });
   }
   host.__openQuick = openQuickPicker;

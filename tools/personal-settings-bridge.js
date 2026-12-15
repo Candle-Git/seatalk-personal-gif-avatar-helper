@@ -1,9 +1,9 @@
 async function discoverPersonalSettingsAccount() {
   /* FAVORITES_ACCOUNT_MODULE */
-  const module = await import(getFavoritesAccountModuleUrl());
-  const sessions = [...new Set(Object.values(module))].filter(value => value && typeof value === 'object' && value.loggedIn === true && Number.isSafeInteger(value.userId) && value.userId > 0);
-  if (sessions.length !== 1) throw Error('METADATA_ACCOUNT_CHANGED');
-  return sessions[0].userId;
+  const url = getFavoritesAccountModuleUrl();
+  const module = await import(url);
+  if (url !== getFavoritesAccountModuleUrl()) throw Error('METADATA_ACCOUNT_CHANGED');
+  return getFavoritesSession(module).userId;
 }
 function installPersonalSettingsBridge() {
   if (window.__spgaSettingsBridgeInstalled) return;

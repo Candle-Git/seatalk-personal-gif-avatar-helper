@@ -1,5 +1,14 @@
 # 更新日志 / Changelog
 
+## 5.3.2 - 2026-12-15
+
+- 适配 SeaTalk Web 3.73，修复快选空白、同步收藏按钮变灰、单张和批量发送不可用的问题。
+- 首次打开时若账号尚未就绪，稍后重新打开即可重试。加载失败时会说明原因，避免误报发送中止。
+- Restored Quick stickers, favorites sync, single sends and batch sends on SeaTalk Web 3.73.
+- Reopening the helper retries an incomplete sign-in check. Loading errors now explain why favorites are unavailable.
+
+[发布说明 / Release notes](docs/release-notes-5.3.2.md)
+
 ## 5.3.1
 
 - 「从聊天收藏」改用输入框工具栏。拖选时可以看清消息，点「预览」后再选分组或加关键字。

@@ -61,44 +61,58 @@
         !url.pathname.startsWith('/download/' + id)) throw Error(tr('无法生成安全的表情预览'));
     return url.href;
   }
+  function favoritesServiceMessage(code) {
+    if (code === 'ACCOUNT_CHANGED') return ui('账号已变化，请刷新 SeaTalk 后重新打开。','The account changed. Reload SeaTalk and reopen the helper.');
+    if (code === 'FAVORITES_MODULES') return ui('收藏服务尚未载入，请稍后重新打开。','Favorites are not ready. Reopen the helper shortly.');
+    if (code === 'FAVORITES_INCOMPATIBLE') return ui('无法识别当前版本的收藏服务，请检查助手更新。','This version of SeaTalk is not recognized. Check for a helper update.');
+    return ui('无法核对当前账号，请确认已登录后重新打开。','Could not verify the account. Check that you are signed in and reopen the helper.');
+  }
+  function favoritesModulePlan() {
+    const layout = readSeaTalkDeclarations();
+    const styles = uniqueSeaTalkModule(layout.styles);
+    const tags = layout.bundled ? styles : uniqueSeaTalkModule(layout.db);
+    return { styles, tags, account: getFavoritesAccountModuleUrl(layout) };
+  }
   async function discoverShareServices() {
     if (globalThis.__SPGA_TEST_MODE__ === true && globalThis.__SPGA_SHARE_FIXTURE_SERVICES__) {
       return globalThis.__SPGA_SHARE_FIXTURE_SERVICES__;
     }
-    const links = [...new Set(Array.from(document.head.querySelectorAll('link[rel~="modulepreload"][href],script[type="module"][src]'), e => e.href || e.src || ''))];
-    const locate = name => {
-      const matches = links.filter(value => {
-        try { const url = new URL(value); return url.protocol === 'https:' &&
-          url.hostname === 'static.cdn.haiserve.com' &&
-          new RegExp('/seatalk/fe/static/js/chunk-' + name + '-[^/]+\\.js$').test(url.pathname); }
-        catch (_) { return false; }
-      });
-      if (matches.length !== 1) throw Error(tr('未识别当前收藏服务，请登录 SeaTalk 后刷新'));
-      return matches[0];
-    };
-    const accountUrl = getFavoritesAccountModuleUrl();
-    const [module, constants, accountModule] = await Promise.all([
-      import(locate('styles')), import(locate('db-pure')), import(accountUrl),
-    ]);
+    let module, constants, accountModule;
+    try {
+      const plan = favoritesModulePlan();
+      const urls = [...new Set(Object.values(plan))];
+      const loaded = new Map(await Promise.all(urls.map(async url => [url, await import(url)])));
+      const current = favoritesModulePlan();
+      if (Object.keys(plan).some(key => current[key] !== plan[key])) throw Error();
+      module = loaded.get(plan.styles);
+      constants = loaded.get(plan.tags);
+      accountModule = loaded.get(plan.account);
+    } catch (_) { throw Error('FAVORITES_MODULES'); }
+
     const one = (values, predicate) => {
-      const found = [...new Set(values)].filter(predicate);
-      if (found.length !== 1) throw Error(tr('SeaTalk 收藏服务结构已变化，请停止操作并反馈'));
+      const found = values.filter(predicate);
+      if (found.length !== 1) throw Error('FAVORITES_INCOMPATIBLE');
       return found[0];
     };
-    const values = Object.values(module);
+    // The combined bundle has many unrelated exports. Never call their custom toString methods.
+    const matches = (fn, words) => {
+      if (typeof fn !== 'function') return false;
+      const source = Function.prototype.toString.call(fn);
+      return words.every(word => source.includes(word));
+    };
+    const values = [...new Set(Object.values(module))];
     const actions = one(values, value => value && typeof value.actionAddCustomStickerFromMessage === 'function');
     const store = one(values, value => value && typeof value.getState === 'function' && typeof value.dispatch === 'function');
-    const fileUrl = one(values, value => typeof value === 'function' && ['blob:', 'maxWidth', 'gfsToken'].every(word => String(value).includes(word)));
-    const tags = one(Object.values(constants), value => value && typeof value === 'object' && typeof value.MESSAGE_CUSTOM_STICKER === 'string');
-    const session = one(Object.values(accountModule), value => value && typeof value === 'object' &&
-      value.loggedIn === true && Number.isSafeInteger(value.userId) && value.userId > 0);
-    const senders = [...new Set(values)].filter(value => typeof value === 'function' &&
-      ['customSticker','MESSAGE_CUSTOM_STICKER','senderId','recipientId','sendMessage'].every(word => String(value).includes(word)));
+    const fileUrl = one(values, value => matches(value, ['blob:', 'maxWidth', 'gfsToken']));
+    const tags = one(constants === module ? values : [...new Set(Object.values(constants))],
+      value => value && typeof value === 'object' && typeof value.MESSAGE_CUSTOM_STICKER === 'string');
+    const session = getFavoritesSession(accountModule);
+    const senders = values.filter(value => matches(value, ['customSticker','MESSAGE_CUSTOM_STICKER','senderId','recipientId','sendMessage']));
     const sendSticker = typeof actions.actionSendStickerMessage === 'function' ? payload => actions.actionSendStickerMessage(payload) : senders.length === 1 ? senders[0] : null;
     return { actions, store, fileUrl, session, sendSticker, tag: tags.MESSAGE_CUSTOM_STICKER,
       accountId: () => {
-        const current = [...new Set(Object.values(accountModule))].filter(value => value && typeof value === 'object' && value.loggedIn === true && Number.isSafeInteger(value.userId) && value.userId > 0);
-        return current.length === 1 ? current[0].userId : 0;
+        try { return getFavoritesSession(accountModule).userId; }
+        catch (_) { return 0; }
       } };
   }
   $('#shareOpen').onclick = () => {
@@ -156,12 +170,13 @@
     try {
       const stickers = decodeStickerShare($('#importCode').value);
       $('#importStatus').textContent = tr('正在准备预览…');
-      const found = await discoverShareServices();
+      const found = await discoverShareServices().catch(error => { throw Error(favoritesServiceMessage(error.message)); });
       if (generation !== importGeneration || !$('#importing').open) return;
       importServices = found;
       const account = importServices.session;
       if (account.loggedIn !== true || !Number.isSafeInteger(account.userId) || account.userId <= 0) throw Error(tr('请先登录 SeaTalk'));
-      assertWorkspaceAccount(); importAccountId = nativeWorkspaceAccountId(importServices);
+      importAccountId = nativeWorkspaceAccountId(importServices);
+      if (importAccountId !== assertWorkspaceAccount()) throw Error(favoritesServiceMessage('ACCOUNT_CHANGED'));
       ownList();
       imported = stickers.map(item => ({ ...item, ready: false, selected: false, saved: alreadySaved(item.gifId), metadataPolicy:'keep',
         url: validPreviewUrl(importServices.fileUrl, item.gifId) }));

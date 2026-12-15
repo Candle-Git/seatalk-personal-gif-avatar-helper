@@ -1,44 +1,56 @@
-[简体中文](README.md) | **English**
+[简体中文](README.md) · **English**
 
-# SeaTalk Sticker Helper · v5.3.1
+# SeaTalk Sticker Helper · v5.3.2
 
-![Find, send and organize favorite stickers in a chat](docs/images/seatalk-sticker-helper-banner.en.svg)
+[Install or update](https://greasyfork.org/en/scripts/588931) · [Release notes](docs/release-notes-5.3.2.md) · [Report an issue](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
 
-- **Looking for a laughing sticker?** Click the seal wearing a mint-green scarf beside the chat input and search for “laugh.” Quick stickers opens on **All** and searches names and keywords. Choose **Ungrouped** or one of your groups to narrow the results. Check the chat name at the top, then click a sticker to send it.
-- **Want to keep a few stickers from a group chat?** Choose **Collect from chat**, then drag across the messages. The chat toolbar shows how many stickers you selected. Choose **Preview** to review them, optionally pick a group or add keywords, then confirm.
+![The seal in a mint-green scarf helps you find, send and organize favorite stickers](docs/images/seatalk-sticker-helper-banner.en.svg)
 
-## Install and find the picker
+> **Quick stickers empty after a SeaTalk update?** Version 5.3.2 supports SeaTalk Web 3.73. Update the existing script and reload the page. Your groups and notes stay in place.
 
-1. Install [Tampermonkey](https://www.tampermonkey.net/) and enable **Allow User Scripts** in its Chrome or Edge extension settings. If the switch is unavailable, enable **Developer mode** on the extensions page.
-2. Install or update [SeaTalk Sticker Helper · v5.3.1](https://greasyfork.org/en/scripts/588931). If you have a 5.2 backup to restore, read [Upgrading from 5.2](#upgrading-from-52) first.
-3. Reload [SeaTalk Web](https://seatalkweb.com/) and open a direct or group chat. Look for **Quick stickers** in the chat toolbar. If the panel asks you to load favorites, open the heart-shaped **Favorites** tab in SeaTalk’s own sticker picker once, then reopen Quick stickers.
+## Start in a chat
+
+Click the **seal in a mint-green scarf** next to the chat input to open **Quick stickers**.
+
+| I want to… | How |
+| --- | --- |
+| Send one sticker | Search by name or keyword, such as “laugh.” Check the chat name at the top. **Clicking a sticker sends it immediately.** |
+| Save several stickers | Choose **Collect from chat** and drag across messages. Choose **Preview** in the toolbar, add a group or keywords if you like, then confirm. Duplicates count once. Press Esc to exit. |
+| Send a batch | Open **Manage stickers**, select up to 100 stickers and choose **Send selected**. Check the chat, stickers and count before confirming. |
+
+**Quick stickers starts on All. The manager starts on Ungrouped.** Search applies to the selected group. Choose **All** on the far left to search every group.
+
+## Install or update
+
+1. Install [Tampermonkey](https://www.tampermonkey.net/). Enable **Allow User Scripts** in the extension details in Chrome or Edge. If you don’t see the switch, enable **Developer mode** on the extensions page.
+2. Open the [original Greasy Fork listing](https://greasyfork.org/en/scripts/588931) and confirm the installation or update in Tampermonkey. To restore a 5.2 backup, read [Older backups](#older-backups) first.
+3. Reload [SeaTalk Web](https://seatalkweb.com/) and open a direct or group chat. Look for the seal on the chat toolbar.
 
 <details>
-<summary>Show installation steps and the browser permission switch</summary>
+<summary>Show installation steps and browser permissions</summary>
 
-![Three steps from installing Tampermonkey to installing Sticker Helper](docs/images/install-sticker-helper.en.png)
+![Three steps to install the script](docs/images/install-sticker-helper.en.png)
 
-![Where to enable Allow User Scripts in Chrome or Edge](docs/images/allow-user-scripts.dark.en.png)
+![Where to enable Allow User Scripts](docs/images/allow-user-scripts.dark.en.png)
 
 </details>
 
-## Organize, send and share
+## Manage your favorites
 
-Open **Manage stickers** from Quick stickers. The manager starts in **Ungrouped** and searches the current group. Choose **All**, pinned on the left, to search every group.
+**Clicking a card in the manager selects it.** Ctrl-click or ⌘-click to add or remove individual stickers, Shift-click a range, or drag from empty space to select an area. Selections persist across pages and filters. Use **Review selected** to review the whole batch.
 
-| What you want to do | How |
-| --- | --- |
-| Rename or group a batch | Ctrl-click or ⌘-click individual stickers, Shift-click a range, or drag from an empty space to select an area. Choose **Organize selection** to apply a name, move the batch or append keywords. Blank fields keep their values. You’ll see how many names would be replaced. For one sticker, choose **Edit sticker**. |
-| Send several to one person or group | Clicking cards in the manager selects them. Choose **Send**, check the chat, images and count, then confirm. A batch can contain up to 100 stickers. |
-| Share a set with a friend | Select 1–100 stickers and choose **Share code**. Names and keywords are included by default and can be turned off. Your friend can preview and confirm under **Tools → Import code**. Existing favorites are skipped. By default your friend’s names are kept and keywords are merged without duplicates. |
-| Take your settings to another computer | Export a JSON backup under **Settings → Personal data**. Sign into the same account on the other computer, choose the file, preview it and confirm. The backup holds names, keywords, groups, manual image formats and review status. SeaTalk supplies the images. |
+- **Organize.** Choose **Organize selection** to rename stickers, move them to a group or add keywords. Blank fields keep existing values. You’ll see how many names would change before you replace them.
+- **Share.** Select 1–100 stickers and choose **Share code**. Names and keywords are included by default. Uncheck that option to leave them out. Your friend can preview the code under **Tools → Import code**. The helper skips existing favorites. When importing notes, it keeps your friend’s names by default and combines keywords without duplicates.
+- **Back up.** Export a JSON file under **Settings → Personal data**. On another computer, sign in to the same account, choose the file, review it and confirm. The backup includes names, keywords, groups, manual image formats and review status. SeaTalk supplies the images.
 
-For filters, syncing and removing favorites, open **Guide** in the manager’s title bar. Personal settings stay in this browser’s Tampermonkey storage under the current account.
+## When favorites don’t appear
 
-## Upgrading from 5.2
+- **Just signed in?** Wait for the chat list to load, then close and reopen Quick stickers. If prompted, open the heart-shaped **Favorites** tab in SeaTalk’s own sticker picker once.
+- **Just added a sticker?** The manager syncs automatically. Choose **Tools → Sync favorites** to read the list from the current page immediately. This action makes no new server request.
+- **Switched accounts?** Reload the page and reopen the helper. If the helper couldn’t confirm a send, check the chat before trying again.
 
-Updating in place keeps your local settings. To restore an old personal backup, import it in 5.2 before upgrading. Version 5.3 reads only `STGIF3` share codes and version 3 personal backups (`schema: 3`). Generate new codes to replace `STGIF1` or `STGIF2` codes, and export a fresh backup before moving to a new computer.
+## Older backups
 
-Previously saved sticker text and private notes remain searchable in the original browser. New backups and share codes omit these two fields. Keep your original 5.2 backup if you need an archive.
+Tampermonkey stores settings for each account in this browser. Version 5.3 reads only `STGIF3` share codes and version 3 personal backups (`schema: 3`). Restore a 5.2 backup in 5.2 before updating in place. Generate fresh codes after upgrading, and export a new backup before moving to another computer.
 
-[5.3.1 release notes](docs/release-notes-5.3.1.md) · [Report an issue](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
+Previously saved sticker text and private notes remain searchable in the original browser. New backups and share codes omit those two fields. Keep your 5.2 backup if you need an archive.

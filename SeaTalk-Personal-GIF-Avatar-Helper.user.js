@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         SeaTalk 表情助手
-// @name:zh-CN   SeaTalk 表情助手 · v5.3.1
-// @name:en      SeaTalk Sticker Helper · v5.3.1
+// @name:zh-CN   SeaTalk 表情助手 · v5.3.2
+// @name:en      SeaTalk Sticker Helper · v5.3.2
 // @namespace    https://seatalkweb.com/
-// @version      5.3.1
+// @version      5.3.2
 // @description  从聊天工具栏点选发送表情，拖选收藏，按组整理、搜索和备份个人备注。
 // @description:en Send a sticker from the chat toolbar, collect stickers from messages, and organize, search and back up your notes.
 // @author       Yixin.Zhong × Codex
@@ -37,7 +37,7 @@
   const UPDATE_MODAL_ID = "seatalk-personal-gif-avatar-update-modal";
   const EASTER_EGG_LAYER_ID = "seatalk-personal-gif-avatar-easter-egg";
   // 界面显示已安装的脚本版本，更新提示单独记录已读状态。
-  const SCRIPT_VERSION = "5.3.1";
+  const SCRIPT_VERSION = "5.3.2";
   const UPDATE_NOTICE_VERSION = "5.3.0";
 
   // 动图验证只读取 SeaTalk 图片域名中的候选文件，不会上传、保存或打印带签名参数的地址。
@@ -4353,6 +4353,48 @@ async function applyRegisteredAvatar(gifId, adapters) {
   return { avatarId };
 }
 
+// Read only main-page dependencies, never evaluate an entry point or a viewer.
+// 3.71 split the session and tags, 3.72 shared db-pure, 3.73 bundles both in styles.
+const SEATALK_CHUNK = /^https:\/\/static\.cdn\.haiserve\.com\/seatalk\/fe\/static\/js\/chunk-(styles|src|db-pure)-[A-Za-z0-9_-]+\.js$/;
+const SEATALK_VIEWER = 'https://static.cdn.haiserve.com/seatalk/fe/static/js/chunk-src-DcOtnrHP.js';
+function readSeaTalkDeclarations() {
+  const version = document.documentElement?.getAttribute('data-web-semantic-version') || '';
+  const minor = Number(/^3\.(\d+)\./.exec(version)?.[1]);
+  const modern = minor >= 72;
+  const selector = modern ? 'link[rel~="modulepreload"][href]'
+    : 'link[rel~="modulepreload"][href],script[type="module"][src]';
+  const styles = new Set(), db = new Set(), src = new Set();
+  let viewer = false;
+  for (const tag of document.head.querySelectorAll(selector)) {
+    const url = tag.href || tag.src;
+    const family = typeof url === 'string' && SEATALK_CHUNK.exec(url)?.[1];
+    if (family === 'styles') styles.add(url);
+    if (family === 'db-pure') db.add(url);
+    if (url === SEATALK_VIEWER) viewer = true;
+    else if (family === 'src' && !modern) src.add(url);
+  }
+  const bundled = minor >= 73 && db.size === 0;
+  return { styles, db, src, viewer, legacy: minor === 71, modern, bundled };
+}
+function uniqueSeaTalkModule(urls) {
+  if (urls.size !== 1) throw Error('METADATA_ACCOUNT_CHANGED');
+  return [...urls][0];
+}
+function getFavoritesAccountModuleUrl(layout = readSeaTalkDeclarations()) {
+  if (layout.bundled) return uniqueSeaTalkModule(layout.styles);
+  if (layout.legacy) return uniqueSeaTalkModule(layout.src);
+  return uniqueSeaTalkModule(layout.db);
+}
+function getFavoritesSession(namespace) {
+  const sessions = new Set();
+  for (const value of Object.values(namespace)) {
+    if (value && typeof value === 'object' && 'loggedIn' in value && 'userId' in value &&
+        value.loggedIn === true && Number.isSafeInteger(value.userId) && value.userId > 0) sessions.add(value);
+  }
+  if (sessions.size !== 1) throw Error('METADATA_ACCOUNT_CHANGED');
+  return [...sessions][0];
+}
+
 /* Discover only observed SeaTalk modules; never guess a build hash or an account. */
 const AVATAR_RESOURCE_DISCOVERY_CODES = [
   'RESOURCE_FILE_URL_MISSING', 'RESOURCE_FILE_URL_AMBIGUOUS',
@@ -4360,26 +4402,10 @@ const AVATAR_RESOURCE_DISCOVERY_CODES = [
   'RESOURCE_ACCOUNT_MODULE_IMPORT_FAILED', 'ACCOUNT_MISSING', 'ACCOUNT_AMBIGUOUS',
 ];
 
-const AVATAR_CDN_MODULE = /^https:\/\/static\.cdn\.haiserve\.com\/seatalk\/fe\/static\/js\/chunk-(styles|src|db-pure)-[A-Za-z0-9_-]+\.js$/;
-// This is an entry dependency of the standalone media viewer. Evaluating it
-// mounts a second application in #root, even when the viewer was only prefetched.
-const MEDIA_VIEWER_MODULE = 'https://static.cdn.haiserve.com/seatalk/fe/static/js/chunk-src-DcOtnrHP.js';
-
 function getAvatarModuleCandidates() {
-  const html = document.documentElement;
-  const declaredBuild = html?.getAttribute('data-web-semantic-version') === '3.72.0' &&
-    html.getAttribute('data-release-hash') === 'cba35692d';
-  const styles = new Set(), accounts = new Set();
-  let viewerDeclared = false;
-  const selector = declaredBuild ? 'link[rel~="modulepreload"][href]'
-    : 'link[rel~="modulepreload"][href],script[type="module"][src]';
-  for (const el of document.head.querySelectorAll(selector)) {
-    const url = el.href || el.src;
-    const family = typeof url === 'string' && AVATAR_CDN_MODULE.exec(url)?.[1];
-    if (family === 'styles') styles.add(url);
-    if (url === MEDIA_VIEWER_MODULE) viewerDeclared = true;
-    else if (family === 'db-pure' || (!declaredBuild && family === 'src')) accounts.add(url);
-  }
+  const layout = readSeaTalkDeclarations();
+  const { styles, modern: declaredBuild, viewer: viewerDeclared } = layout;
+  const accounts = layout.bundled ? new Set(styles) : new Set([...layout.db, ...layout.src]);
   if ((declaredBuild && styles.size !== 1) || styles.size > 1 ||
       (!accounts.size && (declaredBuild || viewerDeclared))) throw Error('RESOURCE_MODULE_DECLARATIONS_INVALID');
   if (styles.size && !accounts.size && typeof performance !== 'undefined' && typeof performance.getEntriesByType === 'function') {
@@ -4387,12 +4413,12 @@ function getAvatarModuleCandidates() {
     // db-pure family. Fetch, preload and historical chunk-src entries are not
     // evidence that the main app evaluated them.
     for (const entry of performance.getEntriesByType('resource')) {
-      if (entry.initiatorType === 'script' && AVATAR_CDN_MODULE.exec(entry.name)?.[1] === 'db-pure') accounts.add(entry.name);
+      if (entry.initiatorType === 'script' && SEATALK_CHUNK.exec(entry.name)?.[1] === 'db-pure') accounts.add(entry.name);
     }
   }
   if (styles.size && !accounts.size) throw Error('RESOURCE_ACCOUNT_MODULE_MISSING');
   if (accounts.size > 1) throw Error('RESOURCE_MODULE_DECLARATIONS_INVALID');
-  return { styles: [...styles], accounts: [...accounts], declaredBuild };
+  return { styles: [...styles], accounts: [...accounts], declaredBuild, bundled: layout.bundled };
 }
 
 function findAvatarUpdater(module, declaredBuild) {
@@ -4405,7 +4431,7 @@ function findAvatarUpdater(module, declaredBuild) {
   });
 }
 
-async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, loadModule }) {
+async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, loadModule, bundled = false }) {
   const fileUrls = [...new Set(Object.values(module))].filter(value => {
     if (typeof value !== 'function') return false;
     const source = Function.prototype.toString.call(value);
@@ -4415,16 +4441,20 @@ async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, 
   if (fileUrls.length !== 1) throw Error('RESOURCE_FILE_URL_AMBIGUOUS');
   if (typeof updater?.forceFetchInfo !== 'function') throw Error('RESOURCE_PROFILE_SERVICE_MISSING');
 
-  if (AVATAR_CDN_MODULE.exec(chunkUrl)?.[1] !== 'styles') throw Error('RESOURCE_MODULE_DECLARATIONS_INVALID');
-  const candidates = new Set(urls.filter(url => url !== MEDIA_VIEWER_MODULE &&
-    ['src', 'db-pure'].includes(AVATAR_CDN_MODULE.exec(url)?.[1])));
-  if (!candidates.size) throw Error('RESOURCE_ACCOUNT_MODULE_MISSING');
-  if (candidates.size !== 1) throw Error('RESOURCE_MODULE_DECLARATIONS_INVALID');
-
+  if (SEATALK_CHUNK.exec(chunkUrl)?.[1] !== 'styles') throw Error('RESOURCE_MODULE_DECLARATIONS_INVALID');
   const sessions = new Set();
   let accountModule;
-  try { accountModule = await loadModule([...candidates][0]); }
-  catch (_) { throw Error('RESOURCE_ACCOUNT_MODULE_IMPORT_FAILED'); }
+  if (bundled) {
+    if (urls.length !== 1 || urls[0] !== chunkUrl) throw Error('RESOURCE_MODULE_DECLARATIONS_INVALID');
+    accountModule = module;
+  } else {
+    const candidates = new Set(urls.filter(url => url !== SEATALK_VIEWER &&
+      ['src', 'db-pure'].includes(SEATALK_CHUNK.exec(url)?.[1])));
+    if (!candidates.size) throw Error('RESOURCE_ACCOUNT_MODULE_MISSING');
+    if (candidates.size !== 1) throw Error('RESOURCE_MODULE_DECLARATIONS_INVALID');
+    try { accountModule = await loadModule([...candidates][0]); }
+    catch (_) { throw Error('RESOURCE_ACCOUNT_MODULE_IMPORT_FAILED'); }
+  }
   for (const value of Object.values(accountModule)) {
     if (value && typeof value === 'object' && value.loggedIn === true &&
         Number.isSafeInteger(value.userId) && value.userId > 0 &&
@@ -4517,7 +4547,7 @@ async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, 
 
           try {
             await resolveAvatarResourceServices({ chunkUrl, updater, module: moduleNamespace,
-              urls: candidates.accounts, loadModule: url => import(url) });
+              urls: candidates.accounts, bundled: candidates.bundled, loadModule: url => import(url) });
           } catch (error) {
             runtime.esmDiscoveryFailedFor = chunkUrl;
             const code = AVATAR_RESOURCE_DISCOVERY_CODES.includes(error?.message)
@@ -4704,7 +4734,7 @@ async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, 
       const module = await import(runtime.esmChunkUrl);
       return resolveAvatarResourceServices({
         chunkUrl: runtime.esmChunkUrl, updater: runtime.esmUpdater, module,
-        urls: candidates.accounts,
+        urls: candidates.accounts, bundled: candidates.bundled,
         loadModule: url => import(url),
       });
     }
@@ -5242,7 +5272,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
 
   const language = createFavoritesLocalizer(initialLocale);
   const { ui, tr } = language;
-  const helperVersion = "5.3.1";
+  const helperVersion = "5.3.2";
 /* Metadata only. This module never stores preview URLs, credentials or account identifiers in exports. */
 function validMetadataId(id) { return typeof id === 'string' && /^[a-zA-Z0-9]{64}$/.test(id) && ['b0701','b0702','b0705'].includes(id.slice(33,38)); }
 function metadataText(value, max, multiline = false) {
@@ -5656,19 +5686,46 @@ function createWorkspaceAccountGuard(services, originalSource, currentSource) {
   };
 }
 
-function getFavoritesAccountModuleUrl() {
-  const html = document.documentElement;
-  const currentBuild = html.getAttribute('data-web-semantic-version') === '3.72.0' &&
-    html.getAttribute('data-release-hash') === 'cba35692d';
-  const cdn = 'https://static.cdn.haiserve.com/seatalk/fe/static/js/';
-  const family = currentBuild ? /^chunk-db-pure-[\w-]+\.js$/ : /^chunk-src-[\w-]+\.js$/;
-  const urls = new Set();
-  for (const tag of document.head.querySelectorAll('link[rel~="modulepreload"][href],script[type="module"][src]')) {
-    const href = tag.href || tag.src;
-    if (href.startsWith(cdn) && family.test(href.slice(cdn.length)) && href !== cdn + 'chunk-src-DcOtnrHP.js') urls.add(href);
+// Read only main-page dependencies, never evaluate an entry point or a viewer.
+// 3.71 split the session and tags, 3.72 shared db-pure, 3.73 bundles both in styles.
+const SEATALK_CHUNK = /^https:\/\/static\.cdn\.haiserve\.com\/seatalk\/fe\/static\/js\/chunk-(styles|src|db-pure)-[A-Za-z0-9_-]+\.js$/;
+const SEATALK_VIEWER = 'https://static.cdn.haiserve.com/seatalk/fe/static/js/chunk-src-DcOtnrHP.js';
+function readSeaTalkDeclarations() {
+  const version = document.documentElement?.getAttribute('data-web-semantic-version') || '';
+  const minor = Number(/^3\.(\d+)\./.exec(version)?.[1]);
+  const modern = minor >= 72;
+  const selector = modern ? 'link[rel~="modulepreload"][href]'
+    : 'link[rel~="modulepreload"][href],script[type="module"][src]';
+  const styles = new Set(), db = new Set(), src = new Set();
+  let viewer = false;
+  for (const tag of document.head.querySelectorAll(selector)) {
+    const url = tag.href || tag.src;
+    const family = typeof url === 'string' && SEATALK_CHUNK.exec(url)?.[1];
+    if (family === 'styles') styles.add(url);
+    if (family === 'db-pure') db.add(url);
+    if (url === SEATALK_VIEWER) viewer = true;
+    else if (family === 'src' && !modern) src.add(url);
   }
+  const bundled = minor >= 73 && db.size === 0;
+  return { styles, db, src, viewer, legacy: minor === 71, modern, bundled };
+}
+function uniqueSeaTalkModule(urls) {
   if (urls.size !== 1) throw Error('METADATA_ACCOUNT_CHANGED');
   return [...urls][0];
+}
+function getFavoritesAccountModuleUrl(layout = readSeaTalkDeclarations()) {
+  if (layout.bundled) return uniqueSeaTalkModule(layout.styles);
+  if (layout.legacy) return uniqueSeaTalkModule(layout.src);
+  return uniqueSeaTalkModule(layout.db);
+}
+function getFavoritesSession(namespace) {
+  const sessions = new Set();
+  for (const value of Object.values(namespace)) {
+    if (value && typeof value === 'object' && 'loggedIn' in value && 'userId' in value &&
+        value.loggedIn === true && Number.isSafeInteger(value.userId) && value.userId > 0) sessions.add(value);
+  }
+  if (sessions.size !== 1) throw Error('METADATA_ACCOUNT_CHANGED');
+  return [...sessions][0];
 }
 
   const existing = document.getElementById('st-favorites-curator');
@@ -5728,7 +5785,7 @@ function getFavoritesAccountModuleUrl() {
   }
   let sendingBusy = false, sendPreparing = false, metadataSaving = false, zoomItem = null;
   let scanning = false, scanCancelled = false, deleting = false, stop = false, deleteNeedsReview = false;
-  let workspaceAccountCheck = null, workspaceAccountState = 'pending';
+  let workspaceAccountCheck = null, workspaceAccountState = 'pending', workspaceFailure = '';
   const assertWorkspaceAccount = () => { if (!workspaceAccountCheck) throw Error(tr('当前账号尚未核对，请稍后重新打开。')); return workspaceAccountCheck(); };
   let page = 0, pending = [], selectedView = null, geometryCustom = false;
   let activeGroup = '', selectionAnchor = null, rubberBand = null, organizationDraft = null;
@@ -5988,7 +6045,7 @@ function getFavoritesAccountModuleUrl() {
       const waiting = workspaceAccountState === 'pending';
       $('#emptyTitle').textContent = waiting ? ui('正在读取收藏','Loading favorites') : ui('收藏尚未载入','Favorites have not loaded yet');
       $('#emptyMessage').textContent = waiting ? '' : workspaceAccountState === 'failed'
-        ? ui('请刷新 SeaTalk，再打开表情助手核对当前账号。','Reload SeaTalk and reopen the helper to check the active account.')
+        ? favoritesServiceMessage(workspaceFailure)
         : ui('打开 SeaTalk 表情面板的爱心收藏，助手会自动同步。','Open the Favorites heart in SeaTalk’s sticker picker. The helper will sync your stickers.');
       $('#emptyScan').hidden = $('#emptyReset').hidden = true;
       return;
@@ -6081,7 +6138,8 @@ function getFavoritesAccountModuleUrl() {
     host.dataset.open = host.dataset.managed = 'true'; host.style.display = ''; mini.hidden = true;
     document.getElementById('seatalk-personal-gif-avatar-panel')?.classList.remove('spga-open');
     if (geometryCustom) { const rect = host.getBoundingClientRect(); clampWindow(rect.left, rect.top); }
-    startFavoritesSync(); syncFavorites();
+    if (workspaceAccountState === 'ready') { startFavoritesSync(); syncFavorites(); }
+    else void ensureWorkspaceReady();
     count(); window.dispatchEvent(new CustomEvent('spga:layout-change'));
   }
   function setWorkspaceLocale(value) {
@@ -6764,7 +6822,10 @@ function getFavoritesAccountModuleUrl() {
     if($('#zoom').open)closeDialog($('#zoom'));
     const generation=++sendPrepareGeneration;sendPreparing=true;count();
     try{
-      assertWorkspaceAccount();const services=await discoverShareServices();assertWorkspaceAccount();if(generation!==sendPrepareGeneration || host.dataset.open!=='true')return;
+      assertWorkspaceAccount();
+      const services=await discoverShareServices();
+      if (nativeWorkspaceAccountId(services)!==assertWorkspaceAccount()) throw Error('ACCOUNT_CHANGED');
+      if(generation!==sendPrepareGeneration || host.dataset.open!=='true')return;
       if(typeof services.sendSticker!=='function' || typeof services.store.subscribe!=='function')throw Error('SEND_SERVICE_UNAVAILABLE');
       const target=currentStickerSendTarget(services,visibleSendEditor());
       sendDraft={services,target,account:nativeWorkspaceAccountId(services),items:selected.map(item=>Object.freeze({gifId:item.gifId,url:item.url,label:item.label})),invalid:false};
@@ -6777,7 +6838,7 @@ function getFavoritesAccountModuleUrl() {
       const watch=()=>{try{guardSend(sendDraft);}catch(_){$('#sendConfirm').disabled=true;$('#sendStatus').textContent=sendMessage('SEND_TARGET_CHANGED');}};
       const unsubscribe=services.store.subscribe(watch),timer=setInterval(watch,300);
       sendMonitor=()=>{clearInterval(timer);unsubscribe();};$('#sendCancel').focus();
-    }catch(error){$('#scanStatus').textContent=sendMessage(error.message);}
+    }catch(error){$('#scanStatus').textContent=error.message?.startsWith('SEND_') ? sendMessage(error.message) : favoritesServiceMessage(error.message);}
     finally{sendPreparing=false;count();}
   }
   function closeSend(){if(sendingBusy){sendStopped=true;$('#sendStatus').textContent=ui('等待当前发送结果后停止。','Waiting for the current send result before stopping.');return;}stopSendMonitor();closeDialog($('#sendConfirmation'));}
@@ -7173,10 +7234,12 @@ function getFavoritesAccountModuleUrl() {
       const item = byId.get(button.dataset.id);
       if (item) void sendQuickSticker(view,item);
     });
-    Promise.resolve(workspaceReady).then(() => {
+    ensureWorkspaceReady().then(() => {
       if (view !== quickView) return;
       if (openingChatChanged()) { closeQuickPicker(); return; }
-      assertWorkspaceAccount();
+      if (workspaceAccountState !== 'ready') { status.textContent = favoritesServiceMessage(workspaceFailure); return; }
+      try { assertWorkspaceAccount(); }
+      catch (_) { status.textContent = favoritesServiceMessage('ACCOUNT_CHANGED'); return; }
       const services = favoritesSyncServices;
       if (!services || typeof services.sendSticker !== 'function' || typeof services.store.subscribe !== 'function') throw Error('SEND_SERVICE_UNAVAILABLE');
       view.services = services; view.account = nativeWorkspaceAccountId(services);
@@ -7202,7 +7265,8 @@ function getFavoritesAccountModuleUrl() {
         if (Array.isArray(stored) && stored !== lastSource && (stored.length || verified)) refresh(currentQuickList(services));
       });
     }).catch(error => {
-      if (view === quickView) status.textContent = sendMessage(error.message);
+      if (view === quickView) status.textContent = ['SEND_TARGET_UNAVAILABLE','SEND_SERVICE_UNAVAILABLE'].includes(error.message)
+        ? sendMessage(error.message) : favoritesServiceMessage('FAVORITES_INCOMPATIBLE');
     });
   }
   host.__openQuick = openQuickPicker;
@@ -7234,7 +7298,7 @@ function getFavoritesAccountModuleUrl() {
 
   async function startChatStickerCapture() {
     if (busy() || scanning || root.querySelector('dialog[open]')) return;
-    await workspaceReady;
+    await ensureWorkspaceReady();
     if (busy() || !favoritesSyncServices || !personalReady || importNeedsReview) {
       notifyAction(ui('请先载入收藏和个人设置。若上一次添加未确认，请刷新后核对。','Load favorites and personal settings first. After an unconfirmed addition, refresh and check favorites.'),'info');
       return;
@@ -7801,44 +7865,58 @@ function getFavoritesAccountModuleUrl() {
         !url.pathname.startsWith('/download/' + id)) throw Error(tr('无法生成安全的表情预览'));
     return url.href;
   }
+  function favoritesServiceMessage(code) {
+    if (code === 'ACCOUNT_CHANGED') return ui('账号已变化，请刷新 SeaTalk 后重新打开。','The account changed. Reload SeaTalk and reopen the helper.');
+    if (code === 'FAVORITES_MODULES') return ui('收藏服务尚未载入，请稍后重新打开。','Favorites are not ready. Reopen the helper shortly.');
+    if (code === 'FAVORITES_INCOMPATIBLE') return ui('无法识别当前版本的收藏服务，请检查助手更新。','This version of SeaTalk is not recognized. Check for a helper update.');
+    return ui('无法核对当前账号，请确认已登录后重新打开。','Could not verify the account. Check that you are signed in and reopen the helper.');
+  }
+  function favoritesModulePlan() {
+    const layout = readSeaTalkDeclarations();
+    const styles = uniqueSeaTalkModule(layout.styles);
+    const tags = layout.bundled ? styles : uniqueSeaTalkModule(layout.db);
+    return { styles, tags, account: getFavoritesAccountModuleUrl(layout) };
+  }
   async function discoverShareServices() {
     if (globalThis.__SPGA_TEST_MODE__ === true && globalThis.__SPGA_SHARE_FIXTURE_SERVICES__) {
       return globalThis.__SPGA_SHARE_FIXTURE_SERVICES__;
     }
-    const links = [...new Set(Array.from(document.head.querySelectorAll('link[rel~="modulepreload"][href],script[type="module"][src]'), e => e.href || e.src || ''))];
-    const locate = name => {
-      const matches = links.filter(value => {
-        try { const url = new URL(value); return url.protocol === 'https:' &&
-          url.hostname === 'static.cdn.haiserve.com' &&
-          new RegExp('/seatalk/fe/static/js/chunk-' + name + '-[^/]+\\.js$').test(url.pathname); }
-        catch (_) { return false; }
-      });
-      if (matches.length !== 1) throw Error(tr('未识别当前收藏服务，请登录 SeaTalk 后刷新'));
-      return matches[0];
-    };
-    const accountUrl = getFavoritesAccountModuleUrl();
-    const [module, constants, accountModule] = await Promise.all([
-      import(locate('styles')), import(locate('db-pure')), import(accountUrl),
-    ]);
+    let module, constants, accountModule;
+    try {
+      const plan = favoritesModulePlan();
+      const urls = [...new Set(Object.values(plan))];
+      const loaded = new Map(await Promise.all(urls.map(async url => [url, await import(url)])));
+      const current = favoritesModulePlan();
+      if (Object.keys(plan).some(key => current[key] !== plan[key])) throw Error();
+      module = loaded.get(plan.styles);
+      constants = loaded.get(plan.tags);
+      accountModule = loaded.get(plan.account);
+    } catch (_) { throw Error('FAVORITES_MODULES'); }
+
     const one = (values, predicate) => {
-      const found = [...new Set(values)].filter(predicate);
-      if (found.length !== 1) throw Error(tr('SeaTalk 收藏服务结构已变化，请停止操作并反馈'));
+      const found = values.filter(predicate);
+      if (found.length !== 1) throw Error('FAVORITES_INCOMPATIBLE');
       return found[0];
     };
-    const values = Object.values(module);
+    // The combined bundle has many unrelated exports. Never call their custom toString methods.
+    const matches = (fn, words) => {
+      if (typeof fn !== 'function') return false;
+      const source = Function.prototype.toString.call(fn);
+      return words.every(word => source.includes(word));
+    };
+    const values = [...new Set(Object.values(module))];
     const actions = one(values, value => value && typeof value.actionAddCustomStickerFromMessage === 'function');
     const store = one(values, value => value && typeof value.getState === 'function' && typeof value.dispatch === 'function');
-    const fileUrl = one(values, value => typeof value === 'function' && ['blob:', 'maxWidth', 'gfsToken'].every(word => String(value).includes(word)));
-    const tags = one(Object.values(constants), value => value && typeof value === 'object' && typeof value.MESSAGE_CUSTOM_STICKER === 'string');
-    const session = one(Object.values(accountModule), value => value && typeof value === 'object' &&
-      value.loggedIn === true && Number.isSafeInteger(value.userId) && value.userId > 0);
-    const senders = [...new Set(values)].filter(value => typeof value === 'function' &&
-      ['customSticker','MESSAGE_CUSTOM_STICKER','senderId','recipientId','sendMessage'].every(word => String(value).includes(word)));
+    const fileUrl = one(values, value => matches(value, ['blob:', 'maxWidth', 'gfsToken']));
+    const tags = one(constants === module ? values : [...new Set(Object.values(constants))],
+      value => value && typeof value === 'object' && typeof value.MESSAGE_CUSTOM_STICKER === 'string');
+    const session = getFavoritesSession(accountModule);
+    const senders = values.filter(value => matches(value, ['customSticker','MESSAGE_CUSTOM_STICKER','senderId','recipientId','sendMessage']));
     const sendSticker = typeof actions.actionSendStickerMessage === 'function' ? payload => actions.actionSendStickerMessage(payload) : senders.length === 1 ? senders[0] : null;
     return { actions, store, fileUrl, session, sendSticker, tag: tags.MESSAGE_CUSTOM_STICKER,
       accountId: () => {
-        const current = [...new Set(Object.values(accountModule))].filter(value => value && typeof value === 'object' && value.loggedIn === true && Number.isSafeInteger(value.userId) && value.userId > 0);
-        return current.length === 1 ? current[0].userId : 0;
+        try { return getFavoritesSession(accountModule).userId; }
+        catch (_) { return 0; }
       } };
   }
   $('#shareOpen').onclick = () => {
@@ -7896,12 +7974,13 @@ function getFavoritesAccountModuleUrl() {
     try {
       const stickers = decodeStickerShare($('#importCode').value);
       $('#importStatus').textContent = tr('正在准备预览…');
-      const found = await discoverShareServices();
+      const found = await discoverShareServices().catch(error => { throw Error(favoritesServiceMessage(error.message)); });
       if (generation !== importGeneration || !$('#importing').open) return;
       importServices = found;
       const account = importServices.session;
       if (account.loggedIn !== true || !Number.isSafeInteger(account.userId) || account.userId <= 0) throw Error(tr('请先登录 SeaTalk'));
-      assertWorkspaceAccount(); importAccountId = nativeWorkspaceAccountId(importServices);
+      importAccountId = nativeWorkspaceAccountId(importServices);
+      if (importAccountId !== assertWorkspaceAccount()) throw Error(favoritesServiceMessage('ACCOUNT_CHANGED'));
       ownList();
       imported = stickers.map(item => ({ ...item, ready: false, selected: false, saved: alreadySaved(item.gifId), metadataPolicy:'keep',
         url: validPreviewUrl(importServices.fileUrl, item.gifId) }));
@@ -8061,7 +8140,7 @@ function getFavoritesAccountModuleUrl() {
     }
     try { assertWorkspaceAccount(); }
     catch (_) {
-      workspaceAccountState = 'failed'; stopFavoritesSync(); count();
+      workspaceFailure = 'ACCOUNT_CHANGED'; workspaceAccountState = 'failed'; stopFavoritesSync(); count();
       $('#syncStatus').textContent = ui('账号已变化，自动同步已停止。请刷新网页后重新打开。', 'Account changed. Sync stopped. Reload the page and reopen the helper.');
       if (!favoritesRead) renderEmpty();
       if (manual) notifyAction($('#syncStatus').textContent, 'error');
@@ -8124,25 +8203,34 @@ function getFavoritesAccountModuleUrl() {
     if (manual) notifyAction($('#syncStatus').textContent);
   }
   $('#syncFavorites').onclick = () => syncFavorites(true);
-  const workspaceReady = discoverShareServices().then(async services => {
-    if (mountedAtOpen) {
-      workspaceAccountCheck = createWorkspaceAccountGuard(services, source, () => liveSource(false).list);
-    } else {
-      // No collection was read yet. Bind to the account before reading its native store.
-      const account = nativeWorkspaceAccountId(services);
-      if (!account) throw Error('METADATA_ACCOUNT_CHANGED');
-      workspaceAccountCheck = () => {
-        if (nativeWorkspaceAccountId(services) !== account) throw Error('METADATA_ACCOUNT_CHANGED');
-        return account;
-      };
-    }
-    favoritesSyncServices = services; workspaceAccountState = 'ready'; await loadPersonalSettings(services); count(); startFavoritesSync(); syncFavorites();
-  }).catch(() => {
-    workspaceAccountState = 'failed';
-    $('#scanStatus').textContent = tr('无法核对当前账号，添加和删除已停用。请刷新 SeaTalk 后重新打开。'); count(); renderEmpty();
-  });
+  let workspaceReady = null;
+  function ensureWorkspaceReady() {
+    // Coalesce overlapping opens. Only an unbound workspace may retry discovery.
+    if (workspaceReady) return workspaceReady;
+    workspaceAccountState = 'pending';
+    if (workspaceFailure) { workspaceFailure = ''; $('#scanStatus').textContent = ''; renderEmpty(); }
+    workspaceReady = discoverShareServices().then(async services => {
+      if (!host.isConnected) return;
+      workspaceAccountCheck = createWorkspaceAccountGuard(services, mountedAtOpen,
+        () => mountedAtOpen ? liveSource(false).list : null);
+      favoritesSyncServices = services;
+      await loadPersonalSettings(services);
+      assertWorkspaceAccount();
+      workspaceAccountState = 'ready';
+      count();
+      if (host.dataset.open === 'true') { startFavoritesSync(); syncFavorites(); }
+    }).catch(error => {
+      workspaceFailure = workspaceAccountCheck ? 'ACCOUNT_CHANGED' : error?.message;
+      if (!workspaceAccountCheck) workspaceReady = null;
+      workspaceAccountState = 'failed';
+      $('#scanStatus').textContent = favoritesServiceMessage(workspaceFailure);
+      count(); renderEmpty();
+    });
+    return workspaceReady;
+  }
   render();
   if (entry === 'quick') void openQuickPicker();
+  else void ensureWorkspaceReady();
   window.dispatchEvent(new CustomEvent('spga:layout-change'));
   return { sourceCount: source.length, uniqueCount: items.length, existingCount: items.filter(item => item.existing).length };
 }
@@ -8636,25 +8724,52 @@ async function requestPersonalSettingsBridge(account, request) {
 }
 
 async function discoverPersonalSettingsAccount() {
-function getFavoritesAccountModuleUrl() {
-  const html = document.documentElement;
-  const currentBuild = html.getAttribute('data-web-semantic-version') === '3.72.0' &&
-    html.getAttribute('data-release-hash') === 'cba35692d';
-  const cdn = 'https://static.cdn.haiserve.com/seatalk/fe/static/js/';
-  const family = currentBuild ? /^chunk-db-pure-[\w-]+\.js$/ : /^chunk-src-[\w-]+\.js$/;
-  const urls = new Set();
-  for (const tag of document.head.querySelectorAll('link[rel~="modulepreload"][href],script[type="module"][src]')) {
-    const href = tag.href || tag.src;
-    if (href.startsWith(cdn) && family.test(href.slice(cdn.length)) && href !== cdn + 'chunk-src-DcOtnrHP.js') urls.add(href);
+// Read only main-page dependencies, never evaluate an entry point or a viewer.
+// 3.71 split the session and tags, 3.72 shared db-pure, 3.73 bundles both in styles.
+const SEATALK_CHUNK = /^https:\/\/static\.cdn\.haiserve\.com\/seatalk\/fe\/static\/js\/chunk-(styles|src|db-pure)-[A-Za-z0-9_-]+\.js$/;
+const SEATALK_VIEWER = 'https://static.cdn.haiserve.com/seatalk/fe/static/js/chunk-src-DcOtnrHP.js';
+function readSeaTalkDeclarations() {
+  const version = document.documentElement?.getAttribute('data-web-semantic-version') || '';
+  const minor = Number(/^3\.(\d+)\./.exec(version)?.[1]);
+  const modern = minor >= 72;
+  const selector = modern ? 'link[rel~="modulepreload"][href]'
+    : 'link[rel~="modulepreload"][href],script[type="module"][src]';
+  const styles = new Set(), db = new Set(), src = new Set();
+  let viewer = false;
+  for (const tag of document.head.querySelectorAll(selector)) {
+    const url = tag.href || tag.src;
+    const family = typeof url === 'string' && SEATALK_CHUNK.exec(url)?.[1];
+    if (family === 'styles') styles.add(url);
+    if (family === 'db-pure') db.add(url);
+    if (url === SEATALK_VIEWER) viewer = true;
+    else if (family === 'src' && !modern) src.add(url);
   }
+  const bundled = minor >= 73 && db.size === 0;
+  return { styles, db, src, viewer, legacy: minor === 71, modern, bundled };
+}
+function uniqueSeaTalkModule(urls) {
   if (urls.size !== 1) throw Error('METADATA_ACCOUNT_CHANGED');
   return [...urls][0];
 }
+function getFavoritesAccountModuleUrl(layout = readSeaTalkDeclarations()) {
+  if (layout.bundled) return uniqueSeaTalkModule(layout.styles);
+  if (layout.legacy) return uniqueSeaTalkModule(layout.src);
+  return uniqueSeaTalkModule(layout.db);
+}
+function getFavoritesSession(namespace) {
+  const sessions = new Set();
+  for (const value of Object.values(namespace)) {
+    if (value && typeof value === 'object' && 'loggedIn' in value && 'userId' in value &&
+        value.loggedIn === true && Number.isSafeInteger(value.userId) && value.userId > 0) sessions.add(value);
+  }
+  if (sessions.size !== 1) throw Error('METADATA_ACCOUNT_CHANGED');
+  return [...sessions][0];
+}
 
-  const module = await import(getFavoritesAccountModuleUrl());
-  const sessions = [...new Set(Object.values(module))].filter(value => value && typeof value === 'object' && value.loggedIn === true && Number.isSafeInteger(value.userId) && value.userId > 0);
-  if (sessions.length !== 1) throw Error('METADATA_ACCOUNT_CHANGED');
-  return sessions[0].userId;
+  const url = getFavoritesAccountModuleUrl();
+  const module = await import(url);
+  if (url !== getFavoritesAccountModuleUrl()) throw Error('METADATA_ACCOUNT_CHANGED');
+  return getFavoritesSession(module).userId;
 }
 function installPersonalSettingsBridge() {
   if (window.__spgaSettingsBridgeInstalled) return;

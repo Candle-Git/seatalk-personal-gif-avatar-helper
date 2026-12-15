@@ -27,7 +27,10 @@
     if($('#zoom').open)closeDialog($('#zoom'));
     const generation=++sendPrepareGeneration;sendPreparing=true;count();
     try{
-      assertWorkspaceAccount();const services=await discoverShareServices();assertWorkspaceAccount();if(generation!==sendPrepareGeneration || host.dataset.open!=='true')return;
+      assertWorkspaceAccount();
+      const services=await discoverShareServices();
+      if (nativeWorkspaceAccountId(services)!==assertWorkspaceAccount()) throw Error('ACCOUNT_CHANGED');
+      if(generation!==sendPrepareGeneration || host.dataset.open!=='true')return;
       if(typeof services.sendSticker!=='function' || typeof services.store.subscribe!=='function')throw Error('SEND_SERVICE_UNAVAILABLE');
       const target=currentStickerSendTarget(services,visibleSendEditor());
       sendDraft={services,target,account:nativeWorkspaceAccountId(services),items:selected.map(item=>Object.freeze({gifId:item.gifId,url:item.url,label:item.label})),invalid:false};
@@ -40,7 +43,7 @@
       const watch=()=>{try{guardSend(sendDraft);}catch(_){$('#sendConfirm').disabled=true;$('#sendStatus').textContent=sendMessage('SEND_TARGET_CHANGED');}};
       const unsubscribe=services.store.subscribe(watch),timer=setInterval(watch,300);
       sendMonitor=()=>{clearInterval(timer);unsubscribe();};$('#sendCancel').focus();
-    }catch(error){$('#scanStatus').textContent=sendMessage(error.message);}
+    }catch(error){$('#scanStatus').textContent=error.message?.startsWith('SEND_') ? sendMessage(error.message) : favoritesServiceMessage(error.message);}
     finally{sendPreparing=false;count();}
   }
   function closeSend(){if(sendingBusy){sendStopped=true;$('#sendStatus').textContent=ui('等待当前发送结果后停止。','Waiting for the current send result before stopping.');return;}stopSendMonitor();closeDialog($('#sendConfirmation'));}

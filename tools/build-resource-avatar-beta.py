@@ -46,10 +46,9 @@ replace('      const containsGifId = currentUrls.some((url) => url.includes(oper
 replace('        startAvatarVerification(state.activeOperation);',
         '        startAvatarVerification(state.activeOperation, detail.avatarResourceId || detail.gifId);')
 replace('    const runtime = {', (root / 'tools/avatar-resource-updater.js').read_text() + '\n    const runtime = {')
-replace('    const runtime = {', (root / 'tools/avatar-resource-discovery.js').read_text() + '\n    const runtime = {')
+replace('    const runtime = {', (root / 'tools/favorites-account-module.js').read_text() + '\n' + (root / 'tools/avatar-resource-discovery.js').read_text() + '\n    const runtime = {')
 
-# Account discovery uses the session exported by the account module. Reading
-# arbitrary style-module exports to guess a user ID can invoke unrelated getters.
+# Resolve the session only from the main dependencies declared by this page.
 start = source.index('    function getMainChunkStylesUrls() {')
 end = source.index('    async function discoverEsmUpdater(', start)
 source = source[:start] + source[end:]
@@ -78,7 +77,7 @@ replace('        const chunkUrls = getMainChunkStylesUrls();', '''        runtim
         const chunkUrls = candidates.styles;''')
 replace('          runtime.esmUpdater = updater;', '''          try {
             await resolveAvatarResourceServices({ chunkUrl, updater, module: moduleNamespace,
-              urls: candidates.accounts, loadModule: url => import(url) });
+              urls: candidates.accounts, bundled: candidates.bundled, loadModule: url => import(url) });
           } catch (error) {
             runtime.esmDiscoveryFailedFor = chunkUrl;
             const code = AVATAR_RESOURCE_DISCOVERY_CODES.includes(error?.message)
@@ -185,7 +184,7 @@ adapter = r'''
       const module = await import(runtime.esmChunkUrl);
       return resolveAvatarResourceServices({
         chunkUrl: runtime.esmChunkUrl, updater: runtime.esmUpdater, module,
-        urls: candidates.accounts,
+        urls: candidates.accounts, bundled: candidates.bundled,
         loadModule: url => import(url),
       });
     }

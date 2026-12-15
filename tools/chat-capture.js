@@ -25,7 +25,7 @@
 
   async function startChatStickerCapture() {
     if (busy() || scanning || root.querySelector('dialog[open]')) return;
-    await workspaceReady;
+    await ensureWorkspaceReady();
     if (busy() || !favoritesSyncServices || !personalReady || importNeedsReview) {
       notifyAction(ui('请先载入收藏和个人设置。若上一次添加未确认，请刷新后核对。','Load favorites and personal settings first. After an unconfirmed addition, refresh and check favorites.'),'info');
       return;
