@@ -35,7 +35,7 @@
         <a lang="en" href="https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md#install-or-update">English installation guide</a>
       </nav>
       <h1>SeaTalk 表情助手 · 安装指南</h1>
-      <p>请在平时打开 SeaTalk 网页版的电脑浏览器里完成四步。浏览器里有多个个人资料时，全程用同一个。下面以 Chrome 为例，点图可以放大查看。</p>
+      <p>小海豹会出现在电脑浏览器里的 <a href="https://seatalkweb.com/">SeaTalk 网页版</a>。手机 App 和电脑客户端里不会出现这个图标。先装油猴，再装表情助手。全程用登录 SeaTalk 的那个浏览器和个人资料。以下是 Chrome 操作示意图，点图可放大。</p>
       <details>
         <summary>已经安装过，只想更新？</summary>
         <p>保存聊天草稿，打开<a href="https://greasyfork.org/zh-CN/scripts/588931">原脚本页</a>，在油猴中确认更新，再刷新 SeaTalk。无需先卸载。要恢复 5.2 的备份，请先看<a href="https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper#旧版备份说明">旧版备份说明</a>。</p>
@@ -46,7 +46,7 @@
           <li><strong>Chrome</strong>　打开 <a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=zh-CN">Chrome 应用商店里的篡改猴</a>，点「添加至 Chrome → 添加扩展程序」。</li>
           <li><strong>Edge</strong>　打开 <a href="https://microsoftedge.microsoft.com/addons/detail/iikmkjmpaadaobahmlepeloendndfphd">Edge 加载项里的 Tampermonkey</a>，点「获取 → 添加扩展」。</li>
         </ul>
-        <p>中文商店里的「篡改猴」就是 Tampermonkey。若按钮已显示「移除」，直接进入第 2 步。</p>
+        <p>中文商店里的「篡改猴」就是 Tampermonkey，认准黑底两个白圆点的图标。若按钮已显示「移除」，直接进入第 2 步。</p>
         <a href="images/setup-1-extension.zh.svg"><img src="images/setup-1-extension.zh.svg" width="1040" height="250" alt="在 Chrome 应用商店点「添加至 Chrome」，再确认添加扩展程序"></a>
       </section>
       <section>
@@ -69,6 +69,8 @@
           <li>在油猴确认页核对脚本名和适用网站 <code>seatalkweb.com</code>，再点「安装」或「更新」。</li>
         </ol>
         <a href="images/setup-3-script.zh.svg"><img src="images/setup-3-script.zh.svg" width="1040" height="250" alt="先点「安装此脚本」，再在油猴确认页点「安装」"></a>
+        <p><strong>怎么知道脚本装好了？</strong> 点浏览器右上角的拼图图标 → 篡改猴 → 管理面板。在「已安装脚本」里找到「SeaTalk 表情助手」并确认开关已打开。找不到这一行时，请检查有没有在油猴确认页再点一次「安装」。</p>
+        <a href="images/check-script.zh.svg"><img src="images/check-script.zh.svg" width="1040" height="250" alt="到油猴管理面板确认 SeaTalk 表情助手已启用"></a>
         <details>
           <summary>只看到代码，没出现安装页？</summary>
           <p>无需复制代码。检查第 2 步的扩展和脚本权限，刷新 Greasy Fork 页面，再点「安装此脚本」。</p>
@@ -76,14 +78,40 @@
       </section>
       <section>
         <h2>第 4 步　找到小海豹</h2>
-        <p>登录 <a href="https://seatalkweb.com/">SeaTalk 网页版</a>。如果页面已打开，先保存草稿并刷新。进入一个能输入消息的单聊或群聊，点输入框上方戴薄荷绿围巾的<strong>小海豹</strong>。</p>
+        <ol>
+          <li>登录 <a href="https://seatalkweb.com/">SeaTalk 网页版</a>。如果已经打开，先保存草稿，按 Ctrl + R（Mac 用 ⌘ + R）刷新 SeaTalk 标签页。</li>
+          <li>等聊天列表加载完，点开一个能打字的单聊或群聊。只停在聊天列表时看不到小海豹。</li>
+          <li>看输入框上方的工具栏，点笑脸旁边戴薄荷绿围巾的<strong>小海豹</strong>。</li>
+        </ol>
         <a href="images/setup-4-seal.zh.svg"><img src="images/setup-4-seal.zh.svg" width="1040" height="250" alt="点工具栏笑脸旁的小海豹，打开快选面板"></a>
         <p><strong>看到「快选」面板就安装成功了。</strong> 点右上角的 × 关闭即可。点快选里的表情会直接发送。</p>
         <details>
           <summary>没有小海豹，或收藏为空？</summary>
-          <p>点浏览器右上角的拼图图标 → 篡改猴 → 管理面板。确认只启用了最新版表情助手，检查油猴有权访问 <code>seatalkweb.com</code>，再刷新网页并打开聊天。</p>
+          <p>先在第 3 步的油猴管理面板确认只启用了最新版表情助手。再去第 2 步的扩展详情页检查「允许用户脚本」以及油猴对 <code>seatalkweb.com</code> 的访问权限，然后刷新并打开聊天。</p>
           <p>若能看到海豹但收藏为空，请先点 SeaTalk 自带的表情按钮，打开爱心「收藏」，再重新打开快选。</p>
         </details>
+      </section>
+      <section>
+        <h2>把聊天中的动态表情设为自己的头像</h2>
+        <p>比如你想用一张会动的星星做头像。无需下载图片。找到这条消息，让星星留在屏幕上，收起 SeaTalk 的表情面板。</p>
+        <h3>1. 从聊天获取</h3>
+        <p>点小海豹，在顶部选「GIF 头像 → 我的头像」。点「从聊天获取」，等查找结束。即使表情来自群聊，给自己换头像也选「我的头像」。</p>
+        <a href="images/avatar-1-scan.zh.svg"><img src="images/avatar-1-scan.zh.svg" width="1040" height="250" alt="保持表情可见，打开 GIF 头像，选择我的头像，点从聊天获取"></a>
+        <details>
+          <summary>想用的表情只在收藏里？</summary>
+          <p>搜自己的名字，打开标有「您」的对话，核对聊天标题。用 SeaTalk 自带的表情按钮把表情发给自己，再点「从聊天获取」。也可以点「随机示例」，只看预览。</p>
+        </details>
+        <h3>2. 选对图片</h3>
+        <p>助手先选中最近找到的一张。如果预览里是云朵，找到「当前聊天找到的 GIF」，点星星旁边的「选用」，核对上方的圆形预览。此时头像还没变。</p>
+        <a href="images/avatar-2-choose.zh.svg"><img src="images/avatar-2-choose.zh.svg" width="1040" height="250" alt="点星星旁的选用，核对圆形预览和更换我的头像按钮"></a>
+        <details>
+          <summary>想要的表情不在候选里？</summary>
+          <p>每次最多展示 3 张符合条件的动图。把目标表情滚到聊天区域靠下的位置，再点「从聊天获取」。静态表情和普通图片或文件附件不能用。</p>
+        </details>
+        <h3>3. 确认更换</h3>
+        <p>点「更换我的头像…」，核对圆形预览和「我的个人头像」。只想试试可以点「取消」。确定要换时，等预览加载完再点「确认更换」。如果预览失败，取消后重新选图。</p>
+        <a href="images/avatar-3-confirm.zh.svg"><img src="images/avatar-3-confirm.zh.svg" width="1040" height="250" alt="核对我的个人头像和星星图片，点确认更换后查看成功提示"></a>
+        <p>看到「GIF 成功！」后点「好耶！」关闭。如果旧头像短暂保留，请先刷新核对，别重复提交。</p>
       </section>
     </main>
   </body>
