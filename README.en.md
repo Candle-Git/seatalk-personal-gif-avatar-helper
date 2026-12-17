@@ -2,15 +2,64 @@
 
 # SeaTalk Sticker Helper · v5.4.1
 
-[Install or update](https://greasyfork.org/en/scripts/588931) · [Release notes](docs/release-notes-5.4.1.md) · [Report an issue](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
+[First-time setup](#install-or-update) · [Update](https://greasyfork.org/en/scripts/588931) · [How to use](#start-in-a-chat) · [Release notes](docs/release-notes-5.4.1.md) · [Report an issue](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
 
 ![The seal in a mint-green scarf helps you find, send and organize favorite stickers](docs/images/seatalk-sticker-helper-banner.en.svg)
 
-> **Click the seal beside the chat input to switch between Quick, My stickers and GIF avatars.** The compact picker and expanded panel use the same navigation. Update the existing script and reload [SeaTalk Web](https://seatalkweb.com/). Your groups and notes stay in place.
+## Install or update
+
+Use the **same desktop browser and profile** you use for SeaTalk. First install Tampermonkey so your browser can run scripts, then install the helper. The illustrations show Chrome.
+
+**Already using the helper?** Save any drafts, open the [original listing](https://greasyfork.org/en/scripts/588931), follow step 3 to confirm the update, then reload SeaTalk. Updating in place keeps your groups and notes. To restore a 5.2 backup, read [Older backups](#older-backups) before updating.
+
+### Step 1 · Install Tampermonkey
+
+- **Chrome** – Open [Tampermonkey in the Chrome Web Store](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=en). Click **Add to Chrome → Add extension**.
+- **Edge** – Open [Tampermonkey in Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/iikmkjmpaadaobahmlepeloendndfphd). Click **Get → Add extension**.
+
+If the button says **Remove from Chrome** or **Remove**, Tampermonkey is already installed. Go to step 2.
+
+![Choose Add to Chrome on the Tampermonkey store page, then Add extension in the prompt](docs/images/setup-1-extension.en.svg)
+
+### Step 2 · Turn on Allow User Scripts
+
+1. Open a new tab. Paste `chrome://extensions/` into the **address bar** and press Enter. In Edge, use `edge://extensions/`.
+2. Find **Tampermonkey** in the list. Make sure it’s enabled, then click **Details**.
+3. Scroll down and switch on **Allow User Scripts**. This is a separate switch from the one that enables the extension.
+
+![Open Details on the Tampermonkey card, then turn on Allow User Scripts on its details page](docs/images/setup-2-permission.en.svg)
+
+**Can’t find the switch?** In Chrome 138 or later, check that you’re on Tampermonkey’s details page. For Chrome 137 or earlier, or Edge without this option, follow [Tampermonkey’s instructions](https://www.tampermonkey.net/faq.php?locale=en&q=Q209) to enable **Developer mode** on the extensions page. If your organization locks the setting, contact your administrator.
+
+### Step 3 · Install SeaTalk Sticker Helper
+
+1. Open [SeaTalk Sticker Helper on Greasy Fork](https://greasyfork.org/en/scripts/588931) and click the green **Install this script** button.
+2. In the Tampermonkey tab, check the script name and the site `seatalkweb.com`. Click **Install**, or **Update** if you already have the script.
+
+![Click Install this script on Greasy Fork, then Install on the Tampermonkey confirmation page](docs/images/setup-3-script.en.svg)
+
+### Step 4 · Find the seal
+
+Sign in to [SeaTalk Web](https://seatalkweb.com/). If it’s already open, save any drafts and reload the page. Open a direct or group chat where you can type a message. Click the **seal in a mint-green scarf** on the toolbar above the message box.
+
+![Click the seal beside the smiley on the chat toolbar to see Quick, My stickers and GIF avatars](docs/images/setup-4-seal.en.svg)
+
+**If Quick opens, you’re all set.** Close it with the × at the top right. **Clicking a sticker in Quick sends it immediately.**
+
+### Troubleshooting installation
+
+| What you see | What to try |
+| --- | --- |
+| Code, a downloaded file or no installation prompt | No need to copy any code. Check both switches in step 2, reload Greasy Fork and click **Install this script** again. |
+| No seal after reloading | Click the puzzle icon in the browser toolbar → **Tampermonkey → Dashboard**. Check that SeaTalk Sticker Helper is enabled and Tampermonkey has site access to `seatalkweb.com`. Reload and open a chat with a message box. |
+| The seal appears but the picker is empty | Click SeaTalk’s own sticker button and open the heart-shaped **Favorites** tab once. Reopen Quick. If it’s still empty, see [When favorites don’t appear](#when-favorites-dont-appear). |
+| The old panel still appears | Back up your groups and notes. In the Tampermonkey dashboard, disable older copies, leave the latest one enabled and reload SeaTalk. |
+
+[Installation checklist](docs/images/install-sticker-helper.en.png) · [Find the permission from the toolbar icon](docs/images/allow-user-scripts.dark.en.png)
 
 ## Start in a chat
 
-Click the **seal in a mint-green scarf** next to the chat input to open **Quick**.
+Click the **seal** beside the chat input to switch between **Quick**, **My stickers** and **GIF avatars**. The compact and expanded panels share the same navigation.
 
 | I want to… | How |
 | --- | --- |
@@ -26,8 +75,6 @@ Use the gear in any view for language, layout and backups. Active filters stay v
 
 After you open the helper, it checks the public Greasy Fork version at most once every 24 hours. This request omits account details, chat content, image URLs and cookies. A red dot means an update is available. Open **About & diagnostics** to view or skip it. A new Tampermonkey menu command, **Sticker Helper · Version and updates**, works even when the seal is missing.
 
-If an older copy has no update notice, use the [original listing](https://greasyfork.org/en/scripts/588931). Back up notes and groups before disabling duplicate copies. Keep only the latest one enabled, save drafts and reload SeaTalk.
-
 ## Use a sticker as a GIF avatar
 
 1. Open **GIF avatars** and choose **My avatar** or **Group avatar**. For a group, you need permission to edit its avatar. Keep that group’s settings open.
@@ -35,21 +82,6 @@ If an older copy has no update notice, use the [original listing](https://greasy
 3. Review the circular preview and click the change button. Check the destination before confirming. Group changes may trigger a notification.
 
 The confirmation button stays disabled until the preview loads. If it fails, cancel and choose another GIF. For a compatibility check, open **Settings → About & diagnostics → Avatar diagnostics** in **My avatar**, then choose **Check without changing avatar**.
-
-## Install or update
-
-1. Install [Tampermonkey](https://www.tampermonkey.net/). Enable **Allow User Scripts** in the extension details in Chrome or Edge. If you don’t see the switch, enable **Developer mode** on the extensions page.
-2. Open the [original Greasy Fork listing](https://greasyfork.org/en/scripts/588931) and confirm the installation or update in Tampermonkey. To restore a 5.2 backup, read [Older backups](#older-backups) first.
-3. Reload [SeaTalk Web](https://seatalkweb.com/) and open a direct or group chat. Look for the seal on the chat toolbar.
-
-<details>
-<summary>Show installation steps and browser permissions</summary>
-
-![Three steps to install the script](docs/images/install-sticker-helper.en.png)
-
-![Where to enable Allow User Scripts](docs/images/allow-user-scripts.dark.en.png)
-
-</details>
 
 ## Manage your favorites
 
@@ -64,8 +96,6 @@ The confirmation button stays disabled until the preview loads. If it fails, can
 - **Just signed in?** Wait for the chat list to load, then close and reopen Quick. If prompted, open the heart-shaped **Favorites** tab in SeaTalk’s own sticker picker once.
 - **Just added a sticker?** The manager syncs automatically. Choose **Tools → Sync favorites** to read the list from the current page immediately. This action makes no new server request.
 - **Switched accounts?** Reload the page and reopen the helper. If the helper couldn’t confirm a send, check the chat before trying again.
-
-- **Still seeing the old panel?** Check the Tampermonkey dashboard for duplicate installations. Disable the older copy, keep the current helper enabled and reload the page.
 
 ## Older backups
 

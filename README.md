@@ -2,15 +2,64 @@
 
 # SeaTalk 表情助手 · v5.4.1
 
-[安装或更新](https://greasyfork.org/zh-CN/scripts/588931) · [新版功能](docs/release-notes-5.4.1.md) · [反馈问题](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
+[首次安装图解](#安装和更新) · [直接更新](https://greasyfork.org/zh-CN/scripts/588931) · [使用方法](#从聊天里开始) · [新版功能](docs/release-notes-5.4.1.md) · [反馈问题](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
 
 ![戴薄荷绿围巾的小海豹带你查找、发送和整理收藏表情](docs/images/seatalk-sticker-helper-banner.zh.svg)
 
-> **点一下聊天输入框旁的小海豹，就能切换「快选」「我的表情」和「GIF 头像」。** 小窗和展开的面板共用同一排导航。更新原脚本后刷新 [SeaTalk Web](https://seatalkweb.com/)，原有分组和备注会保留。
+## 安装和更新
+
+第一次用？先装油猴扩展，再装表情助手。请用平时打开 SeaTalk 网页版的电脑浏览器完成四步。浏览器里有多个个人资料时，全程用同一个。下图以 Chrome 为例。
+
+**已经装过助手？** 保存聊天草稿，打开[原脚本页](https://greasyfork.org/zh-CN/scripts/588931)，按第 3 步确认更新，再刷新 SeaTalk。原地更新会保留分组和备注，无需先卸载。要恢复 5.2 的备份，请先看[旧版备份说明](#旧版备份说明)。
+
+### 第 1 步　安装油猴扩展
+
+- **Chrome**　打开 [Chrome 应用商店里的篡改猴](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=zh-CN)，点 **添加至 Chrome → 添加扩展程序**。
+- **Edge**　打开 [Edge 加载项里的 Tampermonkey](https://microsoftedge.microsoft.com/addons/detail/iikmkjmpaadaobahmlepeloendndfphd)，点 **获取 → 添加扩展**。
+
+中文商店里的「篡改猴」就是 Tampermonkey。若按钮已显示「移除」，说明装过了，直接进入第 2 步。
+
+![在 Chrome 应用商店找到篡改猴，点「添加至 Chrome」，在弹窗中点「添加扩展程序」](docs/images/setup-1-extension.zh.svg)
+
+### 第 2 步　开启「允许用户脚本」
+
+1. 新开一个标签页，在顶部**地址栏**粘贴 `chrome://extensions/` 并按回车。Edge 请用 `edge://extensions/`。
+2. 找到 **篡改猴**（Tampermonkey）卡片，确认扩展已启用，再点 **详情**（或「详细信息」）。
+3. 向下找到 **允许用户脚本**（Allow User Scripts）并打开。这个开关和上一步的扩展开关是分开的。
+
+![从扩展列表进入篡改猴的「详情」，在详情页将「允许用户脚本」开关拨到右侧](docs/images/setup-2-permission.zh.svg)
+
+**没看到这个开关？** Chrome 138 及以上请先确认进了油猴的详情页。Chrome 137 及更早版本，或没有此选项的 Edge，可按[油猴官方说明](https://www.tampermonkey.net/faq.php?locale=zh&q=Q209)在扩展管理页开启「开发者模式」。如果设置由单位管理且无法更改，请联系管理员。
+
+### 第 3 步　安装 SeaTalk 表情助手
+
+1. 打开 [Greasy Fork 上的 SeaTalk 表情助手](https://greasyfork.org/zh-CN/scripts/588931)，点绿色的 **安装此脚本**。
+2. 在油猴打开的确认页核对脚本名「SeaTalk 表情助手」和适用网站 `seatalkweb.com`，再点 **安装**。如果显示 **更新**，确认更新即可。
+
+![先在 Greasy Fork 点「安装此脚本」，再到油猴确认页点「安装」](docs/images/setup-3-script.zh.svg)
+
+### 第 4 步　找到小海豹
+
+登录 [SeaTalk 网页版](https://seatalkweb.com/)。如果页面已打开，先保存草稿并刷新。进入一个能输入消息的单聊或群聊，在输入框上方点戴薄荷绿围巾的 **小海豹**。
+
+![输入框工具栏的笑脸旁有一只小海豹，点击后可以看到「快选」「我的表情」和「GIF 头像」](docs/images/setup-4-seal.zh.svg)
+
+**看到「快选」面板就安装成功了。** 验证到这里即可，点右上角的 × 关闭。**点快选里的表情会直接发送。**
+
+### 安装遇到问题
+
+| 看到的情况 | 可以这样做 |
+| --- | --- |
+| 只看到代码、下载了文件，或没弹出安装页 | 无需复制代码。检查第 2 步的扩展和脚本权限，刷新 Greasy Fork 页面，再点「安装此脚本」。 |
+| 已刷新，聊天里仍没有小海豹 | 点浏览器右上角的拼图图标 → 篡改猴 → 管理面板，确认「SeaTalk 表情助手」已启用。检查油猴有权访问 `seatalkweb.com`，再刷新并打开有输入框的聊天。 |
+| 有小海豹，但看不到收藏 | 先点 SeaTalk 自带的表情按钮，打开爱心「收藏」，再重新打开快选。仍为空时看[收藏排查](#收藏没有显示时)。 |
+| 更新后仍看到旧界面 | 先备份分组和备注。在油猴管理面板中只启用最新版，停用重复的旧脚本，再刷新网页。 |
+
+[保存安装速览图](docs/images/install-sticker-helper.zh.png) · [从油猴图标进入权限设置](docs/images/allow-user-scripts.dark.zh.png)
 
 ## 从聊天里开始
 
-在聊天输入框旁找到戴薄荷绿围巾的 **小海豹**，点它打开「快选」。
+点输入框旁的 **小海豹**，在「快选」「我的表情」和「GIF 头像」之间切换。小窗和展开的面板共用同一排导航。
 
 | 想做什么 | 怎么操作 |
 | --- | --- |
@@ -26,8 +75,6 @@
 
 首次打开助手后，每 24 小时最多向 Greasy Fork 请求一次公开版本信息。检查不附带账号、聊天内容、图片地址或 Cookie。红点表示有新版本，在「关于与诊断」可以查看或忽略该版本。油猴菜单新增「表情助手 · 版本与更新」入口，找不到海豹时也能打开原脚本页。
 
-旧版收不到新提醒时，请从[原脚本页](https://greasyfork.org/zh-CN/scripts/588931)手动升级。若有多个副本，先备份分组和备注，再仅启用最新版。保存草稿后刷新 SeaTalk。
-
 ## 把动态表情设为 GIF 头像
 
 1. 打开「GIF 头像」，选择「我的头像」或「当前群头像」。更换群头像需要编辑权限，请打开目标群的设置并保持打开。
@@ -35,21 +82,6 @@
 3. 核对圆形预览，点更换按钮。确认框会显示要修改的目标。更换群头像前请再看一眼群名，群内可能出现修改通知。
 
 确认框中的图片加载成功后才能更换。预览失败时请取消并重新选图。要检查兼容性，请在「我的头像」打开「设置 → 关于与诊断 → 头像诊断」，选择「只检查，不更换头像」。
-
-## 安装和更新
-
-1. 安装 [Tampermonkey](https://www.tampermonkey.net/)。在 Chrome 或 Edge 的扩展详情页开启「允许用户脚本」。如果没有这个开关，可在扩展管理页开启「开发者模式」。
-2. 打开 [Greasy Fork 原脚本页](https://greasyfork.org/zh-CN/scripts/588931)，在 Tampermonkey 中确认安装或更新。要恢复 5.2 旧备份，请先看[旧版备份说明](#旧版备份说明)。
-3. 刷新 [SeaTalk Web](https://seatalkweb.com/)，打开单聊或群聊。输入框工具栏出现小海豹后就可以使用了。
-
-<details>
-<summary>查看安装步骤和浏览器权限开关</summary>
-
-![安装脚本的三个步骤](docs/images/install-sticker-helper.zh.png)
-
-![允许用户脚本开关的位置](docs/images/allow-user-scripts.dark.zh.png)
-
-</details>
 
 ## 管理收藏
 
@@ -64,8 +96,6 @@
 - **刚登录**　等聊天列表载入，再关掉并重新打开快选。若提示收藏尚未载入，先打开一次 SeaTalk 原生表情面板的爱心「收藏」。
 - **刚添加表情**　管理页会自动同步。也可以点「工具 → 同步收藏」，立即读取当前页面的收藏列表。它不会向服务器重新请求数据。
 - **切换了账号**　刷新网页，再打开助手。若提示发送结果未确认，请先检查聊天记录，避免重复发送。
-
-- **仍看到旧面板**　到 Tampermonkey 管理面板检查是否同时启用了旧版和新版。停用重复的旧脚本，保留新版，再刷新网页。
 
 ## 旧版备份说明
 

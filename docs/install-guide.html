@@ -5,38 +5,86 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SeaTalk 表情助手 · 安装指南</title>
     <style>
-      /* 桌面与手机共用 README 的安装插图，避免出现另一套配色或过期步骤。 */
-      :root { color-scheme: dark; background: #030819; color: #ebf4ff; font: 16px/1.7 system-ui, "Microsoft YaHei", sans-serif; }
+      :root { color-scheme: dark; background: #070f26; color: #e3edfc; font: 16px/1.7 system-ui, "Microsoft YaHei", sans-serif; }
       * { box-sizing: border-box; }
       body { margin: 0; }
-      main { max-width: 1040px; margin: auto; padding: clamp(16px, 4vw, 48px); }
-      img { display: block; width: 100%; height: auto; border-radius: 12px; }
-      img + img { margin-top: 1rem; }
-      h1 { margin: 0 0 .65em; font-size: clamp(1.6rem, 4vw, 2.6rem); }
-      details { margin: 1rem 0; padding: .8rem 1.1rem; background: #0a162a; border: 1px solid #285061; border-radius: 12px; }
-      summary, a { color: #62e9dc; }
-      summary { cursor: pointer; font-weight: 650; }
-      :focus-visible { outline: 2px solid #62e9dc; outline-offset: 3px; }
-      ol { margin-bottom: .4rem; padding-left: 1.6rem; }
+      main { max-width: 960px; margin: auto; padding: clamp(16px, 4vw, 48px); }
+      h1, h2 { color: #fff5e6; line-height: 1.35; }
+      h1 { margin: .65em 0 .4em; font-size: clamp(1.6rem, 4vw, 2.5rem); }
+      h2 { margin: 1.5em 0 .6em; font-size: clamp(1.2rem, 3vw, 1.6rem); }
+      nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+      a, strong { color: #99efcf; }
+      a { text-underline-offset: .2em; }
+      a:hover { color: white; }
+      code { background: #1c304b; padding: .15em .35em; border-radius: 6px; overflow-wrap: anywhere; }
+      :focus-visible { outline: 2px solid #99efcf; outline-offset: 4px; }
+      section { margin-top: 1.75rem; border-top: 1px solid #2c405c; }
+      ol, ul { padding-left: 1.55rem; }
       li + li { margin-top: .45rem; }
+      img { display: block; width: 100%; height: auto; }
+      section > a { display: block; margin-top: 1em; }
+      details { margin: 1rem 0; padding: .75rem 1rem; background: #132541; border-radius: 12px; }
+      summary { cursor: pointer; font-weight: 650; }
+      details p { margin: .7em 0 0; }
     </style>
   </head>
   <body>
     <main>
-      <p lang="en"><a href="../README.en.md">English installation guide</a></p>
+      <nav aria-label="其他指南">
+        <a href="https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper#从聊天里开始">使用方法</a>
+        <a lang="en" href="https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md#install-or-update">English installation guide</a>
+      </nav>
       <h1>SeaTalk 表情助手 · 安装指南</h1>
-      <img src="images/install-sticker-helper.zh.png" alt="安装 Tampermonkey、允许用户脚本，最后安装 SeaTalk 表情助手。">
-      <img src="images/allow-user-scripts.dark.zh.png" alt="在 Chrome 或 Edge 的扩展详情页开启「允许用户脚本」。">
-      <!-- 图片中的操作也用可选取的文字提供，方便手机阅读和辅助工具朗读。 -->
-      <details open>
-        <summary>安装步骤与链接</summary>
-        <ol>
-          <li>从 <a href="https://www.tampermonkey.net/">Tampermonkey 官网</a>安装扩展，并确认它已启用。</li>
-          <li>在 Chrome 或 Edge 的扩展详情页开启「允许用户脚本」。若浏览器没有这个选项，可在扩展管理页开启「开发者模式」。</li>
-          <li>打开 <a href="https://greasyfork.org/zh-CN/scripts/588931">Greasy Fork 脚本页</a>，点击「安装此脚本」，再刷新 <a href="https://seatalkweb.com/">SeaTalk 网页版</a>。</li>
-        </ol>
+      <p>请在平时打开 SeaTalk 网页版的电脑浏览器里完成四步。浏览器里有多个个人资料时，全程用同一个。下面以 Chrome 为例，点图可以放大查看。</p>
+      <details>
+        <summary>已经安装过，只想更新？</summary>
+        <p>保存聊天草稿，打开<a href="https://greasyfork.org/zh-CN/scripts/588931">原脚本页</a>，在油猴中确认更新，再刷新 SeaTalk。无需先卸载。要恢复 5.2 的备份，请先看<a href="https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper#旧版备份说明">旧版备份说明</a>。</p>
       </details>
-      <p>打开一个单聊或群聊，点输入框工具栏里戴薄荷绿围巾的小海豹，打开「表情快选」。点一张表情会直接发送，点「管理表情」可以整理收藏。若提示收藏尚未载入，先在 SeaTalk 原生表情面板打开一次爱心「收藏」，再回到快选。</p>
+      <section>
+        <h2>第 1 步　安装油猴扩展</h2>
+        <ul>
+          <li><strong>Chrome</strong>　打开 <a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=zh-CN">Chrome 应用商店里的篡改猴</a>，点「添加至 Chrome → 添加扩展程序」。</li>
+          <li><strong>Edge</strong>　打开 <a href="https://microsoftedge.microsoft.com/addons/detail/iikmkjmpaadaobahmlepeloendndfphd">Edge 加载项里的 Tampermonkey</a>，点「获取 → 添加扩展」。</li>
+        </ul>
+        <p>中文商店里的「篡改猴」就是 Tampermonkey。若按钮已显示「移除」，直接进入第 2 步。</p>
+        <a href="images/setup-1-extension.zh.svg"><img src="images/setup-1-extension.zh.svg" width="1040" height="250" alt="在 Chrome 应用商店点「添加至 Chrome」，再确认添加扩展程序"></a>
+      </section>
+      <section>
+        <h2>第 2 步　开启「允许用户脚本」</h2>
+        <ol>
+          <li>新开标签页，在顶部地址栏粘贴 <code>chrome://extensions/</code> 并按回车。Edge 请用 <code>edge://extensions/</code>。</li>
+          <li>找到「篡改猴」（Tampermonkey），确认扩展已启用，再点「详情」或「详细信息」。</li>
+          <li>往下找到并打开 <strong>允许用户脚本</strong>（Allow User Scripts）。这是单独的权限开关。</li>
+        </ol>
+        <a href="images/setup-2-permission.zh.svg"><img src="images/setup-2-permission.zh.svg" width="1040" height="250" alt="进入篡改猴详情页，将「允许用户脚本」开关拨到右侧"></a>
+        <details>
+          <summary>没有这个开关怎么办？</summary>
+          <p>Chrome 138 及以上请先确认进了油猴的详情页。Chrome 137 及更早版本，或没有此选项的 Edge，可按<a href="https://www.tampermonkey.net/faq.php?locale=zh&amp;q=Q209">油猴官方说明</a>在扩展管理页开启「开发者模式」。如果设置由单位管理且无法更改，请联系管理员。</p>
+        </details>
+      </section>
+      <section>
+        <h2>第 3 步　安装 SeaTalk 表情助手</h2>
+        <ol>
+          <li>打开 <a href="https://greasyfork.org/zh-CN/scripts/588931">Greasy Fork 上的 SeaTalk 表情助手</a>，点绿色的「安装此脚本」。</li>
+          <li>在油猴确认页核对脚本名和适用网站 <code>seatalkweb.com</code>，再点「安装」或「更新」。</li>
+        </ol>
+        <a href="images/setup-3-script.zh.svg"><img src="images/setup-3-script.zh.svg" width="1040" height="250" alt="先点「安装此脚本」，再在油猴确认页点「安装」"></a>
+        <details>
+          <summary>只看到代码，没出现安装页？</summary>
+          <p>无需复制代码。检查第 2 步的扩展和脚本权限，刷新 Greasy Fork 页面，再点「安装此脚本」。</p>
+        </details>
+      </section>
+      <section>
+        <h2>第 4 步　找到小海豹</h2>
+        <p>登录 <a href="https://seatalkweb.com/">SeaTalk 网页版</a>。如果页面已打开，先保存草稿并刷新。进入一个能输入消息的单聊或群聊，点输入框上方戴薄荷绿围巾的<strong>小海豹</strong>。</p>
+        <a href="images/setup-4-seal.zh.svg"><img src="images/setup-4-seal.zh.svg" width="1040" height="250" alt="点工具栏笑脸旁的小海豹，打开快选面板"></a>
+        <p><strong>看到「快选」面板就安装成功了。</strong> 点右上角的 × 关闭即可。点快选里的表情会直接发送。</p>
+        <details>
+          <summary>没有小海豹，或收藏为空？</summary>
+          <p>点浏览器右上角的拼图图标 → 篡改猴 → 管理面板。确认只启用了最新版表情助手，检查油猴有权访问 <code>seatalkweb.com</code>，再刷新网页并打开聊天。</p>
+          <p>若能看到海豹但收藏为空，请先点 SeaTalk 自带的表情按钮，打开爱心「收藏」，再重新打开快选。</p>
+        </details>
+      </section>
     </main>
   </body>
 </html>
