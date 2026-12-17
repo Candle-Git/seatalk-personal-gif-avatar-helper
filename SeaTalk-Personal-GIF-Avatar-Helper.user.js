@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         SeaTalk 表情助手
-// @name:zh-CN   SeaTalk 表情助手 · v5.3.2
-// @name:en      SeaTalk Sticker Helper · v5.3.2
+// @name:zh-CN   SeaTalk 表情助手 · v5.4.0
+// @name:en      SeaTalk Sticker Helper · v5.4.0
 // @namespace    https://seatalkweb.com/
-// @version      5.3.2
-// @description  从聊天工具栏点选发送表情，拖选收藏，按组整理、搜索和备份个人备注。
-// @description:en Send a sticker from the chat toolbar, collect stickers from messages, and organize, search and back up your notes.
+// @version      5.4.0
+// @description  快选发送、分组整理和分享收藏表情，预览并确认更换个人或群 GIF 头像。
+// @description:en Send, organize and share stickers. Preview and confirm a GIF avatar for yourself or an editable group.
 // @author       Yixin.Zhong × Codex
 // @match        https://seatalkweb.com/*
 // @match        https://*.seatalkweb.com/*
@@ -37,8 +37,8 @@
   const UPDATE_MODAL_ID = "seatalk-personal-gif-avatar-update-modal";
   const EASTER_EGG_LAYER_ID = "seatalk-personal-gif-avatar-easter-egg";
   // 界面显示已安装的脚本版本，更新提示单独记录已读状态。
-  const SCRIPT_VERSION = "5.3.2";
-  const UPDATE_NOTICE_VERSION = "5.3.0";
+  const SCRIPT_VERSION = "5.4.0";
+  const UPDATE_NOTICE_VERSION = SCRIPT_VERSION;
 
   // 动图验证只读取 SeaTalk 图片域名中的候选文件，不会上传、保存或打印带签名参数的地址。
   // 20 MB 上限和 8 秒超时用于避免异常大文件或失效链接让页面一直等待。
@@ -139,21 +139,9 @@
   const I18N = {
     zh: {
       title: "SeaTalk 表情助手",
-      subtitle: "两种方式，几秒换上动态头像。",
-      quickEyebrow: "快速体验",
-      quickTitle: "手头没有 GIF？",
-      quickDescription: "从示例库随机挑一个并立即换上，先看看效果。",
-      randomApply: "随机换一个 GIF 头像",
-      randomPreparing: "正在准备随机体验...",
-      ownEyebrow: "使用自己的 GIF",
-      ownTitle: "换上你喜欢的表情",
-      ownDescription: "先在当前聊天窗口发送 GIF，再抓取这里最近出现的表情。",
-      ownStepOne: "1  在当前聊天发送一个 GIF 表情",
-      ownStepTwo: "2  点击下方按钮抓取最近 3 个 GIF",
-      scanCurrentChat: "抓取当前聊天最近的 GIF",
       scanCheckingAnimation: "正在读取候选图片并确认是否真的会动，请稍候...",
-      scanSuccessVerified: "发现 {checked} 个符合编号的候选：{animated} 个确认会动，{static} 个读取后只有一帧，{unverified} 个无法读取；已按聊天先后展示最近 {shown} 个，另忽略 {unsupported} 个普通资源。",
-      scanEmptyVerified: "没有找到可确认的动态 GIF。发现 {checked} 个符合编号的候选：{static} 个读取后只有一帧，{unverified} 个无法读取；另忽略 {unsupported} 个普通资源。",
+      scanSuccessVerified: "找到 {animated} 张动图，已展示最近 {shown} 张。",
+      scanEmptyVerified: "未找到可用的动态表情。请在聊天中发送 GIF 表情后重试。",
       scanSuccess: "已从当前聊天找到 {count} 个 GIF，并选中最新一个。",
       scanEmpty: "当前聊天没有找到 GIF。请先发送一个 GIF，并关闭表情面板后重试。",
       scanSuccessFiltered: "找到 {count} 个可用 GIF 表情，已忽略 {skipped} 个普通 GIF 图片文件。",
@@ -162,16 +150,16 @@
       waitingForSeaTalk: "正在等待 SeaTalk 加载，请勿重复点击...",
       compatibilityAlert: "SeaTalk 还没准备好。请刷新页面，或点击下方按钮重新检查。",
       retryDirect: "重新检查并应用",
-      selectedTitle: "准备换成",
+      selectedTitle: "头像预览",
       selectedFromChat: "当前聊天里的 GIF",
       selectedSample: "示例 GIF",
       selectedSaved: "上次选择的 GIF",
       noSelection: "还没有选择 GIF",
-      noSelectionHelp: "可以随机体验，或从当前聊天抓取。",
+      noSelectionHelp: "从当前聊天找一张动态表情，或试试随机示例。",
       selectedReady: "已准备好，点击下方按钮即可更换。",
       selectedChecking: "已选好，点击应用时会检查头像服务。",
       selectedApplying: "正在提交头像更新。",
-      apply: "换成这个 GIF 头像",
+      apply: "更换我的头像…",
       applyLoading: "正在应用 GIF 头像...",
       applyDisabled: "请先选择一个 GIF",
       candidatesSummary: "当前聊天找到的 GIF",
@@ -200,18 +188,18 @@
       reloadSeaTalk: "刷新 SeaTalk",
       updateBadge: "NEW",
       updateVersion: "版本 {version}",
-      updateTitle: "从聊天工具栏打开表情快选",
-      updateSubtitle: "在聊天中发送表情，在管理页整理收藏。",
-      updateHighlightOne: "点一张直接发送到当前聊天",
-      updateHighlightTwo: "从聊天拖选多张表情，确认后收藏",
-      updateHighlightThree: "按组整理收藏，批量写备注",
-      updateHighlightFour: "在管理页按住 Ctrl 或 ⌘ 多选，按住 Shift 连选",
+      updateTitle: "快选、整理和 GIF 头像",
+      updateSubtitle: "点击聊天工具栏的海豹，在顶部切换功能。",
+      updateHighlightOne: "快选中点一下就发送",
+      updateHighlightTwo: "在「我的表情」里选中并整理收藏",
+      updateHighlightThree: "从当前聊天选择动态表情，预览圆形头像",
+      updateHighlightFour: "核对后再确认更换个人或群头像",
       updateClose: "知道了，去试试！",
       toggleLabel: "语言",
       helperToggle: "SeaTalk 表情助手",
       dragHint: "可拖动到不挡操作的位置",
       credit: "Yixin.Zhong × Codex 制作",
-      creditEasterEggMessage: "已解锁 GIF 头像",
+      creditEasterEggMessage: "今天也要开心呀！",
       diagnosticSuccessGeneric: "技术检查通过。",
       hookStartFailed: "页面 Hook 启动失败（{code}）。请确认已授权新版脚本并刷新 SeaTalk；若仍失败，请提供此错误码和 Console 中的 CSP 报错。",
       diagnosticErrorGeneric: "检测到技术问题，请重试或把匿名化截图发给维护者。",
@@ -221,21 +209,9 @@
     },
     en: {
       title: "SeaTalk Sticker Helper",
-      subtitle: "Two simple ways to get an animated avatar in seconds.",
-      quickEyebrow: "QUICK TRY",
-      quickTitle: "No GIF ready?",
-      quickDescription: "Pick a random sample and apply it instantly to see the feature in action.",
-      randomApply: "Try a random GIF avatar",
-      randomPreparing: "Preparing a random GIF...",
-      ownEyebrow: "USE YOUR OWN GIF",
-      ownTitle: "Choose a GIF you love",
-      ownDescription: "Send a GIF in the current chat first, then capture the latest GIFs shown here.",
-      ownStepOne: "1  Send a GIF in the current chat",
-      ownStepTwo: "2  Capture the 3 most recent GIFs below",
-      scanCurrentChat: "Capture GIFs from this chat",
       scanCheckingAnimation: "Reading candidate images and checking whether they really animate...",
-      scanSuccessVerified: "Found {checked} candidates with supported IDs: {animated} animated, {static} one-frame, and {unverified} unreadable; showing the latest {shown} in chat order and ignoring {unsupported} regular resources.",
-      scanEmptyVerified: "No verified animated GIF was found. Found {checked} candidates with supported IDs: {static} one-frame and {unverified} unreadable; also ignored {unsupported} regular resources.",
+      scanSuccessVerified: "Found {animated} animated stickers. Showing the latest {shown}.",
+      scanEmptyVerified: "No animated stickers found. Send a GIF sticker in the chat and try again.",
       scanSuccess: "Found {count} GIFs in this chat and selected the latest one.",
       scanEmpty: "No GIF was found in this chat. Send one, close the emoji panel, and try again.",
       scanSuccessFiltered: "Found {count} usable GIF stickers and ignored {skipped} regular GIF image files.",
@@ -244,16 +220,16 @@
       waitingForSeaTalk: "Waiting for SeaTalk to load. No need to click again...",
       compatibilityAlert: "SeaTalk is not ready yet. Refresh the page or try the check again below.",
       retryDirect: "Check again and apply",
-      selectedTitle: "READY TO USE",
+      selectedTitle: "Avatar preview",
       selectedFromChat: "GIF from this chat",
       selectedSample: "Sample GIF",
       selectedSaved: "Previously selected GIF",
       noSelection: "No GIF selected yet",
-      noSelectionHelp: "Try a random sample or capture one from this chat.",
+      noSelectionHelp: "Get an animated sticker from the chat or try a sample.",
       selectedReady: "Ready. Use the button below to update your avatar.",
       selectedChecking: "Selected. The avatar service is checked when you apply.",
       selectedApplying: "Submitting the avatar update.",
-      apply: "Use this GIF as my avatar",
+      apply: "Change my avatar…",
       applyLoading: "Applying GIF avatar...",
       applyDisabled: "Select a GIF first",
       candidatesSummary: "GIFs found in this chat",
@@ -282,18 +258,18 @@
       reloadSeaTalk: "Refresh SeaTalk",
       updateBadge: "NEW",
       updateVersion: "Version {version}",
-      updateTitle: "Open Quick stickers in the chat toolbar",
-      updateSubtitle: "Send from your chat and organize favorites in My stickers.",
-      updateHighlightOne: "Click a sticker to send it to the current chat",
-      updateHighlightTwo: "Drag across chat stickers and confirm to save them",
-      updateHighlightThree: "Organize favorites in groups and edit notes in batches",
-      updateHighlightFour: "Use Ctrl or ⌘ to toggle items and Shift to select a range",
+      updateTitle: "Quick stickers, favorites and GIF avatars",
+      updateSubtitle: "Select the seal in the chat toolbar to switch views.",
+      updateHighlightOne: "Click a sticker in Quick to send it",
+      updateHighlightTwo: "Select and organize favorites in My stickers",
+      updateHighlightThree: "Preview a GIF from the chat as a circular avatar",
+      updateHighlightFour: "Review and confirm your personal or group avatar",
       updateClose: "Got it — let me try!",
       toggleLabel: "Language",
       helperToggle: "SeaTalk Sticker Helper",
       dragHint: "Drag this button anywhere convenient",
       credit: "Made by Yixin.Zhong × Codex",
-      creditEasterEggMessage: "GIF avatars unlocked",
+      creditEasterEggMessage: "Have a lovely day!",
       diagnosticSuccessGeneric: "Technical check passed.",
       hookStartFailed: "Page hook failed to start ({code}). Approve the updated userscript permissions and reload SeaTalk. If it persists, share this code and the Console CSP error.",
       diagnosticErrorGeneric: "A technical issue was detected. Retry or share an anonymized screenshot with the maintainer.",
@@ -334,7 +310,7 @@
     CHECK_BUSY: ["另一项头像操作正在进行，检查未开始", "Another avatar operation is active"],
   };
   const state = {
-    avatarUnlocked: false,
+    avatarPanelReady: false,
     selected: null,
     recentCandidates: [],
     enabled: false,
@@ -1282,7 +1258,6 @@
 
     saveState();
     renderPanel();
-    sendHookConfig();
   }
 
   function setStatus(text) {
@@ -1326,7 +1301,7 @@
     let drag = null;
     header.title = groupText("拖动标题栏移动助手", "Drag the header to move the helper");
     header.addEventListener("pointerdown", event => {
-      if (event.button !== 0 || event.target.closest("button, a, input, select")) return;
+      if (panel.dataset?.docked === "true" || event.button !== 0 || event.target.closest("button, a, input, select")) return;
       const rect = panel.getBoundingClientRect();
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top };
       header.setPointerCapture(event.pointerId);
@@ -1484,10 +1459,10 @@
         if (!helperActivated) {
           helperActivated = true;
           activateHelperPanel(panel);
-        } else if (state.avatarUnlocked) {
+        } else if (state.avatarPanelReady) {
           renderPanel();
         }
-        if (!state.avatarUnlocked) openCollectionsWorkspace();
+        if (!state.avatarPanelReady) openCollectionsWorkspace();
       }
       positionPanelNearToggle();
     });
@@ -1827,15 +1802,6 @@
       }
 
       body:has(#${PANEL_ID}.spga-open) #${TOGGLE_ID} { visibility: hidden; }
-      #${PANEL_ID} .spga-header { background:#edf2f7;gap:6px;padding:12px;cursor:grab; }
-      #${PANEL_ID} .spga-header:active { cursor:grabbing; }
-      #${PANEL_ID} .spga-title { font-size:15px;white-space:nowrap; }
-      #${PANEL_ID} .spga-subtitle { display:none; }
-      #${PANEL_ID} .spga-window-close { background:#c62828;color:#fff;border-color:#c62828; }
-      #${PANEL_ID} .spga-window-close:hover { background:#a91e1e; }
-      #${PANEL_ID} .spga-window-minimize { font-size:18px; }
-      #${PANEL_ID} .spga-target-tabs { margin:12px 14px 0; }
-
       #${PANEL_ID} .spga-target-summary { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: #f2f6fc; color: #42526b; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
       #${PANEL_ID} .spga-picker { padding: 4px 2px; }
       #${PANEL_ID} .spga-picker-actions { display: flex; gap: 8px; margin: 12px 0 8px; }
@@ -2514,6 +2480,120 @@
       #${UPDATE_MODAL_ID} .spga-update-card { background: #fff; border-color: #dce3ec; }
       #${UPDATE_MODAL_ID} .spga-update-badge { background: var(--spga-brand); }
       #${SUCCESS_MODAL_ID} .spga-success-close { box-shadow: 0 8px 20px #1954ad20; }
+      /* Reused inside both shadow roots and the namespaced avatar panel. */
+#${PANEL_ID} {
+  --st-brand-size:15px; --st-ink:#18324c; --st-muted:#52677d; --st-blue:#0965bd; --st-mint:#116d60;
+  --st-tint:#ecf5ff; --st-line:#dce6ee; --st-surface:#f4f8fc;
+  --st-shadow:0 12px 40px #17324d24, 0 2px 6px #17324d0d;
+  color-scheme:light;box-sizing:border-box;
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--st-ink);
+  container-type:inline-size;
+}
+#${PANEL_ID} .st-topbar {
+  display:flex;align-items:center;flex:none;gap:8px;min-height:50px;
+  padding:8px 12px;background:var(--st-surface);border:0;color:var(--st-ink);
+}
+#${PANEL_ID} .st-topbar .st-brand {
+  font:650 var(--st-brand-size)/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--st-ink);margin:0;overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap;
+}
+#${PANEL_ID} .st-seal {display:block;width:28px;height:28px;object-fit:contain;flex:none;pointer-events:none}
+#${PANEL_ID} .st-controls {display:flex;gap:5px;align-items:center;margin-left:auto;flex:none}
+#${PANEL_ID} .st-controls button {
+  display:inline-flex;align-items:center;justify-content:center;min-width:32px;
+  width:32px;height:32px;min-height:32px;margin:0;padding:0;border:1px solid transparent;
+  border-radius:9px;background:transparent;color:var(--st-muted);box-shadow:none;
+}
+#${PANEL_ID} .st-controls button:hover {background:#e3edf8;color:var(--st-blue)}
+#${PANEL_ID} .st-controls .st-close {font:400 14px/1.4 system-ui;background:#c62828;border-color:#c62828;color:white}
+#${PANEL_ID} .st-controls .st-close:hover {background:#a72230;border-color:#a72230;color:white}
+#${PANEL_ID} .st-icon {display:block;flex:none;pointer-events:none}
+#${PANEL_ID} .st-tabs {
+  flex:none;display:grid;grid-template-columns:.85fr 1.1fr 1.1fr;
+  background:white;padding:0 10px;margin:0;gap:4px;border-radius:0;
+  box-shadow:inset 0 -1px var(--st-line);
+}
+#${PANEL_ID} .st-tabs button {
+  display:flex;position:relative;justify-content:center;align-items:center;gap:5px;
+  min-width:0;min-height:40px;margin:0;padding:4px 0;
+  color:var(--st-muted);background:transparent;font:600 13px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  border:0;border-radius:0;box-shadow:none;white-space:nowrap;cursor:pointer;
+}
+#${PANEL_ID} .st-tabs button:hover {color:var(--st-blue);background:var(--st-tint)}
+#${PANEL_ID} .st-tabs button[aria-current=page] {color:var(--st-blue);cursor:default;background:transparent}
+#${PANEL_ID} .st-tabs button[aria-current=page]::after {
+  content:"";position:absolute;inset:auto 6px 0;height:3px;border-radius:3px 3px 0 0;background:currentColor;
+}
+#${PANEL_ID} .st-tabs button .st-icon {width:16px;height:16px}
+#${PANEL_ID} :is(button,input,summary,select):focus-visible {outline:2px solid var(--st-blue);outline-offset:-2px}
+@container (max-width:360px) {
+  #${PANEL_ID} .st-topbar {gap:5px;padding-inline:8px}
+  #${PANEL_ID} .st-topbar .st-brand {--st-brand-size:14px}
+  #${PANEL_ID} .st-controls {gap:2px}
+  #${PANEL_ID} .st-tabs {padding-inline:4px;gap:2px}
+  #${PANEL_ID} .st-tabs button {font-size:12px;gap:3px}
+}
+@container (max-width:315px) {
+  #${PANEL_ID} .st-tabs button .st-icon {display:none}
+  #${PANEL_ID} .st-topbar .st-brand {--st-brand-size:13px}
+}
+#${PANEL_ID} {background:#fff;box-shadow:var(--st-shadow);border:1px solid var(--st-line);box-sizing:border-box}
+#${PANEL_ID} .st-topbar {justify-content:flex-start}
+#${PANEL_ID}[data-docked=true] .st-topbar {cursor:default}
+#${PANEL_ID} .st-brand {flex:1}
+#${PANEL_ID} .st-controls {margin-left:0}
+#${PANEL_ID} .st-topbar .st-close {font:400 14px/1.4 system-ui}
+#${PANEL_ID} .spga-language {padding:2px;background:#e5eef6;border:0}
+#${PANEL_ID} .spga-language-button {padding:0 7px;min-height:26px;font-size:12px}
+#${PANEL_ID} .spga-body {padding:14px;gap:12px;align-content:start;scrollbar-gutter:auto;grid-template-columns:minmax(0,1fr)}
+#${PANEL_ID} .spga-target-tabs {margin:0;background:var(--st-surface);border:1px solid var(--st-line)}
+#${PANEL_ID} .spga-target-tabs .spga-target-tab {min-height:32px;padding:0 5px}
+#${PANEL_ID} .spga-target-tabs .spga-target-tab[aria-selected=true] {color:var(--st-mint);box-shadow:0 1px 4px #12293e22}
+#${PANEL_ID} .spga-target-summary {margin-top:8px;background:#edf8f4;color:#155e56}
+#${PANEL_ID} .spga-picker {padding:0}
+#${PANEL_ID} .spga-selected {grid-template-columns:88px minmax(0,1fr);padding:16px;gap:16px;background:var(--st-surface);border:1px solid var(--st-line)}
+#${PANEL_ID} .spga-selected :is(img,.spga-empty-preview) {width:88px;height:88px;border-radius:50%;background:white;object-fit:cover;box-sizing:border-box;box-shadow:0 0 0 3px #fff,0 0 0 4px #cde0ee;color:var(--st-blue)}
+#${PANEL_ID} .spga-selected-eyebrow {color:var(--st-mint);font-size:12px;letter-spacing:0;font-weight:600;text-transform:none}
+#${PANEL_ID} .spga-selected-name {font-size:16px;color:var(--st-ink);line-height:1.4;overflow-wrap:anywhere}
+#${PANEL_ID} .spga-selected-status {font-size:12px;line-height:1.45;color:var(--st-muted)}
+#${PANEL_ID} .spga-picker-actions {margin:10px 0 0}
+#${PANEL_ID} .spga-picker-actions button {display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border:1px solid var(--st-line);background:#fff;color:var(--st-blue);padding:0 5px;font-weight:600}
+#${PANEL_ID} .spga-picker-actions button:hover {background:var(--st-tint);filter:none}
+#${PANEL_ID} .spga-disclosure {border:1px solid var(--st-line);border-radius:11px;min-width:0}
+#${PANEL_ID} .spga-disclosure>summary {padding:12px;color:var(--st-ink);font-size:13px;font-weight:600}
+#${PANEL_ID} .spga-card:has([aria-pressed=true]) {background:var(--st-tint);border-color:var(--st-blue)}
+#${PANEL_ID} .spga-sticky-footer {border-color:var(--st-line);box-shadow:none;padding:10px 14px 6px}
+#${PANEL_ID} .spga-footer-status {font-size:12px;color:var(--st-muted);line-height:1.4;max-height:4.2em;overflow:auto}
+#${PANEL_ID} .spga-footer-status:empty,#${PANEL_ID} #spga-collections-hint:empty {display:none}
+#${PANEL_ID} .spga-apply-button:not(:disabled) {background:var(--st-blue);color:#fff}
+#${PANEL_ID} .spga-credit-row {margin-top:6px}
+@container(max-width:345px) {
+  #${PANEL_ID} .spga-selected {grid-template-columns:66px minmax(0,1fr);padding:12px}
+  #${PANEL_ID} .spga-selected :is(img,.spga-empty-preview) {width:66px;height:66px}
+  #${PANEL_ID} .spga-language-button {padding:0 5px;font-size:11px}
+  #${PANEL_ID} .spga-picker-actions button {font-size:12px}
+}
+@media(max-height:480px) {
+  #${PANEL_ID} .spga-credit-row {display:none}
+  #${PANEL_ID} .spga-body {gap:8px;padding:10px}
+}
+dialog.spga-avatar-review {
+  width:min(350px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-sizing:border-box;
+  margin:auto;padding:20px;border:1px solid #dce6ee;border-radius:16px;box-shadow:0 20px 80px #11293f30;
+  color:#18324c;background:#fff;text-align:center;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  overflow:auto;overflow-wrap:anywhere;color-scheme:light;
+}
+dialog.spga-avatar-review::backdrop {background:#152e495c}
+dialog.spga-avatar-review h3 {font-size:17px;color:inherit;margin:0 0 18px}
+dialog.spga-avatar-review :is(img,.spga-empty-preview) {display:grid;place-items:center;width:96px;height:96px;border-radius:50%;margin:auto;object-fit:cover;background:#ecf5ff;box-shadow:0 0 0 3px #fff,0 0 0 4px #cde0ee;color:#0965bd}
+dialog.spga-avatar-review .spga-caption {margin:10px 0 12px;font-size:12px;color:#52677d}
+dialog.spga-avatar-review p {margin:5px 0 18px;color:#52677d;font-size:13px}
+dialog.spga-avatar-review .spga-confirm-actions {display:flex;gap:8px}
+dialog.spga-avatar-review button {flex:1;border:1px solid #dce6ee;border-radius:9px;background:white;color:#18324c;font:inherit;font-weight:600;min-height:38px;cursor:pointer}
+dialog.spga-avatar-review button:last-child {background:#0965bd;color:#fff;border-color:#0965bd}
+dialog.spga-avatar-review button:focus-visible {outline:2px solid #0965bd;outline-offset:2px}
+
     `;
 
     document.head.appendChild(style);
@@ -2539,43 +2619,91 @@
     return element;
   }
 
-  function syncCollectionsNavigation() {
-    const workspace = document.getElementById("st-favorites-curator");
-    const tabs = workspace?.shadowRoot?.querySelector(".workspace-tabs");
-    if (tabs) tabs.hidden = !state.avatarUnlocked;
+  // Only fixed artwork from this table is inserted into either panel.
+const stickerIconPaths = {
+  avatar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18a7 6 0 0 1 13 0"/>',
+  shuffle: '<path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c1.7 0 3-1 4.5-3M14 9c1.7-2 3-3 5-3h2m-3-3 3 3-3 3"/>',
+  groups: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+  'sort-desc': '<path d="M7 4v16m-4-4 4 4 4-4M13 6h8m-8 5h6m-6 5h4"/>',
+  'sort-asc': '<path d="M7 20V4M3 8l4-4 4 4m2 10h8m-8-5h6m-6-5h4"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  collect: '<path d="M14 4H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2v3l4-3h5a2 2 0 0 0 2-2v-4m0-10v7m-3.5-3.5h7"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  minimize: '<path d="M5 12h14"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-.9.7-1.7 1.2-1.7 2.7m0 3h.01"/>',
+  settings: '<path d="m9.2 4 .5-2h4.6l.5 2 1.6.9 2-.6 2.3 4-1.5 1.5v2.4l1.5 1.5-2.3 4-2-.6-1.6.9-.5 2H9.7l-.5-2-1.6-.9-2 .6-2.3-4 1.5-1.5V9.8L3.3 8.3l2.3-4 2 .6z"/><circle cx="12" cy="11" r="3"/>',
+  sliders: '<path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
+  first: '<path d="M5 5v14m12-14-7 7 7 7"/>',
+  prev: '<path d="m15 5-7 7 7 7"/>',
+  next: '<path d="m9 5 7 7-7 7"/>',
+  last: '<path d="M19 5v14M7 5l7 7-7 7"/>',
+  enter: '<path d="M20 5v9H4m5-5-5 5 5 5"/>',
+  clear: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
+  organize: '<path d="M3 7V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M8 12h8m-8 4h5"/>',
+  edit: '<path d="M13 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6m-1-10 3 3L11 16l-4 1 1-4z"/>',
+  zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7.5 10.5h6m-3-3v6"/>',
+  selected: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',
+  send: '<path d="m21 3-6 18-4-8-8-4 18-6Zm0 0L11 13"/>',
+  share: '<path d="M12 15V3m-4 4 4-4 4 4M6 10H4v10h16V10h-2"/>',
+  trash: '<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
+};
+function stickerIcon(name) {
+  return '<svg class="st-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + stickerIconPaths[name] + '</svg>';
+}
+
+// Shared markup for the isolated userscript panel and both page-realm views.
+function helperNavigation(current, locale) {
+  const en = locale === 'en';
+  const nav = document.createElement('nav');
+  nav.className = 'workspace-tabs st-tabs';
+  nav.setAttribute('aria-label', en ? 'Helper tools' : '助手功能');
+  for (const [view, icon, zh, english] of [
+    ['quick', 'send', '快选', 'Quick'],
+    ['manage', 'grid', '我的表情', 'My stickers'],
+    ['avatar', 'avatar', 'GIF 头像', 'GIF avatars'],
+  ]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.view = view;
+    if (view === 'manage') button.id = 'manage';
+    if (view === 'avatar') button.id = 'backAvatar';
+    const label = en ? english : zh;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    if (current === view) button.setAttribute('aria-current', 'page');
+    button.innerHTML = stickerIcon(icon);
+    button.append(document.createTextNode(label));
+    nav.append(button);
   }
+  return nav;
+}
+function addHelperSeal(bar) {
+  const src = document.querySelector('#spga-quick-toggle img')?.getAttribute('src');
+  if (!src?.startsWith('data:image/png;base64,')) return;
+  const seal = document.createElement('img');
+  seal.src = src;
+  seal.alt = '';
+  seal.draggable = false;
+  seal.className = 'st-seal';
+  bar.prepend(seal);
+}
 
-  function bindCreditGesture(panel) {
-    if (state.avatarUnlocked) return;
-    const clicks = [];
-    const reset = () => { clicks.length = 0; };
-    const onClick = event => {
-      const path = event.composedPath();
-      if (!path[0]?.closest?.('#helperCredit,[data-action="credit-easter-egg"]')) { reset(); return; }
-      const workspace = document.getElementById("st-favorites-curator");
-      const credit = workspace?.dataset.open === "true"
-        ? workspace.shadowRoot?.getElementById("helperCredit")
-        : panel.classList.contains("spga-open") && panel.querySelector('[data-action="credit-easter-egg"]');
-      if (!credit || !path.includes(credit)) { reset(); return; }
-      const now = performance.now();
-      while (clicks.length && now - clicks[0] > 10000) clicks.shift();
-      clicks.push(now);
-      if (clicks.length < 20) return;
 
-      state.avatarUnlocked = true;
-      document.removeEventListener("click", onClick, true);
-      window.removeEventListener("blur", reset);
-      document.removeEventListener("visibilitychange", reset);
-      showCreditEasterEgg(credit);
-      syncCollectionsNavigation();
+  function openAvatarPanel() {
+    const panel = document.getElementById(PANEL_ID);
+    const workspace = document.getElementById("st-favorites-curator");
+    if (!panel || !workspace || workspace.dataset.open === "true" || document.getElementById("st-quick-stickers")) return;
+    if (!state.avatarPanelReady) {
+      state.avatarPanelReady = true;
       bindHookStatusEvents();
       bindGroupStatus();
       new MutationObserver(syncGroupWatch).observe(panel, { attributes: true, attributeFilter: ["class"] });
-      if (panel.classList.contains("spga-open")) renderPanel();
-    };
-    document.addEventListener("click", onClick, true);
-    window.addEventListener("blur", reset);
-    document.addEventListener("visibilitychange", reset);
+    }
+    panel.classList.add("spga-open");
+    renderPanel();
+    positionPanelNearToggle();
+    window.dispatchEvent(new CustomEvent("spga:layout-change"));
   }
 
   /**
@@ -2873,17 +3001,15 @@
    * @returns {HTMLElement} GIF 图片或稳定的占位卡片
    */
   function createGifPreview(candidate, alt) {
-    // 内置示例没有稳定、可公开访问的缩略图地址，避免发起已知会失败的图片请求。
-    if (!candidate || candidate.source === "local") {
-      return createGifPreviewPlaceholder();
+    if (!candidate) return createGifPreviewPlaceholder();
+    const image = createElement("img", { attributes: { alt, referrerpolicy: "no-referrer" } });
+    if (candidate.source === "local") {
+      const host = document.getElementById("st-favorites-curator");
+      host?.dispatchEvent(new CustomEvent("spga:preview-sample", {detail:{id:candidate.gifId, image}}));
+      if (!image.hasAttribute("src")) return createGifPreviewPlaceholder();
+    } else {
+      image.src = getSafeAnimationCheckUrl(candidate) || buildPreviewUrl(candidate.gifId);
     }
-
-    const image = createElement("img", {
-      attributes: {
-        alt,
-        src: candidate.previewUrl || buildPreviewUrl(candidate.gifId),
-      },
-    });
 
     // 聊天消息的临时图片链接可能在页面刷新后失效；失败时以占位卡片替换图片，
     // 不让浏览器把破图图标和 alt 文字直接暴露在界面中。
@@ -2910,18 +3036,18 @@
       className: "spga-selected-name",
       textContent: getSelectedDisplayName(),
     });
-    const statusText = !state.selected
-      ? t("noSelectionHelp")
-      : state.enabled
-        ? t("selectedApplying")
-        : state.directUpdaterReady
-          ? t("selectedReady")
-          : t("selectedChecking");
+    const statusText = !state.selected ? t("noSelectionHelp") : state.enabled ? t("selectedApplying") :
+      groupText("圆形预览", "Circular preview");
     const status = createElement("div", {
       className: "spga-selected-status",
       textContent: statusText,
     });
 
+    if (state.selected) {
+      const unavailable = () => { status.textContent = groupText("预览不可用，可重新选图。", "Preview unavailable. Try another GIF."); };
+      if (preview instanceof HTMLImageElement) preview.addEventListener("error", unavailable, {once:true});
+      else unavailable();
+    }
     info.append(eyebrow, name, status);
     wrapper.append(preview, info);
     return wrapper;
@@ -2947,6 +3073,8 @@
       });
       const choose = createButton(t("choose"), "choose-recent", "spga-button-compact");
       choose.dataset.index = String(index);
+      choose.setAttribute("aria-pressed", String(candidate.gifId === state.selected?.gifId));
+      choose.disabled = state.requestPending || !!groupUI.pending || !!avatarCheck.active || state.scanInProgress;
 
       card.append(image, title, choose);
       grid.append(card);
@@ -3053,7 +3181,7 @@
         } catch (_) { /* Storage may be disabled. */ }
       }
       const check = createButton(groupText("只检查，不更换头像", "Check without changing avatar"), "check-avatar");
-      check.disabled = Boolean(avatarCheck.active || state.requestPending || groupUI.pending);
+      check.disabled = Boolean(avatarCheck.active || state.requestPending || groupUI.pending || state.scanInProgress);
       wrapper.append(check, createElement("div", { textContent: avatarCheckText(),
         attributes: { "data-role": "avatar-check-result", role: "status" } }));
     }
@@ -3098,6 +3226,7 @@
     const summary = createElement("summary", { textContent: summaryText });
     details.addEventListener("toggle", () => {
       state[stateKey] = details.open;
+      if (details.isConnected) requestAnimationFrame(positionPanelNearToggle);
     });
     details.append(summary, content);
     return details;
@@ -3118,17 +3247,6 @@
     }
 
     return group;
-  }
-
-  function createPathCard({ eyebrow, title, description, className = "", children = [] }) {
-    const card = createElement("section", { className: `spga-path-card ${className}`.trim() });
-    card.append(
-      createElement("div", { className: "spga-eyebrow", textContent: eyebrow }),
-      createElement("h3", { className: "spga-path-title", textContent: title }),
-      createElement("p", { className: "spga-path-description", textContent: description }),
-      ...children
-    );
-    return card;
   }
 
   function createCreditRow() {
@@ -3182,70 +3300,30 @@
       toggle.setAttribute("aria-label", `${t("helperToggle")}，${t("dragHint")}`);
     }
 
-    const header = createElement("header", { className: "spga-header" });
-    const heading = createElement("div", { className: "spga-heading" });
-    heading.append(createElement("h2", { className: "spga-title", textContent: t("title") }));
-    if (state.avatarUnlocked) heading.append(createElement("p", { className: "spga-subtitle", textContent: t("subtitle") }));
-    header.append(heading, createLanguageToggle());
+    panel.lang = state.locale;
+    const header = createElement("header", { className: "spga-header st-topbar" });
+    addHelperSeal(header);
+    header.append(createElement("h2", { className: "spga-title st-brand", textContent: t("title") }));
     bindPanelDrag(header, panel);
-    const close = createButton("×", "close-panel");
-    close.setAttribute("aria-label", groupText("关闭助手", "Close helper"));
-    close.classList.add("spga-window-close");
-    close.title = groupText("关闭助手，保留当前选择", "Close helper; keep your selection");
-    close.addEventListener("click", () => panel.classList.remove("spga-open"));
-    const minimize = createButton("−", "minimize-panel");
-    minimize.classList.add("spga-window-minimize");
-    minimize.setAttribute("aria-label", groupText("收起助手", "Minimize helper"));
-    minimize.title = groupText("收起，保留当前选择", "Minimize; keep your selection");
-    minimize.addEventListener("click", () => panel.classList.remove("spga-open"));
-    header.append(minimize, close);
-
-    if (!state.avatarUnlocked) {
-      const body = createElement("div", { className: "spga-body" });
-      const card = createElement("section", { className: "spga-path-card" });
-      const open = createButton(groupText("打开我的表情", "Open my stickers"), "open-favorites", "spga-button-primary");
-      open.addEventListener("click", openCollectionsWorkspace);
-      card.append(createElement("h3", { className: "spga-path-title", textContent: groupText("我的表情", "My stickers") }),
-        createElement("p", { className: "spga-path-description", attributes: { id: "spga-collections-hint", role: "status" },
-          textContent: groupText("在聊天输入框旁打开表情面板，切换到爱心收藏页，再打开我的表情。", "Open the sticker picker beside the chat composer, select Favorites (heart), then open My stickers.") }), open);
-      body.append(card);
-      const footer = createElement("footer", { className: "spga-sticky-footer" });
-      footer.append(createCreditRow());
-      panel.append(header, body, footer);
-      window.requestAnimationFrame(positionPanelNearToggle);
-      return;
-    }
-
-    const randomButton = createButton(
-      state.activeAction === "random" && state.showDelayedLoading ? t("randomPreparing") : t("randomApply"),
-      "random-apply",
-      "spga-button-soft"
-    );
-    randomButton.disabled = state.enabled || state.requestPending;
-    const quickCard = createPathCard({
-      eyebrow: t("quickEyebrow"),
-      title: t("quickTitle"),
-      description: t("quickDescription"),
-      className: "spga-path-card-quick",
-      children: [randomButton],
+    const controls = createElement("div", {className: "st-controls"});
+    const close = createButton("", "close-panel", "st-close");
+    close.innerHTML = stickerIcon("x");
+    close.title = groupText("关闭助手", "Close helper");
+    close.setAttribute("aria-label", close.title);
+    close.addEventListener("click", () => {
+      panel.classList.remove("spga-open");
+      document.getElementById("spga-quick-toggle")?.focus({preventScroll:true});
     });
+    controls.append(close);
+    header.append(createLanguageToggle(), controls);
 
-    const steps = createElement("div", { className: "spga-steps" });
-    steps.append(
-      createElement("div", { textContent: t("ownStepOne") }),
-      createElement("div", { textContent: t("ownStepTwo") })
-    );
-    const scanButton = createButton(
-      state.scanInProgress ? t("scanCheckingAnimation") : t("scanCurrentChat"),
-      "scan-recent"
-    );
-    scanButton.disabled = state.scanInProgress;
-    const ownCard = createPathCard({
-      eyebrow: t("ownEyebrow"),
-      title: t("ownTitle"),
-      description: t("ownDescription"),
-      children: [steps, scanButton],
-    });
+    const randomButton = createButton(groupText("随机示例", "Random GIF"), "random-apply");
+    const scanButton = createButton(state.scanInProgress ? groupText("正在查找…", "Finding…") :
+      groupText("从聊天获取", "Get from chat"), "scan-recent");
+    scanButton.insertAdjacentHTML("afterbegin", stickerIcon("collect"));
+    randomButton.insertAdjacentHTML("afterbegin", stickerIcon("shuffle"));
+    const busy = state.scanInProgress || state.enabled || !!groupUI.pending || state.requestPending || !!avatarCheck.active;
+    randomButton.disabled = scanButton.disabled = busy;
 
     const body = createElement("div", { className: "spga-body" });
     if (state.directUpdaterFailed) {
@@ -3259,13 +3337,9 @@
     }
     const picker = createElement("section", { className: "spga-picker" });
     const actions = createElement("div", { className: "spga-picker-actions" });
-    scanButton.textContent = groupText("从聊天获取", "Get from chat");
-    randomButton.textContent = groupText("随机挑一个", "Pick a GIF");
-    scanButton.disabled = state.scanInProgress || !!groupUI.pending || state.requestPending;
     actions.append(scanButton, randomButton);
-    picker.append(createElement("h3", {className:"spga-path-title", textContent:groupText("选择 GIF", "Choose a GIF")}), actions,
-      createElement("p", {className:"spga-path-description",textContent:groupText("先在当前聊天发送 GIF，再获取并预览。", "Send a GIF in this chat, then get it here to preview.")}));
-    body.append(createTargetSelector(), picker, createSelectedView());
+    picker.append(createSelectedView(), actions);
+    body.append(createTargetSelector(), picker);
 
     if (state.recentCandidates.length) {
       body.append(
@@ -3299,16 +3373,24 @@
       if (groupUI.pending) applyButton.textContent = groupText("正在确认结果…", "Checking result…");
       applyButton.disabled = !state.selected || !groupUI.context || !!groupUI.pending || state.requestPending;
     } else if (groupUI.pending) applyButton.disabled = true;
-    if (avatarCheck.active) applyButton.disabled = true;
-    randomButton.disabled = randomButton.disabled || !!groupUI.pending;
+    if (avatarCheck.active || state.scanInProgress) applyButton.disabled = true;
     footer.append(status, applyButton, createCreditRow());
 
     footer.style.flexShrink = "0";
-    const featureTabs = createElement('nav', { className: 'spga-target-tabs', attributes: { 'aria-label': groupText('助手功能', 'Helper tools') } });
-    const avatarTab = createElement('button', { className: 'spga-button spga-target-tab', textContent: groupText('GIF 头像', 'GIF avatars'), attributes: { type: 'button', 'aria-current': 'page' } });
-    const favoritesTab = createElement('button', { className: 'spga-button spga-target-tab', textContent: groupText('我的表情', 'My stickers'), attributes: { type: 'button' } });
-    favoritesTab.addEventListener('click', openCollectionsWorkspace);
-    featureTabs.append(avatarTab, favoritesTab);
+    const featureTabs = helperNavigation("avatar", state.locale);
+    for (const tab of featureTabs.querySelectorAll("button")) {
+      tab.removeAttribute("id");
+      if (tab.dataset.view === "avatar") continue;
+      tab.disabled = busy;
+      tab.addEventListener("click", () => {
+        if (!panel.classList.contains("spga-open") || state.requestPending || groupUI.pending || avatarCheck.active || state.scanInProgress) return;
+        if (tab.dataset.view === "quick" && !document.getElementById("spga-quick-toggle")?.getClientRects().length) {
+          setStatus(groupText("请先打开一个聊天。", "Open a chat first."));
+          return;
+        }
+        openCollectionsWorkspace(tab.dataset.view);
+      });
+    }
     const collectionsHint = createElement('p', { attributes: { id: 'spga-collections-hint', role: 'status' } });
     collectionsHint.style.cssText = 'font-size:13px;line-height:1.5;margin:0 14px;color:#526276;';
     panel.append(header, featureTabs, collectionsHint, body, footer);
@@ -3324,7 +3406,7 @@
     if (state.diagnosticEvents[0]?.level === "error" && !state.directUpdaterReady) {
       return t("statusError");
     }
-    return state.directUpdaterReady ? t("statusReady") : t("statusChecking");
+    return state.selected ? groupText("确认后才会更换头像。", "Your avatar changes only after confirmation.") : "";
   }
 
   function isFileInputForAvatarUpload(input) {
@@ -3770,7 +3852,7 @@
   }
 
   function startAvatarApply(actionSource = "selected") {
-    if (!state.avatarUnlocked || groupUI.pending || avatarCheck.active) return;
+    if (!state.avatarPanelReady || groupUI.pending || avatarCheck.active || state.scanInProgress || groupUI.dialog || personalDialog) return;
     if (state.requestPending) {
       markRequestStillPending();
       return;
@@ -3836,19 +3918,19 @@
   function groupText(zh, en) { return state.locale === "en" ? en : zh; }
 
   function syncGroupWatch() {
-    if (!state.avatarUnlocked) return;
+    if (!state.avatarPanelReady) return;
     const watching = groupUI.mode === "group" && document.getElementById(PANEL_ID)?.classList.contains("spga-open");
     if (watching && !state.pageHookReady && !injectPageHook()) return;
     if (state.pageHookReady) sendHookConfig(watching ? "watch-group" : "unwatch-group");
   }
 
   function createTargetSelector() {
-    const box = createElement("div", { className: "spga-path-card" });
+    const box = createElement("div", { className: "spga-target" });
     const row = createElement("div", { className: "spga-target-tabs", attributes: { role: "tablist", "aria-label": groupText("头像目标", "Avatar target") } });
     for (const [mode, zh, en] of [["personal", "我的头像", "My avatar"], ["group", "当前群头像", "Group avatar"]]) {
       const button = createElement("button", { textContent: groupText(zh, en), attributes: { type: "button", role: "tab", "aria-selected": String(groupUI.mode === mode) } });
       button.className = "spga-button spga-target-tab";
-      button.disabled = !!groupUI.pending || state.requestPending || Boolean(avatarCheck.active);
+      button.disabled = !!groupUI.pending || state.requestPending || Boolean(avatarCheck.active) || state.scanInProgress;
       button.addEventListener("click", () => {
         groupUI.mode = mode; groupUI.message = "";
         syncGroupWatch();
@@ -3864,36 +3946,87 @@
     return box;
   }
 
+  let personalDialog = null;
   function closeGroupConfirmation() {
     if (groupUI.dialog) { groupUI.dialog.close(); groupUI.dialog.remove(); groupUI.dialog = null; }
   }
 
-  function confirmGroupAvatar() {
-    if (!state.avatarUnlocked || groupUI.dialog || groupUI.pending || state.requestPending || avatarCheck.active || !groupUI.context || !isCustomGifStickerId(state.selected?.gifId)) return;
-    const operation = Object.freeze({ ...groupUI.context, gifId: state.selected.gifId, requestId: ++groupUI.sequence });
-    const dialog = document.createElement("dialog");
-    dialog.style.cssText = "border:0;border-radius:18px;padding:24px;max-width:400px;width:85%;box-shadow:0 12px 60px #0006;color:#17243b;background:white";
-    dialog.setAttribute("aria-label", groupText("确认修改群头像", "Confirm group avatar change"));
-    const heading = document.createElement("h3"); heading.textContent = groupText("确认修改群头像？", "Change this group's avatar?");
-    const img = document.createElement("img"); img.src = buildPreviewUrl(operation.gifId); img.width = 96; img.height = 96; img.alt = "GIF preview";
-    const name = document.createElement("p"); name.textContent = groupText("目标群：", "Target group: ") + operation.name;
-    const note = document.createElement("p"); note.textContent = groupText("所有群成员都会看到新头像，群内可能产生修改通知。", "All group members will see the new avatar. A system notification may appear.");
-    const cancel = document.createElement("button"); cancel.textContent = groupText("取消", "Cancel"); cancel.type = "button";
-    const confirm = document.createElement("button"); confirm.textContent = groupText("确认修改群头像", "Confirm group avatar change"); confirm.type = "button";
-    cancel.addEventListener("click", closeGroupConfirmation);
-    dialog.addEventListener("cancel", () => { groupUI.dialog = null; dialog.remove(); });
+  function reviewAvatarChange(operation, onConfirm) {
+    const group = operation.mode === "group";
+    const workspace = document.getElementById("st-favorites-curator");
+    const dialog = createElement("dialog", {className:"spga-avatar-review"});
+    const title = group ? groupText("更换群头像？", "Change group avatar?") : groupText("更换我的头像？", "Change my avatar?");
+    dialog.setAttribute("aria-label", title);
+    const heading = createElement("h3", {textContent:title});
+    const preview = createGifPreview(state.selected, getSelectedDisplayName());
+    const name = createElement("strong", {textContent:group
+      ? groupText("目标群：", "Group: ") + operation.name : groupText("我的个人头像", "My personal avatar")});
+    const note = createElement("p", {textContent:group
+      ? groupText("群成员将看到新头像，群内可能出现修改通知。", "Group members will see the change and may receive a notification.")
+      : groupText("确认后，联系人将看到你的新头像。", "Your contacts will see the new avatar.")});
+    const caption = createElement("div", {className:"spga-caption",textContent:getSelectedDisplayName()});
+    const unavailable = () => { caption.textContent = getSelectedDisplayName() + groupText(" · 无法预览", " · Preview unavailable"); };
+    if (preview instanceof HTMLImageElement) preview.addEventListener("error", unavailable, {once:true});
+    else unavailable();
+    const actions = createElement("div", {className:"spga-confirm-actions"});
+    const cancel = createButton(groupText("取消", "Cancel"), "cancel-avatar");
+    const confirm = createButton(groupText("确认更换", "Confirm change"), "confirm-avatar");
+    function dismiss() {
+      if (group) { if (groupUI.dialog === dialog) closeGroupConfirmation(); }
+      else if (personalDialog === dialog) { personalDialog = null; dialog.close(); dialog.remove(); }
+    }
+    cancel.addEventListener("click", dismiss);
+    dialog.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });
+    dialog.addEventListener("close", dismiss, {once:true});
     confirm.addEventListener("click", () => {
-      if (groupUI.pending || !groupUI.context || operation.id !== groupUI.context.id || operation.revision !== groupUI.context.revision) { closeGroupConfirmation(); return; }
+      if (!dialog.open || !dialog.isConnected || (group ? groupUI.dialog : personalDialog) !== dialog) return;
+      confirm.disabled = true;
+      dismiss();
+      if (state.selected?.gifId !== operation.gifId || groupUI.mode !== operation.mode || state.requestPending ||
+          groupUI.pending || avatarCheck.active || state.scanInProgress || !document.getElementById(PANEL_ID)?.classList.contains("spga-open")) return;
+      if (workspace) {
+        let verified = false;
+        const acknowledge = () => { verified = true; };
+        workspace.addEventListener("spga:avatar-account-current", acknowledge);
+        try { workspace.dispatchEvent(new Event("spga:verify-avatar-account")); }
+        finally { workspace.removeEventListener("spga:avatar-account-current", acknowledge); }
+        if (!workspace.isConnected || !verified) {
+          setStatus(groupText("无法核对当前账号，请重新打开助手或刷新网页。", "Could not verify the account. Reopen the helper or reload the page."));
+          return;
+        }
+      }
+      onConfirm();
+    });
+    actions.append(cancel, confirm);
+    dialog.append(heading, preview, caption, name, note, actions);
+    document.body.append(dialog);
+    if (group) groupUI.dialog = dialog;
+    else personalDialog = dialog;
+    dialog.showModal();
+    cancel.focus();
+  }
+
+  function confirmPersonalAvatar() {
+    if (!state.avatarPanelReady || groupUI.mode !== "personal" || personalDialog || groupUI.dialog ||
+        state.scanInProgress || personalApplyDisabled() || !isCustomGifStickerId(state.selected?.gifId)) return;
+    const operation = Object.freeze({mode:"personal", gifId:state.selected.gifId});
+    reviewAvatarChange(operation, () => startAvatarApply("selected"));
+  }
+
+  function confirmGroupAvatar() {
+    if (!state.avatarPanelReady || groupUI.mode !== "group" || personalDialog || groupUI.dialog || groupUI.pending ||
+        state.requestPending || state.scanInProgress || avatarCheck.active || !groupUI.context || !isCustomGifStickerId(state.selected?.gifId)) return;
+    const operation = Object.freeze({ ...groupUI.context, mode:"group", gifId:state.selected.gifId, requestId:++groupUI.sequence });
+    reviewAvatarChange(operation, () => {
+      if (!groupUI.context || operation.id !== groupUI.context.id || operation.revision !== groupUI.context.revision) return;
       state.diagnosticAttempt += 1;
       state.diagnosticAttemptAt = Date.now();
       addDiagnostic("", "info", "GROUP_APPLY_START");
       groupUI.pending = operation;
       groupUI.message = groupText("正在更新群头像…", "Updating group avatar…");
-      closeGroupConfirmation(); renderPanel();
+      renderPanel();
       sendHookConfig("apply-group", operation);
     });
-    dialog.append(heading, img, name, note, cancel, confirm);
-    document.body.append(dialog); groupUI.dialog = dialog; dialog.showModal(); cancel.focus();
   }
 
   function bindGroupStatus() {
@@ -3910,7 +4043,7 @@
         }
         renderPanel();
       }
-      if (d?.type !== "group-result" || d.requestId !== groupUI.pending?.requestId) return;
+      if (d?.type !== "group-result" || !groupUI.pending || d.requestId !== groupUI.pending.requestId) return;
       addDiagnostic("", d.code === "GROUP_OBSERVED" ? "success" : "error", d.code);
       groupUI.message = d.code === "GROUP_OBSERVED"
         ? groupText("已观察到群头像更新，可以继续更换。", "Group avatar update observed. Ready for another update.")
@@ -3928,7 +4061,10 @@
 
   function bindPanelEvents() {
     const panel = document.getElementById(PANEL_ID);
-    bindCreditGesture(panel);
+    window.addEventListener("spga:credit-celebrate", () => {
+      const workspace = document.getElementById("st-favorites-curator");
+      if (workspace?.dataset.open === "true") showCreditEasterEgg(workspace.shadowRoot?.getElementById("helperCredit"));
+    });
     panel.addEventListener("click", async (event) => {
       const target = event.target;
       if (!(target instanceof HTMLElement)) {
@@ -3937,6 +4073,10 @@
 
       const action = target.getAttribute("data-action");
       if (!action) {
+        return;
+      }
+      if (action === "credit-easter-egg") {
+        showCreditEasterEgg(target);
         return;
       }
       if (action === "check-avatar") {
@@ -3952,7 +4092,9 @@
         return;
       }
 
-      if (!state.avatarUnlocked) return;
+      if (!state.avatarPanelReady) return;
+      if ((state.scanInProgress || state.requestPending || groupUI.pending || avatarCheck.active || groupUI.dialog || personalDialog) &&
+          ["random-apply", "scan-recent", "choose-recent", "enable"].includes(action)) return;
       if (action === "random-apply") {
         if (groupUI.pending || state.enabled || state.requestPending || !LOCAL_GIF_PRESETS.length) {
           return;
@@ -4015,7 +4157,7 @@
 
       if (action === "enable") {
         if (groupUI.mode === "group") confirmGroupAvatar();
-        else if (!groupUI.pending) startAvatarApply("selected");
+        else confirmPersonalAvatar();
         return;
       }
     });
@@ -4026,7 +4168,8 @@
         return;
       }
 
-      if (!state.avatarUnlocked || target.getAttribute("data-role") !== "local-select") {
+      if (!state.avatarPanelReady || state.requestPending || groupUI.pending || state.scanInProgress || avatarCheck.active ||
+          groupUI.dialog || personalDialog || target.getAttribute("data-role") !== "local-select") {
         return;
       }
 
@@ -4073,7 +4216,7 @@
   }
 
   function personalApplyDisabled() {
-    return Boolean(!state.selected || state.requestPending || groupUI.pending || avatarCheck.active ||
+    return Boolean(!state.selected || state.scanInProgress || state.requestPending || groupUI.pending || avatarCheck.active ||
       (state.enabled && !state.directUpdaterFailed));
   }
 
@@ -4100,11 +4243,14 @@
     for (const tab of panel.querySelectorAll('[role="tab"]')) {
       tab.disabled = Boolean(avatarCheck.active || state.requestPending || groupUI.pending);
     }
+    for (const control of panel.querySelectorAll('.st-tabs button:not([aria-current]),[data-action="scan-recent"],[data-action="random-apply"],[data-action="choose-recent"],[data-role="local-select"]')) {
+      control.disabled = Boolean(avatarCheck.active || state.requestPending || groupUI.pending || state.scanInProgress || state.enabled);
+    }
     if (groupUI.mode === "personal") setStatus(buildStatusText());
   }
 
   function startAvatarCheck() {
-    if (!state.avatarUnlocked || avatarCheck.active || state.requestPending || groupUI.pending || groupUI.dialog || groupUI.mode !== "personal") return;
+    if (!state.avatarPanelReady || avatarCheck.active || state.requestPending || groupUI.pending || groupUI.dialog || personalDialog || state.scanInProgress || groupUI.mode !== "personal") return;
     const checkId = ++avatarCheck.sequence;
     avatarCheck.active = checkId;
     if (!state.pageHookReady && !injectPageHook()) {
@@ -4250,7 +4396,7 @@
   }
 
   function injectPageHook() {
-    if (!state.avatarUnlocked) return false;
+    if (!state.avatarPanelReady) return false;
     let acknowledged = false;
     const onStarted = (event) => {
       if (event.detail?.type === "hook-started") acknowledged = true;
@@ -4921,7 +5067,6 @@ async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, 
     try {
       if (typeof unsafeWindow === "undefined" || typeof unsafeWindow.Function !== "function") throw new Error('page-context');
       unsafeWindow.Function(`return (${launchFavoritesGallery.toString()})(${JSON.stringify(LOCAL_GIF_PRESETS.map(({ label, gifId }) => ({ label, gifId })))}, ${JSON.stringify(state.locale)}, ${JSON.stringify(entry)});`)();
-      syncCollectionsNavigation();
       document.getElementById(PANEL_ID)?.classList.remove('spga-open');
       if (hint) hint.textContent = '';
     } catch (_) {
@@ -4936,6 +5081,8 @@ async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, 
 function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'manage') {
 // Only fixed artwork from this table is inserted into either panel.
 const stickerIconPaths = {
+  avatar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18a7 6 0 0 1 13 0"/>',
+  shuffle: '<path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c1.7 0 3-1 4.5-3M14 9c1.7-2 3-3 5-3h2m-3-3 3 3-3 3"/>',
   groups: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
   'sort-desc': '<path d="M7 4v16m-4-4 4 4 4-4M13 6h8m-8 5h6m-6 5h4"/>',
@@ -4965,6 +5112,44 @@ function stickerIcon(name) {
   return '<svg class="st-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + stickerIconPaths[name] + '</svg>';
 }
 
+// Shared markup for the isolated userscript panel and both page-realm views.
+function helperNavigation(current, locale) {
+  const en = locale === 'en';
+  const nav = document.createElement('nav');
+  nav.className = 'workspace-tabs st-tabs';
+  nav.setAttribute('aria-label', en ? 'Helper tools' : '助手功能');
+  for (const [view, icon, zh, english] of [
+    ['quick', 'send', '快选', 'Quick'],
+    ['manage', 'grid', '我的表情', 'My stickers'],
+    ['avatar', 'avatar', 'GIF 头像', 'GIF avatars'],
+  ]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.view = view;
+    if (view === 'manage') button.id = 'manage';
+    if (view === 'avatar') button.id = 'backAvatar';
+    const label = en ? english : zh;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    if (current === view) button.setAttribute('aria-current', 'page');
+    button.innerHTML = stickerIcon(icon);
+    button.append(document.createTextNode(label));
+    nav.append(button);
+  }
+  return nav;
+}
+function addHelperSeal(bar) {
+  const src = document.querySelector('#spga-quick-toggle img')?.getAttribute('src');
+  if (!src?.startsWith('data:image/png;base64,')) return;
+  const seal = document.createElement('img');
+  seal.src = src;
+  seal.alt = '';
+  seal.draggable = false;
+  seal.className = 'st-seal';
+  bar.prepend(seal);
+}
+
+  const helperStyle = "/* Reused inside both shadow roots and the namespaced avatar panel. */\n:host {\n  --st-brand-size:15px; --st-ink:#18324c; --st-muted:#52677d; --st-blue:#0965bd; --st-mint:#116d60;\n  --st-tint:#ecf5ff; --st-line:#dce6ee; --st-surface:#f4f8fc;\n  --st-shadow:0 12px 40px #17324d24, 0 2px 6px #17324d0d;\n  color-scheme:light;box-sizing:border-box;\n  font:14px/1.45 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  color:var(--st-ink);\n  container-type:inline-size;\n}\n:host .st-topbar {\n  display:flex;align-items:center;flex:none;gap:8px;min-height:50px;\n  padding:8px 12px;background:var(--st-surface);border:0;color:var(--st-ink);\n}\n:host .st-topbar .st-brand {\n  font:650 var(--st-brand-size)/1.35 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  color:var(--st-ink);margin:0;overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap;\n}\n:host .st-seal {display:block;width:28px;height:28px;object-fit:contain;flex:none;pointer-events:none}\n:host .st-controls {display:flex;gap:5px;align-items:center;margin-left:auto;flex:none}\n:host .st-controls button {\n  display:inline-flex;align-items:center;justify-content:center;min-width:32px;\n  width:32px;height:32px;min-height:32px;margin:0;padding:0;border:1px solid transparent;\n  border-radius:9px;background:transparent;color:var(--st-muted);box-shadow:none;\n}\n:host .st-controls button:hover {background:#e3edf8;color:var(--st-blue)}\n:host .st-controls .st-close {font:400 14px/1.4 system-ui;background:#c62828;border-color:#c62828;color:white}\n:host .st-controls .st-close:hover {background:#a72230;border-color:#a72230;color:white}\n:host .st-icon {display:block;flex:none;pointer-events:none}\n:host .st-tabs {\n  flex:none;display:grid;grid-template-columns:.85fr 1.1fr 1.1fr;\n  background:white;padding:0 10px;margin:0;gap:4px;border-radius:0;\n  box-shadow:inset 0 -1px var(--st-line);\n}\n:host .st-tabs button {\n  display:flex;position:relative;justify-content:center;align-items:center;gap:5px;\n  min-width:0;min-height:40px;margin:0;padding:4px 0;\n  color:var(--st-muted);background:transparent;font:600 13px/1.25 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  border:0;border-radius:0;box-shadow:none;white-space:nowrap;cursor:pointer;\n}\n:host .st-tabs button:hover {color:var(--st-blue);background:var(--st-tint)}\n:host .st-tabs button[aria-current=page] {color:var(--st-blue);cursor:default;background:transparent}\n:host .st-tabs button[aria-current=page]::after {\n  content:\"\";position:absolute;inset:auto 6px 0;height:3px;border-radius:3px 3px 0 0;background:currentColor;\n}\n:host .st-tabs button .st-icon {width:16px;height:16px}\n:host :is(button,input,summary,select):focus-visible {outline:2px solid var(--st-blue);outline-offset:-2px}\n@container (max-width:360px) {\n  :host .st-topbar {gap:5px;padding-inline:8px}\n  :host .st-topbar .st-brand {--st-brand-size:14px}\n  :host .st-controls {gap:2px}\n  :host .st-tabs {padding-inline:4px;gap:2px}\n  :host .st-tabs button {font-size:12px;gap:3px}\n}\n@container (max-width:315px) {\n  :host .st-tabs button .st-icon {display:none}\n  :host .st-topbar .st-brand {--st-brand-size:13px}\n}\n/* The same search field, group rail and tile treatment at either density. */\n:host .search-field input[type=search] {\n  width:100%;min-width:0;height:36px;background:var(--st-surface);border:1px solid var(--st-line);\n  border-radius:10px;color:var(--st-ink);padding:6px 10px 6px 36px;font-size:14px;box-sizing:border-box\n}\n:host .search-field input::placeholder {color:var(--st-muted)}\n:host .search-field>.st-icon {left:10px;top:50%;transform:translateY(-50%);color:var(--st-muted)}\n:host :is(#sort,#toolsToggle) {height:36px;min-width:36px;background:#fff;border:1px solid var(--st-line);border-radius:10px}\n:host :is(#sort,#toolsToggle):hover,:host #toolsToggle[aria-expanded=true] {color:var(--st-blue);background:var(--st-tint)}\n:host #groupTabs {display:flex;align-items:center;gap:4px}\n:host #groupTabs[hidden] {display:none}\n:host #groupStrip {display:flex;min-width:0;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px;scrollbar-width:thin}\n:host #groupTabs button {\n  flex:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\n  border:1px solid var(--st-line);border-radius:16px;background:#fff;color:var(--st-muted);\n  font:500 12px/1.3 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;min-height:29px;padding:4px 10px;\n}\n:host #groupTabs button:hover,:host #groupStrip [aria-pressed=true]{background:var(--st-tint);color:#0757a6;border-color:#a9c9ee}\n:host #groupTabs #allGroups{display:inline-flex;align-items:center;gap:5px;background:#edf7f5;border-color:#acd6cf;color:#176258;font-weight:600}\n:host #allGroups .st-icon{width:15px;height:15px}\n:host #groupTabs #allGroups[aria-pressed=true]{background:var(--st-mint);border-color:var(--st-mint);color:#fff}\n:host :is(.sticker,.card) {border:1px solid var(--st-line);border-radius:11px;background:white;box-shadow:none;color:var(--st-ink)}\n:host .card .preview {background:transparent}\n:host :is(.sticker,.card):hover {border-color:#9fc8ee;background:var(--st-tint)}\n:host .card.chosen,:host .card[aria-pressed=true] {background:var(--st-tint);border-color:var(--st-blue);box-shadow:inset 0 0 0 1px var(--st-blue)}\n:host .card.chosen::after {content:\"\u2713\";position:absolute;top:5px;right:5px;width:18px;height:18px;text-align:center;border-radius:50%;background:var(--st-blue);color:white;font:bold 12px/18px system-ui;pointer-events:none}\n:host .card {position:relative}\n:host .primary {background:var(--st-blue);color:white;border-color:var(--st-blue)}\n";
 /* Only authored UI copy is translated; sticker names and share-code data are never translated. */
 function createFavoritesLocalizer(initialLocale = 'zh') {
   let locale = initialLocale === 'en' ? 'en' : 'zh';
@@ -5042,6 +5227,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "✕ 关闭": "✕ Close",
     "助手功能": "Helper tools",
     "GIF 头像": "GIF avatars",
+    "选择「我的头像」或「当前群头像」，从聊天获取 GIF 或挑选示例。更换群头像时保持目标群设置打开。核对图片和目标后再确认。": "Choose My avatar or Group avatar. Get a GIF from the chat or choose a sample. For a group, keep its settings open. Check the image and destination before confirming.",
     "我的表情": "My stickers",
     "搜索表情名称": "Search sticker names",
     "搜索收藏": "Search favorites",
@@ -5081,7 +5267,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "我的表情使用指南": "My stickers guide",
     "关闭使用指南": "Close guide",
     "开始前": "Before you start",
-    "点击聊天输入框工具栏的「表情快选」。点击表情可直接发送，点「管理表情」可整理收藏。若收藏尚未载入，先在 SeaTalk 原生表情面板打开一次爱心收藏。": "Choose Quick stickers on the chat toolbar. Click a sticker to send it immediately, or choose Manage stickers to organize favorites. If your favorites have not loaded yet, open the Favorites heart once in the SeaTalk sticker picker.",
+    "点击聊天输入框工具栏的「表情快选」。点击表情可直接发送，点「我的表情」可整理收藏。若收藏尚未载入，先在 SeaTalk 原生表情面板打开一次爱心收藏。": "Choose Quick stickers on the chat toolbar. Click a sticker to send it immediately, or choose My stickers to organize favorites. If your favorites have not loaded yet, open the Favorites heart once in the SeaTalk sticker picker.",
     "选择和查看表情": "Select and preview stickers",
     "点击图片可放大，勾选复选框可选择。「全选本页」只选择当前页；翻页或切换筛选后，之前的选择仍会保留。点击「查看已选」可统一核对。": "Click an image to enlarge it and check its box to select it. Select page affects only the current page. Paging and filtering keep earlier selections. Use Review selected to check them all.",
     "如需只看动图，先点击「识别动图」，再筛选「动图」。浏览和分享无需先识别。识别失败的图片会显示「未能识别」，不会当成静态图。": "To show only animations, first choose Inspect animation, then filter by Animated. Browsing and sharing need no inspection. Failed images appear as Could not identify, rather than still images.",
@@ -5095,7 +5281,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "选择表情 → 点击「删除所选表情」→ 核对图片和数量 → 确认删除。": "Select stickers → Remove selected → Check the images and count → Confirm removal.",
     "删除只影响你的收藏，不会删除聊天消息。本助手无法撤销删除，分享口令也不保证能恢复。筛选之外的已选表情也会包括在确认清单中。": "Removal affects only your favorites, not chat messages. The helper cannot undo removal, and a share code does not guarantee recovery. The confirmation includes selected stickers outside the current filter.",
     "收起、关闭和结果核对": "Minimize, close and check results",
-    "点击顶栏「−」保留页码、筛选和选择。下次通过「表情快选 → 管理表情」可以继续整理。宽屏时助手与聊天并排，拖动分隔线可调整宽度；在「设置 → 窗口布局」可切换为浮窗。": "Use − to keep your page, filters and selections. Return through Quick stickers → Manage stickers. On wide screens, drag the divider to adjust the workspace width. Use Settings → Window layout for a floating window.",
+    "点击顶栏「−」保留页码、筛选和选择。下次通过「快选 → 我的表情」可以继续整理。宽屏时助手与聊天并排，拖动分隔线可调整宽度；在「设置 → 窗口布局」可切换为浮窗。": "Use − to keep your page, filters and selections. Return through Quick → My stickers. On wide screens, drag the divider to adjust the workspace width. Use Settings → Window layout for a floating window.",
     "操作结果不确定时，先刷新 SeaTalk 核对收藏，再决定是否重试。刷新会清空本次勾选。添加或删除进行中时，停止会等待当前表情的结果，再停止后续操作。": "If a result is uncertain, reload SeaTalk and check favorites before retrying. Reloading clears selections. During add or removal, Stop waits for the current sticker result before stopping later items.",
     "知道了，返回管理": "Got it",
     "表情预览": "Sticker preview",
@@ -5272,7 +5458,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
 
   const language = createFavoritesLocalizer(initialLocale);
   const { ui, tr } = language;
-  const helperVersion = "5.3.2";
+  const helperVersion = "5.4.0";
 /* Metadata only. This module never stores preview URLs, credentials or account identifiers in exports. */
 function validMetadataId(id) { return typeof id === 'string' && /^[a-zA-Z0-9]{64}$/.test(id) && ['b0701','b0702','b0705'].includes(id.slice(33,38)); }
 function metadataText(value, max, multiline = false) {
@@ -5824,14 +6010,8 @@ function getFavoritesSession(namespace) {
     .workspace-tabs[hidden]{display:none}
     .helper-credit-row{display:flex;align-items:center;gap:8px;padding:4px 16px 8px;background:#fff;border-top:1px solid #edf2f7;font-size:11px;color:#7b8ba8;flex-wrap:wrap}.helper-version{border:1px solid #dce4f0;border-radius:999px;background:#f8fafc;padding:2px 6px;font-size:10px;white-space:nowrap}.helper-github{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:auto;color:#667085;border-radius:6px}.helper-github:hover,.helper-github:focus-visible{color:#0866c6;background:#edf2f7}.helper-github:focus-visible{outline:2px solid #0866c6;outline-offset:2px}
     .helper-credit{font:inherit;color:inherit;min-height:24px;padding:0;border:0;background:transparent}.helper-credit:hover{color:#0866c6;background:transparent}.helper-credit.spga-credit-celebrating{animation:helper-credit-bounce .72s ease both}@keyframes helper-credit-bounce{40%{transform:translateY(-4px)}70%{transform:translateY(1px)}}@media(prefers-reduced-motion:reduce){.helper-credit.spga-credit-celebrating{animation:none}}
-    #groupTabs{display:flex;gap:5px;align-items:center;margin-top:7px}
-    #groupStrip{display:flex;gap:6px;min-width:0;overflow-x:auto;padding:4px;overscroll-behavior-x:contain}
-    #groupTabs button{border:1px solid #e1e7ee;border-radius:18px;background:#fff;color:#46556b;min-height:30px;padding:4px 10px;flex:none}
-    #groupStrip button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-    #groupTabs #allGroups{display:inline-flex;align-items:center;gap:5px;background:#edf7f5;border-color:#acd6cf;color:#176258;font-weight:600}
-    #allGroups .st-icon{width:15px;height:15px}
-    #groupTabs #allGroups[aria-pressed=true]{background:#14695e;border-color:#14695e;color:white}
-    #groupTabs [aria-pressed=true],#toolsToggle[aria-expanded=true]{background:#eaf3ff;color:#0757a6;border-color:#a9c9ee}
+    #groupTabs{margin-top:6px}
+    #toolsToggle[aria-expanded=true]{background:#eaf3ff;color:#0757a6;border-color:#a9c9ee}
     #activeFilters{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
     #activeFilters button{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:2px 7px;background:#eef5ff;border-color:#c7dcf3;color:#18558d;font-size:12px}
     #activeFilters .st-icon{width:13px;height:13px}
@@ -5873,10 +6053,32 @@ function getFavoritesSession(namespace) {
     .selection-message #clear{margin-left:0}.selection-bar [data-icon]{min-height:34px}
     @container(max-width:650px){.selection-message{flex-basis:100%}.selection-message #clear{margin-left:auto}}
     @container(max-width:450px){.grid{grid-template-columns:repeat(auto-fill,minmax(min(90px,100%),1fr))}.card .preview{height:68px}}
+    ${helperStyle}
+    :host{box-shadow:var(--st-shadow);border:1px solid var(--st-line)}
+    #dragHandle.st-topbar{background:var(--st-surface);padding:8px 12px;min-height:50px;gap:8px}
+    #dragHandle h1.st-brand{flex:1;font-size:var(--st-brand-size)}
+    @container(max-width:430px){
+      .selection-bar{padding:6px 10px;gap:5px;justify-content:space-between}
+      .selection-bar>button[data-icon]{width:32px;padding:0;min-height:32px}
+      .selection-bar>button .control-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+      .pagination{padding:5px;gap:3px}
+      .pagination button[data-icon]{width:25px;min-height:30px;padding:0}
+      .pagination #jump{width:40px}
+      #page {text-align:center;max-width:calc(100% - 186px)}
+    }
+    @media(max-height:520px){.helper-credit-row{display:none}#toolsPanel{max-height:18dvh}}
+    @container(max-width:340px){
+      #dragHandle h1.st-brand{white-space:normal;line-height:1.15;max-height:2.3em}
+    }
+    header{padding:10px 12px 6px}
+    main{padding:10px 12px}
+    .window-controls.st-controls button{padding:0;width:32px;min-width:32px;min-height:32px}
+    @container(max-width:360px){#dragHandle.st-topbar{gap:5px;padding-inline:8px}}
+    @container(max-width:340px){#dragHandle .st-seal{width:23px;height:23px}.window-controls.st-controls button{width:28px;min-width:28px}}
   </style>
   <button id="dockDivider" role="separator" aria-orientation="vertical" aria-label="调整侧栏宽度" hidden></button><section class="app">
-    <div id="dragHandle" title="拖动此栏移动窗口"><span class="grip" aria-hidden="true">⠿</span><h1>SeaTalk 表情助手</h1><div class="window-controls"><button id="guideOpen" data-icon="help" data-icon-only>使用指南</button><button id="settingsOpen" data-icon="settings" data-icon-only>设置</button><button id="minimize" data-icon="minimize" data-icon-only class="icon-button" aria-label="收起我的表情" title="收起，保留当前选择">−</button><button id="close" data-icon="x" data-icon-only class="danger-fill" aria-label="关闭批量管理">关闭批量管理</button></div></div>
-    <nav class="workspace-tabs" hidden aria-label="助手功能" role="tablist"><button id="backAvatar" role="tab" aria-selected="false">GIF 头像</button><button role="tab" aria-selected="true" aria-current="page">我的表情</button></nav>
+    <div id="dragHandle" class="st-topbar" title="拖动此栏移动窗口"><h1 class="st-brand">SeaTalk 表情助手</h1><div class="window-controls st-controls"><button id="guideOpen" data-icon="help" data-icon-only>使用指南</button><button id="settingsOpen" data-icon="settings" data-icon-only>设置</button><button id="minimize" data-icon="minimize" data-icon-only class="icon-button" aria-label="收起我的表情" title="收起，保留当前选择">−</button><button id="close" data-icon="x" data-icon-only class="danger-fill st-close" aria-label="关闭批量管理">关闭批量管理</button></div></div>
+    <nav class="workspace-tabs"></nav>
     <header>
       <div class="toolbar"><label class="search-field">${stickerIcon('search')}<input id="search" type="search" placeholder="搜索名称或关键字" aria-label="搜索收藏"></label><button id="toolsToggle" data-icon="sliders" data-icon-only aria-expanded="false" aria-controls="toolsPanel">工具<span id="toolsCount" aria-hidden="true" hidden></span></button></div>
       <div id="groupTabs" role="group" aria-label="收藏分组"><button id="allGroups" type="button">${stickerIcon('groups')}<span></span></button><div id="groupStrip"></div></div>
@@ -5895,7 +6097,8 @@ function getFavoritesSession(namespace) {
     <label>追加搜索关键字<input id="batchKeywords" maxlength="2000" placeholder="用逗号分隔，例如：工作，上班，打工人"></label><p id="organizeImpact" aria-live="polite" aria-atomic="true"></p><p id="organizeError" role="alert"></p></div>
     <div class="dialog-actions"><button data-close="organizeDialog">取消</button><button id="organizeApply" class="primary" disabled>保存整理</button></div></dialog>
   <dialog id="guideDialog" aria-labelledby="guideTitle"><div class="dialog-header"><h2 id="guideTitle">我的表情使用指南</h2><button data-close="guideDialog" aria-label="关闭使用指南">×</button></div><div class="dialog-body guide"><p>整理、搜索和分享你的 SeaTalk 收藏表情。</p>
-    <section><h3>开始前</h3><p>点击聊天输入框工具栏的「表情快选」。点击表情可直接发送，点「管理表情」可整理收藏。若收藏尚未载入，先在 SeaTalk 原生表情面板打开一次爱心收藏。</p></section>
+    <section><h3>开始前</h3><p>点击聊天输入框工具栏的「表情快选」。点击表情可直接发送，点「我的表情」可整理收藏。若收藏尚未载入，先在 SeaTalk 原生表情面板打开一次爱心收藏。</p></section>
+    <section><h3>GIF 头像</h3><p>选择「我的头像」或「当前群头像」，从聊天获取 GIF 或挑选示例。更换群头像时保持目标群设置打开。核对图片和目标后再确认。</p></section>
     <section><h3>从聊天收藏</h3><p>打开「表情快选 → 从聊天收藏」，拖过消息选表情。点工具栏的「预览」核对，可选分组或加关键字，再确认收藏。按 Esc 退出。</p></section>
     <section><h3>收藏同步</h3><p>助手打开时，每 1.5 秒读取 SeaTalk 当前账号的收藏状态，自动同步新增和移除；也可点击「同步收藏」。原生表情面板关闭后仍可同步。这只更新右侧列表，保留备注、筛选和仍在收藏中的勾选，不会刷新网页或重新请求服务器。发送、添加、删除、识别或弹窗打开期间暂停同步，结束后恢复。操作结果不确定时，仍需刷新网页核对服务器保存结果。</p></section>
     <section><h3>分组与批量整理</h3><p>管理页搜索当前分组。聊天工具栏的「表情快选」默认搜索全部收藏，切换分组后只搜索该组。两处都可以点最左侧的「全部」跨组搜索。</p><p>多选后点「批量整理」，可改名、选分组或追加搜索关键字。重复的关键字会合并。留空可保留原值，覆盖已有名称前会显示数量。</p></section>
@@ -5903,7 +6106,7 @@ function getFavoritesSession(namespace) {
     <section><h3>分享给朋友</h3><p>选择表情 → 点击「生成分享口令」→ 复制完整口令发给朋友。</p><p>每个口令最多分享 100 张表情。勾选「附带名称和搜索关键字」即可一起分享。</p></section>
     <section><h3>添加朋友分享的表情</h3><p>点击「导入口令」→ 粘贴完整口令 → 点击「解析并预览」→ 选择表情 → 确认添加。</p><p>已收藏的表情不会重复添加，但可以导入备注。已有备注默认保留，并合并去重关键词；也可逐条选择使用朋友的备注。预览失败的新表情暂时不能添加。</p></section>
     <section><h3>删除不需要的收藏</h3><p>选择表情 → 点击「删除所选表情」→ 核对图片和数量 → 确认删除。</p><p>删除只影响你的收藏，不会删除聊天消息。本助手无法撤销删除，分享口令也不保证能恢复。筛选之外的已选表情也会包括在确认清单中。</p></section>
-    <section><h3>收起、关闭和结果核对</h3><p>点击顶栏「−」保留页码、筛选和选择。下次通过「表情快选 → 管理表情」可以继续整理。宽屏时助手与聊天并排，拖动分隔线可调整宽度；在「设置 → 窗口布局」可切换为浮窗。</p><p>操作结果不确定时，先刷新 SeaTalk 核对收藏，再决定是否重试。刷新会清空本次勾选。添加或删除进行中时，停止会等待当前表情的结果，再停止后续操作。</p></section>
+    <section><h3>收起、关闭和结果核对</h3><p>点击顶栏「−」保留页码、筛选和选择。下次通过「快选 → 我的表情」可以继续整理。宽屏时助手与聊天并排，拖动分隔线可调整宽度；在「设置 → 窗口布局」可切换为浮窗。</p><p>操作结果不确定时，先刷新 SeaTalk 核对收藏，再决定是否重试。刷新会清空本次勾选。添加或删除进行中时，停止会等待当前表情的结果，再停止后续操作。</p></section>
 <section><h3>备注、备份与发送</h3><p>名称和搜索关键字保存在当前账号的油猴本地存储。个人备份还包含分组、图片形式和复核状态。到「设置」可以导出备份或预览导入。分享口令可按需附带名称和搜索关键字。发送前请核对目标会话。</p></section></div><div class="dialog-actions"><span></span><button id="guideClose" class="primary">知道了，返回管理</button></div></dialog>
   <dialog id="zoom" aria-labelledby="zoomTitle"><div class="dialog-header"><h2 id="zoomTitle">表情预览</h2><button data-close="zoom" aria-label="关闭预览">×</button></div><div class="dialog-body"><img class="zoom-image" alt="放大预览"><p></p></div><div class="dialog-actions"><span></span><button id="zoomClose">返回管理</button><button id="sendZoom" class="primary">发送到当前会话</button></div></dialog>
   <dialog id="sharing" aria-labelledby="shareTitle"><div class="dialog-header"><h2 id="shareTitle">分享所选表情</h2><button data-close="sharing" aria-label="关闭分享">×</button></div><div class="dialog-body"><p>复制完整口令发给朋友，对方可在「导入口令」中预览并添加。</p><label class="metadata-choice"><input id="shareIncludeMetadata" type="checkbox" checked> 附带名称和搜索关键字</label><textarea id="shareCode" readonly aria-label="分享口令"></textarea><p id="shareStatus" role="status"></p></div><div class="dialog-actions"><button id="shareClose">返回管理</button><button id="shareCopy" class="primary">复制分享口令</button></div></dialog>
@@ -5940,6 +6143,7 @@ function getFavoritesSession(namespace) {
     button.firstChild.replaceWith(label);
     button.insertAdjacentHTML('afterbegin', stickerIcon(button.dataset.icon));
   }
+  addHelperSeal(root.querySelector('#dragHandle'));
   const applyStaticLocale = language.bindStatic(root);
   applyStaticLocale();
   root.querySelector('.app').lang = language.locale;
@@ -6146,6 +6350,7 @@ function getFavoritesSession(namespace) {
     const next = value === 'en' ? 'en' : 'zh';
     if (next === language.locale) return;
     language.setLocale(next); host.dataset.locale = next; host.lang = next; $('.app').lang = next;
+    renderNavigation();
     applyStaticLocale(); host.setAttribute('aria-label', tr('SeaTalk 表情助手 · 我的表情'));
     for (const item of items) {
       if (item.generatedName && item.label === item.generatedName) {
@@ -6197,9 +6402,36 @@ function getFavoritesSession(namespace) {
     if (back) window.dispatchEvent(new CustomEvent('spga:collections-back'));
     return true;
   }
+  $('#helperCredit').onclick = () => window.dispatchEvent(new CustomEvent('spga:credit-celebrate'));
   $('#minimize').onclick = minimizeWorkspace;
   $('#close').onclick = () => hideWorkspace();
-  $('#backAvatar').onclick = () => { if (!$('.workspace-tabs').hidden) hideWorkspace(true); };
+  function renderNavigation() {
+    const nav = helperNavigation('manage', language.locale);
+    nav.querySelector('[data-view=quick]').onclick = () => {
+      if (!busy() && host.dataset.open === 'true') openQuickPicker();
+    };
+    nav.querySelector('[data-view=avatar]').onclick = () => {
+      if (!busy() && host.dataset.open === 'true') hideWorkspace(true);
+    };
+    $('.workspace-tabs').replaceWith(nav);
+  }
+  renderNavigation();
+  // DOM events also work between Tampermonkey's isolated world and SeaTalk's page realm.
+  // The sample is resolved locally for an existing preset. No URL is stored or broadcast.
+  host.addEventListener('spga:preview-sample', event => {
+    try {
+      const {id, image} = event.detail;
+      if (workspaceAccountState !== 'ready' || !presets.some(item => item.gifId === id) ||
+          !(image instanceof HTMLImageElement) || image.isConnected) return;
+      assertWorkspaceAccount();
+      image.src = validPreviewUrl(favoritesSyncServices.fileUrl, id);
+    } catch (_) { /* Leave an unavailable preview if the sample cannot be resolved. */ }
+  });
+  host.addEventListener('spga:verify-avatar-account', () => {
+    if (workspaceAccountState !== 'ready') return;
+    try { assertWorkspaceAccount(); } catch (_) { return; }
+    host.dispatchEvent(new Event('spga:avatar-account-current'));
+  });
   $('#zoomClose').onclick = () => closeDialog($('#zoom'));
   $('#guideOpen').onclick = () => { if (openDialog($('#guideDialog'))) $('#guideClose').focus(); };
   $('#guideClose').onclick = () => closeDialog($('#guideDialog'));
@@ -7032,16 +7264,22 @@ function getFavoritesSession(namespace) {
       .icon-action,#collect{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:34px;min-height:34px}.st-icon{flex:none;pointer-events:none}
       .search-field{position:relative;flex:1;min-width:0}.search-field>.st-icon{position:absolute;inset-inline-start:9px;top:50%;transform:translateY(-50%);color:#667085}
       .search-field input{width:100%;height:34px;border:1px solid #ccd6e2;border-radius:7px;padding:6px 8px;padding-inline-start:35px;background:#fff}#sort{border:1px solid #ccd6e2}
-      #groupTabs{display:flex;align-items:center;gap:4px;padding:0 10px 4px;flex:none}#groupTabs[hidden]{display:none}
-      #groupStrip{display:flex;min-width:0;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px;scrollbar-width:thin}
-      #groupTabs button{flex:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #e1e7ee;border-radius:16px;background:white;color:#46556b;font-size:12px;min-height:28px;padding:3px 9px}
-      #groupTabs button:hover,#groupStrip [aria-pressed=true]{background:#eaf3ff;color:#0757a6;border-color:#a9c9ee}
-      #groupTabs #allGroups{background:#edf7f5;border-color:#acd6cf;color:#176258;font-weight:600}#groupTabs #allGroups[aria-pressed=true]{background:#14695e;border-color:#14695e;color:white}
+      #groupTabs{flex:none;padding:0 12px 6px}
       main{min-height:0;overflow:auto;overscroll-behavior:contain;padding:3px 10px;scrollbar-gutter:stable}main:has(.sticker){min-height:68px}#stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,60px),1fr));gap:4px}.sticker{min-width:0;aspect-ratio:1;display:grid;place-items:center;touch-action:manipulation}.sticker img{width:100%;height:100%;object-fit:contain;pointer-events:none}
       #status{flex:1;min-width:0;margin:0;color:#53657a;font-size:12px;overflow-wrap:anywhere}footer{flex-wrap:wrap;border-top:1px solid #e8edf2}footer button{color:#0866c6;font-weight:550}#collect{gap:5px}#collect:disabled{opacity:.5;cursor:default}
-    </style><div class="picker"><header><strong></strong><span id="target"></span><button id="manage" class="icon-action" type="button">${stickerIcon('grid')}</button><button id="close" class="icon-action" type="button">${stickerIcon('x')}</button></header>
+      ${helperStyle}
+      :host .picker {box-shadow:var(--st-shadow);border-radius:14px;border-color:var(--st-line)}
+      .searchbar{padding:10px 12px 3px}
+      main{border-top:1px solid var(--st-line);padding:10px 12px}
+      #stickers{gap:6px}
+      footer{padding:6px 12px}
+      #target{font-size:12px;color:var(--st-muted);text-align:right;min-width:min(110px,35%)}
+      #target:empty{display:none}
+      @container(max-width:390px){.st-topbar:has(#target:not(:empty)){display:grid;grid-template-columns:26px 1fr auto;gap:0 7px;padding-block:6px}.st-topbar .st-seal{grid-row:1/3}.st-topbar .st-controls{grid-area:1/3/3/4}#target{grid-area:2/2;text-align:left;line-height:1.2}}
+      #collect{font-size:13px;color:var(--st-blue);background:var(--st-tint);border-radius:9px;padding-inline:9px}
+    </style><div class="picker"><header class="st-topbar"><strong class="st-brand"></strong><span id="target"></span><div class="st-controls"><button id="close" class="icon-action st-close" type="button">${stickerIcon('x')}</button></div></header>
     <div class="searchbar"><label class="search-field">${stickerIcon('search')}<input type="search"></label><button id="sort" class="icon-action" type="button"></button></div>
-    <div id="groupTabs" role="group" hidden><button id="allGroups" type="button"><span></span></button><div id="groupStrip"></div></div>
+    <div id="groupTabs" role="group" hidden><button id="allGroups" type="button">${stickerIcon('groups')}<span></span></button><div id="groupStrip"></div></div>
     <main><div id="stickers"></div></main><footer><p id="status" role="status" aria-live="polite"></p><button id="collect" type="button">${stickerIcon('collect')}<span></span></button></footer></div>`;
     const el = selector => quickRoot.querySelector(selector);
     const search = el('input'), sort = el('#sort'), grid = el('#stickers'), scroller = el('main'), status = el('#status');
@@ -7058,12 +7296,14 @@ function getFavoritesSession(namespace) {
       sort.innerHTML = stickerIcon(quickOldestFirst ? 'sort-asc' : 'sort-desc');
       labelAction(sort, label);
     }
-    el('strong').textContent = ui('表情快选','Quick stickers');
+    addHelperSeal(el('header'));
+    el('strong').textContent = tr('SeaTalk 表情助手');
+    el('header').after(helperNavigation('quick', language.locale));
     search.placeholder = ui('搜索全部收藏','Search all favorites');
     search.setAttribute('aria-label',search.placeholder);
     renderSort();
     labelAction(el('#close'),ui('关闭','Close'));
-    labelAction(el('#manage'),ui('管理表情','Manage stickers'));
+    el('#manage').title = ui('管理表情','Manage stickers');
     el('#collect span').textContent = ui('从聊天收藏','Collect from chat');
     status.textContent = ui('正在读取收藏…','Loading favorites…');
     const titles = [...document.querySelectorAll('.messages-message-detail-view-header .title-wrap > .title')].filter(node=>node.getClientRects().length);
@@ -7153,7 +7393,8 @@ function getFavoritesSession(namespace) {
       cancelAnimationFrame(positionFrame); sizeWatch.disconnect(); styleWatch.disconnect(); remount.disconnect(); titleWatch.disconnect();
     };
     el('#close').onclick = () => closeQuickPicker(true);
-    el('#manage').onclick = () => { if (!busy()) { closeQuickPicker(); revealWorkspace(); } };
+    el('#manage').onclick = () => { if (quickView === view && !busy()) { closeQuickPicker(); revealWorkspace(); } };
+    el('#backAvatar').onclick = () => { if (quickView === view && !busy()) { closeQuickPicker(); hideWorkspace(true); } };
     el('#collect').onclick = () => {
       if (busy() || !quickTargetMatches(view)) return;
       closeQuickPicker(); startChatStickerCapture();
@@ -8811,7 +9052,7 @@ function installPersonalSettingsBridge() {
     if (locale !== "zh" && locale !== "en") return;
     state.locale = locale;
     saveState();
-    if (document.getElementById(PANEL_ID)?.classList.contains("spga-open") || !state.avatarUnlocked) renderPanel();
+    if (document.getElementById(PANEL_ID)?.classList.contains("spga-open")) renderPanel();
     window.dispatchEvent(new CustomEvent("spga:locale-change", {detail:locale}));
   }
   if (typeof window !== "undefined") window.addEventListener("spga:locale-request", event => setHelperLocale(event.detail));
@@ -8825,12 +9066,7 @@ function installPersonalSettingsBridge() {
   function init() {
     window.visualViewport?.addEventListener("resize", positionPanelNearToggle);
     window.visualViewport?.addEventListener("scroll", positionPanelNearToggle);
-    window.addEventListener('spga:collections-back', () => {
-      if (!state.avatarUnlocked) return;
-      document.getElementById(PANEL_ID)?.classList.add('spga-open');
-      renderPanel();
-      positionPanelNearToggle();
-    });
+    window.addEventListener('spga:collections-back', openAvatarPanel);
     readSavedState();
     injectStyles();
     createPanel({ renderContents: false });

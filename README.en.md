@@ -1,24 +1,32 @@
 [简体中文](README.md) · **English**
 
-# SeaTalk Sticker Helper · v5.3.2
+# SeaTalk Sticker Helper · v5.4.0
 
-[Install or update](https://greasyfork.org/en/scripts/588931) · [Release notes](docs/release-notes-5.3.2.md) · [Report an issue](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
+[Install or update](https://greasyfork.org/en/scripts/588931) · [Release notes](docs/release-notes-5.4.0.md) · [Report an issue](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
 
 ![The seal in a mint-green scarf helps you find, send and organize favorite stickers](docs/images/seatalk-sticker-helper-banner.en.svg)
 
-> **Quick stickers empty after a SeaTalk update?** Version 5.3.2 supports SeaTalk Web 3.73. Update the existing script and reload the page. Your groups and notes stay in place.
+> **Click the seal beside the chat input to switch between Quick, My stickers and GIF avatars.** The compact picker and expanded panel use the same navigation. Update the existing script and reload [SeaTalk Web](https://seatalkweb.com/). Your groups and notes stay in place. No new permissions are required.
 
 ## Start in a chat
 
-Click the **seal in a mint-green scarf** next to the chat input to open **Quick stickers**.
+Click the **seal in a mint-green scarf** next to the chat input to open **Quick**.
 
 | I want to… | How |
 | --- | --- |
 | Send one sticker | Search by name or keyword, such as “laugh.” Check the chat name at the top. **Clicking a sticker sends it immediately.** |
 | Save several stickers | Choose **Collect from chat** and drag across messages. Choose **Preview** in the toolbar, add a group or keywords if you like, then confirm. Duplicates count once. Press Esc to exit. |
-| Send a batch | Open **Manage stickers**, select up to 100 stickers and choose **Send selected**. Check the chat, stickers and count before confirming. |
+| Send a batch | Open **My stickers**, select up to 100 stickers and choose **Send selected**. Check the chat, stickers and count before confirming. |
 
 **Quick stickers starts on All. The manager starts on Ungrouped.** Search applies to the selected group. Choose **All** on the far left to search every group.
+
+## Use a sticker as a GIF avatar
+
+1. Open **GIF avatars** and choose **My avatar** or **Group avatar**. For a group, you need permission to edit its avatar. Keep that group’s settings open.
+2. Choose **Get from chat** to find animated stickers loaded in the current conversation, or choose **Random GIF** for a sample. Regular image attachments won’t work.
+3. Review the circular preview and click the change button. Check the destination before confirming. Group changes may trigger a notification.
+
+Choosing a sticker or switching targets makes no changes. If a preview is unavailable, try another GIF. To check compatibility, expand diagnostics under **My avatar** and choose **Check without changing avatar**.
 
 ## Install or update
 
@@ -49,8 +57,10 @@ Click the **seal in a mint-green scarf** next to the chat input to open **Quick 
 - **Just added a sticker?** The manager syncs automatically. Choose **Tools → Sync favorites** to read the list from the current page immediately. This action makes no new server request.
 - **Switched accounts?** Reload the page and reopen the helper. If the helper couldn’t confirm a send, check the chat before trying again.
 
+- **Still seeing the old panel?** Check the Tampermonkey dashboard for duplicate installations. Disable the older copy, keep the current helper enabled and reload the page.
+
 ## Older backups
 
-Tampermonkey stores settings for each account in this browser. Version 5.3 reads only `STGIF3` share codes and version 3 personal backups (`schema: 3`). Restore a 5.2 backup in 5.2 before updating in place. Generate fresh codes after upgrading, and export a new backup before moving to another computer.
+Tampermonkey stores settings for each account in this browser. Version 5.4 reads only `STGIF3` share codes and version 3 personal backups (`schema: 3`). Restore a 5.2 backup in 5.2 before updating in place. Generate fresh codes after upgrading, and export a new backup before moving to another computer.
 
 Previously saved sticker text and private notes remain searchable in the original browser. New backups and share codes omit those two fields. Keep your 5.2 backup if you need an archive.

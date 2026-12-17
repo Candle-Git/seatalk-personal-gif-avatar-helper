@@ -8,7 +8,7 @@ import tempfile
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description='Build the SeaTalk Sticker Helper release from reviewed local sources.')
-parser.add_argument('--version', default='5.3.2')
+parser.add_argument('--version', default='5.4.0')
 parser.add_argument('--output', default='SeaTalk-Personal-GIF-Avatar-Helper.user.js')
 args = parser.parse_args()
 version = args.version
@@ -46,7 +46,11 @@ end = source.index('\n  function init()', start)
 workspace = (root / 'tools/favorites-workspace.js').read_text()
 # Both module badges use the same build version as the userscript metadata.
 workspace = workspace.replace('/* HELPER_BUILD_VERSION */ "dev"', __import__('json').dumps(version))
-workspace = workspace.replace('  /* STICKER_ICONS */', (root / 'tools/sticker-icons.js').read_text())
+controls = (root / 'tools/sticker-icons.js').read_text() + '\n' + (root / 'tools/helper-navigation.js').read_text()
+shared_style = (root / 'tools/helper-ui.css').read_text()
+grid_style = (root / 'tools/sticker-grid.css').read_text()
+workspace = workspace.replace('  /* STICKER_ICONS */', controls)
+workspace = workspace.replace('/* HELPER_STYLE */', __import__('json').dumps(shared_style.replace('SCOPE', ':host') + grid_style))
 workspace = workspace.replace('    /* FAVORITES_IMPACT_STYLE */', (root / 'tools/favorites-impact.css').read_text())
 workspace = workspace.replace('  /* FAVORITES_I18N */', (root / 'tools/favorites-i18n.js').read_text())
 workspace = workspace.replace('  /* PERSONAL_CORE */', (root / 'tools/personal-settings-core.js').read_text())
@@ -84,7 +88,7 @@ locale_bridge = '''  function setHelperLocale(locale) {
     if (locale !== "zh" && locale !== "en") return;
     state.locale = locale;
     saveState();
-    if (document.getElementById(PANEL_ID)?.classList.contains("spga-open") || !state.avatarUnlocked) renderPanel();
+    if (document.getElementById(PANEL_ID)?.classList.contains("spga-open")) renderPanel();
     window.dispatchEvent(new CustomEvent("spga:locale-change", {detail:locale}));
   }
   if (typeof window !== "undefined") window.addEventListener("spga:locale-request", event => setHelperLocale(event.detail));
@@ -109,31 +113,10 @@ source = source.replace('title: "SeaTalk GIF 头像助手"', 'title: "SeaTalk GI
 source = source.replace('title: "SeaTalk GIF Avatar"', 'title: "SeaTalk GIF Helper"')
 source = source.replace('helperToggle: "GIF头像助手"', 'helperToggle: "SeaTalk GIF 助手"')
 source = source.replace('helperToggle: "GIF Avatar"', 'helperToggle: "SeaTalk GIF Helper"')
-old = '    close.addEventListener("click", () => panel.classList.remove("spga-open"));\n    header.append(close);'
-new = '''    close.classList.add("spga-window-close");
-    close.title = groupText("关闭助手，保留当前选择", "Close helper; keep your selection");
-    close.addEventListener("click", () => panel.classList.remove("spga-open"));
-    const minimize = createButton("−", "minimize-panel");
-    minimize.classList.add("spga-window-minimize");
-    minimize.setAttribute("aria-label", groupText("收起助手", "Minimize helper"));
-    minimize.title = groupText("收起，保留当前选择", "Minimize; keep your selection");
-    minimize.addEventListener("click", () => panel.classList.remove("spga-open"));
-    header.append(minimize, close);'''
-assert source.count(old) == 1
-source = source.replace(old, new)
-styleAnchor = '      body:has(#${PANEL_ID}.spga-open) #${TOGGLE_ID} { visibility: hidden; }'
-style = '''
-      #${PANEL_ID} .spga-header { background:#edf2f7;gap:6px;padding:12px;cursor:grab; }
-      #${PANEL_ID} .spga-header:active { cursor:grabbing; }
-      #${PANEL_ID} .spga-title { font-size:15px;white-space:nowrap; }
-      #${PANEL_ID} .spga-subtitle { display:none; }
-      #${PANEL_ID} .spga-window-close { background:#c62828;color:#fff;border-color:#c62828; }
-      #${PANEL_ID} .spga-window-close:hover { background:#a91e1e; }
-      #${PANEL_ID} .spga-window-minimize { font-size:18px; }
-      #${PANEL_ID} .spga-target-tabs { margin:12px 14px 0; }
-'''
-assert source.count(styleAnchor) == 1
-source = source.replace(styleAnchor, styleAnchor + style)
+# These views run in different realms. Embed the same navigation and design tokens in each.
+assert source.count('/* AVATAR_CONTROLS */') == source.count('/* AVATAR_PANEL_STYLE */') == 1
+source = source.replace('/* AVATAR_CONTROLS */', controls)
+source = source.replace('/* AVATAR_PANEL_STYLE */', shared_style.replace('SCOPE', '#${PANEL_ID}') + (root / 'tools/avatar-panel.css').read_text())
 assert all(word not in source for word in ['launchStickerMarket', 'MARKET_CATALOG', 'openMarketWorkspace', '市场', 'market'])
 source = source.replace('5.0 预览版：适配新版个人 GIF 头像，新增收藏表情批量管理。', '适配新版个人 GIF 头像，新增收藏表情批量管理与分享。')
 source = source.replace('5.0 preview: updated personal GIF avatars and batch management for favorite stickers.', 'Updated personal GIF avatars, batch favorites management and sticker sharing.')
@@ -157,18 +140,14 @@ for line in source.splitlines(keepends=True):
             line = line.replace(old, new)
     product_lines.append(line)
 source = ''.join(product_lines)
-# Keep the 5.3 feature announcement read across patch updates.
-notice_version = 'const UPDATE_NOTICE_VERSION = SCRIPT_VERSION;'
-assert source.count(notice_version) == 1
-source = source.replace(notice_version, 'const UPDATE_NOTICE_VERSION = "5.3.0";')
 import re
 release_copy = {
-    'updateTitle': ['从聊天工具栏打开表情快选', 'Open Quick stickers in the chat toolbar'],
-    'updateSubtitle': ['在聊天中发送表情，在管理页整理收藏。', 'Send from your chat and organize favorites in My stickers.'],
-    'updateHighlightOne': ['点一张直接发送到当前聊天', 'Click a sticker to send it to the current chat'],
-    'updateHighlightTwo': ['从聊天拖选多张表情，确认后收藏', 'Drag across chat stickers and confirm to save them'],
-    'updateHighlightThree': ['按组整理收藏，批量写备注', 'Organize favorites in groups and edit notes in batches'],
-    'updateHighlightFour': ['在管理页按住 Ctrl 或 ⌘ 多选，按住 Shift 连选', 'Use Ctrl or ⌘ to toggle items and Shift to select a range'],
+    'updateTitle': ['快选、整理和 GIF 头像', 'Quick stickers, favorites and GIF avatars'],
+    'updateSubtitle': ['点击聊天工具栏的海豹，在顶部切换功能。', 'Select the seal in the chat toolbar to switch views.'],
+    'updateHighlightOne': ['快选中点一下就发送', 'Click a sticker in Quick to send it'],
+    'updateHighlightTwo': ['在「我的表情」里选中并整理收藏', 'Select and organize favorites in My stickers'],
+    'updateHighlightThree': ['从当前聊天选择动态表情，预览圆形头像', 'Preview a GIF from the chat as a circular avatar'],
+    'updateHighlightFour': ['核对后再确认更换个人或群头像', 'Review and confirm your personal or group avatar'],
 }
 for key, values in release_copy.items():
     pattern = re.compile(r'(^      ' + key + r': )"[^\n]*",', re.M)

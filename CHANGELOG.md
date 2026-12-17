@@ -1,5 +1,14 @@
 # 更新日志 / Changelog
 
+## 5.4.0 - 2026-12-17
+
+- 快选、我的表情和 GIF 头像共用顶部导航。小窗与展开面板统一了搜索、分组、选中状态和关闭按钮。
+- 支持预览并确认更换个人和群 GIF 头像。群目标变化时取消确认，避免误改。
+- Quick, My stickers and GIF avatars now share navigation and controls at compact and expanded sizes.
+- Preview and confirm a personal or group GIF avatar. A change of group cancels the pending confirmation.
+
+[发布说明 / Release notes](docs/release-notes-5.4.0.md)
+
 ## 5.3.2 - 2026-12-15
 
 - 适配 SeaTalk Web 3.73，修复快选空白、同步收藏按钮变灰、单张和批量发送不可用的问题。

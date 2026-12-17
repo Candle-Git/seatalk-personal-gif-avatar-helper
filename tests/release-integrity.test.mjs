@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 // 它用于防止版本号、横幅链接、中英文说明和隐私边界在发布时漏改。
 const testDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectDirectory = path.resolve(testDirectory, "..");
-const releaseVersion = "5.3.2";
+const releaseVersion = "5.4.0";
 
 function readProjectFile(relativePath) {
   return fs.readFileSync(path.join(projectDirectory, relativePath), "utf8");
@@ -64,7 +64,7 @@ function visibleCopy(text) {
 }
 const docs = fs.readdirSync(path.join(projectDirectory, "docs")).filter(name => /\.(md|html)$/.test(name));
 for (const file of ["CHANGELOG.md", ...docs.map(name => "docs/" + name)]) {
-  assert.doesNotMatch(visibleCopy(readProjectFile(file)), /头像|avatars?\b|profile (?:picture|photo)|彩蛋|easter[ -]eggs?/i, file);
+  assert.doesNotMatch(visibleCopy(readProjectFile(file)), /彩蛋|easter[ -]eggs?|20\s*次|20 clicks/i, file);
 }
 assert.match(readmeZh, new RegExp(bannerZh.replaceAll(".", "\\.")), "中文 README 没有引用无版本横幅");
 assert.match(readmeEn, new RegExp(bannerEn.replaceAll(".", "\\.")), "英文 README 没有引用无版本横幅");
@@ -142,7 +142,8 @@ for (const [name, content] of [
   ["英文 Greasy Fork 说明", greasyForkEn],
 ]) {
   assert.doesNotMatch(content, /banner-v\d/i, `${name} 仍引用带版本号的横幅`);
-  assert.doesNotMatch(visibleCopy(content), /头像|avatars?|彩蛋|easter[ -]eggs?/i, `${name} 仍展示已下架的功能`);
+  assert.match(visibleCopy(content), name.includes('中文') ? /GIF 头像/ : /GIF avatars/i);
+  assert.doesNotMatch(visibleCopy(content), /彩蛋|easter[ -]eggs?|20\s*次|20 clicks/i, name);
 }
 
 // 正式公开材料不能包含带账号编号或临时签名参数的真实图片地址。

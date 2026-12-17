@@ -43,7 +43,7 @@ function fixture({ probeView = false, readProfile } = {}) {
   });
   vm.runInContext(uiSource, ui);
   const api = ui.__SPGA_TEST_API__;
-  api.state.avatarUnlocked = true;
+  api.state.avatarPanelReady = true;
   api.state.pageHookReady = true;
   api.bindHookStatusEvents();
   const backend = {

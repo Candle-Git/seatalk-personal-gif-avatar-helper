@@ -1,18 +1,26 @@
 **简体中文** · [English](https://greasyfork.org/en/scripts/588931)
 
-# SeaTalk 表情助手 · v5.3.2
+# SeaTalk 表情助手 · v5.4.0
 
 ![从聊天里查找、发送和整理收藏表情](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/seatalk-sticker-helper-banner.zh.png)
 
-**小海豹还在，快选却空了？** 5.3.2 已适配 SeaTalk Web 3.73，修复收藏无法载入、同步按钮变灰和发送不可用的问题。直接更新原脚本，再刷新一次 [SeaTalk Web](https://seatalkweb.com/)。原有分组和备注会保留，无需新增权限。
+**点一下聊天输入框旁的小海豹，就能切换「快选」「我的表情」和「GIF 头像」。** 小窗和展开的面板共用同一排导航。更新原脚本后刷新 [SeaTalk Web](https://seatalkweb.com/)，原有分组和备注会保留，无需新增权限。
 
 ## 在聊天里找小海豹
 
 - **发一张**　点输入框旁戴薄荷绿围巾的小海豹，按名称或关键字搜索。核对顶部的会话名，**点表情就会直接发出**。
 - **收几张**　点「从聊天收藏」，拖过消息。在工具栏点「预览」，可选分组或加关键字，再确认收藏。按 Esc 可退出。
-- **发一组**　点「管理表情」，选中多张后点「发送所选表情」。核对会话和图片，再确认发送。每批最多 100 张。
+- **发一组**　点「我的表情」，选中多张后点「发送所选表情」。核对会话和图片，再确认发送。每批最多 100 张。
 
 快选默认搜「全部」，管理页默认打开「未分组」。切换分组后只搜当前组，点最左侧的「全部」可跨组搜索。
+
+## 把动态表情设为 GIF 头像
+
+1. 打开「GIF 头像」，选择「我的头像」或「当前群头像」。更换群头像需要编辑权限，请打开目标群的设置并保持打开。
+2. 点「从聊天获取」，选择当前聊天里已加载的动态表情。也可以点「随机示例」。普通图片附件不能用作动态表情。
+3. 核对圆形预览，点更换按钮。确认框会显示要修改的目标。更换群头像前请再看一眼群名，群内可能出现修改通知。
+
+选图或切换目标不会提交更改。若无法预览，建议重新选择一张可见的 GIF。只想检查兼容性时，可在个人头像页展开「运行状态与调试信息」，选择「只检查，不更换头像」。
 
 ## 整理、分享和备份
 
@@ -26,9 +34,9 @@
 2. 点击本页上方的安装或更新按钮，在 Tampermonkey 中确认。若要恢复 5.2 旧备份，请先在 5.2 中导入。
 3. 刷新 SeaTalk Web，打开单聊或群聊。若登录还没完成，稍后重新打开快选。若提示收藏尚未载入，请先在 SeaTalk 原生表情面板打开一次爱心「收藏」。
 
-**从 5.2 升级**　5.3 系列只读取 `STGIF3` 口令和第 3 版个人备份。升级后请重新生成口令和备份。旧的「表情文字」和「私人说明」仍可在原浏览器搜索，新备份和口令均省略这两项。
+**从 5.2 升级**　5.4 只读取 `STGIF3` 口令和第 3 版个人备份。升级后请重新生成口令和备份。旧的「表情文字」和「私人说明」仍可在原浏览器搜索，新备份和口令均省略这两项。
 
-[完整使用说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md) · [5.3.2 发布说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.3.2.md)
+[完整使用说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md) · [5.4.0 发布说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.4.0.md)
 
 ![安装脚本的三个步骤](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/install-sticker-helper.zh.png)
 
