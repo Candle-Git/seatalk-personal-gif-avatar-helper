@@ -3,8 +3,8 @@
 // @name:en      SeaTalk Sticker Helper
 // @namespace    https://seatalkweb.com/
 // @version      4.1.0-beta.1
-// @description  从聊天工具栏点选发送表情，拖选收藏，按组整理、搜索和备份个人备注。
-// @description:en Send a sticker from the chat toolbar, collect stickers from messages, and organize, search and back up your notes.
+// @description  快选发送、分组整理和分享收藏表情，预览并确认更换个人或群 GIF 头像。
+// @description:en Send, organize and share stickers. Preview and confirm a GIF avatar for yourself or an editable group.
 // @author       Yixin.Zhong × Codex
 // @match        https://seatalkweb.com/*
 // @match        https://*.seatalkweb.com/*
@@ -138,21 +138,9 @@
   const I18N = {
     zh: {
       title: "SeaTalk GIF 头像助手",
-      subtitle: "两种方式，几秒换上动态头像。",
-      quickEyebrow: "快速体验",
-      quickTitle: "手头没有 GIF？",
-      quickDescription: "从示例库随机挑一个并立即换上，先看看效果。",
-      randomApply: "随机换一个 GIF 头像",
-      randomPreparing: "正在准备随机体验...",
-      ownEyebrow: "使用自己的 GIF",
-      ownTitle: "换上你喜欢的表情",
-      ownDescription: "先在当前聊天窗口发送 GIF，再抓取这里最近出现的表情。",
-      ownStepOne: "1  在当前聊天发送一个 GIF 表情",
-      ownStepTwo: "2  点击下方按钮抓取最近 3 个 GIF",
-      scanCurrentChat: "抓取当前聊天最近的 GIF",
       scanCheckingAnimation: "正在读取候选图片并确认是否真的会动，请稍候...",
-      scanSuccessVerified: "发现 {checked} 个符合编号的候选：{animated} 个确认会动，{static} 个读取后只有一帧，{unverified} 个无法读取；已按聊天先后展示最近 {shown} 个，另忽略 {unsupported} 个普通资源。",
-      scanEmptyVerified: "没有找到可确认的动态 GIF。发现 {checked} 个符合编号的候选：{static} 个读取后只有一帧，{unverified} 个无法读取；另忽略 {unsupported} 个普通资源。",
+      scanSuccessVerified: "找到 {animated} 张动图，已展示最近 {shown} 张。",
+      scanEmptyVerified: "未找到可用的动态表情。请在聊天中发送 GIF 表情后重试。",
       scanSuccess: "已从当前聊天找到 {count} 个 GIF，并选中最新一个。",
       scanEmpty: "当前聊天没有找到 GIF。请先发送一个 GIF，并关闭表情面板后重试。",
       scanSuccessFiltered: "找到 {count} 个可用 GIF 表情，已忽略 {skipped} 个普通 GIF 图片文件。",
@@ -161,16 +149,16 @@
       waitingForSeaTalk: "正在等待 SeaTalk 加载，请勿重复点击...",
       compatibilityAlert: "SeaTalk 还没准备好。请刷新页面，或点击下方按钮重新检查。",
       retryDirect: "重新检查并应用",
-      selectedTitle: "准备换成",
+      selectedTitle: "头像预览",
       selectedFromChat: "当前聊天里的 GIF",
       selectedSample: "示例 GIF",
       selectedSaved: "上次选择的 GIF",
       noSelection: "还没有选择 GIF",
-      noSelectionHelp: "可以随机体验，或从当前聊天抓取。",
+      noSelectionHelp: "从当前聊天找一张动态表情，或试试随机示例。",
       selectedReady: "已准备好，点击下方按钮即可更换。",
       selectedChecking: "已选好，点击应用时会检查头像服务。",
       selectedApplying: "正在提交头像更新。",
-      apply: "换成这个 GIF 头像",
+      apply: "更换我的头像…",
       applyLoading: "正在应用 GIF 头像...",
       applyDisabled: "请先选择一个 GIF",
       candidatesSummary: "当前聊天找到的 GIF",
@@ -210,7 +198,7 @@
       helperToggle: "GIF头像助手",
       dragHint: "可拖动到不挡操作的位置",
       credit: "Yixin.Zhong × Codex 制作",
-      creditEasterEggMessage: "已解锁 GIF 头像",
+      creditEasterEggMessage: "今天也要开心呀！",
       diagnosticSuccessGeneric: "技术检查通过。",
       hookStartFailed: "页面 Hook 启动失败（{code}）。请确认已授权新版脚本并刷新 SeaTalk；若仍失败，请提供此错误码和 Console 中的 CSP 报错。",
       diagnosticErrorGeneric: "检测到技术问题，请重试或把匿名化截图发给维护者。",
@@ -220,21 +208,9 @@
     },
     en: {
       title: "SeaTalk GIF Avatar",
-      subtitle: "Two simple ways to get an animated avatar in seconds.",
-      quickEyebrow: "QUICK TRY",
-      quickTitle: "No GIF ready?",
-      quickDescription: "Pick a random sample and apply it instantly to see the feature in action.",
-      randomApply: "Try a random GIF avatar",
-      randomPreparing: "Preparing a random GIF...",
-      ownEyebrow: "USE YOUR OWN GIF",
-      ownTitle: "Choose a GIF you love",
-      ownDescription: "Send a GIF in the current chat first, then capture the latest GIFs shown here.",
-      ownStepOne: "1  Send a GIF in the current chat",
-      ownStepTwo: "2  Capture the 3 most recent GIFs below",
-      scanCurrentChat: "Capture GIFs from this chat",
       scanCheckingAnimation: "Reading candidate images and checking whether they really animate...",
-      scanSuccessVerified: "Found {checked} candidates with supported IDs: {animated} animated, {static} one-frame, and {unverified} unreadable; showing the latest {shown} in chat order and ignoring {unsupported} regular resources.",
-      scanEmptyVerified: "No verified animated GIF was found. Found {checked} candidates with supported IDs: {static} one-frame and {unverified} unreadable; also ignored {unsupported} regular resources.",
+      scanSuccessVerified: "Found {animated} animated stickers. Showing the latest {shown}.",
+      scanEmptyVerified: "No animated stickers found. Send a GIF sticker in the chat and try again.",
       scanSuccess: "Found {count} GIFs in this chat and selected the latest one.",
       scanEmpty: "No GIF was found in this chat. Send one, close the emoji panel, and try again.",
       scanSuccessFiltered: "Found {count} usable GIF stickers and ignored {skipped} regular GIF image files.",
@@ -243,16 +219,16 @@
       waitingForSeaTalk: "Waiting for SeaTalk to load. No need to click again...",
       compatibilityAlert: "SeaTalk is not ready yet. Refresh the page or try the check again below.",
       retryDirect: "Check again and apply",
-      selectedTitle: "READY TO USE",
+      selectedTitle: "Avatar preview",
       selectedFromChat: "GIF from this chat",
       selectedSample: "Sample GIF",
       selectedSaved: "Previously selected GIF",
       noSelection: "No GIF selected yet",
-      noSelectionHelp: "Try a random sample or capture one from this chat.",
+      noSelectionHelp: "Get an animated sticker from the chat or try a sample.",
       selectedReady: "Ready. Use the button below to update your avatar.",
       selectedChecking: "Selected. The avatar service is checked when you apply.",
       selectedApplying: "Submitting the avatar update.",
-      apply: "Use this GIF as my avatar",
+      apply: "Change my avatar…",
       applyLoading: "Applying GIF avatar...",
       applyDisabled: "Select a GIF first",
       candidatesSummary: "GIFs found in this chat",
@@ -292,7 +268,7 @@
       helperToggle: "GIF Avatar",
       dragHint: "Drag this button anywhere convenient",
       credit: "Made by Yixin.Zhong × Codex",
-      creditEasterEggMessage: "GIF avatars unlocked",
+      creditEasterEggMessage: "Have a lovely day!",
       diagnosticSuccessGeneric: "Technical check passed.",
       hookStartFailed: "Page hook failed to start ({code}). Approve the updated userscript permissions and reload SeaTalk. If it persists, share this code and the Console CSP error.",
       diagnosticErrorGeneric: "A technical issue was detected. Retry or share an anonymized screenshot with the maintainer.",
@@ -333,7 +309,7 @@
     CHECK_BUSY: ["另一项头像操作正在进行，检查未开始", "Another avatar operation is active"],
   };
   const state = {
-    avatarUnlocked: false,
+    avatarPanelReady: false,
     selected: null,
     recentCandidates: [],
     enabled: false,
@@ -1263,7 +1239,6 @@
 
     saveState();
     renderPanel();
-    sendHookConfig();
   }
 
   function setStatus(text) {
@@ -1307,7 +1282,7 @@
     let drag = null;
     header.title = groupText("拖动标题栏移动助手", "Drag the header to move the helper");
     header.addEventListener("pointerdown", event => {
-      if (event.button !== 0 || event.target.closest("button, a, input, select")) return;
+      if (panel.dataset?.docked === "true" || event.button !== 0 || event.target.closest("button, a, input, select")) return;
       const rect = panel.getBoundingClientRect();
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top };
       header.setPointerCapture(event.pointerId);
@@ -1465,10 +1440,10 @@
         if (!helperActivated) {
           helperActivated = true;
           activateHelperPanel(panel);
-        } else if (state.avatarUnlocked) {
+        } else if (state.avatarPanelReady) {
           renderPanel();
         }
-        if (!state.avatarUnlocked) openCollectionsWorkspace();
+        if (!state.avatarPanelReady) openCollectionsWorkspace();
       }
       positionPanelNearToggle();
     });
@@ -2486,6 +2461,7 @@
       #${UPDATE_MODAL_ID} .spga-update-card { background: #fff; border-color: #dce3ec; }
       #${UPDATE_MODAL_ID} .spga-update-badge { background: var(--spga-brand); }
       #${SUCCESS_MODAL_ID} .spga-success-close { box-shadow: 0 8px 20px #1954ad20; }
+      /* AVATAR_PANEL_STYLE */
     `;
 
     document.head.appendChild(style);
@@ -2511,43 +2487,22 @@
     return element;
   }
 
-  function syncCollectionsNavigation() {
+  /* AVATAR_CONTROLS */
+
+  function openAvatarPanel() {
+    const panel = document.getElementById(PANEL_ID);
     const workspace = document.getElementById("st-favorites-curator");
-    const tabs = workspace?.shadowRoot?.querySelector(".workspace-tabs");
-    if (tabs) tabs.hidden = !state.avatarUnlocked;
-  }
-
-  function bindCreditGesture(panel) {
-    if (state.avatarUnlocked) return;
-    const clicks = [];
-    const reset = () => { clicks.length = 0; };
-    const onClick = event => {
-      const path = event.composedPath();
-      if (!path[0]?.closest?.('#helperCredit,[data-action="credit-easter-egg"]')) { reset(); return; }
-      const workspace = document.getElementById("st-favorites-curator");
-      const credit = workspace?.dataset.open === "true"
-        ? workspace.shadowRoot?.getElementById("helperCredit")
-        : panel.classList.contains("spga-open") && panel.querySelector('[data-action="credit-easter-egg"]');
-      if (!credit || !path.includes(credit)) { reset(); return; }
-      const now = performance.now();
-      while (clicks.length && now - clicks[0] > 10000) clicks.shift();
-      clicks.push(now);
-      if (clicks.length < 20) return;
-
-      state.avatarUnlocked = true;
-      document.removeEventListener("click", onClick, true);
-      window.removeEventListener("blur", reset);
-      document.removeEventListener("visibilitychange", reset);
-      showCreditEasterEgg(credit);
-      syncCollectionsNavigation();
+    if (!panel || !workspace || workspace.dataset.open === "true" || document.getElementById("st-quick-stickers")) return;
+    if (!state.avatarPanelReady) {
+      state.avatarPanelReady = true;
       bindHookStatusEvents();
       bindGroupStatus();
       new MutationObserver(syncGroupWatch).observe(panel, { attributes: true, attributeFilter: ["class"] });
-      if (panel.classList.contains("spga-open")) renderPanel();
-    };
-    document.addEventListener("click", onClick, true);
-    window.addEventListener("blur", reset);
-    document.addEventListener("visibilitychange", reset);
+    }
+    panel.classList.add("spga-open");
+    renderPanel();
+    positionPanelNearToggle();
+    window.dispatchEvent(new CustomEvent("spga:layout-change"));
   }
 
   /**
@@ -2845,17 +2800,15 @@
    * @returns {HTMLElement} GIF 图片或稳定的占位卡片
    */
   function createGifPreview(candidate, alt) {
-    // 内置示例没有稳定、可公开访问的缩略图地址，避免发起已知会失败的图片请求。
-    if (!candidate || candidate.source === "local") {
-      return createGifPreviewPlaceholder();
+    if (!candidate) return createGifPreviewPlaceholder();
+    const image = createElement("img", { attributes: { alt, referrerpolicy: "no-referrer" } });
+    if (candidate.source === "local") {
+      const host = document.getElementById("st-favorites-curator");
+      host?.dispatchEvent(new CustomEvent("spga:preview-sample", {detail:{id:candidate.gifId, image}}));
+      if (!image.hasAttribute("src")) return createGifPreviewPlaceholder();
+    } else {
+      image.src = getSafeAnimationCheckUrl(candidate) || buildPreviewUrl(candidate.gifId);
     }
-
-    const image = createElement("img", {
-      attributes: {
-        alt,
-        src: candidate.previewUrl || buildPreviewUrl(candidate.gifId),
-      },
-    });
 
     // 聊天消息的临时图片链接可能在页面刷新后失效；失败时以占位卡片替换图片，
     // 不让浏览器把破图图标和 alt 文字直接暴露在界面中。
@@ -2882,18 +2835,18 @@
       className: "spga-selected-name",
       textContent: getSelectedDisplayName(),
     });
-    const statusText = !state.selected
-      ? t("noSelectionHelp")
-      : state.enabled
-        ? t("selectedApplying")
-        : state.directUpdaterReady
-          ? t("selectedReady")
-          : t("selectedChecking");
+    const statusText = !state.selected ? t("noSelectionHelp") : state.enabled ? t("selectedApplying") :
+      groupText("圆形预览", "Circular preview");
     const status = createElement("div", {
       className: "spga-selected-status",
       textContent: statusText,
     });
 
+    if (state.selected) {
+      const unavailable = () => { status.textContent = groupText("预览不可用，可重新选图。", "Preview unavailable. Try another GIF."); };
+      if (preview instanceof HTMLImageElement) preview.addEventListener("error", unavailable, {once:true});
+      else unavailable();
+    }
     info.append(eyebrow, name, status);
     wrapper.append(preview, info);
     return wrapper;
@@ -2919,6 +2872,8 @@
       });
       const choose = createButton(t("choose"), "choose-recent", "spga-button-compact");
       choose.dataset.index = String(index);
+      choose.setAttribute("aria-pressed", String(candidate.gifId === state.selected?.gifId));
+      choose.disabled = state.requestPending || !!groupUI.pending || !!avatarCheck.active || state.scanInProgress;
 
       card.append(image, title, choose);
       grid.append(card);
@@ -3025,7 +2980,7 @@
         } catch (_) { /* Storage may be disabled. */ }
       }
       const check = createButton(groupText("只检查，不更换头像", "Check without changing avatar"), "check-avatar");
-      check.disabled = Boolean(avatarCheck.active || state.requestPending || groupUI.pending);
+      check.disabled = Boolean(avatarCheck.active || state.requestPending || groupUI.pending || state.scanInProgress);
       wrapper.append(check, createElement("div", { textContent: avatarCheckText(),
         attributes: { "data-role": "avatar-check-result", role: "status" } }));
     }
@@ -3070,6 +3025,7 @@
     const summary = createElement("summary", { textContent: summaryText });
     details.addEventListener("toggle", () => {
       state[stateKey] = details.open;
+      if (details.isConnected) requestAnimationFrame(positionPanelNearToggle);
     });
     details.append(summary, content);
     return details;
@@ -3090,17 +3046,6 @@
     }
 
     return group;
-  }
-
-  function createPathCard({ eyebrow, title, description, className = "", children = [] }) {
-    const card = createElement("section", { className: `spga-path-card ${className}`.trim() });
-    card.append(
-      createElement("div", { className: "spga-eyebrow", textContent: eyebrow }),
-      createElement("h3", { className: "spga-path-title", textContent: title }),
-      createElement("p", { className: "spga-path-description", textContent: description }),
-      ...children
-    );
-    return card;
   }
 
   function createCreditRow() {
@@ -3154,63 +3099,30 @@
       toggle.setAttribute("aria-label", `${t("helperToggle")}，${t("dragHint")}`);
     }
 
-    const header = createElement("header", { className: "spga-header" });
-    const heading = createElement("div", { className: "spga-heading" });
-    heading.append(createElement("h2", { className: "spga-title", textContent: t("title") }));
-    if (state.avatarUnlocked) heading.append(createElement("p", { className: "spga-subtitle", textContent: t("subtitle") }));
-    header.append(heading, createLanguageToggle());
+    panel.lang = state.locale;
+    const header = createElement("header", { className: "spga-header st-topbar" });
+    addHelperSeal(header);
+    header.append(createElement("h2", { className: "spga-title st-brand", textContent: t("title") }));
     bindPanelDrag(header, panel);
-    const close = createButton("×", "close-panel");
-    close.setAttribute("aria-label", groupText("关闭助手", "Close helper"));
-    close.addEventListener("click", () => panel.classList.remove("spga-open"));
-    header.append(close);
-
-    if (!state.avatarUnlocked) {
-      const body = createElement("div", { className: "spga-body" });
-      const card = createElement("section", { className: "spga-path-card" });
-      const open = createButton(groupText("打开我的表情", "Open my stickers"), "open-favorites", "spga-button-primary");
-      open.addEventListener("click", openCollectionsWorkspace);
-      card.append(createElement("h3", { className: "spga-path-title", textContent: groupText("我的收藏", "My favorites") }),
-        createElement("p", { className: "spga-path-description", attributes: { id: "spga-collections-hint", role: "status" },
-          textContent: groupText("在聊天输入框旁打开表情面板，切换到爱心收藏页，再打开我的表情。", "Open the sticker picker beside the chat composer, select Favorites (heart), then open My stickers.") }), open);
-      body.append(card);
-      const footer = createElement("footer", { className: "spga-sticky-footer" });
-      footer.append(createCreditRow());
-      panel.append(header, body, footer);
-      window.requestAnimationFrame(positionPanelNearToggle);
-      return;
-    }
-
-    const randomButton = createButton(
-      state.activeAction === "random" && state.showDelayedLoading ? t("randomPreparing") : t("randomApply"),
-      "random-apply",
-      "spga-button-soft"
-    );
-    randomButton.disabled = state.enabled || state.requestPending;
-    const quickCard = createPathCard({
-      eyebrow: t("quickEyebrow"),
-      title: t("quickTitle"),
-      description: t("quickDescription"),
-      className: "spga-path-card-quick",
-      children: [randomButton],
+    const controls = createElement("div", {className: "st-controls"});
+    const close = createButton("", "close-panel", "st-close");
+    close.innerHTML = stickerIcon("x");
+    close.title = groupText("关闭助手", "Close helper");
+    close.setAttribute("aria-label", close.title);
+    close.addEventListener("click", () => {
+      panel.classList.remove("spga-open");
+      document.getElementById("spga-quick-toggle")?.focus({preventScroll:true});
     });
+    controls.append(close);
+    header.append(createLanguageToggle(), controls);
 
-    const steps = createElement("div", { className: "spga-steps" });
-    steps.append(
-      createElement("div", { textContent: t("ownStepOne") }),
-      createElement("div", { textContent: t("ownStepTwo") })
-    );
-    const scanButton = createButton(
-      state.scanInProgress ? t("scanCheckingAnimation") : t("scanCurrentChat"),
-      "scan-recent"
-    );
-    scanButton.disabled = state.scanInProgress;
-    const ownCard = createPathCard({
-      eyebrow: t("ownEyebrow"),
-      title: t("ownTitle"),
-      description: t("ownDescription"),
-      children: [steps, scanButton],
-    });
+    const randomButton = createButton(groupText("随机示例", "Random GIF"), "random-apply");
+    const scanButton = createButton(state.scanInProgress ? groupText("正在查找…", "Finding…") :
+      groupText("从聊天获取", "Get from chat"), "scan-recent");
+    scanButton.insertAdjacentHTML("afterbegin", stickerIcon("collect"));
+    randomButton.insertAdjacentHTML("afterbegin", stickerIcon("shuffle"));
+    const busy = state.scanInProgress || state.enabled || !!groupUI.pending || state.requestPending || !!avatarCheck.active;
+    randomButton.disabled = scanButton.disabled = busy;
 
     const body = createElement("div", { className: "spga-body" });
     if (state.directUpdaterFailed) {
@@ -3224,13 +3136,9 @@
     }
     const picker = createElement("section", { className: "spga-picker" });
     const actions = createElement("div", { className: "spga-picker-actions" });
-    scanButton.textContent = groupText("从聊天获取", "Get from chat");
-    randomButton.textContent = groupText("随机挑一个", "Pick a GIF");
-    scanButton.disabled = state.scanInProgress || !!groupUI.pending || state.requestPending;
     actions.append(scanButton, randomButton);
-    picker.append(createElement("h3", {className:"spga-path-title", textContent:groupText("选择 GIF", "Choose a GIF")}), actions,
-      createElement("p", {className:"spga-path-description",textContent:groupText("先在当前聊天发送 GIF，再获取并预览。", "Send a GIF in this chat, then get it here to preview.")}));
-    body.append(createTargetSelector(), picker, createSelectedView());
+    picker.append(createSelectedView(), actions);
+    body.append(createTargetSelector(), picker);
 
     if (state.recentCandidates.length) {
       body.append(
@@ -3264,16 +3172,24 @@
       if (groupUI.pending) applyButton.textContent = groupText("正在确认结果…", "Checking result…");
       applyButton.disabled = !state.selected || !groupUI.context || !!groupUI.pending || state.requestPending;
     } else if (groupUI.pending) applyButton.disabled = true;
-    if (avatarCheck.active) applyButton.disabled = true;
-    randomButton.disabled = randomButton.disabled || !!groupUI.pending;
+    if (avatarCheck.active || state.scanInProgress) applyButton.disabled = true;
     footer.append(status, applyButton, createCreditRow());
 
     footer.style.flexShrink = "0";
-    const featureTabs = createElement('nav', { className: 'spga-target-tabs', attributes: { 'aria-label': groupText('助手功能', 'Helper tools') } });
-    const avatarTab = createElement('button', { className: 'spga-button spga-target-tab', textContent: groupText('头像助手', 'Avatar helper'), attributes: { type: 'button', 'aria-current': 'page' } });
-    const favoritesTab = createElement('button', { className: 'spga-button spga-target-tab', textContent: groupText('我的收藏', 'My favorites'), attributes: { type: 'button' } });
-    favoritesTab.addEventListener('click', openCollectionsWorkspace);
-    featureTabs.append(avatarTab, favoritesTab);
+    const featureTabs = helperNavigation("avatar", state.locale);
+    for (const tab of featureTabs.querySelectorAll("button")) {
+      tab.removeAttribute("id");
+      if (tab.dataset.view === "avatar") continue;
+      tab.disabled = busy;
+      tab.addEventListener("click", () => {
+        if (!panel.classList.contains("spga-open") || state.requestPending || groupUI.pending || avatarCheck.active || state.scanInProgress) return;
+        if (tab.dataset.view === "quick" && !document.getElementById("spga-quick-toggle")?.getClientRects().length) {
+          setStatus(groupText("请先打开一个聊天。", "Open a chat first."));
+          return;
+        }
+        openCollectionsWorkspace(tab.dataset.view);
+      });
+    }
     const collectionsHint = createElement('p', { attributes: { id: 'spga-collections-hint', role: 'status' } });
     collectionsHint.style.cssText = 'font-size:13px;line-height:1.5;margin:0 14px;color:#526276;';
     panel.append(header, featureTabs, collectionsHint, body, footer);
@@ -3288,7 +3204,7 @@
     if (state.diagnosticEvents[0]?.level === "error" && !state.directUpdaterReady) {
       return t("statusError");
     }
-    return state.directUpdaterReady ? t("statusReady") : t("statusChecking");
+    return state.selected ? groupText("确认后才会更换头像。", "Your avatar changes only after confirmation.") : "";
   }
 
   function isFileInputForAvatarUpload(input) {
@@ -3734,7 +3650,7 @@
   }
 
   function startAvatarApply(actionSource = "selected") {
-    if (!state.avatarUnlocked || groupUI.pending || avatarCheck.active) return;
+    if (!state.avatarPanelReady || groupUI.pending || avatarCheck.active || state.scanInProgress || groupUI.dialog || personalDialog) return;
     if (state.requestPending) {
       markRequestStillPending();
       return;
@@ -3800,19 +3716,19 @@
   function groupText(zh, en) { return state.locale === "en" ? en : zh; }
 
   function syncGroupWatch() {
-    if (!state.avatarUnlocked) return;
+    if (!state.avatarPanelReady) return;
     const watching = groupUI.mode === "group" && document.getElementById(PANEL_ID)?.classList.contains("spga-open");
     if (watching && !state.pageHookReady && !injectPageHook()) return;
     if (state.pageHookReady) sendHookConfig(watching ? "watch-group" : "unwatch-group");
   }
 
   function createTargetSelector() {
-    const box = createElement("div", { className: "spga-path-card" });
+    const box = createElement("div", { className: "spga-target" });
     const row = createElement("div", { className: "spga-target-tabs", attributes: { role: "tablist", "aria-label": groupText("头像目标", "Avatar target") } });
     for (const [mode, zh, en] of [["personal", "我的头像", "My avatar"], ["group", "当前群头像", "Group avatar"]]) {
       const button = createElement("button", { textContent: groupText(zh, en), attributes: { type: "button", role: "tab", "aria-selected": String(groupUI.mode === mode) } });
       button.className = "spga-button spga-target-tab";
-      button.disabled = !!groupUI.pending || state.requestPending || Boolean(avatarCheck.active);
+      button.disabled = !!groupUI.pending || state.requestPending || Boolean(avatarCheck.active) || state.scanInProgress;
       button.addEventListener("click", () => {
         groupUI.mode = mode; groupUI.message = "";
         syncGroupWatch();
@@ -3828,36 +3744,87 @@
     return box;
   }
 
+  let personalDialog = null;
   function closeGroupConfirmation() {
     if (groupUI.dialog) { groupUI.dialog.close(); groupUI.dialog.remove(); groupUI.dialog = null; }
   }
 
-  function confirmGroupAvatar() {
-    if (!state.avatarUnlocked || groupUI.dialog || groupUI.pending || state.requestPending || avatarCheck.active || !groupUI.context || !isCustomGifStickerId(state.selected?.gifId)) return;
-    const operation = Object.freeze({ ...groupUI.context, gifId: state.selected.gifId, requestId: ++groupUI.sequence });
-    const dialog = document.createElement("dialog");
-    dialog.style.cssText = "border:0;border-radius:18px;padding:24px;max-width:400px;width:85%;box-shadow:0 12px 60px #0006;color:#17243b;background:white";
-    dialog.setAttribute("aria-label", groupText("确认修改群头像", "Confirm group avatar change"));
-    const heading = document.createElement("h3"); heading.textContent = groupText("确认修改群头像？", "Change this group's avatar?");
-    const img = document.createElement("img"); img.src = buildPreviewUrl(operation.gifId); img.width = 96; img.height = 96; img.alt = "GIF preview";
-    const name = document.createElement("p"); name.textContent = groupText("目标群：", "Target group: ") + operation.name;
-    const note = document.createElement("p"); note.textContent = groupText("所有群成员都会看到新头像，群内可能产生修改通知。", "All group members will see the new avatar. A system notification may appear.");
-    const cancel = document.createElement("button"); cancel.textContent = groupText("取消", "Cancel"); cancel.type = "button";
-    const confirm = document.createElement("button"); confirm.textContent = groupText("确认修改群头像", "Confirm group avatar change"); confirm.type = "button";
-    cancel.addEventListener("click", closeGroupConfirmation);
-    dialog.addEventListener("cancel", () => { groupUI.dialog = null; dialog.remove(); });
+  function reviewAvatarChange(operation, onConfirm) {
+    const group = operation.mode === "group";
+    const workspace = document.getElementById("st-favorites-curator");
+    const dialog = createElement("dialog", {className:"spga-avatar-review"});
+    const title = group ? groupText("更换群头像？", "Change group avatar?") : groupText("更换我的头像？", "Change my avatar?");
+    dialog.setAttribute("aria-label", title);
+    const heading = createElement("h3", {textContent:title});
+    const preview = createGifPreview(state.selected, getSelectedDisplayName());
+    const name = createElement("strong", {textContent:group
+      ? groupText("目标群：", "Group: ") + operation.name : groupText("我的个人头像", "My personal avatar")});
+    const note = createElement("p", {textContent:group
+      ? groupText("群成员将看到新头像，群内可能出现修改通知。", "Group members will see the change and may receive a notification.")
+      : groupText("确认后，联系人将看到你的新头像。", "Your contacts will see the new avatar.")});
+    const caption = createElement("div", {className:"spga-caption",textContent:getSelectedDisplayName()});
+    const unavailable = () => { caption.textContent = getSelectedDisplayName() + groupText(" · 无法预览", " · Preview unavailable"); };
+    if (preview instanceof HTMLImageElement) preview.addEventListener("error", unavailable, {once:true});
+    else unavailable();
+    const actions = createElement("div", {className:"spga-confirm-actions"});
+    const cancel = createButton(groupText("取消", "Cancel"), "cancel-avatar");
+    const confirm = createButton(groupText("确认更换", "Confirm change"), "confirm-avatar");
+    function dismiss() {
+      if (group) { if (groupUI.dialog === dialog) closeGroupConfirmation(); }
+      else if (personalDialog === dialog) { personalDialog = null; dialog.close(); dialog.remove(); }
+    }
+    cancel.addEventListener("click", dismiss);
+    dialog.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });
+    dialog.addEventListener("close", dismiss, {once:true});
     confirm.addEventListener("click", () => {
-      if (groupUI.pending || !groupUI.context || operation.id !== groupUI.context.id || operation.revision !== groupUI.context.revision) { closeGroupConfirmation(); return; }
+      if (!dialog.open || !dialog.isConnected || (group ? groupUI.dialog : personalDialog) !== dialog) return;
+      confirm.disabled = true;
+      dismiss();
+      if (state.selected?.gifId !== operation.gifId || groupUI.mode !== operation.mode || state.requestPending ||
+          groupUI.pending || avatarCheck.active || state.scanInProgress || !document.getElementById(PANEL_ID)?.classList.contains("spga-open")) return;
+      if (workspace) {
+        let verified = false;
+        const acknowledge = () => { verified = true; };
+        workspace.addEventListener("spga:avatar-account-current", acknowledge);
+        try { workspace.dispatchEvent(new Event("spga:verify-avatar-account")); }
+        finally { workspace.removeEventListener("spga:avatar-account-current", acknowledge); }
+        if (!workspace.isConnected || !verified) {
+          setStatus(groupText("无法核对当前账号，请重新打开助手或刷新网页。", "Could not verify the account. Reopen the helper or reload the page."));
+          return;
+        }
+      }
+      onConfirm();
+    });
+    actions.append(cancel, confirm);
+    dialog.append(heading, preview, caption, name, note, actions);
+    document.body.append(dialog);
+    if (group) groupUI.dialog = dialog;
+    else personalDialog = dialog;
+    dialog.showModal();
+    cancel.focus();
+  }
+
+  function confirmPersonalAvatar() {
+    if (!state.avatarPanelReady || groupUI.mode !== "personal" || personalDialog || groupUI.dialog ||
+        state.scanInProgress || personalApplyDisabled() || !isCustomGifStickerId(state.selected?.gifId)) return;
+    const operation = Object.freeze({mode:"personal", gifId:state.selected.gifId});
+    reviewAvatarChange(operation, () => startAvatarApply("selected"));
+  }
+
+  function confirmGroupAvatar() {
+    if (!state.avatarPanelReady || groupUI.mode !== "group" || personalDialog || groupUI.dialog || groupUI.pending ||
+        state.requestPending || state.scanInProgress || avatarCheck.active || !groupUI.context || !isCustomGifStickerId(state.selected?.gifId)) return;
+    const operation = Object.freeze({ ...groupUI.context, mode:"group", gifId:state.selected.gifId, requestId:++groupUI.sequence });
+    reviewAvatarChange(operation, () => {
+      if (!groupUI.context || operation.id !== groupUI.context.id || operation.revision !== groupUI.context.revision) return;
       state.diagnosticAttempt += 1;
       state.diagnosticAttemptAt = Date.now();
       addDiagnostic("", "info", "GROUP_APPLY_START");
       groupUI.pending = operation;
       groupUI.message = groupText("正在更新群头像…", "Updating group avatar…");
-      closeGroupConfirmation(); renderPanel();
+      renderPanel();
       sendHookConfig("apply-group", operation);
     });
-    dialog.append(heading, img, name, note, cancel, confirm);
-    document.body.append(dialog); groupUI.dialog = dialog; dialog.showModal(); cancel.focus();
   }
 
   function bindGroupStatus() {
@@ -3874,7 +3841,7 @@
         }
         renderPanel();
       }
-      if (d?.type !== "group-result" || d.requestId !== groupUI.pending?.requestId) return;
+      if (d?.type !== "group-result" || !groupUI.pending || d.requestId !== groupUI.pending.requestId) return;
       addDiagnostic("", d.code === "GROUP_OBSERVED" ? "success" : "error", d.code);
       groupUI.message = d.code === "GROUP_OBSERVED"
         ? groupText("已观察到群头像更新，可以继续更换。", "Group avatar update observed. Ready for another update.")
@@ -3892,7 +3859,10 @@
 
   function bindPanelEvents() {
     const panel = document.getElementById(PANEL_ID);
-    bindCreditGesture(panel);
+    window.addEventListener("spga:credit-celebrate", () => {
+      const workspace = document.getElementById("st-favorites-curator");
+      if (workspace?.dataset.open === "true") showCreditEasterEgg(workspace.shadowRoot?.getElementById("helperCredit"));
+    });
     panel.addEventListener("click", async (event) => {
       const target = event.target;
       if (!(target instanceof HTMLElement)) {
@@ -3901,6 +3871,10 @@
 
       const action = target.getAttribute("data-action");
       if (!action) {
+        return;
+      }
+      if (action === "credit-easter-egg") {
+        showCreditEasterEgg(target);
         return;
       }
       if (action === "check-avatar") {
@@ -3918,7 +3892,9 @@
         return;
       }
 
-      if (!state.avatarUnlocked) return;
+      if (!state.avatarPanelReady) return;
+      if ((state.scanInProgress || state.requestPending || groupUI.pending || avatarCheck.active || groupUI.dialog || personalDialog) &&
+          ["random-apply", "scan-recent", "choose-recent", "enable"].includes(action)) return;
       if (action === "random-apply") {
         if (groupUI.pending || state.enabled || state.requestPending || !LOCAL_GIF_PRESETS.length) {
           return;
@@ -3981,7 +3957,7 @@
 
       if (action === "enable") {
         if (groupUI.mode === "group") confirmGroupAvatar();
-        else if (!groupUI.pending) startAvatarApply("selected");
+        else confirmPersonalAvatar();
         return;
       }
     });
@@ -3992,7 +3968,8 @@
         return;
       }
 
-      if (!state.avatarUnlocked || target.getAttribute("data-role") !== "local-select") {
+      if (!state.avatarPanelReady || state.requestPending || groupUI.pending || state.scanInProgress || avatarCheck.active ||
+          groupUI.dialog || personalDialog || target.getAttribute("data-role") !== "local-select") {
         return;
       }
 
@@ -4037,7 +4014,7 @@
   }
 
   function personalApplyDisabled() {
-    return Boolean(!state.selected || state.requestPending || groupUI.pending || avatarCheck.active ||
+    return Boolean(!state.selected || state.scanInProgress || state.requestPending || groupUI.pending || avatarCheck.active ||
       (state.enabled && !state.directUpdaterFailed));
   }
 
@@ -4064,11 +4041,14 @@
     for (const tab of panel.querySelectorAll('[role="tab"]')) {
       tab.disabled = Boolean(avatarCheck.active || state.requestPending || groupUI.pending);
     }
+    for (const control of panel.querySelectorAll('.st-tabs button:not([aria-current]),[data-action="scan-recent"],[data-action="random-apply"],[data-action="choose-recent"],[data-role="local-select"]')) {
+      control.disabled = Boolean(avatarCheck.active || state.requestPending || groupUI.pending || state.scanInProgress || state.enabled);
+    }
     if (groupUI.mode === "personal") setStatus(buildStatusText());
   }
 
   function startAvatarCheck() {
-    if (!state.avatarUnlocked || avatarCheck.active || state.requestPending || groupUI.pending || groupUI.dialog || groupUI.mode !== "personal") return;
+    if (!state.avatarPanelReady || avatarCheck.active || state.requestPending || groupUI.pending || groupUI.dialog || personalDialog || state.scanInProgress || groupUI.mode !== "personal") return;
     const checkId = ++avatarCheck.sequence;
     avatarCheck.active = checkId;
     if (!state.pageHookReady && !injectPageHook()) {
@@ -4214,7 +4194,7 @@
   }
 
   function injectPageHook() {
-    if (!state.avatarUnlocked) return false;
+    if (!state.avatarPanelReady) return false;
     let acknowledged = false;
     const onStarted = (event) => {
       if (event.detail?.type === "hook-started") acknowledged = true;
@@ -4702,7 +4682,6 @@
     try {
       if (typeof unsafeWindow === "undefined" || typeof unsafeWindow.Function !== "function") throw new Error('page-context');
       unsafeWindow.Function(`return (${launchFavoritesGallery.toString()})(${JSON.stringify(LOCAL_GIF_PRESETS.map(({ label, gifId }) => ({ label, gifId })))});`)();
-      syncCollectionsNavigation();
       document.getElementById(PANEL_ID)?.classList.remove('spga-open');
       if (hint) hint.textContent = '';
     } catch (_) {
@@ -4933,12 +4912,7 @@ function launchFavoritesGallery(presets = []) {
   function init() {
     window.visualViewport?.addEventListener("resize", positionPanelNearToggle);
     window.visualViewport?.addEventListener("scroll", positionPanelNearToggle);
-    window.addEventListener('spga:collections-back', () => {
-      if (!state.avatarUnlocked) return;
-      document.getElementById(PANEL_ID)?.classList.add('spga-open');
-      renderPanel();
-      positionPanelNearToggle();
-    });
+    window.addEventListener('spga:collections-back', openAvatarPanel);
     readSavedState();
     injectStyles();
     createPanel({ renderContents: false });

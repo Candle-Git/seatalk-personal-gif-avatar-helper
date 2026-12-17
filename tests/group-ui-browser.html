@@ -4,8 +4,8 @@
 <pre id="result"></pre><script>
 const a=__SPGA_TEST_API__,checks=[];function check(x,n){if(!x)throw Error(n);checks.push(n)}
 try {
-a.state.avatarUnlocked=true;
-a.state.locale='zh';a.injectStyles();a.createPanel();a.bindGroupStatus();a.bindPanelEvents();
+a.state.avatarPanelReady=true;
+a.state.locale='zh';a.injectStyles();a.createPanel();a.bindGroupStatus();a.bindPanelEvents();document.getElementById('seatalk-personal-gif-avatar-panel').classList.add('spga-open');
 a.groupUI.mode='group';a.state.selected={gifId:'baa2f40fca89613a479ddc196efaaad40b0705000003f1891780358408011068'};
 const event=context=>window.dispatchEvent(new CustomEvent('seatalk-personal-gif-avatar:hook-status',{detail:{type:'group-context',context}}));
 event({id:12,name:'测试群',revision:1});a.confirmGroupAvatar();

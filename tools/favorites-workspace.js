@@ -1,6 +1,7 @@
 /* Integrated favorites window. Signed URLs and all workspace state stay in page memory. */
 function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'manage') {
   /* STICKER_ICONS */
+  const helperStyle = /* HELPER_STYLE */;
   /* FAVORITES_I18N */
   const language = createFavoritesLocalizer(initialLocale);
   const { ui, tr } = language;
@@ -106,14 +107,8 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     .workspace-tabs[hidden]{display:none}
     .helper-credit-row{display:flex;align-items:center;gap:8px;padding:4px 16px 8px;background:#fff;border-top:1px solid #edf2f7;font-size:11px;color:#7b8ba8;flex-wrap:wrap}.helper-version{border:1px solid #dce4f0;border-radius:999px;background:#f8fafc;padding:2px 6px;font-size:10px;white-space:nowrap}.helper-github{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:auto;color:#667085;border-radius:6px}.helper-github:hover,.helper-github:focus-visible{color:#0866c6;background:#edf2f7}.helper-github:focus-visible{outline:2px solid #0866c6;outline-offset:2px}
     .helper-credit{font:inherit;color:inherit;min-height:24px;padding:0;border:0;background:transparent}.helper-credit:hover{color:#0866c6;background:transparent}.helper-credit.spga-credit-celebrating{animation:helper-credit-bounce .72s ease both}@keyframes helper-credit-bounce{40%{transform:translateY(-4px)}70%{transform:translateY(1px)}}@media(prefers-reduced-motion:reduce){.helper-credit.spga-credit-celebrating{animation:none}}
-    #groupTabs{display:flex;gap:5px;align-items:center;margin-top:7px}
-    #groupStrip{display:flex;gap:6px;min-width:0;overflow-x:auto;padding:4px;overscroll-behavior-x:contain}
-    #groupTabs button{border:1px solid #e1e7ee;border-radius:18px;background:#fff;color:#46556b;min-height:30px;padding:4px 10px;flex:none}
-    #groupStrip button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-    #groupTabs #allGroups{display:inline-flex;align-items:center;gap:5px;background:#edf7f5;border-color:#acd6cf;color:#176258;font-weight:600}
-    #allGroups .st-icon{width:15px;height:15px}
-    #groupTabs #allGroups[aria-pressed=true]{background:#14695e;border-color:#14695e;color:white}
-    #groupTabs [aria-pressed=true],#toolsToggle[aria-expanded=true]{background:#eaf3ff;color:#0757a6;border-color:#a9c9ee}
+    #groupTabs{margin-top:6px}
+    #toolsToggle[aria-expanded=true]{background:#eaf3ff;color:#0757a6;border-color:#a9c9ee}
     #activeFilters{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
     #activeFilters button{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:2px 7px;background:#eef5ff;border-color:#c7dcf3;color:#18558d;font-size:12px}
     #activeFilters .st-icon{width:13px;height:13px}
@@ -147,10 +142,32 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     .selection-message #clear{margin-left:0}.selection-bar [data-icon]{min-height:34px}
     @container(max-width:650px){.selection-message{flex-basis:100%}.selection-message #clear{margin-left:auto}}
     @container(max-width:450px){.grid{grid-template-columns:repeat(auto-fill,minmax(min(90px,100%),1fr))}.card .preview{height:68px}}
+    ${helperStyle}
+    :host{box-shadow:var(--st-shadow);border:1px solid var(--st-line)}
+    #dragHandle.st-topbar{background:var(--st-surface);padding:8px 12px;min-height:50px;gap:8px}
+    #dragHandle h1.st-brand{flex:1;font-size:var(--st-brand-size)}
+    @container(max-width:430px){
+      .selection-bar{padding:6px 10px;gap:5px;justify-content:space-between}
+      .selection-bar>button[data-icon]{width:32px;padding:0;min-height:32px}
+      .selection-bar>button .control-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+      .pagination{padding:5px;gap:3px}
+      .pagination button[data-icon]{width:25px;min-height:30px;padding:0}
+      .pagination #jump{width:40px}
+      #page {text-align:center;max-width:calc(100% - 186px)}
+    }
+    @media(max-height:520px){.helper-credit-row{display:none}#toolsPanel{max-height:18dvh}}
+    @container(max-width:340px){
+      #dragHandle h1.st-brand{white-space:normal;line-height:1.15;max-height:2.3em}
+    }
+    header{padding:10px 12px 6px}
+    main{padding:10px 12px}
+    .window-controls.st-controls button{padding:0;width:32px;min-width:32px;min-height:32px}
+    @container(max-width:360px){#dragHandle.st-topbar{gap:5px;padding-inline:8px}}
+    @container(max-width:340px){#dragHandle .st-seal{width:23px;height:23px}.window-controls.st-controls button{width:28px;min-width:28px}}
   </style>
   <button id="dockDivider" role="separator" aria-orientation="vertical" aria-label="调整侧栏宽度" hidden></button><section class="app">
-    <div id="dragHandle" title="拖动此栏移动窗口"><span class="grip" aria-hidden="true">⠿</span><h1>SeaTalk 表情助手</h1><div class="window-controls"><button id="guideOpen" data-icon="help" data-icon-only>使用指南</button><button id="settingsOpen" data-icon="settings" data-icon-only>设置</button><button id="minimize" data-icon="minimize" data-icon-only class="icon-button" aria-label="收起我的表情" title="收起，保留当前选择">−</button><button id="close" data-icon="x" data-icon-only class="danger-fill" aria-label="关闭批量管理">关闭批量管理</button></div></div>
-    <nav class="workspace-tabs" hidden aria-label="助手功能" role="tablist"><button id="backAvatar" role="tab" aria-selected="false">GIF 头像</button><button role="tab" aria-selected="true" aria-current="page">我的表情</button></nav>
+    <div id="dragHandle" class="st-topbar" title="拖动此栏移动窗口"><h1 class="st-brand">SeaTalk 表情助手</h1><div class="window-controls st-controls"><button id="guideOpen" data-icon="help" data-icon-only>使用指南</button><button id="settingsOpen" data-icon="settings" data-icon-only>设置</button><button id="minimize" data-icon="minimize" data-icon-only class="icon-button" aria-label="收起我的表情" title="收起，保留当前选择">−</button><button id="close" data-icon="x" data-icon-only class="danger-fill st-close" aria-label="关闭批量管理">关闭批量管理</button></div></div>
+    <nav class="workspace-tabs"></nav>
     <header>
       <div class="toolbar"><label class="search-field">${stickerIcon('search')}<input id="search" type="search" placeholder="搜索名称或关键字" aria-label="搜索收藏"></label><button id="toolsToggle" data-icon="sliders" data-icon-only aria-expanded="false" aria-controls="toolsPanel">工具<span id="toolsCount" aria-hidden="true" hidden></span></button></div>
       <div id="groupTabs" role="group" aria-label="收藏分组"><button id="allGroups" type="button">${stickerIcon('groups')}<span></span></button><div id="groupStrip"></div></div>
@@ -169,7 +186,8 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     <label>追加搜索关键字<input id="batchKeywords" maxlength="2000" placeholder="用逗号分隔，例如：工作，上班，打工人"></label><p id="organizeImpact" aria-live="polite" aria-atomic="true"></p><p id="organizeError" role="alert"></p></div>
     <div class="dialog-actions"><button data-close="organizeDialog">取消</button><button id="organizeApply" class="primary" disabled>保存整理</button></div></dialog>
   <dialog id="guideDialog" aria-labelledby="guideTitle"><div class="dialog-header"><h2 id="guideTitle">我的表情使用指南</h2><button data-close="guideDialog" aria-label="关闭使用指南">×</button></div><div class="dialog-body guide"><p>整理、搜索和分享你的 SeaTalk 收藏表情。</p>
-    <section><h3>开始前</h3><p>点击聊天输入框工具栏的「表情快选」。点击表情可直接发送，点「管理表情」可整理收藏。若收藏尚未载入，先在 SeaTalk 原生表情面板打开一次爱心收藏。</p></section>
+    <section><h3>开始前</h3><p>点击聊天输入框工具栏的「表情快选」。点击表情可直接发送，点「我的表情」可整理收藏。若收藏尚未载入，先在 SeaTalk 原生表情面板打开一次爱心收藏。</p></section>
+    <section><h3>GIF 头像</h3><p>选择「我的头像」或「当前群头像」，从聊天获取 GIF 或挑选示例。更换群头像时保持目标群设置打开。核对图片和目标后再确认。</p></section>
     <section><h3>从聊天收藏</h3><p>打开「表情快选 → 从聊天收藏」，拖过消息选表情。点工具栏的「预览」核对，可选分组或加关键字，再确认收藏。按 Esc 退出。</p></section>
     <section><h3>收藏同步</h3><p>助手打开时，每 1.5 秒读取 SeaTalk 当前账号的收藏状态，自动同步新增和移除；也可点击「同步收藏」。原生表情面板关闭后仍可同步。这只更新右侧列表，保留备注、筛选和仍在收藏中的勾选，不会刷新网页或重新请求服务器。发送、添加、删除、识别或弹窗打开期间暂停同步，结束后恢复。操作结果不确定时，仍需刷新网页核对服务器保存结果。</p></section>
     <section><h3>分组与批量整理</h3><p>管理页搜索当前分组。聊天工具栏的「表情快选」默认搜索全部收藏，切换分组后只搜索该组。两处都可以点最左侧的「全部」跨组搜索。</p><p>多选后点「批量整理」，可改名、选分组或追加搜索关键字。重复的关键字会合并。留空可保留原值，覆盖已有名称前会显示数量。</p></section>
@@ -177,7 +195,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     <section><h3>分享给朋友</h3><p>选择表情 → 点击「生成分享口令」→ 复制完整口令发给朋友。</p><p>每个口令最多分享 100 张表情。勾选「附带名称和搜索关键字」即可一起分享。</p></section>
     <section><h3>添加朋友分享的表情</h3><p>点击「导入口令」→ 粘贴完整口令 → 点击「解析并预览」→ 选择表情 → 确认添加。</p><p>已收藏的表情不会重复添加，但可以导入备注。已有备注默认保留，并合并去重关键词；也可逐条选择使用朋友的备注。预览失败的新表情暂时不能添加。</p></section>
     <section><h3>删除不需要的收藏</h3><p>选择表情 → 点击「删除所选表情」→ 核对图片和数量 → 确认删除。</p><p>删除只影响你的收藏，不会删除聊天消息。本助手无法撤销删除，分享口令也不保证能恢复。筛选之外的已选表情也会包括在确认清单中。</p></section>
-    <section><h3>收起、关闭和结果核对</h3><p>点击顶栏「−」保留页码、筛选和选择。下次通过「表情快选 → 管理表情」可以继续整理。宽屏时助手与聊天并排，拖动分隔线可调整宽度；在「设置 → 窗口布局」可切换为浮窗。</p><p>操作结果不确定时，先刷新 SeaTalk 核对收藏，再决定是否重试。刷新会清空本次勾选。添加或删除进行中时，停止会等待当前表情的结果，再停止后续操作。</p></section>
+    <section><h3>收起、关闭和结果核对</h3><p>点击顶栏「−」保留页码、筛选和选择。下次通过「快选 → 我的表情」可以继续整理。宽屏时助手与聊天并排，拖动分隔线可调整宽度；在「设置 → 窗口布局」可切换为浮窗。</p><p>操作结果不确定时，先刷新 SeaTalk 核对收藏，再决定是否重试。刷新会清空本次勾选。添加或删除进行中时，停止会等待当前表情的结果，再停止后续操作。</p></section>
 <section><h3>备注、备份与发送</h3><p>名称和搜索关键字保存在当前账号的油猴本地存储。个人备份还包含分组、图片形式和复核状态。到「设置」可以导出备份或预览导入。分享口令可按需附带名称和搜索关键字。发送前请核对目标会话。</p></section></div><div class="dialog-actions"><span></span><button id="guideClose" class="primary">知道了，返回管理</button></div></dialog>
   <dialog id="zoom" aria-labelledby="zoomTitle"><div class="dialog-header"><h2 id="zoomTitle">表情预览</h2><button data-close="zoom" aria-label="关闭预览">×</button></div><div class="dialog-body"><img class="zoom-image" alt="放大预览"><p></p></div><div class="dialog-actions"><span></span><button id="zoomClose">返回管理</button><button id="sendZoom" class="primary">发送到当前会话</button></div></dialog>
   <dialog id="sharing" aria-labelledby="shareTitle"><div class="dialog-header"><h2 id="shareTitle">分享所选表情</h2><button data-close="sharing" aria-label="关闭分享">×</button></div><div class="dialog-body"><p>复制完整口令发给朋友，对方可在「导入口令」中预览并添加。</p><label class="metadata-choice"><input id="shareIncludeMetadata" type="checkbox" checked> 附带名称和搜索关键字</label><textarea id="shareCode" readonly aria-label="分享口令"></textarea><p id="shareStatus" role="status"></p></div><div class="dialog-actions"><button id="shareClose">返回管理</button><button id="shareCopy" class="primary">复制分享口令</button></div></dialog>
@@ -195,6 +213,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     button.firstChild.replaceWith(label);
     button.insertAdjacentHTML('afterbegin', stickerIcon(button.dataset.icon));
   }
+  addHelperSeal(root.querySelector('#dragHandle'));
   const applyStaticLocale = language.bindStatic(root);
   applyStaticLocale();
   root.querySelector('.app').lang = language.locale;
@@ -401,6 +420,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     const next = value === 'en' ? 'en' : 'zh';
     if (next === language.locale) return;
     language.setLocale(next); host.dataset.locale = next; host.lang = next; $('.app').lang = next;
+    renderNavigation();
     applyStaticLocale(); host.setAttribute('aria-label', tr('SeaTalk 表情助手 · 我的表情'));
     for (const item of items) {
       if (item.generatedName && item.label === item.generatedName) {
@@ -452,9 +472,36 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     if (back) window.dispatchEvent(new CustomEvent('spga:collections-back'));
     return true;
   }
+  $('#helperCredit').onclick = () => window.dispatchEvent(new CustomEvent('spga:credit-celebrate'));
   $('#minimize').onclick = minimizeWorkspace;
   $('#close').onclick = () => hideWorkspace();
-  $('#backAvatar').onclick = () => { if (!$('.workspace-tabs').hidden) hideWorkspace(true); };
+  function renderNavigation() {
+    const nav = helperNavigation('manage', language.locale);
+    nav.querySelector('[data-view=quick]').onclick = () => {
+      if (!busy() && host.dataset.open === 'true') openQuickPicker();
+    };
+    nav.querySelector('[data-view=avatar]').onclick = () => {
+      if (!busy() && host.dataset.open === 'true') hideWorkspace(true);
+    };
+    $('.workspace-tabs').replaceWith(nav);
+  }
+  renderNavigation();
+  // DOM events also work between Tampermonkey's isolated world and SeaTalk's page realm.
+  // The sample is resolved locally for an existing preset. No URL is stored or broadcast.
+  host.addEventListener('spga:preview-sample', event => {
+    try {
+      const {id, image} = event.detail;
+      if (workspaceAccountState !== 'ready' || !presets.some(item => item.gifId === id) ||
+          !(image instanceof HTMLImageElement) || image.isConnected) return;
+      assertWorkspaceAccount();
+      image.src = validPreviewUrl(favoritesSyncServices.fileUrl, id);
+    } catch (_) { /* Leave an unavailable preview if the sample cannot be resolved. */ }
+  });
+  host.addEventListener('spga:verify-avatar-account', () => {
+    if (workspaceAccountState !== 'ready') return;
+    try { assertWorkspaceAccount(); } catch (_) { return; }
+    host.dispatchEvent(new Event('spga:avatar-account-current'));
+  });
   $('#zoomClose').onclick = () => closeDialog($('#zoom'));
   $('#guideOpen').onclick = () => { if (openDialog($('#guideDialog'))) $('#guideClose').focus(); };
   $('#guideClose').onclick = () => closeDialog($('#guideDialog'));

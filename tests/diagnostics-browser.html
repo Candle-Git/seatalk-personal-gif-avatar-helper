@@ -21,7 +21,7 @@
   const event = detail => window.dispatchEvent(new CustomEvent('seatalk-personal-gif-avatar:hook-status', { detail }));
   try {
     api.state.locale = 'en';
-    api.state.avatarUnlocked = true;
+    api.state.avatarPanelReady = true;
     api.state.diagnosticsOpen = true;
     api.renderPanel();
     api.bindHookStatusEvents();

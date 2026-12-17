@@ -37,8 +37,8 @@ window.GM_getValue=()=>({locale:'en',lastSeenUpdateNoticeVersion:'5.2.2'});api.i
 const nav=q('.workspace-tabs'),credit=q('#helperCredit');
 check(q('#summary').textContent==='My stickers: 3','the launcher opens favorites directly in the saved language');
 check(all('#groupTabs button')[0]===groupTab('All') && groupTab('Ungrouped').getAttribute('aria-pressed')==='true','All is the first group tab and the manager still opens to Ungrouped');
-check(nav.hidden && !q('#backAvatar').getClientRects().length,'the default workspace has no visible avatar navigation');
-q('#backAvatar').click();window.dispatchEvent(new CustomEvent('spga:collections-back'));
+check(!nav.hidden && q('#backAvatar').getClientRects().length,'avatar navigation is visible on first open');
+window.dispatchEvent(new CustomEvent('spga:collections-back'));
 check(document.getElementById('st-favorites-curator').dataset.open==='true' && !document.querySelector('[data-action="enable"]'),'stale back navigation cannot open avatar controls');
 check(q('#sendSelected').disabled&&q('#personalSave'),'send and persistent note controls are present');
 all('.card')[0].click();check(sends===0 && !q('#zoom').open && q('#count').textContent==='1 selected','clicking a management card only selects');q('#previewSelected').click();check(q('#zoom').open&&!q('#sendZoom').disabled,'the selected card can be previewed and sent');q('#sendZoom').click();await until(()=>q('#sendConfirmation').open);check(sends===0&&q('#sendTarget').textContent.includes('Demo group'),'first preview opens destination confirmation without sending');q('#sendCancel').click();
@@ -99,10 +99,8 @@ for (const keyword of ['上班','开工','private example']) {
 }
 change('#search','');
 all('.card')[0].click();
-for(let i=0;i<19;i++)credit.click();
-check(nav.hidden && !api.state.avatarUnlocked,'incomplete input keeps the default shadow-root navigation');
 credit.click();
-check(!nav.hidden && api.state.avatarUnlocked && !window.__seatalkPersonalGifAvatarHookInstalled && sends===0 && adds===0,'changing the workspace navigation performs no service call or write');
+check(!nav.hidden && !api.state.avatarPanelReady && !window.__seatalkPersonalGifAvatarHookInstalled && sends===0 && adds===0,'credit interaction does not launch a tool or write');
 q('#backAvatar').click();
 const panel=document.getElementById('seatalk-personal-gif-avatar-panel');panel.querySelector('[data-action="set-locale"][data-locale="zh"]').click();api.openCollectionsWorkspace();
 check(q('#count').textContent==='已选择 1 个'&&q('#settingsOpen').textContent==='设置','switching to Chinese keeps selection and updates new controls');

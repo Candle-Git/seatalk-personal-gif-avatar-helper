@@ -1,0 +1,55 @@
+#${PANEL_ID} {background:#fff;box-shadow:var(--st-shadow);border:1px solid var(--st-line);box-sizing:border-box}
+#${PANEL_ID} .st-topbar {justify-content:flex-start}
+#${PANEL_ID}[data-docked=true] .st-topbar {cursor:default}
+#${PANEL_ID} .st-brand {flex:1}
+#${PANEL_ID} .st-controls {margin-left:0}
+#${PANEL_ID} .st-topbar .st-close {font:400 14px/1.4 system-ui}
+#${PANEL_ID} .spga-language {padding:2px;background:#e5eef6;border:0}
+#${PANEL_ID} .spga-language-button {padding:0 7px;min-height:26px;font-size:12px}
+#${PANEL_ID} .spga-body {padding:14px;gap:12px;align-content:start;scrollbar-gutter:auto;grid-template-columns:minmax(0,1fr)}
+#${PANEL_ID} .spga-target-tabs {margin:0;background:var(--st-surface);border:1px solid var(--st-line)}
+#${PANEL_ID} .spga-target-tabs .spga-target-tab {min-height:32px;padding:0 5px}
+#${PANEL_ID} .spga-target-tabs .spga-target-tab[aria-selected=true] {color:var(--st-mint);box-shadow:0 1px 4px #12293e22}
+#${PANEL_ID} .spga-target-summary {margin-top:8px;background:#edf8f4;color:#155e56}
+#${PANEL_ID} .spga-picker {padding:0}
+#${PANEL_ID} .spga-selected {grid-template-columns:88px minmax(0,1fr);padding:16px;gap:16px;background:var(--st-surface);border:1px solid var(--st-line)}
+#${PANEL_ID} .spga-selected :is(img,.spga-empty-preview) {width:88px;height:88px;border-radius:50%;background:white;object-fit:cover;box-sizing:border-box;box-shadow:0 0 0 3px #fff,0 0 0 4px #cde0ee;color:var(--st-blue)}
+#${PANEL_ID} .spga-selected-eyebrow {color:var(--st-mint);font-size:12px;letter-spacing:0;font-weight:600;text-transform:none}
+#${PANEL_ID} .spga-selected-name {font-size:16px;color:var(--st-ink);line-height:1.4;overflow-wrap:anywhere}
+#${PANEL_ID} .spga-selected-status {font-size:12px;line-height:1.45;color:var(--st-muted)}
+#${PANEL_ID} .spga-picker-actions {margin:10px 0 0}
+#${PANEL_ID} .spga-picker-actions button {display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border:1px solid var(--st-line);background:#fff;color:var(--st-blue);padding:0 5px;font-weight:600}
+#${PANEL_ID} .spga-picker-actions button:hover {background:var(--st-tint);filter:none}
+#${PANEL_ID} .spga-disclosure {border:1px solid var(--st-line);border-radius:11px;min-width:0}
+#${PANEL_ID} .spga-disclosure>summary {padding:12px;color:var(--st-ink);font-size:13px;font-weight:600}
+#${PANEL_ID} .spga-card:has([aria-pressed=true]) {background:var(--st-tint);border-color:var(--st-blue)}
+#${PANEL_ID} .spga-sticky-footer {border-color:var(--st-line);box-shadow:none;padding:10px 14px 6px}
+#${PANEL_ID} .spga-footer-status {font-size:12px;color:var(--st-muted);line-height:1.4;max-height:4.2em;overflow:auto}
+#${PANEL_ID} .spga-footer-status:empty,#${PANEL_ID} #spga-collections-hint:empty {display:none}
+#${PANEL_ID} .spga-apply-button:not(:disabled) {background:var(--st-blue);color:#fff}
+#${PANEL_ID} .spga-credit-row {margin-top:6px}
+@container(max-width:345px) {
+  #${PANEL_ID} .spga-selected {grid-template-columns:66px minmax(0,1fr);padding:12px}
+  #${PANEL_ID} .spga-selected :is(img,.spga-empty-preview) {width:66px;height:66px}
+  #${PANEL_ID} .spga-language-button {padding:0 5px;font-size:11px}
+  #${PANEL_ID} .spga-picker-actions button {font-size:12px}
+}
+@media(max-height:480px) {
+  #${PANEL_ID} .spga-credit-row {display:none}
+  #${PANEL_ID} .spga-body {gap:8px;padding:10px}
+}
+dialog.spga-avatar-review {
+  width:min(350px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-sizing:border-box;
+  margin:auto;padding:20px;border:1px solid #dce6ee;border-radius:16px;box-shadow:0 20px 80px #11293f30;
+  color:#18324c;background:#fff;text-align:center;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  overflow:auto;overflow-wrap:anywhere;color-scheme:light;
+}
+dialog.spga-avatar-review::backdrop {background:#152e495c}
+dialog.spga-avatar-review h3 {font-size:17px;color:inherit;margin:0 0 18px}
+dialog.spga-avatar-review :is(img,.spga-empty-preview) {display:grid;place-items:center;width:96px;height:96px;border-radius:50%;margin:auto;object-fit:cover;background:#ecf5ff;box-shadow:0 0 0 3px #fff,0 0 0 4px #cde0ee;color:#0965bd}
+dialog.spga-avatar-review .spga-caption {margin:10px 0 12px;font-size:12px;color:#52677d}
+dialog.spga-avatar-review p {margin:5px 0 18px;color:#52677d;font-size:13px}
+dialog.spga-avatar-review .spga-confirm-actions {display:flex;gap:8px}
+dialog.spga-avatar-review button {flex:1;border:1px solid #dce6ee;border-radius:9px;background:white;color:#18324c;font:inherit;font-weight:600;min-height:38px;cursor:pointer}
+dialog.spga-avatar-review button:last-child {background:#0965bd;color:#fff;border-color:#0965bd}
+dialog.spga-avatar-review button:focus-visible {outline:2px solid #0965bd;outline-offset:2px}

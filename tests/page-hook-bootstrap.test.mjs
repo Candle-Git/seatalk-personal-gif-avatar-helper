@@ -39,7 +39,7 @@ function fixture(mode = 'normal') {
   };
   const sandbox = vm.createContext({
     window: bridge, CustomEvent, unsafeWindow, groupUI: { pending: null }, avatarCheck: { active: 0 },
-    state: { avatarUnlocked: true, pageHookReady: false, selected: { gifId: 'test' } },
+    state: { avatarPanelReady: true, pageHookReady: false, selected: { gifId: 'test' } },
     HOOK_EVENTS: { statusEvent: 'status', configEvent: 'config' },
     t: (_key, { code }) => code,
     isCustomGifStickerId: () => true,
@@ -49,9 +49,9 @@ function fixture(mode = 'normal') {
   return { page, sandbox, events, listeners };
 }
 
-test('locked helper starts neither the page hook nor an avatar request', () => {
+test('unopened avatar panel starts neither the page hook nor an avatar request', () => {
   const { page, sandbox, events } = fixture();
-  sandbox.state.avatarUnlocked = false;
+  sandbox.state.avatarPanelReady = false;
   assert.equal(vm.runInContext('injectPageHook()', sandbox), false);
   vm.runInContext('startAvatarApply()', sandbox);
   assert.equal(page.__seatalkPersonalGifAvatarHookInstalled, undefined);

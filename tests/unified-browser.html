@@ -1,0 +1,113 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; img-src data:; style-src 'unsafe-inline'">
+<title>Sticker helper · navigation and avatar review</title>
+<style>
+  body{margin:0;background:#edf2f6;font:14px system-ui}
+  .messages-message-editor{position:fixed;bottom:8px;left:16px}
+  .toolbar-left{display:flex}.icon-container{width:28px;height:28px}
+  #result{white-space:pre-wrap}
+</style>
+<div class="messages-message-detail-view-header"><div class="title-wrap"><span class="title">Self</span></div></div>
+<div class="messages-message-editor"><div class="toolbar"><div class="toolbar-left"><button class="icon-container">+</button></div></div><div class="seatalk-editor-content" contenteditable="true">Draft</div></div>
+<pre id="result">Loading…</pre>
+<script>
+  window.__SPGA_TEST_MODE__=true; window.unsafeWindow=window;
+  const lang=new URLSearchParams(location.search).get('locale')==='en'?'en':'zh';
+  const ui=(zh,en)=>lang==='en'?en:zh;
+  window.GM_getValue=()=>({locale:lang});
+  const saves=[],requests=[];
+  window.GM_setValue=(k,v)=>saves.push(JSON.stringify(v));
+  window.addEventListener('seatalk-personal-gif-avatar:set-config',e=>requests.push(e.detail));
+  const id=n=>'a'.repeat(33)+'b0705'+String(n).padStart(26,'0');
+  const stickers=Array.from({length:28},(_,i)=>({id:id(i),name:ui('表情 ','Sticker ')+(i+1)}));
+  let account=7;
+  window.__SPGA_SHARE_FIXTURE_SERVICES__={
+    session:{userId:7,loggedIn:true}, accountId:()=>account, tag:'sticker',
+    fileUrl:id=>'https://f.haiserve.com/download/'+id+'?fixtureOnly=1',
+    store:{getState:()=>({messages:{customStickers:stickers,selectedSession:{id:7,type:'buddy'}},contact:{userInfo:{7:{name:'Self'}}}}), subscribe:()=>()=>{}},
+    actions:{actionRemoveCustomStickers(){throw Error('Unexpected remove');}},
+    sendSticker(){throw Error('Unexpected send');}
+  };
+  window.__SPGA_PERSONAL_SETTINGS_FIXTURE__={request:async({kind})=>{
+    if(kind!=='load')throw Error('Unexpected settings write');
+    return {schema:2,revision:1,items:[],groups:[{name:ui('常用','Favorites'),gifIds:[id(0),id(1)]},{name:ui('早上好','Morning'),gifIds:[id(2)]}]};
+  }};
+</script>
+<script src="../SeaTalk-Personal-GIF-Avatar-Helper.user.js"></script>
+<script>
+(async()=>{
+  const result=document.getElementById('result'),checks=[],api=window.__SPGA_TEST_API__;
+  function check(ok,message){if(!ok)throw Error(message);checks.push(message)}
+  const wait=async fn=>{const end=Date.now()+3000;while(!fn()&&Date.now()<end)await new Promise(r=>setTimeout(r,20));return fn()};
+  const quick=()=>document.getElementById('st-quick-stickers')?.shadowRoot;
+  const manager=()=>document.getElementById('st-favorites-curator')?.shadowRoot;
+  const panel=document.getElementById.bind(document,'seatalk-personal-gif-avatar-panel');
+  const nav=(root,view)=>root.querySelector('[data-view='+view+']');
+  const apply=()=>panel().querySelector('[data-action=enable]');
+  const review=()=>document.querySelector('dialog.spga-avatar-review[open]');
+  const action=key=>panel().querySelector('[data-action='+key+']');
+  const profile=(root,active)=>{
+    const buttons=[...root.querySelectorAll('.st-tabs button')];
+    check(buttons.map(x=>x.dataset.view).join(',')==='quick,manage,avatar', active+' navigation order');
+    check(buttons.map(x=>x.textContent).join('|')===ui('快选|我的表情|GIF 头像','Quick|My stickers|GIF avatars'),active+' localized labels');
+    check(root.querySelector('.st-tabs [aria-current]')===nav(root,active),active+' current view');
+    check(buttons.every(x=>x.scrollWidth<=x.clientWidth+1),active+' tabs fit');
+    check(root.querySelector('.st-seal') && root.querySelector('.st-topbar').scrollWidth<=root.querySelector('.st-topbar').clientWidth+1,active+' top bar fits');
+    const close=root.querySelector('.st-close'),r=close.getBoundingClientRect();
+    check(r.width>=28 && r.right<=innerWidth && r.top>=0,active+' close accessible');
+    return ['.st-topbar','.st-close','.st-tabs [aria-current]','.st-brand'].map(s=>{
+      const style=getComputedStyle(root.querySelector(s));
+      return [style.color,style.backgroundColor,style.fontSize,style.fontWeight,style.borderRadius].join('/');
+    }).join('|');
+  };
+  try{
+    api.init();
+    document.getElementById('spga-quick-toggle').click();
+    check(await wait(()=>quick()?.querySelector('.sticker')),'quick view loads');
+    const theme=profile(quick(),'quick');
+    const field=root=>{const s=getComputedStyle(root.querySelector('.search-field input'));return [s.height,s.borderRadius,s.backgroundColor].join('/')};
+    const quickSearch=field(quick());
+    nav(quick(),'manage').click();
+    check(await wait(()=>manager().querySelector('.card')),'manager loaded');
+    check(profile(manager(),'manage')===theme,'expanded and compact styles match');
+    check(field(manager())===quickSearch,'search geometry and colors match');
+    manager().querySelector('.card').click();
+    check(manager().querySelector('.chosen'),'one sticker selected');
+    nav(manager(),'avatar').click();
+    check(profile(panel(),'avatar')===theme,'avatar theme matches compact and expanded');
+    check(!quick() && manager().host.dataset.open==='false','one visible panel');
+    check(apply().disabled,'empty selection cannot be submitted');
+    nav(panel(),'manage').click();
+    check(manager().querySelector('.chosen'),'selection survives switching');
+    nav(manager(),'quick').click();
+    check(await wait(()=>quick()?.querySelector('.sticker')),'quick accessible from manager');
+    nav(quick(),'avatar').click();
+    action('random-apply').click();
+    check(!apply().disabled && !requests.length && !review(),'random choice only previews');
+    check(saves.every(s=>!s.includes('fixtureOnly')),'no signed URL saved');
+    apply().click();
+    check(review() && document.activeElement===review().querySelector('button'),'cancel receives focus');
+    const bounds=review().getBoundingClientRect();
+    check(bounds.left>=0 && bounds.top>=0 && bounds.right<=innerWidth && bounds.bottom<=innerHeight,'review fits viewport');
+    review().querySelector('button').click();
+    check(!review() && !requests.length,'cancel sends nothing');
+    apply().click();review().dispatchEvent(new Event('cancel',{cancelable:true}));
+    check(!review() && !requests.length,'escape sends nothing');
+    apply().click();api.state.selected.gifId=id(17);
+    review().querySelector('[data-action=confirm-avatar]').click();
+    check(!review() && !requests.length,'stale image is rejected');
+    action('random-apply').click();apply().click();account=8;
+    review().querySelector('[data-action=confirm-avatar]').click();
+    check(!requests.length,'account switch prevents submission');
+    account=7;api.state.pageHookReady=true;
+    apply().click();
+    const confirm=review().querySelector('[data-action=confirm-avatar]');
+    confirm.click();confirm.click();apply().click();
+    check(!review() && requests.length===1 && requests[0].command==='apply-direct' && requests[0].gifId===api.state.selected.gifId,'exactly one approved request in isolated fixture');
+    check(apply().disabled && action('random-apply').disabled,'in-flight operation locks picker');
+    check(document.querySelector('.seatalk-editor-content').textContent==='Draft','draft preserved');
+    result.textContent='PASS '+checks.length+'\n'+checks.join('\n');
+  }catch(e){result.textContent='FAIL '+e.stack+'\n'+checks.join('\n')}
+})();
+</script>

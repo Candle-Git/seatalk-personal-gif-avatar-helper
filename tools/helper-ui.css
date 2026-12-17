@@ -1,0 +1,58 @@
+/* Reused inside both shadow roots and the namespaced avatar panel. */
+SCOPE {
+  --st-brand-size:15px; --st-ink:#18324c; --st-muted:#52677d; --st-blue:#0965bd; --st-mint:#116d60;
+  --st-tint:#ecf5ff; --st-line:#dce6ee; --st-surface:#f4f8fc;
+  --st-shadow:0 12px 40px #17324d24, 0 2px 6px #17324d0d;
+  color-scheme:light;box-sizing:border-box;
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--st-ink);
+  container-type:inline-size;
+}
+SCOPE .st-topbar {
+  display:flex;align-items:center;flex:none;gap:8px;min-height:50px;
+  padding:8px 12px;background:var(--st-surface);border:0;color:var(--st-ink);
+}
+SCOPE .st-topbar .st-brand {
+  font:650 var(--st-brand-size)/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--st-ink);margin:0;overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap;
+}
+SCOPE .st-seal {display:block;width:28px;height:28px;object-fit:contain;flex:none;pointer-events:none}
+SCOPE .st-controls {display:flex;gap:5px;align-items:center;margin-left:auto;flex:none}
+SCOPE .st-controls button {
+  display:inline-flex;align-items:center;justify-content:center;min-width:32px;
+  width:32px;height:32px;min-height:32px;margin:0;padding:0;border:1px solid transparent;
+  border-radius:9px;background:transparent;color:var(--st-muted);box-shadow:none;
+}
+SCOPE .st-controls button:hover {background:#e3edf8;color:var(--st-blue)}
+SCOPE .st-controls .st-close {font:400 14px/1.4 system-ui;background:#c62828;border-color:#c62828;color:white}
+SCOPE .st-controls .st-close:hover {background:#a72230;border-color:#a72230;color:white}
+SCOPE .st-icon {display:block;flex:none;pointer-events:none}
+SCOPE .st-tabs {
+  flex:none;display:grid;grid-template-columns:.85fr 1.1fr 1.1fr;
+  background:white;padding:0 10px;margin:0;gap:4px;border-radius:0;
+  box-shadow:inset 0 -1px var(--st-line);
+}
+SCOPE .st-tabs button {
+  display:flex;position:relative;justify-content:center;align-items:center;gap:5px;
+  min-width:0;min-height:40px;margin:0;padding:4px 0;
+  color:var(--st-muted);background:transparent;font:600 13px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  border:0;border-radius:0;box-shadow:none;white-space:nowrap;cursor:pointer;
+}
+SCOPE .st-tabs button:hover {color:var(--st-blue);background:var(--st-tint)}
+SCOPE .st-tabs button[aria-current=page] {color:var(--st-blue);cursor:default;background:transparent}
+SCOPE .st-tabs button[aria-current=page]::after {
+  content:"";position:absolute;inset:auto 6px 0;height:3px;border-radius:3px 3px 0 0;background:currentColor;
+}
+SCOPE .st-tabs button .st-icon {width:16px;height:16px}
+SCOPE :is(button,input,summary,select):focus-visible {outline:2px solid var(--st-blue);outline-offset:-2px}
+@container (max-width:360px) {
+  SCOPE .st-topbar {gap:5px;padding-inline:8px}
+  SCOPE .st-topbar .st-brand {--st-brand-size:14px}
+  SCOPE .st-controls {gap:2px}
+  SCOPE .st-tabs {padding-inline:4px;gap:2px}
+  SCOPE .st-tabs button {font-size:12px;gap:3px}
+}
+@container (max-width:315px) {
+  SCOPE .st-tabs button .st-icon {display:none}
+  SCOPE .st-topbar .st-brand {--st-brand-size:13px}
+}

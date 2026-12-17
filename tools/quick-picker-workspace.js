@@ -100,16 +100,22 @@
       .icon-action,#collect{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:34px;min-height:34px}.st-icon{flex:none;pointer-events:none}
       .search-field{position:relative;flex:1;min-width:0}.search-field>.st-icon{position:absolute;inset-inline-start:9px;top:50%;transform:translateY(-50%);color:#667085}
       .search-field input{width:100%;height:34px;border:1px solid #ccd6e2;border-radius:7px;padding:6px 8px;padding-inline-start:35px;background:#fff}#sort{border:1px solid #ccd6e2}
-      #groupTabs{display:flex;align-items:center;gap:4px;padding:0 10px 4px;flex:none}#groupTabs[hidden]{display:none}
-      #groupStrip{display:flex;min-width:0;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px;scrollbar-width:thin}
-      #groupTabs button{flex:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #e1e7ee;border-radius:16px;background:white;color:#46556b;font-size:12px;min-height:28px;padding:3px 9px}
-      #groupTabs button:hover,#groupStrip [aria-pressed=true]{background:#eaf3ff;color:#0757a6;border-color:#a9c9ee}
-      #groupTabs #allGroups{background:#edf7f5;border-color:#acd6cf;color:#176258;font-weight:600}#groupTabs #allGroups[aria-pressed=true]{background:#14695e;border-color:#14695e;color:white}
+      #groupTabs{flex:none;padding:0 12px 6px}
       main{min-height:0;overflow:auto;overscroll-behavior:contain;padding:3px 10px;scrollbar-gutter:stable}main:has(.sticker){min-height:68px}#stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,60px),1fr));gap:4px}.sticker{min-width:0;aspect-ratio:1;display:grid;place-items:center;touch-action:manipulation}.sticker img{width:100%;height:100%;object-fit:contain;pointer-events:none}
       #status{flex:1;min-width:0;margin:0;color:#53657a;font-size:12px;overflow-wrap:anywhere}footer{flex-wrap:wrap;border-top:1px solid #e8edf2}footer button{color:#0866c6;font-weight:550}#collect{gap:5px}#collect:disabled{opacity:.5;cursor:default}
-    </style><div class="picker"><header><strong></strong><span id="target"></span><button id="manage" class="icon-action" type="button">${stickerIcon('grid')}</button><button id="close" class="icon-action" type="button">${stickerIcon('x')}</button></header>
+      ${helperStyle}
+      :host .picker {box-shadow:var(--st-shadow);border-radius:14px;border-color:var(--st-line)}
+      .searchbar{padding:10px 12px 3px}
+      main{border-top:1px solid var(--st-line);padding:10px 12px}
+      #stickers{gap:6px}
+      footer{padding:6px 12px}
+      #target{font-size:12px;color:var(--st-muted);text-align:right;min-width:min(110px,35%)}
+      #target:empty{display:none}
+      @container(max-width:390px){.st-topbar:has(#target:not(:empty)){display:grid;grid-template-columns:26px 1fr auto;gap:0 7px;padding-block:6px}.st-topbar .st-seal{grid-row:1/3}.st-topbar .st-controls{grid-area:1/3/3/4}#target{grid-area:2/2;text-align:left;line-height:1.2}}
+      #collect{font-size:13px;color:var(--st-blue);background:var(--st-tint);border-radius:9px;padding-inline:9px}
+    </style><div class="picker"><header class="st-topbar"><strong class="st-brand"></strong><span id="target"></span><div class="st-controls"><button id="close" class="icon-action st-close" type="button">${stickerIcon('x')}</button></div></header>
     <div class="searchbar"><label class="search-field">${stickerIcon('search')}<input type="search"></label><button id="sort" class="icon-action" type="button"></button></div>
-    <div id="groupTabs" role="group" hidden><button id="allGroups" type="button"><span></span></button><div id="groupStrip"></div></div>
+    <div id="groupTabs" role="group" hidden><button id="allGroups" type="button">${stickerIcon('groups')}<span></span></button><div id="groupStrip"></div></div>
     <main><div id="stickers"></div></main><footer><p id="status" role="status" aria-live="polite"></p><button id="collect" type="button">${stickerIcon('collect')}<span></span></button></footer></div>`;
     const el = selector => quickRoot.querySelector(selector);
     const search = el('input'), sort = el('#sort'), grid = el('#stickers'), scroller = el('main'), status = el('#status');
@@ -126,12 +132,14 @@
       sort.innerHTML = stickerIcon(quickOldestFirst ? 'sort-asc' : 'sort-desc');
       labelAction(sort, label);
     }
-    el('strong').textContent = ui('表情快选','Quick stickers');
+    addHelperSeal(el('header'));
+    el('strong').textContent = tr('SeaTalk 表情助手');
+    el('header').after(helperNavigation('quick', language.locale));
     search.placeholder = ui('搜索全部收藏','Search all favorites');
     search.setAttribute('aria-label',search.placeholder);
     renderSort();
     labelAction(el('#close'),ui('关闭','Close'));
-    labelAction(el('#manage'),ui('管理表情','Manage stickers'));
+    el('#manage').title = ui('管理表情','Manage stickers');
     el('#collect span').textContent = ui('从聊天收藏','Collect from chat');
     status.textContent = ui('正在读取收藏…','Loading favorites…');
     const titles = [...document.querySelectorAll('.messages-message-detail-view-header .title-wrap > .title')].filter(node=>node.getClientRects().length);
@@ -221,7 +229,8 @@
       cancelAnimationFrame(positionFrame); sizeWatch.disconnect(); styleWatch.disconnect(); remount.disconnect(); titleWatch.disconnect();
     };
     el('#close').onclick = () => closeQuickPicker(true);
-    el('#manage').onclick = () => { if (!busy()) { closeQuickPicker(); revealWorkspace(); } };
+    el('#manage').onclick = () => { if (quickView === view && !busy()) { closeQuickPicker(); revealWorkspace(); } };
+    el('#backAvatar').onclick = () => { if (quickView === view && !busy()) { closeQuickPicker(); hideWorkspace(true); } };
     el('#collect').onclick = () => {
       if (busy() || !quickTargetMatches(view)) return;
       closeQuickPicker(); startChatStickerCapture();
