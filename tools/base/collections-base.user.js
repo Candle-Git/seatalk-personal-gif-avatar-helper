@@ -11,6 +11,7 @@
 // @grant        unsafeWindow
 // @grant        GM_getValue
 // @grant        GM_setValue
+// @grant        GM_registerMenuCommand
 // @grant        GM_xmlhttpRequest
 // @connect      f.haiserve.com
 // @run-at       document-idle
@@ -26,7 +27,7 @@
    * 在管理页中选择、分组和备注。批量发送会列出会话与所选表情供核对。
    */
 
-  // 沿用稳定版存储键，升级后继续保留用户的语言、选择和浮动按钮位置。
+  // 沿用语言和窗口设置。头像候选仅在本次页面会话中保留。
   const STORAGE_KEY = "seatalk-personal-gif-avatar-helper-v1";
   const PANEL_ID = "seatalk-personal-gif-avatar-panel";
   const TOGGLE_ID = "seatalk-personal-gif-avatar-toggle";
@@ -497,15 +498,7 @@
 
       state.lastSeenUpdateNoticeVersion = String(saved.lastSeenUpdateNoticeVersion || "");
 
-      if (saved.selected && isCustomGifStickerId(saved.selected.gifId)) {
-        state.selected = {
-          label: String(saved.selected.label || "上次选择的 GIF"),
-          gifId: saved.selected.gifId,
-          previewUrl: saved.selected.previewUrl || buildPreviewUrl(saved.selected.gifId),
-          source: saved.selected.source || "saved",
-        };
-      }
-
+      // An avatar choice belongs only to this document. Never restore a previous account's GIF.
       if (
         saved.togglePosition &&
         Number.isFinite(saved.togglePosition.right) &&
@@ -525,13 +518,6 @@
     try {
       GM_setValue(STORAGE_KEY, {
         enabled: state.enabled,
-        // 只保存不含查询参数的规范预览地址，避免把聊天图片的临时签名写进本地设置。
-        selected: state.selected
-          ? {
-              ...state.selected,
-              previewUrl: buildPreviewUrl(state.selected.gifId),
-            }
-          : null,
         locale: state.locale,
         togglePosition: state.togglePosition,
         lastSeenUpdateNoticeVersion: state.lastSeenUpdateNoticeVersion,
@@ -1237,7 +1223,6 @@
       previewUrl: candidate.previewUrl || buildPreviewUrl(candidate.gifId),
     };
 
-    saveState();
     renderPanel();
   }
 
@@ -1472,6 +1457,8 @@
         flex: none;
         cursor: pointer;
       }
+      #spga-quick-toggle[data-update] { position:relative }
+      #spga-quick-toggle[data-update]::after { content:"";position:absolute;top:1px;right:0;width:7px;height:7px;background:#d12d39;border-radius:50%;border:1px solid white }
       #spga-quick-toggle > img {
         width: 87.5%;
         height: 87.5%;
@@ -2489,10 +2476,32 @@
 
   /* AVATAR_CONTROLS */
 
+  let avatarWorkspace = null;
+  function avatarAccountMatches(workspace) {
+    if (!workspace) return !avatarWorkspace;
+    if (!workspace.isConnected || workspace !== document.getElementById("st-favorites-curator") ||
+        (avatarWorkspace && workspace !== avatarWorkspace)) return false;
+    let verified = false;
+    const acknowledge = () => { verified = true; };
+    workspace.addEventListener("spga:avatar-account-current", acknowledge);
+    try { workspace.dispatchEvent(new Event("spga:verify-avatar-account")); }
+    finally { workspace.removeEventListener("spga:avatar-account-current", acknowledge); }
+    return verified;
+  }
+  function discardAvatarChoice() {
+    state.selected = null;
+    state.recentCandidates = [];
+    state.candidatesOpen = false;
+    groupUI.context = null;
+    renderPanel();
+    setStatus(groupText("无法核对当前账号，请刷新网页后重新选图。", "Could not verify the account. Reload and choose a GIF again."));
+  }
   function openAvatarPanel() {
     const panel = document.getElementById(PANEL_ID);
     const workspace = document.getElementById("st-favorites-curator");
     if (!panel || !workspace || workspace.dataset.open === "true" || document.getElementById("st-quick-stickers")) return;
+    const staleChoice = (state.selected || state.recentCandidates.length) && !avatarAccountMatches(workspace);
+    avatarWorkspace = workspace;
     if (!state.avatarPanelReady) {
       state.avatarPanelReady = true;
       bindHookStatusEvents();
@@ -2500,7 +2509,8 @@
       new MutationObserver(syncGroupWatch).observe(panel, { attributes: true, attributeFilter: ["class"] });
     }
     panel.classList.add("spga-open");
-    renderPanel();
+    if (staleChoice) discardAvatarChoice();
+    else renderPanel();
     positionPanelNearToggle();
     window.dispatchEvent(new CustomEvent("spga:layout-change"));
   }
@@ -2560,6 +2570,11 @@
     }
 
     document.body.append(layer);
+    if(trigger.closest('dialog[open]') && layer.showPopover) {
+      layer.setAttribute('popover','manual');
+      layer.style.cssText='margin:0;border:none;padding:0;width:100%;height:100%;background:transparent';
+      layer.showPopover();
+    }
     trigger.classList.add("spga-credit-celebrating");
     window.setTimeout(() => trigger.classList.remove("spga-credit-celebrating"), 760);
     window.setTimeout(() => layer.remove(), 1700);
@@ -2734,16 +2749,12 @@
   }
 
   function showUpdateNoticeIfNeeded() {
-    if (!shouldShowUpdateNotice(state.lastSeenUpdateNoticeVersion)) {
-      return;
-    }
-
-    // 稍微延后出现，让 SeaTalk 主界面和助手面板先完成首屏渲染。
-    window.setTimeout(() => {
-      if (shouldShowUpdateNotice(state.lastSeenUpdateNoticeVersion)) {
-        showUpdateNotice();
-      }
-    }, 450);
+    if (!shouldShowUpdateNotice(state.lastSeenUpdateNoticeVersion)) return;
+    const host = document.getElementById('st-favorites-curator');
+    if (!host || !document.getElementById('st-quick-stickers')) return;
+    state.lastSeenUpdateNoticeVersion = SCRIPT_VERSION;
+    saveState();
+    host.dispatchEvent(new Event('spga:upgrade-tip'));
   }
 
   function createButton(text, action, className = "") {
@@ -2829,14 +2840,13 @@
     const info = createElement("div", { className: "spga-selected-copy" });
     const eyebrow = createElement("div", {
       className: "spga-selected-eyebrow",
-      textContent: t("selectedTitle"),
+      textContent: groupUI.mode==="group" ? groupText("群头像预览","Group avatar preview") : t("selectedTitle"),
     });
     const name = createElement("div", {
       className: "spga-selected-name",
-      textContent: getSelectedDisplayName(),
+      textContent: state.selected ? getSelectedDisplayName() : groupText("选择一张 GIF","Choose a GIF"),
     });
-    const statusText = !state.selected ? t("noSelectionHelp") : state.enabled ? t("selectedApplying") :
-      groupText("圆形预览", "Circular preview");
+    const statusText = state.enabled ? t("selectedApplying") : "";
     const status = createElement("div", {
       className: "spga-selected-status",
       textContent: statusText,
@@ -3114,7 +3124,15 @@
       document.getElementById("spga-quick-toggle")?.focus({preventScroll:true});
     });
     controls.append(close);
-    header.append(createLanguageToggle(), controls);
+    const workspace=document.getElementById('st-favorites-curator');
+    header.append(controls);
+    if (workspace) {
+      const chrome=helperHeader(header,SCRIPT_VERSION,section=>workspace.dispatchEvent(new CustomEvent('spga:settings',{detail:section})));
+      chrome.settings.disabled=chrome.badge.disabled=Boolean(state.scanInProgress || state.requestPending || groupUI.pending || avatarCheck.active);
+      paintHelperHeader(header,state.locale);
+    } else {
+      controls.before(createLanguageToggle());
+    }
 
     const randomButton = createButton(groupText("随机示例", "Random GIF"), "random-apply");
     const scanButton = createButton(state.scanInProgress ? groupText("正在查找…", "Finding…") :
@@ -3136,9 +3154,25 @@
     }
     const picker = createElement("section", { className: "spga-picker" });
     const actions = createElement("div", { className: "spga-picker-actions" });
-    actions.append(scanButton, randomButton);
+    const samples = createLocalPresetView();
+    samples.hidden=!state.examplesOpen;
+    samples.id='spga-more-samples';
+    const more=createButton('', 'more-examples', 'spga-examples');
+    more.innerHTML=stickerIcon('down');
+    more.title=t('examplesSummary');
+    more.setAttribute('aria-label',more.title);
+    more.setAttribute('aria-controls',samples.id);
+    more.setAttribute('aria-expanded',String(state.examplesOpen));
+    more.disabled=busy;
+    more.onclick=()=>{
+      state.examplesOpen=!state.examplesOpen;
+      samples.hidden=!state.examplesOpen;
+      more.setAttribute('aria-expanded',String(state.examplesOpen));
+      if(state.examplesOpen) samples.querySelector('select').focus({preventScroll:true});
+    };
+    actions.append(scanButton, randomButton, more);
     picker.append(createSelectedView(), actions);
-    body.append(createTargetSelector(), picker);
+    body.append(createTargetSelector(), picker, samples);
 
     if (state.recentCandidates.length) {
       body.append(
@@ -3150,7 +3184,6 @@
       );
     }
     body.append(
-      createDisclosure(t("examplesSummary"), createLocalPresetView(), "examplesOpen"),
       createDisclosure(t("diagnosticsSummary"), createDiagnosticsView(), "diagnosticsOpen", "spga-disclosure-status")
     );
 
@@ -3163,17 +3196,14 @@
     const applyButton = createButton(getEnableButtonText(), "enable", "spga-button-primary spga-apply-button");
     applyButton.disabled = personalApplyDisabled();
     if (groupUI.mode === "group") {
-      status.textContent = groupUI.message || (groupUI.context
-        ? groupText("预览后确认，即可更换群头像。", "Preview, then confirm to update the group avatar.")
-        : groupText("请点聊天右上角「···」打开群设置，并保持打开。", "Open the chat's top-right … group settings and keep it open."));
-      applyButton.textContent = groupUI.context
-        ? groupText("设为当前群头像…", "Set group avatar…")
-        : groupText("请先打开目标群设置", "Open target group settings first");
+      status.textContent = groupUI.message || "";
+      applyButton.textContent = groupText("预览并确认", "Review group avatar");
       if (groupUI.pending) applyButton.textContent = groupText("正在确认结果…", "Checking result…");
       applyButton.disabled = !state.selected || !groupUI.context || !!groupUI.pending || state.requestPending;
     } else if (groupUI.pending) applyButton.disabled = true;
     if (avatarCheck.active || state.scanInProgress) applyButton.disabled = true;
-    footer.append(status, applyButton, createCreditRow());
+    footer.append(status, applyButton);
+    if (!workspace) footer.append(createCreditRow());
 
     footer.style.flexShrink = "0";
     const featureTabs = helperNavigation("avatar", state.locale);
@@ -3204,7 +3234,7 @@
     if (state.diagnosticEvents[0]?.level === "error" && !state.directUpdaterReady) {
       return t("statusError");
     }
-    return state.selected ? groupText("确认后才会更换头像。", "Your avatar changes only after confirmation.") : "";
+    return "";
   }
 
   function isFileInputForAvatarUpload(input) {
@@ -3738,9 +3768,10 @@
       row.append(button);
     }
     box.append(row);
-    if (groupUI.mode === "group") box.append(createElement("p", { className: "spga-target-summary", textContent: (groupUI.pending || groupUI.context)
+    if (groupUI.mode === "group") box.append(createElement("p", { className: "spga-target-summary",
+      attributes:groupUI.pending || groupUI.context ? {} : {"data-missing":""},textContent: (groupUI.pending || groupUI.context)
       ? groupText("目标群：", "Target group: ") + (groupUI.pending || groupUI.context).name
-      : groupText("请打开目标群的设置，并确认头像有“编辑”入口。", "Open the target group's settings with an editable avatar.") }));
+      : groupText("点聊天右上角「···」打开可编辑的群设置，并保持打开。", "Open editable group settings from … and keep them open.") }));
     return box;
   }
 
@@ -3763,12 +3794,23 @@
       ? groupText("群成员将看到新头像，群内可能出现修改通知。", "Group members will see the change and may receive a notification.")
       : groupText("确认后，联系人将看到你的新头像。", "Your contacts will see the new avatar.")});
     const caption = createElement("div", {className:"spga-caption",textContent:getSelectedDisplayName()});
-    const unavailable = () => { caption.textContent = getSelectedDisplayName() + groupText(" · 无法预览", " · Preview unavailable"); };
-    if (preview instanceof HTMLImageElement) preview.addEventListener("error", unavailable, {once:true});
-    else unavailable();
     const actions = createElement("div", {className:"spga-confirm-actions"});
     const cancel = createButton(groupText("取消", "Cancel"), "cancel-avatar");
     const confirm = createButton(groupText("确认更换", "Confirm change"), "confirm-avatar");
+    confirm.disabled=true;
+    let loaded=false;
+    const unavailable=()=>{
+      loaded=false;
+      confirm.disabled=true;
+      caption.textContent=groupText("预览失败，请取消后重新选图。","Preview unavailable. Cancel and choose another GIF.");
+    };
+    if(preview instanceof HTMLImageElement) {
+      preview.addEventListener("error", unavailable, {once:true});
+      preview.addEventListener("load",()=>{
+        if(!preview.naturalWidth || !preview.naturalHeight) return unavailable();
+        loaded=true;confirm.disabled=false;
+      }, {once:true});
+    } else unavailable();
     function dismiss() {
       if (group) { if (groupUI.dialog === dialog) closeGroupConfirmation(); }
       else if (personalDialog === dialog) { personalDialog = null; dialog.close(); dialog.remove(); }
@@ -3777,21 +3819,15 @@
     dialog.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });
     dialog.addEventListener("close", dismiss, {once:true});
     confirm.addEventListener("click", () => {
+      if (!loaded || !preview.isConnected || !preview.complete || !preview.naturalWidth || !preview.naturalHeight) return;
       if (!dialog.open || !dialog.isConnected || (group ? groupUI.dialog : personalDialog) !== dialog) return;
       confirm.disabled = true;
       dismiss();
       if (state.selected?.gifId !== operation.gifId || groupUI.mode !== operation.mode || state.requestPending ||
           groupUI.pending || avatarCheck.active || state.scanInProgress || !document.getElementById(PANEL_ID)?.classList.contains("spga-open")) return;
-      if (workspace) {
-        let verified = false;
-        const acknowledge = () => { verified = true; };
-        workspace.addEventListener("spga:avatar-account-current", acknowledge);
-        try { workspace.dispatchEvent(new Event("spga:verify-avatar-account")); }
-        finally { workspace.removeEventListener("spga:avatar-account-current", acknowledge); }
-        if (!workspace.isConnected || !verified) {
-          setStatus(groupText("无法核对当前账号，请重新打开助手或刷新网页。", "Could not verify the account. Reopen the helper or reload the page."));
-          return;
-        }
+      if (!avatarAccountMatches(workspace)) {
+        discardAvatarChoice();
+        return;
       }
       onConfirm();
     });
@@ -3861,14 +3897,11 @@
     const panel = document.getElementById(PANEL_ID);
     window.addEventListener("spga:credit-celebrate", () => {
       const workspace = document.getElementById("st-favorites-curator");
-      if (workspace?.dataset.open === "true") showCreditEasterEgg(workspace.shadowRoot?.getElementById("helperCredit"));
+      if (workspace?.dataset.open === "true" || workspace?.dataset.overlay) showCreditEasterEgg(workspace.shadowRoot?.getElementById("helperCredit"));
     });
     panel.addEventListener("click", async (event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLElement)) {
-        return;
-      }
-
+      const target = event.target.closest?.('[data-action]');
+      if (!(target instanceof HTMLElement)) return;
       const action = target.getAttribute("data-action");
       if (!action) {
         return;
@@ -3921,8 +3954,14 @@
         setStatus(t("scanCheckingAnimation"));
 
         const rawCandidates = collectRecentGifCandidates();
-        state.recentCandidates = await keepVerifiedAnimatedCandidates(rawCandidates);
+        const scanWorkspace = avatarWorkspace;
+        const verifiedCandidates = await keepVerifiedAnimatedCandidates(rawCandidates);
         state.scanInProgress = false;
+        if (!avatarAccountMatches(scanWorkspace)) {
+          discardAvatarChoice();
+          return;
+        }
+        state.recentCandidates = verifiedCandidates;
 
         if (state.recentCandidates.length) {
           state.candidatesOpen = true;
@@ -4681,7 +4720,8 @@
     const hint = document.getElementById('spga-collections-hint');
     try {
       if (typeof unsafeWindow === "undefined" || typeof unsafeWindow.Function !== "function") throw new Error('page-context');
-      unsafeWindow.Function(`return (${launchFavoritesGallery.toString()})(${JSON.stringify(LOCAL_GIF_PRESETS.map(({ label, gifId }) => ({ label, gifId })))});`)();
+      const result = unsafeWindow.Function(`return (${launchFavoritesGallery.toString()})(${JSON.stringify(LOCAL_GIF_PRESETS.map(({ label, gifId }) => ({ label, gifId })))});`)();
+      if (result?.conflict) { offerInstallHelp(true); return; }
       document.getElementById(PANEL_ID)?.classList.remove('spga-open');
       if (hint) hint.textContent = '';
     } catch (_) {
@@ -4910,12 +4950,38 @@ function launchFavoritesGallery(presets = []) {
 }
 
   function init() {
+    readSavedState();
+    if (!claimHelperPage()) return;
     window.visualViewport?.addEventListener("resize", positionPanelNearToggle);
     window.visualViewport?.addEventListener("scroll", positionPanelNearToggle);
     window.addEventListener('spga:collections-back', openAvatarPanel);
-    readSavedState();
+    window.addEventListener('spga:avatar-diagnostics',()=>{
+      if(state.scanInProgress || state.requestPending || avatarCheck.active || groupUI.pending || personalDialog || groupUI.dialog)return;
+      state.diagnosticsOpen=true;
+      openAvatarPanel();
+      document.querySelector('.spga-open .spga-disclosure-status > summary')?.focus();
+    });
+    window.addEventListener('spga:version-status',()=>{
+      const bar=document.querySelector('.spga-open .st-topbar');
+      if(bar?.querySelector('.st-version'))paintHelperHeader(bar,state.locale);
+    });
     injectStyles();
     createPanel({ renderContents: false });
+    const panel = document.getElementById(PANEL_ID);
+    panel.dataset.helperVersion=SCRIPT_VERSION;
+    window.addEventListener('spga:skip-release', () => {
+      const version=panel.dataset.update;
+      if (!stableVersion(version)) return;
+      try {
+        if (readCheck()?.version !== version || !newerStableRelease(version,SCRIPT_VERSION)) return;
+        GM_setValue(UPDATE_SKIP_KEY,version);
+        publishVersionState();
+      } catch (_) {}
+    });
+    window.addEventListener('spga:legacy-conflict', () => {
+      panel.classList.remove('spga-open');
+      window.removeEventListener('spga:collections-back',openAvatarPanel);
+    });
     let activated = false;
     installQuickPickerToolbar(() => {
       if (!activated) {
@@ -4925,12 +4991,15 @@ function launchFavoritesGallery(presets = []) {
         activated = true;
       }
       openCollectionsWorkspace('quick');
+      startVersionNotice();
+      showUpdateNoticeIfNeeded();
     }, () => state.locale);
   }
 
   // 仅供本地自动测试读取纯解析函数。正常安装时没有这个标记，不会暴露任何接口。
   if (globalThis.__SPGA_TEST_MODE__ === true) {
     globalThis.__SPGA_TEST_API__ = {
+      newerStableRelease, readReleaseMetadata, refreshRelease, publishVersionState,
       launchFavoritesGallery, openCollectionsWorkspace, init, groupUI, bindGroupStatus, confirmGroupAvatar, bindPanelEvents, injectStyles,
       localizeDiagnosticMessage, panelViewport, bindPanelDrag, positionPanelNearToggle,
       sanitizeDiagnosticText,

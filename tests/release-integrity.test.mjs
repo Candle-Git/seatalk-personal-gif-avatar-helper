@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 // 它用于防止版本号、横幅链接、中英文说明和隐私边界在发布时漏改。
 const testDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectDirectory = path.resolve(testDirectory, "..");
-const releaseVersion = "5.4.0";
+const releaseVersion = "5.4.1";
 
 function readProjectFile(relativePath) {
   return fs.readFileSync(path.join(projectDirectory, relativePath), "utf8");
@@ -162,7 +162,7 @@ for (const [name, content] of [
 const connectHosts = Array.from(script.matchAll(/^\/\/ @connect\s+([^\s]+)$/gm), (match) => match[1]);
 assert.deepEqual(connectHosts, ["f.haiserve.com"], "跨域读取权限必须只允许 SeaTalk 图片域名");
 const grants = Array.from(script.matchAll(/^\/\/ @grant\s+([^\s]+)$/gm), (match) => match[1]).sort();
-assert.deepEqual(grants, ["GM_getValue", "GM_setValue", "GM_xmlhttpRequest", "unsafeWindow"]);
+assert.deepEqual(grants, ["GM_getValue", "GM_registerMenuCommand", "GM_setValue", "GM_xmlhttpRequest", "unsafeWindow"]);
 const matches = Array.from(script.matchAll(/^\/\/ @match\s+([^\s]+)$/gm), (match) => match[1]).sort();
 assert.deepEqual(matches, ["https://*.seatalkweb.com/*", "https://seatalkweb.com/*"]);
 

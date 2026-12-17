@@ -7,16 +7,16 @@
 :host .search-field>.st-icon {left:10px;top:50%;transform:translateY(-50%);color:var(--st-muted)}
 :host :is(#sort,#toolsToggle) {height:36px;min-width:36px;background:#fff;border:1px solid var(--st-line);border-radius:10px}
 :host :is(#sort,#toolsToggle):hover,:host #toolsToggle[aria-expanded=true] {color:var(--st-blue);background:var(--st-tint)}
-:host #groupTabs {display:flex;align-items:center;gap:4px}
+:host #groupTabs {display:flex;align-items:flex-start;gap:4px;--st-group-pad:3px}
 :host #groupTabs[hidden] {display:none}
-:host #groupStrip {display:flex;min-width:0;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px;scrollbar-width:thin}
+:host #groupStrip {display:flex;min-width:0;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;padding:var(--st-group-pad);scrollbar-width:thin;scrollbar-color:#9faebd transparent}
 :host #groupTabs button {
   flex:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   border:1px solid var(--st-line);border-radius:16px;background:#fff;color:var(--st-muted);
   font:500 12px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:29px;padding:4px 10px;
 }
 :host #groupTabs button:hover,:host #groupStrip [aria-pressed=true]{background:var(--st-tint);color:#0757a6;border-color:#a9c9ee}
-:host #groupTabs #allGroups{display:inline-flex;align-items:center;gap:5px;background:#edf7f5;border-color:#acd6cf;color:#176258;font-weight:600}
+:host #groupTabs #allGroups{margin-top:var(--st-group-pad);display:inline-flex;align-items:center;gap:5px;background:#edf7f5;border-color:#acd6cf;color:#176258;font-weight:600}
 :host #allGroups .st-icon{width:15px;height:15px}
 :host #groupTabs #allGroups[aria-pressed=true]{background:var(--st-mint);border-color:var(--st-mint);color:#fff}
 :host :is(.sticker,.card) {border:1px solid var(--st-line);border-radius:11px;background:white;box-shadow:none;color:var(--st-ink)}

@@ -12,6 +12,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
   /* WORKSPACE_ACCOUNT */
   /* FAVORITES_ACCOUNT_MODULE */
   const existing = document.getElementById('st-favorites-curator');
+  if (existing && existing.dataset.helperVersion !== helperVersion) return {conflict:true};
   if (existing) { existing.__setLocale?.(initialLocale); if (entry === 'quick') existing.__openQuick?.(); else existing.__open?.(); return { reopened: true }; }
   const pickerSelector = '.sealabs-stickers-panel .sealabs-sticker, .sealabs-stickers-panel .sticker-wrapper';
   function readSource(element, requireActions = true) {
@@ -74,6 +75,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
   let activeGroup = '', selectionAnchor = null, rubberBand = null, organizationDraft = null;
   const size = 48, activeRequests = new Set();
   const host = document.createElement('section'); host.id = 'st-favorites-curator';
+  host.dataset.helperVersion=helperVersion;
   host.dataset.open = host.dataset.managed = String(entry !== 'quick');
   if (entry === 'quick') host.style.display = 'none';
   host.dataset.locale = language.locale; host.lang = language.locale;
@@ -164,6 +166,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     .window-controls.st-controls button{padding:0;width:32px;min-width:32px;min-height:32px}
     @container(max-width:360px){#dragHandle.st-topbar{gap:5px;padding-inline:8px}}
     @container(max-width:340px){#dragHandle .st-seal{width:23px;height:23px}.window-controls.st-controls button{width:28px;min-width:28px}}
+  /* WORKSPACE_STYLE */
   </style>
   <button id="dockDivider" role="separator" aria-orientation="vertical" aria-label="调整侧栏宽度" hidden></button><section class="app">
     <div id="dragHandle" class="st-topbar" title="拖动此栏移动窗口"><h1 class="st-brand">SeaTalk 表情助手</h1><div class="window-controls st-controls"><button id="guideOpen" data-icon="help" data-icon-only>使用指南</button><button id="settingsOpen" data-icon="settings" data-icon-only>设置</button><button id="minimize" data-icon="minimize" data-icon-only class="icon-button" aria-label="收起我的表情" title="收起，保留当前选择">−</button><button id="close" data-icon="x" data-icon-only class="danger-fill st-close" aria-label="关闭批量管理">关闭批量管理</button></div></div>
@@ -172,13 +175,38 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
       <div class="toolbar"><label class="search-field">${stickerIcon('search')}<input id="search" type="search" placeholder="搜索名称或关键字" aria-label="搜索收藏"></label><button id="toolsToggle" data-icon="sliders" data-icon-only aria-expanded="false" aria-controls="toolsPanel">工具<span id="toolsCount" aria-hidden="true" hidden></span></button></div>
       <div id="groupTabs" role="group" aria-label="收藏分组"><button id="allGroups" type="button">${stickerIcon('groups')}<span></span></button><div id="groupStrip"></div></div>
       <div id="activeFilters" role="group" aria-label="生效的筛选条件" hidden></div>
-      <div id="toolsPanel" hidden>
+      <div id="toolsPanel" class="st-flyout" hidden>
         <div class="inline-actions"><select id="filter" aria-label="显示范围"><option value="all">全部收藏</option><option value="selected">已选择</option></select><button id="syncFavorites">同步收藏</button><button id="scan">识别动图</button><button id="importOpen">导入口令</button><button id="selectPage">全选本页</button></div>
         <div class="filter-toolbar"><label>图片形式<select id="animation" aria-label="图片形式"><option value="all">全部形式</option><option value="animated">动图</option><option value="static">静态图</option><option value="unknown">未知</option></select></label><label>备注状态<select id="metadataFilter" aria-label="备注状态"><option value="all">全部备注</option><option value="annotated">已备注</option><option value="unannotated">未备注</option><option value="review">需复核</option></select></label><label>检测状态<select id="detectionFilter" aria-label="检测状态"><option value="all">全部检测状态</option><option value="unknown">未检测</option><option value="recognized">已识别</option><option value="failed">识别失败</option></select></label></div><div class="status-row"><span id="syncStatus" role="status">收藏自动同步；无需刷新网页。</span></div><div class="status-row"><span id="scanStatus" role="status">浏览和分享无需先识别动图。</span><button id="scanStop" hidden>停止识别</button></div><p id="summary"></p><p id="selectionDetails" hidden></p>
       </div><details id="hiddenTools" hidden><summary>开发工具</summary><button id="export">导出已选 JSON</button></details>
     </header>
     <main><div class="grid" role="group" aria-label="收藏表情"></div><div id="rubberBand" hidden></div><div id="emptyState" class="empty" hidden><h2 id="emptyTitle"></h2><p id="emptyMessage"></p><button id="emptyScan" hidden>识别动图</button><button id="emptyReset">查看全部收藏</button></div></main>
-    <footer><div class="pagination"><button id="first" data-icon="first" data-icon-only>首页</button><button id="prev" data-icon="prev" data-icon-only>上一页</button><span id="page"></span><button id="next" data-icon="next" data-icon-only>下一页</button><button id="last" data-icon="last" data-icon-only>末页</button><input id="jump" type="number" min="1" step="1" value="1" aria-label="跳转页码" title="跳转页码"><button id="jumpGo" data-icon="enter" data-icon-only>跳转</button></div><div class="selection-bar" hidden><div class="selection-message"><span id="count" role="status">已选择 0 个</span><span id="selectionHint"></span><button id="clear" data-icon="clear" data-icon-only>清空选择</button></div><button id="organizeSelected" data-icon="organize">批量整理</button><button id="editSelected" data-icon="edit" data-icon-only>编辑表情</button><button id="previewSelected" data-icon="zoom" data-icon-only>放大预览</button><button id="sendSelected" data-icon="send" class="primary" aria-label="发送所选表情">发送</button><button id="viewSelected" data-icon="selected" data-icon-only>查看已选</button><button id="shareOpen" data-icon="share" data-icon-only>生成分享口令</button><button id="remove" data-icon="trash" data-icon-only class="danger">删除所选表情</button></div><div class="helper-credit-row"><button id="helperCredit" class="helper-credit">Yixin.Zhong × Codex 制作</button><span class="helper-version" title="SeaTalk Sticker Helper">v${helperVersion}</span><a class="helper-github" href="https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper" target="_blank" rel="noopener noreferrer" title="查看 GitHub 项目" aria-label="查看 GitHub 项目"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg></a></div></footer><button id="resizeHandle" aria-label="调整窗口大小" title="拖动调整大小，也可用方向键调整"></button>
+    <footer>
+      <div class="pagination">
+        <button id="first" data-icon="first" data-icon-only>首页</button><button id="prev" data-icon="prev" data-icon-only>上一页</button>
+        <button id="page" type="button" aria-expanded="false" aria-controls="jumpPanel" title="跳转页码"></button>
+        <div id="jumpPanel" class="st-flyout" hidden><input id="jump" type="number" min="1" step="1" value="1" aria-label="跳转页码"><button id="jumpGo" data-icon="enter" data-icon-only>跳转</button></div>
+        <button id="next" data-icon="next" data-icon-only>下一页</button><button id="last" data-icon="last" data-icon-only>末页</button>
+      </div>
+      <div class="selection-bar" hidden>
+        <div class="selection-message">
+          <span class="st-sr" id="count" role="status">已选择 0 个</span>
+          <button id="viewSelected" aria-pressed="false"><span class="control-label"></span>${stickerIcon('down')}</button>
+          <button id="clear" data-icon="clear" data-icon-only>清空选择</button>
+        </div>
+        <button id="previewSelected" data-icon="zoom" data-icon-only>放大预览</button>
+        <button id="editSelected" data-icon="edit" aria-label="编辑表情">编辑</button>
+        <button id="organizeSelected" data-icon="organize">批量整理</button>
+        <button id="shareOpen" data-icon="share" aria-label="生成分享口令">分享</button>
+        <button id="moreActions" data-icon="more" data-icon-only aria-controls="selectionMenu" aria-expanded="false">更多操作</button>
+        <div id="selectionMenu" class="st-flyout" hidden>
+          <button id="selectPageMenu">全选本页</button>
+          <button id="remove" data-icon="trash" class="danger">删除所选表情</button>
+        </div>
+        <button id="sendSelected" data-icon="send" class="primary" aria-label="发送所选表情">发送</button>
+        <span id="selectionHint"></span>
+      </div>
+    </footer><button id="resizeHandle" aria-label="调整窗口大小" title="拖动调整大小，也可用方向键调整"></button>
   </section>
   <dialog id="organizeDialog" aria-labelledby="organizeTitle"><div class="dialog-header"><h2 id="organizeTitle">整理所选表情</h2><button data-close="organizeDialog" aria-label="关闭整理">×</button></div><div class="dialog-body metadata-form">
     <label>统一显示名称<input id="batchName" type="text" maxlength="80" placeholder="例如「奶龙」，留空保留原名称"></label>
@@ -186,19 +214,19 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     <label>追加搜索关键字<input id="batchKeywords" maxlength="2000" placeholder="用逗号分隔，例如：工作，上班，打工人"></label><p id="organizeImpact" aria-live="polite" aria-atomic="true"></p><p id="organizeError" role="alert"></p></div>
     <div class="dialog-actions"><button data-close="organizeDialog">取消</button><button id="organizeApply" class="primary" disabled>保存整理</button></div></dialog>
   <dialog id="guideDialog" aria-labelledby="guideTitle"><div class="dialog-header"><h2 id="guideTitle">我的表情使用指南</h2><button data-close="guideDialog" aria-label="关闭使用指南">×</button></div><div class="dialog-body guide"><p>整理、搜索和分享你的 SeaTalk 收藏表情。</p>
-    <section><h3>开始前</h3><p>点击聊天输入框工具栏的「表情快选」。点击表情可直接发送，点「我的表情」可整理收藏。若收藏尚未载入，先在 SeaTalk 原生表情面板打开一次爱心收藏。</p></section>
-    <section><h3>GIF 头像</h3><p>选择「我的头像」或「当前群头像」，从聊天获取 GIF 或挑选示例。更换群头像时保持目标群设置打开。核对图片和目标后再确认。</p></section>
-    <section><h3>从聊天收藏</h3><p>打开「表情快选 → 从聊天收藏」，拖过消息选表情。点工具栏的「预览」核对，可选分组或加关键字，再确认收藏。按 Esc 退出。</p></section>
-    <section><h3>收藏同步</h3><p>助手打开时，每 1.5 秒读取 SeaTalk 当前账号的收藏状态，自动同步新增和移除；也可点击「同步收藏」。原生表情面板关闭后仍可同步。这只更新右侧列表，保留备注、筛选和仍在收藏中的勾选，不会刷新网页或重新请求服务器。发送、添加、删除、识别或弹窗打开期间暂停同步，结束后恢复。操作结果不确定时，仍需刷新网页核对服务器保存结果。</p></section>
-    <section><h3>分组与批量整理</h3><p>管理页搜索当前分组。聊天工具栏的「表情快选」默认搜索全部收藏，切换分组后只搜索该组。两处都可以点最左侧的「全部」跨组搜索。</p><p>多选后点「批量整理」，可改名、选分组或追加搜索关键字。重复的关键字会合并。留空可保留原值，覆盖已有名称前会显示数量。</p></section>
-    <section><h3>选择和查看表情</h3><p>单击选一张，Ctrl 或 ⌘ 加单击可增减选择，Shift 加单击可连续选择。从网格空白处拖动可框选，按住 Shift 拖动可追加。选中一张后可放大预览或编辑名称、搜索关键字和分组。在「工具」内可全选本页或筛选。</p><p>「图片形式」按生效的动图、静态图或未知筛选；「备注状态」筛选已备注、未备注或需复核；「检测状态」单独查看未检测、已识别或识别失败。可先识别动图，也可在「编辑表情」中手动指定图片形式；手动标注优先，选择「自动识别」可恢复检测结果。未检测或识别失败不影响备注、搜索或分享。</p></section>
-    <section><h3>分享给朋友</h3><p>选择表情 → 点击「生成分享口令」→ 复制完整口令发给朋友。</p><p>每个口令最多分享 100 张表情。勾选「附带名称和搜索关键字」即可一起分享。</p></section>
-    <section><h3>添加朋友分享的表情</h3><p>点击「导入口令」→ 粘贴完整口令 → 点击「解析并预览」→ 选择表情 → 确认添加。</p><p>已收藏的表情不会重复添加，但可以导入备注。已有备注默认保留，并合并去重关键词；也可逐条选择使用朋友的备注。预览失败的新表情暂时不能添加。</p></section>
-    <section><h3>删除不需要的收藏</h3><p>选择表情 → 点击「删除所选表情」→ 核对图片和数量 → 确认删除。</p><p>删除只影响你的收藏，不会删除聊天消息。本助手无法撤销删除，分享口令也不保证能恢复。筛选之外的已选表情也会包括在确认清单中。</p></section>
-    <section><h3>收起、关闭和结果核对</h3><p>点击顶栏「−」保留页码、筛选和选择。下次通过「快选 → 我的表情」可以继续整理。宽屏时助手与聊天并排，拖动分隔线可调整宽度；在「设置 → 窗口布局」可切换为浮窗。</p><p>操作结果不确定时，先刷新 SeaTalk 核对收藏，再决定是否重试。刷新会清空本次勾选。添加或删除进行中时，停止会等待当前表情的结果，再停止后续操作。</p></section>
-<section><h3>备注、备份与发送</h3><p>名称和搜索关键字保存在当前账号的油猴本地存储。个人备份还包含分组、图片形式和复核状态。到「设置」可以导出备份或预览导入。分享口令可按需附带名称和搜索关键字。发送前请核对目标会话。</p></section></div><div class="dialog-actions"><span></span><button id="guideClose" class="primary">知道了，返回管理</button></div></dialog>
+    <details><summary>开始前</summary><p>点击聊天输入框工具栏的「表情快选」。点击表情可直接发送，点「我的表情」可整理收藏。若收藏尚未载入，先在 SeaTalk 原生表情面板打开一次爱心收藏。</p></details>
+    <details><summary>GIF 头像</summary><p>选择「我的头像」或「当前群头像」，从聊天获取 GIF 或挑选示例。更换群头像时保持目标群设置打开。核对图片和目标后再确认。</p></details>
+    <details><summary>从聊天收藏</summary><p>打开「表情快选 → 从聊天收藏」，拖过消息选表情。点工具栏的「预览」核对，可选分组或加关键字，再确认收藏。按 Esc 退出。</p></details>
+    <details><summary>收藏同步</summary><p>助手打开时，每 1.5 秒读取 SeaTalk 当前账号的收藏状态，自动同步新增和移除；也可点击「同步收藏」。原生表情面板关闭后仍可同步。这只更新右侧列表，保留备注、筛选和仍在收藏中的勾选，不会刷新网页或重新请求服务器。发送、添加、删除、识别或弹窗打开期间暂停同步，结束后恢复。操作结果不确定时，仍需刷新网页核对服务器保存结果。</p></details>
+    <details><summary>分组与批量整理</summary><p>管理页搜索当前分组。聊天工具栏的「表情快选」默认搜索全部收藏，切换分组后只搜索该组。两处都可以点最左侧的「全部」跨组搜索。</p><p>多选后点「批量整理」，可改名、选分组或追加搜索关键字。重复的关键字会合并。留空可保留原值，覆盖已有名称前会显示数量。</p></details>
+    <details><summary>选择和查看表情</summary><p>单击选一张，Ctrl 或 ⌘ 加单击可增减选择，Shift 加单击可连续选择。从网格空白处拖动可框选，按住 Shift 拖动可追加。选中一张后可放大预览或编辑名称、搜索关键字和分组。在「工具」内可全选本页或筛选。</p><p>「图片形式」按生效的动图、静态图或未知筛选；「备注状态」筛选已备注、未备注或需复核；「检测状态」单独查看未检测、已识别或识别失败。可先识别动图，也可在「编辑表情」中手动指定图片形式；手动标注优先，选择「自动识别」可恢复检测结果。未检测或识别失败不影响备注、搜索或分享。</p></details>
+    <details><summary>分享给朋友</summary><p>选择表情 → 点击「分享」→ 复制完整口令发给朋友。</p><p>每个口令最多分享 100 张表情。勾选「附带名称和搜索关键字」即可一起分享。</p></details>
+    <details><summary>添加朋友分享的表情</summary><p>点击「工具 → 导入口令」→ 粘贴完整口令 → 点击「解析并预览」→ 选择表情 → 确认添加。</p><p>已收藏的表情不会重复添加，但可以导入备注。已有备注默认保留，并合并去重关键词；也可逐条选择使用朋友的备注。预览失败的新表情暂时不能添加。</p></details>
+    <details><summary>删除不需要的收藏</summary><p>选择表情 → 点击「···」→ 删除所选表情 → 核对图片和数量 → 确认删除。</p><p>删除只影响你的收藏，不会删除聊天消息。本助手无法撤销删除，分享口令也不保证能恢复。筛选之外的已选表情也会包括在确认清单中。</p></details>
+    <details><summary>收起、关闭和结果核对</summary><p>点击顶栏「−」保留页码、筛选和选择。下次通过「快选 → 我的表情」可以继续整理。宽屏时助手与聊天并排，拖动分隔线可调整宽度；在「设置 → 通用」可切换为浮窗。</p><p>操作结果不确定时，先刷新 SeaTalk 核对收藏，再决定是否重试。刷新会清空本次勾选。添加或删除进行中时，停止会等待当前表情的结果，再停止后续操作。</p></details>
+<details><summary>备注、备份与发送</summary><p>名称和搜索关键字保存在当前账号的油猴本地存储。个人备份还包含分组、图片形式和复核状态。到「设置 → 数据备份」可以导出备份或预览导入。分享口令可按需附带名称和搜索关键字。发送前请核对目标会话。</p></details></div><div class="dialog-actions"><span></span><button id="guideClose" class="primary">知道了，返回管理</button></div></dialog>
   <dialog id="zoom" aria-labelledby="zoomTitle"><div class="dialog-header"><h2 id="zoomTitle">表情预览</h2><button data-close="zoom" aria-label="关闭预览">×</button></div><div class="dialog-body"><img class="zoom-image" alt="放大预览"><p></p></div><div class="dialog-actions"><span></span><button id="zoomClose">返回管理</button><button id="sendZoom" class="primary">发送到当前会话</button></div></dialog>
-  <dialog id="sharing" aria-labelledby="shareTitle"><div class="dialog-header"><h2 id="shareTitle">分享所选表情</h2><button data-close="sharing" aria-label="关闭分享">×</button></div><div class="dialog-body"><p>复制完整口令发给朋友，对方可在「导入口令」中预览并添加。</p><label class="metadata-choice"><input id="shareIncludeMetadata" type="checkbox" checked> 附带名称和搜索关键字</label><textarea id="shareCode" readonly aria-label="分享口令"></textarea><p id="shareStatus" role="status"></p></div><div class="dialog-actions"><button id="shareClose">返回管理</button><button id="shareCopy" class="primary">复制分享口令</button></div></dialog>
+  <dialog id="sharing" aria-labelledby="shareTitle"><div class="dialog-header"><h2 id="shareTitle">分享所选表情</h2><button data-close="sharing" aria-label="关闭分享">×</button></div><div class="dialog-body"><p>复制完整口令发给朋友，对方可在「导入口令」中预览并添加。</p><label class="metadata-choice"><input id="shareIncludeMetadata" type="checkbox" checked> 附带名称和搜索关键字</label><div id="shareThumbs" class="thumb-list"></div><details id="shareText"><summary>查看完整口令</summary><textarea id="shareCode" readonly aria-label="分享口令"></textarea></details><p id="shareStatus" role="status"></p></div><div class="dialog-actions"><button id="shareClose">返回管理</button><button id="shareCopy" class="primary">复制分享口令</button></div></dialog>
   <dialog id="importing" aria-labelledby="importTitle"><div class="dialog-header"><h2 id="importTitle">导入口令</h2><button data-close="importing" aria-label="关闭导入">×</button></div><div class="dialog-body"><p>粘贴好友的完整口令，先预览并选择，再确认添加。</p><textarea id="importCode" aria-label="粘贴分享口令" maxlength="2097152" placeholder="STGIF3.…"></textarea><div class="inline-actions"><button id="importParse">解析并预览</button><button id="importSelect">全选可添加</button></div><label class="metadata-choice"><input id="shareImportMetadata" type="checkbox" checked> 同时导入名称和搜索关键字，默认保留已有名称</label><div id="importPreview" class="import-grid"></div><p id="importStatus" role="status"></p></div><div class="dialog-actions"><button id="importCancel">取消</button><div class="right-actions"><button id="importStop" hidden>停止后续添加</button><button id="importConfirm" class="primary" disabled>确认添加所选表情</button></div></div></dialog>
   <dialog id="deletion" aria-labelledby="deleteTitle"><div class="dialog-header"><h2 id="deleteTitle">从我的表情中移除</h2><button data-close="deletion" aria-label="关闭删除确认">×</button></div><div class="dialog-body"><p id="deleteSummary"></p><p>删除后无法在本助手撤销。口令不保证能恢复，请核对以下表情。</p><div id="deletePreview" class="thumb-list"></div><p id="deleteProgress" role="status"></p></div><div class="dialog-actions"><button id="deleteCancel">取消</button><div class="right-actions"><button id="deleteStop" hidden>停止后续删除</button><button id="deleteConfirm" class="danger-fill">确认删除</button></div></div></dialog>
   <dialog id="output" aria-labelledby="exportTitle"><div class="dialog-header"><h2 id="exportTitle">开发者导出</h2><button data-close="output" aria-label="关闭导出">×</button></div><div class="dialog-body"><textarea readonly aria-label="导出 JSON"></textarea><p id="message"></p></div><div class="dialog-actions"><button id="outputClose">返回管理</button><div class="right-actions"><button id="download">下载 JSON</button><button id="copy" class="primary">复制 JSON</button></div></div></dialog>
@@ -237,9 +265,9 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     const close = document.createElement('button'); close.textContent = '×'; close.setAttribute('aria-label', ui('关闭提示','Dismiss notification'));
     close.style.cssText = 'min-height:24px;padding:0 5px;border:0;background:transparent;color:inherit;font-size:20px'; close.onclick = dismissActionNotice;
     notice.append(text,close);
-    (host.dataset.open === 'true' ? root.querySelector('dialog[open]') || $('.app') : document.body).append(notice); actionNotice = notice;
+    (root.querySelector('dialog[open]') || (host.dataset.open === 'true' ? $('.app') : document.body)).append(notice); actionNotice = notice;
     try { notice.showPopover(); } catch (_) { /* Keep the visible inline fallback. */ }
-    noticeTimer = setTimeout(dismissActionNotice, tone === 'success' ? 5000 : 9000);
+    if (tone !== 'error') noticeTimer = setTimeout(dismissActionNotice, tone === 'success' ? 2600 : 5000);
   }
   const activeItems = () => items.filter(item => !item.deleted);
   const selection = () => items.filter(item => item.selected && !item.deleted);
@@ -266,6 +294,9 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
   }
   function count() {
     const selected = selection(), outside = selectionOutside(), locked = busy();
+    $('#organizeSelected').hidden = selected.length === 1;
+    $('#moreActions').disabled = locked;
+    if (!selected.length && !$('#selectionMenu').hidden) closeFlyouts();
     for (const button of root.querySelectorAll('[data-workspace-locale]')) button.setAttribute('aria-pressed',String(button.dataset.workspaceLocale === language.locale));
     for (const card of root.querySelectorAll('.grid .card')) card.disabled = locked;
     $('.selection-bar').hidden = !selected.length && !selectedView;
@@ -288,10 +319,11 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     $('#clear').disabled = locked || !selected.length;
     $('#viewSelected').disabled = locked || (!selected.length && !selectedView && $('#filter').value !== 'selected');
     const review = $('#viewSelected'), reviewAction = selectedView ? tr('返回筛选') : tr('查看已选');
-    review.querySelector('.control-label').textContent = review.title = reviewAction;
+    review.title=reviewAction;
+    review.querySelector('.control-label').textContent=selectedView ? reviewAction : ui('已选 '+selected.length,selected.length+' selected');
     review.setAttribute('aria-label', reviewAction);
     review.setAttribute('aria-pressed', String(!!selectedView));
-    $('#selectPage').disabled = locked || !filtered().length;
+    $('#selectPageMenu').disabled = $('#selectPage').disabled = locked || !filtered().length;
     $('#scan').disabled = locked || scanning;
     $('#syncFavorites').disabled = locked || scanning || workspaceAccountState !== 'ready';
     $('#importOpen').disabled = locked || scanning || !accountReady || !personalReady;
@@ -339,6 +371,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
   const focusReturn = new WeakMap();
   function openDialog(dialog) {
     if (root.querySelector('dialog[open]')) return false;
+    closeFlyouts();
     focusReturn.set(dialog, root.activeElement);
     dialog.showModal(); return true;
   }
@@ -376,7 +409,14 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
       $('.grid').append(card);
     }
     $('.pagination').hidden = list.length <= size;
-    $('#page').textContent = ui(`${page + 1} / ${Math.max(1, Math.ceil(list.length / size))} 页 · ${list.length} 个`, `Page ${page + 1} / ${Math.max(1, Math.ceil(list.length / size))} · ${list.length} stickers`);
+    const pageSummary = ui(`${page + 1} / ${Math.max(1, Math.ceil(list.length / size))} 页 · ${list.length} 个`, `Page ${page + 1} / ${Math.max(1, Math.ceil(list.length / size))} · ${list.length} stickers`);
+    const pageButton=$('#page');
+    pageButton.setAttribute('aria-label',pageSummary+' · '+tr('跳转页码'));
+    const pageTotal=Math.max(1,Math.ceil(list.length / size));
+    pageButton.textContent=(page+1)+' / '+pageTotal;
+    const resultCount=document.createElement('span');resultCount.className='st-sr';
+    resultCount.textContent=ui(' · '+list.length+' 个',' · '+list.length+' stickers');
+    pageButton.append(resultCount);pageButton.insertAdjacentHTML('beforeend',stickerIcon('down'));
     $('#jump').max = Math.max(1, Math.ceil(list.length / size)); $('#jump').value = page + 1;
     $('#first').disabled = $('#prev').disabled = page === 0;
     $('#last').disabled = $('#next').disabled = (page + 1) * size >= list.length;
@@ -388,8 +428,12 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
   $('#prev').onclick = () => { page--; render(); }; $('#next').onclick = () => { page++; render(); };
   function jumpToPage() {
     const value = Number($('#jump').value), max = Math.max(1, Math.ceil(filtered().length / size));
-    if (!Number.isInteger(value) || value < 1 || value > max) { $('#scanStatus').textContent = ui(`请输入 1–${max} 的整数页码。`, `Enter a whole page number from 1 to ${max}.`); return; }
-    page = value - 1; render();
+    if (!Number.isInteger(value) || value < 1 || value > max) {
+      $('#scanStatus').textContent=ui(`请输入 1–${max} 的整数页码。`,`Enter a whole page number from 1 to ${max}.`);
+      notifyAction($('#scanStatus').textContent,'error');
+      $('#jump').focus();return;
+    }
+    closeFlyouts();page = value - 1; render(); $('#page').focus();
   }
   $('#jumpGo').onclick = jumpToPage;
   $('#jump').onkeydown = event => { if (event.key === 'Enter') jumpToPage(); };
@@ -420,7 +464,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     const next = value === 'en' ? 'en' : 'zh';
     if (next === language.locale) return;
     language.setLocale(next); host.dataset.locale = next; host.lang = next; $('.app').lang = next;
-    renderNavigation();
+    renderNavigation();quickView?.translate?.();syncChrome();
     applyStaticLocale(); host.setAttribute('aria-label', tr('SeaTalk 表情助手 · 我的表情'));
     for (const item of items) {
       if (item.generatedName && item.label === item.generatedName) {
@@ -454,7 +498,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
   host.__close = hideWorkspace;
   function minimizeWorkspace() {
     if (root.querySelector('dialog[open]')) return;
-    dismissActionNotice(); stopFavoritesSync();
+    closeFlyouts(); dismissActionNotice(); stopFavoritesSync();
     host.dataset.open = host.dataset.managed = 'false'; host.style.display = 'none'; mini.hidden = true; count();
     window.dispatchEvent(new CustomEvent('spga:layout-change'));
     document.getElementById('spga-quick-toggle')?.focus();
@@ -466,7 +510,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     }
     scanCancelled = true; activeRequests.forEach(controller => controller.abort());
     for (const dialog of root.querySelectorAll('dialog[open]')) closeDialog(dialog);
-    dismissActionNotice(); stopFavoritesSync();
+    closeFlyouts(); dismissActionNotice(); stopFavoritesSync();
     host.dataset.open = host.dataset.managed = 'false'; host.style.display = 'none'; mini.hidden = true;
     window.dispatchEvent(new CustomEvent('spga:layout-change'));
     if (back) window.dispatchEvent(new CustomEvent('spga:collections-back'));
@@ -521,6 +565,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
       notifyAction($('#message').textContent);
     } catch (_) { $('#message').textContent = ui('导出失败，请重试。','Export failed. Try again.'); notifyAction($('#message').textContent, 'error'); }
   };
+  /* WORKSPACE_CHROME */
   /* PERSONAL_UI */
   /* FAVORITES_ORGANIZATION */
   /* SEND_UI */
@@ -637,6 +682,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     });
     return workspaceReady;
   }
+  syncChrome();
   render();
   if (entry === 'quick') void openQuickPicker();
   else void ensureWorkspaceReady();

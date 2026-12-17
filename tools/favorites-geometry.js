@@ -68,9 +68,9 @@
   const divider = $('#dockDivider'); let dockDrag = null;
   $('#dockToggle').onclick = () => {
     if ($('#dockToggle').disabled) return;
-    host.dataset.layout = host.dataset.docked === 'true' ? 'floating' : 'auto';
+    host.dataset.layout = host.dataset.layout === 'floating' ? 'auto' : 'floating';
     window.dispatchEvent(new CustomEvent('spga:layout-change'));
-    if (host.dataset.docked !== 'true' && geometryCustom) { const rect = host.getBoundingClientRect(); clampWindow(rect.left, rect.top); }
+    if (host.dataset.open === 'true' && host.dataset.docked !== 'true' && geometryCustom) { const rect = host.getBoundingClientRect(); clampWindow(rect.left, rect.top); }
   };
   divider.addEventListener('pointerdown', event => {
     if (event.button !== 0 || host.dataset.docked !== 'true') return;

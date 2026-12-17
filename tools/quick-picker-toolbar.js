@@ -5,6 +5,18 @@ function installQuickPickerToolbar(onOpen, getLocale) {
   const button = document.createElement('button');
   button.type = 'button';
   button.id = buttonId;
+  button.dataset.helperVersion=SCRIPT_VERSION;
+  let conflict = false;
+  function checkCopies() {
+    if (conflict) return true;
+    const duplicate = [...document.querySelectorAll('#spga-quick-toggle')].some(el => el !== button);
+    if (!duplicate && !document.getElementById(TOGGLE_ID)) return false;
+    conflict = true;
+    button.remove();removeTip();
+    window.dispatchEvent(new Event('spga:legacy-conflict'));
+    offerInstallHelp(true);
+    return true;
+  }
   button.setAttribute('aria-haspopup', 'dialog');
   button.setAttribute('aria-expanded', 'false');
   button.className = 'icon-container';
@@ -83,6 +95,7 @@ function installQuickPickerToolbar(onOpen, getLocale) {
   const observed = new Set();
   function mount() {
     pending = false;
+    if (checkCopies()) return;
     const composers = [...document.querySelectorAll('.messages-message-editor')];
     const toolbars = composers.map(editor => editor.querySelector(toolbarSelector)).filter(Boolean);
     const home = !homeHintSeen || tip?.dataset.hint === 'home' ? document.querySelector(homeSelector) : null;
@@ -115,7 +128,7 @@ function installQuickPickerToolbar(onOpen, getLocale) {
     event.stopPropagation();
     tipShown = true;
     removeTip();
-    onOpen();
+    if (!checkCopies()) onOpen();
   });
   updateLocale();
   window.addEventListener('spga:locale-change', updateLocale);
@@ -123,7 +136,7 @@ function installQuickPickerToolbar(onOpen, getLocale) {
   document.addEventListener('visibilitychange', schedule);
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && tip) removeTip(); });
   // Reconcile native view mounts without polling or inspecting messages.
-  const editorParts = '.home-main-window,.messages-message-editor,.messages-message-detail-view-header,.toolbar,.toolbar-left';
+  const editorParts = '#seatalk-personal-gif-avatar-toggle,#spga-quick-toggle,.home-main-window,.messages-message-editor,.messages-message-detail-view-header,.toolbar,.toolbar-left';
   const hasEditorPart = node => node === button || node.nodeType === 1 && (node.matches(editorParts) || !!node.querySelector(editorParts));
   new MutationObserver(records => {
     if (records.some(record => record.target === button.parentNode || [...record.addedNodes, ...record.removedNodes].some(hasEditorPart))) schedule();

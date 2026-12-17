@@ -219,7 +219,7 @@
       const viewport=window.visualViewport;
       const minX=viewport.offsetLeft+8, maxX=viewport.offsetLeft+viewport.width-8;
       const minY=viewport.offsetTop+8, maxY=viewport.offsetTop+viewport.height-8;
-      const width=Math.min(378*scale,maxX-minX);
+      const width=Math.min(456*scale,maxX-minX);
       const left=Math.max(minX,Math.min(anchor.left,maxX-width));
       return approx(rect.width,width) && approx(rect.left,left) &&
         approx(input.getBoundingClientRect().height,initialInputHeight*scale) &&

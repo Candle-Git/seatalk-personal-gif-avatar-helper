@@ -164,7 +164,8 @@ assert.equal(shouldShowUpdateNotice(""), true, "首次安装时应显示更新�
 assert.equal(shouldShowUpdateNotice("5.2.2"), true);
 assert.equal(shouldShowUpdateNotice("5.3.0-beta.6"), true, "从旧测试版升级后应显示正式版更新提示");
 assert.equal(shouldShowUpdateNotice("5.3.0"), true);
-assert.equal(shouldShowUpdateNotice("5.4.0"), false, "已读本次公告的用户不应重复看到公告");
+assert.equal(shouldShowUpdateNotice("5.4.0"), true);
+assert.equal(shouldShowUpdateNotice("5.4.1"), false, "已读本次公告的用户不应重复看到公告");
 
 assert.match(source, /@grant\s+GM_xmlhttpRequest/, "正式版应声明跨域读取权限");
 assert.match(source, /@connect\s+f\.haiserve\.com/, "跨域权限必须只连接 SeaTalk 图片域名");
@@ -172,13 +173,13 @@ assert.match(source, /Accept:\s*"image\/gif,image\/webp,image\/apng,image\/\*,\*
 assert.doesNotMatch(source, /anonymous:\s*true/, "读取 SeaTalk 图片时不能丢失浏览器现有会话");
 assert.match(source, /checkedCandidateCount/, "面板应单独显示进入动图验证的候选数量");
 assert.match(source, /animatedCandidateCount/, "面板应区分动图总数与最多 3 个展示结果");
-assert.match(source, /@version\s+5\.4\.0/, "正式版版本号应为 5.4.0");
-assert.match(source, /SCRIPT_VERSION\s*=\s*"5\.4\.0"/, "界面版本常量必须与脚本版本一致");
+assert.match(source, /@version\s+5\.4\.1/, "正式版版本号应为 5.4.1");
+assert.match(source, /SCRIPT_VERSION\s*=\s*"5\.4\.1"/, "界面版本常量必须与脚本版本一致");
 assert.match(source, /t\("updateVersion", \{ version: SCRIPT_VERSION \}\)/, "弹窗应显示已安装版本");
 assert.match(source, /className:\s*"spga-version-badge"/, "助手底部应显示可识别的版本号标签");
 assert.match(source, /textContent:\s*`v\$\{SCRIPT_VERSION\}`/, "版本号标签必须读取统一版本常量");
 assert.match(source, /lastSeenUpdateNoticeVersion/, "脚本应保存用户已经看过的更新提示版本");
-const firstOpen = source.slice(source.indexOf("  function activateHelperPanel("), source.indexOf("  function createPanel("));
+const firstOpen = source.slice(source.indexOf("  function init() {"));
 assert.match(firstOpen, /showUpdateNoticeIfNeeded\(\)/, "首次打开助手时才检查更新提示");
 assert.doesNotMatch(
   source,

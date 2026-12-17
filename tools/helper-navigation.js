@@ -34,3 +34,33 @@ function addHelperSeal(bar) {
   seal.className = 'st-seal';
   bar.prepend(seal);
 }
+
+// Same controls and status in both shadow roots and the standalone avatar window.
+function helperHeader(bar,version,onSettings) {
+  const controls=bar.querySelector('.st-controls');
+  let settings=controls.querySelector('#settingsOpen');
+  if (!settings) {
+    settings=document.createElement('button');
+    settings.type='button';
+    settings.innerHTML=stickerIcon('settings');
+  }
+  controls.querySelector('.st-close').before(settings);
+  settings.classList.add('st-settings');
+  settings.onclick=()=>onSettings('general');
+  const badge=document.createElement('button');
+  badge.type='button';
+  badge.className='st-version';
+  badge.textContent='v'+version;
+  badge.onclick=()=>onSettings('about');
+  bar.querySelector('.st-brand').after(badge);
+  return {badge,settings};
+}
+function paintHelperHeader(bar,locale) {
+  const en=locale==='en', settings=bar.querySelector('.st-settings'), badge=bar.querySelector('.st-version');
+  const update=document.getElementById('seatalk-personal-gif-avatar-panel')?.dataset.update;
+  const text=update ? (en ? 'New version available' : '发现新版本')+' · v'+update : (en?'About and updates':'关于与更新');
+  const label=(en?'Settings':'设置')+(update?' · '+text:'');
+  settings.title=label;settings.setAttribute('aria-label',label);
+  badge.title=text;badge.setAttribute('aria-label',badge.textContent+' · '+text);
+  bar.toggleAttribute('data-update',Boolean(update));
+}

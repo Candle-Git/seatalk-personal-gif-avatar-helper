@@ -19,6 +19,10 @@
   avatar.classList.add('spga-open');controller.refresh();
   check(root.dataset.spgaDockKind==='avatar'&&rect(original).right+10<rect(avatar).left,'avatar helper reserves a separate right sidebar');
   check(rect(original).width>=899&&rect(avatar).height>innerHeight-26,'chat keeps minimum width and sidebar uses available height');
+  check(shadow.getElementById('dockToggle').textContent==='浮窗','avatar reflects the same split setting');
+  favorites.dataset.layout='floating';controller.refresh();
+  check(!root.dataset.spgaDockKind&&shadow.getElementById('dockToggle').textContent==='分栏','one floating preference also applies to avatars');
+  favorites.dataset.layout='auto';controller.refresh();
   avatar.classList.remove('spga-open');controller.refresh();
   check(!root.dataset.spgaDockKind&&Math.abs(rect(original).width-before.width)<2,'closing avatar restores native width');
   favorites.dataset.open=favorites.dataset.managed='true';favorites.style.display='';controller.refresh();

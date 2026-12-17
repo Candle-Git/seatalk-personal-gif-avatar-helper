@@ -210,10 +210,6 @@
     if (event.key === 'Escape' && rubberBand) { event.stopImmediatePropagation(); finishBand(false); }
   }, {capture:true});
 
-  $('#toolsToggle').onclick = () => {
-    const panel = $('#toolsPanel'); panel.hidden = !panel.hidden;
-    $('#toolsToggle').setAttribute('aria-expanded', String(!panel.hidden));
-  };
   $('#previewSelected').onclick = () => {
     const selected = selection();
     if (busy() || selected.length !== 1) return;

@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         SeaTalk 表情助手
-// @name:zh-CN   SeaTalk 表情助手 · v5.4.0
-// @name:en      SeaTalk Sticker Helper · v5.4.0
+// @name:zh-CN   SeaTalk 表情助手 · v5.4.1
+// @name:en      SeaTalk Sticker Helper · v5.4.1
 // @namespace    https://seatalkweb.com/
-// @version      5.4.0
+// @version      5.4.1
 // @description  快选发送、分组整理和分享收藏表情，预览并确认更换个人或群 GIF 头像。
 // @description:en Send, organize and share stickers. Preview and confirm a GIF avatar for yourself or an editable group.
 // @author       Yixin.Zhong × Codex
@@ -12,6 +12,7 @@
 // @grant        unsafeWindow
 // @grant        GM_getValue
 // @grant        GM_setValue
+// @grant        GM_registerMenuCommand
 // @grant        GM_xmlhttpRequest
 // @connect      f.haiserve.com
 // @run-at       document-idle
@@ -27,7 +28,7 @@
    * 在管理页中选择、分组和备注。批量发送会列出会话与所选表情供核对。
    */
 
-  // 沿用稳定版存储键，升级后继续保留用户的语言、选择和浮动按钮位置。
+  // 沿用语言和窗口设置。头像候选仅在本次页面会话中保留。
   const STORAGE_KEY = "seatalk-personal-gif-avatar-helper-v1";
   const PANEL_ID = "seatalk-personal-gif-avatar-panel";
   const TOGGLE_ID = "seatalk-personal-gif-avatar-toggle";
@@ -37,7 +38,7 @@
   const UPDATE_MODAL_ID = "seatalk-personal-gif-avatar-update-modal";
   const EASTER_EGG_LAYER_ID = "seatalk-personal-gif-avatar-easter-egg";
   // 界面显示已安装的脚本版本，更新提示单独记录已读状态。
-  const SCRIPT_VERSION = "5.4.0";
+  const SCRIPT_VERSION = "5.4.1";
   const UPDATE_NOTICE_VERSION = SCRIPT_VERSION;
 
   // 动图验证只读取 SeaTalk 图片域名中的候选文件，不会上传、保存或打印带签名参数的地址。
@@ -188,12 +189,12 @@
       reloadSeaTalk: "刷新 SeaTalk",
       updateBadge: "NEW",
       updateVersion: "版本 {version}",
-      updateTitle: "快选、整理和 GIF 头像",
-      updateSubtitle: "点击聊天工具栏的海豹，在顶部切换功能。",
-      updateHighlightOne: "快选中点一下就发送",
-      updateHighlightTwo: "在「我的表情」里选中并整理收藏",
-      updateHighlightThree: "从当前聊天选择动态表情，预览圆形头像",
-      updateHighlightFour: "核对后再确认更换个人或群头像",
+      updateTitle: "更清爽的表情助手",
+      updateSubtitle: "三个页面的设置都在右上角。",
+      updateHighlightOne: "更大的快选窗口，分组标签始终对齐",
+      updateHighlightTwo: "单选可编辑，多选可批量整理",
+      updateHighlightThree: "设置中可备份数据、查看版本和诊断",
+      updateHighlightFour: "头像预览成功后才能确认更换",
       updateClose: "知道了，去试试！",
       toggleLabel: "语言",
       helperToggle: "SeaTalk 表情助手",
@@ -258,12 +259,12 @@
       reloadSeaTalk: "Refresh SeaTalk",
       updateBadge: "NEW",
       updateVersion: "Version {version}",
-      updateTitle: "Quick stickers, favorites and GIF avatars",
-      updateSubtitle: "Select the seal in the chat toolbar to switch views.",
-      updateHighlightOne: "Click a sticker in Quick to send it",
-      updateHighlightTwo: "Select and organize favorites in My stickers",
-      updateHighlightThree: "Preview a GIF from the chat as a circular avatar",
-      updateHighlightFour: "Review and confirm your personal or group avatar",
+      updateTitle: "A simpler Sticker Helper",
+      updateSubtitle: "Settings are at the top right of every view.",
+      updateHighlightOne: "Browse a larger picker with aligned group tabs",
+      updateHighlightTwo: "Edit one sticker or organize several together",
+      updateHighlightThree: "Backups, updates and diagnostics live in Settings",
+      updateHighlightFour: "Confirm avatar changes only after the preview loads",
       updateClose: "Got it — let me try!",
       toggleLabel: "Language",
       helperToggle: "SeaTalk Sticker Helper",
@@ -516,15 +517,7 @@
 
       state.lastSeenUpdateNoticeVersion = String(saved.lastSeenUpdateNoticeVersion || "");
 
-      if (saved.selected && isCustomGifStickerId(saved.selected.gifId)) {
-        state.selected = {
-          label: String(saved.selected.label || "上次选择的 GIF"),
-          gifId: saved.selected.gifId,
-          previewUrl: saved.selected.previewUrl || buildPreviewUrl(saved.selected.gifId),
-          source: saved.selected.source || "saved",
-        };
-      }
-
+      // An avatar choice belongs only to this document. Never restore a previous account's GIF.
       if (
         saved.togglePosition &&
         Number.isFinite(saved.togglePosition.right) &&
@@ -544,13 +537,6 @@
     try {
       GM_setValue(STORAGE_KEY, {
         enabled: state.enabled,
-        // 只保存不含查询参数的规范预览地址，避免把聊天图片的临时签名写进本地设置。
-        selected: state.selected
-          ? {
-              ...state.selected,
-              previewUrl: buildPreviewUrl(state.selected.gifId),
-            }
-          : null,
         locale: state.locale,
         togglePosition: state.togglePosition,
         lastSeenUpdateNoticeVersion: state.lastSeenUpdateNoticeVersion,
@@ -1256,7 +1242,6 @@
       previewUrl: candidate.previewUrl || buildPreviewUrl(candidate.gifId),
     };
 
-    saveState();
     renderPanel();
   }
 
@@ -1491,6 +1476,8 @@
         flex: none;
         cursor: pointer;
       }
+      #spga-quick-toggle[data-update] { position:relative }
+      #spga-quick-toggle[data-update]::after { content:"";position:absolute;top:1px;right:0;width:7px;height:7px;background:#d12d39;border-radius:50%;border:1px solid white }
       #spga-quick-toggle > img {
         width: 87.5%;
         height: 87.5%;
@@ -2538,6 +2525,22 @@
   #${PANEL_ID} .st-tabs button .st-icon {display:none}
   #${PANEL_ID} .st-topbar .st-brand {--st-brand-size:13px}
 }
+#${PANEL_ID} .st-topbar .st-version {
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  min-height:24px;padding:2px 6px;color:var(--st-muted);background:#fff;
+  font:500 11px/1.25 system-ui;border-radius:10px;border:1px solid var(--st-line);
+  cursor:pointer;white-space:nowrap;position:relative
+}
+#${PANEL_ID} .st-topbar .st-version:hover {color:var(--st-blue);border-color:#a9c9ee}
+#${PANEL_ID} .st-topbar .st-settings {position:relative;color:var(--st-muted);border:none;background:transparent}
+#${PANEL_ID} .st-topbar[data-update] .st-version::after {
+  content:'';width:8px;height:8px;border-radius:50%;background:#d12d39;
+  border:1px solid white;position:absolute;inset:-3px -3px auto auto
+}
+@container(max-width:430px) {
+  #${PANEL_ID} .st-topbar .st-version {display:none}
+  #${PANEL_ID} .st-topbar[data-update] .st-settings::after {content:'';width:8px;height:8px;border-radius:50%;background:#d12d39;position:absolute;top:1px;right:1px}
+}
 #${PANEL_ID} {background:#fff;box-shadow:var(--st-shadow);border:1px solid var(--st-line);box-sizing:border-box}
 #${PANEL_ID} .st-topbar {justify-content:flex-start}
 #${PANEL_ID}[data-docked=true] .st-topbar {cursor:default}
@@ -2593,6 +2596,28 @@ dialog.spga-avatar-review .spga-confirm-actions {display:flex;gap:8px}
 dialog.spga-avatar-review button {flex:1;border:1px solid #dce6ee;border-radius:9px;background:white;color:#18324c;font:inherit;font-weight:600;min-height:38px;cursor:pointer}
 dialog.spga-avatar-review button:last-child {background:#0965bd;color:#fff;border-color:#0965bd}
 dialog.spga-avatar-review button:focus-visible {outline:2px solid #0965bd;outline-offset:2px}
+#${PANEL_ID} .st-topbar .st-brand { flex:0 1 auto }
+#${PANEL_ID} .st-controls {margin-left:auto}
+#${PANEL_ID} .spga-sticky-footer {padding-block:12px}
+#${PANEL_ID} .spga-target-summary[data-missing] {background:#eff6ff;color:#24567f}
+#${PANEL_ID} .spga-picker-actions {gap:0}
+#${PANEL_ID} .spga-picker-actions [data-action="scan-recent"] {margin-right:8px;flex:1.23}
+#${PANEL_ID} .spga-picker-actions [data-action="random-apply"] {border-radius:9px 0 0 9px}
+#${PANEL_ID} .spga-picker-actions .spga-examples {border-radius:0 9px 9px 0;border-left:0;flex:0 0 34px}
+#${PANEL_ID} .spga-examples[aria-expanded=true] {background:var(--st-tint)}
+#${PANEL_ID} [hidden] {display:none!important}
+#${PANEL_ID} .spga-disclosure-status:not([open]) {display:none}
+#${PANEL_ID} .spga-disclosure-status[open] {max-height:34vh;overflow:auto}
+dialog.spga-avatar-review button:disabled {background:#dfe6ef;color:#59677b;cursor:not-allowed}
+
+@container(min-width:376px) {
+  #${PANEL_ID} .st-topbar .st-version {display:inline-flex}
+  #${PANEL_ID} .st-topbar[data-update] .st-settings::after {display:none}
+}
+
+@container(min-width:376px) and (max-width:400px) {
+  #${PANEL_ID} .st-topbar {gap:5px;padding-inline:9px}
+}
 
     `;
 
@@ -2621,6 +2646,8 @@ dialog.spga-avatar-review button:focus-visible {outline:2px solid #0965bd;outlin
 
   // Only fixed artwork from this table is inserted into either panel.
 const stickerIconPaths = {
+  down: '<path d="m6 9 6 6 6-6"/>',
+  more: '<circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/>',
   avatar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18a7 6 0 0 1 13 0"/>',
   shuffle: '<path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c1.7 0 3-1 4.5-3M14 9c1.7-2 3-3 5-3h2m-3-3 3 3-3 3"/>',
   groups: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/>',
@@ -2689,11 +2716,160 @@ function addHelperSeal(bar) {
   bar.prepend(seal);
 }
 
+// Same controls and status in both shadow roots and the standalone avatar window.
+function helperHeader(bar,version,onSettings) {
+  const controls=bar.querySelector('.st-controls');
+  let settings=controls.querySelector('#settingsOpen');
+  if (!settings) {
+    settings=document.createElement('button');
+    settings.type='button';
+    settings.innerHTML=stickerIcon('settings');
+  }
+  controls.querySelector('.st-close').before(settings);
+  settings.classList.add('st-settings');
+  settings.onclick=()=>onSettings('general');
+  const badge=document.createElement('button');
+  badge.type='button';
+  badge.className='st-version';
+  badge.textContent='v'+version;
+  badge.onclick=()=>onSettings('about');
+  bar.querySelector('.st-brand').after(badge);
+  return {badge,settings};
+}
+function paintHelperHeader(bar,locale) {
+  const en=locale==='en', settings=bar.querySelector('.st-settings'), badge=bar.querySelector('.st-version');
+  const update=document.getElementById('seatalk-personal-gif-avatar-panel')?.dataset.update;
+  const text=update ? (en ? 'New version available' : '发现新版本')+' · v'+update : (en?'About and updates':'关于与更新');
+  const label=(en?'Settings':'设置')+(update?' · '+text:'');
+  settings.title=label;settings.setAttribute('aria-label',label);
+  badge.title=text;badge.setAttribute('aria-label',badge.textContent+' · '+text);
+  bar.toggleAttribute('data-update',Boolean(update));
+}
 
+// Only the userscript realm can write the check timestamp or request the fixed metadata URL.
+const UPDATE_CHECK_KEY = 'spga:588931:version-check:1';
+const UPDATE_SKIP_KEY = 'spga:588931:skip';
+const UPDATE_PERIOD = 24 * 60 * 60 * 1000;
+const UPDATE_META = 'https://update.greasyfork.org/scripts/588931/SeaTalk%20Sticker%20Helper.meta.js';
+const stableVersion = value => typeof value === 'string' && /^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(value);
+function newerStableRelease(remote, installed) {
+  if (!stableVersion(remote) || !/^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$/i.test(installed)) return false;
+  const a = remote.split('.').map(Number), b = installed.split('-')[0].split('.').map(Number);
+  for (let n = 0; n < 3; n++) if (a[n] !== b[n]) return a[n] > b[n];
+  return installed.includes('-');
+}
+function readReleaseMetadata(text) {
+  if (typeof text !== 'string' || text.length > 16384 || !text.startsWith('// ==UserScript==') ||
+      !text.trimEnd().endsWith('// ==/UserScript==')) return '';
+  function field(key) {
+    const lines = [...text.matchAll(new RegExp('^//[ \\t]+@'+key+'[ \\t]+([^\\r\\n]+)', 'gm'))];
+    return lines.length === 1 ? lines[0][1].trim() : '';
+  }
+  const version = field('version');
+  return field('name') === 'SeaTalk 表情助手' && field('namespace') === 'https://seatalkweb.com/' && stableVersion(version) ? version : '';
+}
+function readCheck() {
+  const value = GM_getValue(UPDATE_CHECK_KEY, null);
+  return Number.isSafeInteger(value?.at) && value.at > 0 ? value : null;
+}
+async function refreshRelease() {
+  const run = async () => {
+    const now = Date.now(), previous = readCheck();
+    if (previous && now - previous.at < UPDATE_PERIOD) return;
+    // Reserve the window before networking. A timeout, crash or another tab must not cause retries.
+    const entry = {at:now, version:'', failed:true};
+    GM_setValue(UPDATE_CHECK_KEY, entry);
+    if (readCheck()?.at !== now) return;
+    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch(UPDATE_META, {credentials:'omit', referrerPolicy:'no-referrer',
+        redirect:'error', signal:controller.signal});
+      if (!response.ok || Number(response.headers.get('content-length')) > 16384) return;
+      const version = readReleaseMetadata(await response.text());
+      if (version) GM_setValue(UPDATE_CHECK_KEY, {at:now,version,failed:false});
+    } finally { clearTimeout(timer); }
+  };
+  // Requests from independent SeaTalk tabs share this origin-scoped lock.
+  if (navigator.locks?.request) await navigator.locks.request(UPDATE_CHECK_KEY, run);
+}
+function publishVersionState() {
+  const panel = document.getElementById(PANEL_ID);
+  if (!panel) return;
+  try {
+    const entry = readCheck();
+    const release = newerStableRelease(entry?.version,SCRIPT_VERSION) ? entry.version : '';
+    panel.dataset.update = release && GM_getValue(UPDATE_SKIP_KEY,'') !== release ? release : '';
+    panel.dataset.checked = !entry ? 'unknown' : entry.failed ? 'failed' : release ? 'newer' : 'current';
+    panel.dataset.available = release;
+    panel.dataset.publicVersion = stableVersion(entry?.version) ? entry.version : '';
+    const anchor=document.getElementById('spga-quick-toggle');
+    if (anchor) anchor.toggleAttribute('data-update', Boolean(panel.dataset.update));
+    window.dispatchEvent(new Event('spga:version-status'));
+  } catch (_) { /* Settings and the manual link remain usable without persistent storage. */ }
+}
+function startVersionNotice() {
+  publishVersionState();
+  // Never stall first paint, and never periodically poll an idle chat.
+  if (location.protocol === 'https:' && window.top === window.self)
+    void refreshRelease().catch(()=>{}).finally(publishVersionState);
+}
+function offerInstallHelp(conflict = false) {
+  const id='spga-install-help';
+  if (document.getElementById(id)) return;
+  const bar=document.createElement('aside');
+  bar.id=id; bar.setAttribute('role','status');
+  bar.style.cssText='position:fixed;right:16px;top:16px;z-index:2147483647;border:1px solid #d0deea;max-width:min(360px,90vw);box-sizing:border-box;padding:14px 16px;background:white;color:#18324c;font:14px/1.5 system-ui;border-radius:12px;box-shadow:0 8px 32px #19305230';
+  const title=document.createElement('strong'), message=document.createElement('p'), link=document.createElement('a'), close=document.createElement('button');
+  title.textContent=conflict?groupText('检测到多个助手版本','Multiple helpers detected'):groupText('SeaTalk 表情助手','SeaTalk Sticker Helper')+' · v'+SCRIPT_VERSION;
+  message.textContent=conflict?groupText('请在油猴中仅启用最新版，保存草稿后刷新。删除旧副本前请先备份备注和分组。','Keep only the latest copy enabled in Tampermonkey. Save drafts and reload. Back up your notes and groups before removing older copies.')
+    :groupText('在聊天输入框旁找小海豹。更新后请保存草稿并刷新页面。','Look for the seal beside the chat input. Save your drafts and reload after updating.');
+  link.href=groupText('https://greasyfork.org/zh-CN/scripts/588931','https://greasyfork.org/en/scripts/588931');
+  link.target='_blank'; link.rel='noopener noreferrer'; link.textContent=groupText('前往原脚本页面','Open original listing');
+  close.type='button'; close.textContent=groupText('关闭','Close'); close.style.cssText='float:right;color:white;background:#c62828;padding:3px 10px;border:0;border-radius:6px;cursor:pointer';
+  close.onclick=()=>bar.remove();
+  bar.append(title,message,link,close);document.body.append(bar);
+}
+function claimHelperPage() {
+  const previous = document.getElementById(PANEL_ID);
+  if (previous || document.querySelector('#spga-quick-toggle,#st-favorites-curator,#seatalk-personal-gif-avatar-toggle')) {
+    offerInstallHelp(true); return false;
+  }
+  if (typeof GM_registerMenuCommand === 'function') {
+    try {
+      GM_registerMenuCommand(groupText('表情助手 · 版本与更新','Sticker Helper · Version and updates')+' v'+SCRIPT_VERSION,
+        () => offerInstallHelp(document.querySelectorAll('#spga-quick-toggle').length > 1));
+    } catch (_) { /* Menu support is optional; the toolbar remains available. */ }
+  }
+  return true;
+}
+
+
+  let avatarWorkspace = null;
+  function avatarAccountMatches(workspace) {
+    if (!workspace) return !avatarWorkspace;
+    if (!workspace.isConnected || workspace !== document.getElementById("st-favorites-curator") ||
+        (avatarWorkspace && workspace !== avatarWorkspace)) return false;
+    let verified = false;
+    const acknowledge = () => { verified = true; };
+    workspace.addEventListener("spga:avatar-account-current", acknowledge);
+    try { workspace.dispatchEvent(new Event("spga:verify-avatar-account")); }
+    finally { workspace.removeEventListener("spga:avatar-account-current", acknowledge); }
+    return verified;
+  }
+  function discardAvatarChoice() {
+    state.selected = null;
+    state.recentCandidates = [];
+    state.candidatesOpen = false;
+    groupUI.context = null;
+    renderPanel();
+    setStatus(groupText("无法核对当前账号，请刷新网页后重新选图。", "Could not verify the account. Reload and choose a GIF again."));
+  }
   function openAvatarPanel() {
     const panel = document.getElementById(PANEL_ID);
     const workspace = document.getElementById("st-favorites-curator");
     if (!panel || !workspace || workspace.dataset.open === "true" || document.getElementById("st-quick-stickers")) return;
+    const staleChoice = (state.selected || state.recentCandidates.length) && !avatarAccountMatches(workspace);
+    avatarWorkspace = workspace;
     if (!state.avatarPanelReady) {
       state.avatarPanelReady = true;
       bindHookStatusEvents();
@@ -2701,7 +2877,8 @@ function addHelperSeal(bar) {
       new MutationObserver(syncGroupWatch).observe(panel, { attributes: true, attributeFilter: ["class"] });
     }
     panel.classList.add("spga-open");
-    renderPanel();
+    if (staleChoice) discardAvatarChoice();
+    else renderPanel();
     positionPanelNearToggle();
     window.dispatchEvent(new CustomEvent("spga:layout-change"));
   }
@@ -2761,6 +2938,11 @@ function addHelperSeal(bar) {
     }
 
     document.body.append(layer);
+    if(trigger.closest('dialog[open]') && layer.showPopover) {
+      layer.setAttribute('popover','manual');
+      layer.style.cssText='margin:0;border:none;padding:0;width:100%;height:100%;background:transparent';
+      layer.showPopover();
+    }
     trigger.classList.add("spga-credit-celebrating");
     window.setTimeout(() => trigger.classList.remove("spga-credit-celebrating"), 760);
     window.setTimeout(() => layer.remove(), 1700);
@@ -2935,16 +3117,12 @@ function addHelperSeal(bar) {
   }
 
   function showUpdateNoticeIfNeeded() {
-    if (!shouldShowUpdateNotice(state.lastSeenUpdateNoticeVersion)) {
-      return;
-    }
-
-    // 稍微延后出现，让 SeaTalk 主界面和助手面板先完成首屏渲染。
-    window.setTimeout(() => {
-      if (shouldShowUpdateNotice(state.lastSeenUpdateNoticeVersion)) {
-        showUpdateNotice();
-      }
-    }, 450);
+    if (!shouldShowUpdateNotice(state.lastSeenUpdateNoticeVersion)) return;
+    const host = document.getElementById('st-favorites-curator');
+    if (!host || !document.getElementById('st-quick-stickers')) return;
+    state.lastSeenUpdateNoticeVersion = SCRIPT_VERSION;
+    saveState();
+    host.dispatchEvent(new Event('spga:upgrade-tip'));
   }
 
   function createButton(text, action, className = "") {
@@ -3030,14 +3208,13 @@ function addHelperSeal(bar) {
     const info = createElement("div", { className: "spga-selected-copy" });
     const eyebrow = createElement("div", {
       className: "spga-selected-eyebrow",
-      textContent: t("selectedTitle"),
+      textContent: groupUI.mode==="group" ? groupText("群头像预览","Group avatar preview") : t("selectedTitle"),
     });
     const name = createElement("div", {
       className: "spga-selected-name",
-      textContent: getSelectedDisplayName(),
+      textContent: state.selected ? getSelectedDisplayName() : groupText("选择一张 GIF","Choose a GIF"),
     });
-    const statusText = !state.selected ? t("noSelectionHelp") : state.enabled ? t("selectedApplying") :
-      groupText("圆形预览", "Circular preview");
+    const statusText = state.enabled ? t("selectedApplying") : "";
     const status = createElement("div", {
       className: "spga-selected-status",
       textContent: statusText,
@@ -3315,7 +3492,15 @@ function addHelperSeal(bar) {
       document.getElementById("spga-quick-toggle")?.focus({preventScroll:true});
     });
     controls.append(close);
-    header.append(createLanguageToggle(), controls);
+    const workspace=document.getElementById('st-favorites-curator');
+    header.append(controls);
+    if (workspace) {
+      const chrome=helperHeader(header,SCRIPT_VERSION,section=>workspace.dispatchEvent(new CustomEvent('spga:settings',{detail:section})));
+      chrome.settings.disabled=chrome.badge.disabled=Boolean(state.scanInProgress || state.requestPending || groupUI.pending || avatarCheck.active);
+      paintHelperHeader(header,state.locale);
+    } else {
+      controls.before(createLanguageToggle());
+    }
 
     const randomButton = createButton(groupText("随机示例", "Random GIF"), "random-apply");
     const scanButton = createButton(state.scanInProgress ? groupText("正在查找…", "Finding…") :
@@ -3337,9 +3522,25 @@ function addHelperSeal(bar) {
     }
     const picker = createElement("section", { className: "spga-picker" });
     const actions = createElement("div", { className: "spga-picker-actions" });
-    actions.append(scanButton, randomButton);
+    const samples = createLocalPresetView();
+    samples.hidden=!state.examplesOpen;
+    samples.id='spga-more-samples';
+    const more=createButton('', 'more-examples', 'spga-examples');
+    more.innerHTML=stickerIcon('down');
+    more.title=t('examplesSummary');
+    more.setAttribute('aria-label',more.title);
+    more.setAttribute('aria-controls',samples.id);
+    more.setAttribute('aria-expanded',String(state.examplesOpen));
+    more.disabled=busy;
+    more.onclick=()=>{
+      state.examplesOpen=!state.examplesOpen;
+      samples.hidden=!state.examplesOpen;
+      more.setAttribute('aria-expanded',String(state.examplesOpen));
+      if(state.examplesOpen) samples.querySelector('select').focus({preventScroll:true});
+    };
+    actions.append(scanButton, randomButton, more);
     picker.append(createSelectedView(), actions);
-    body.append(createTargetSelector(), picker);
+    body.append(createTargetSelector(), picker, samples);
 
     if (state.recentCandidates.length) {
       body.append(
@@ -3351,7 +3552,6 @@ function addHelperSeal(bar) {
       );
     }
     body.append(
-      createDisclosure(t("examplesSummary"), createLocalPresetView(), "examplesOpen"),
       createDisclosure(t("diagnosticsSummary"), createDiagnosticsView(), "diagnosticsOpen", "spga-disclosure-status")
     );
 
@@ -3364,17 +3564,14 @@ function addHelperSeal(bar) {
     const applyButton = createButton(getEnableButtonText(), "enable", "spga-button-primary spga-apply-button");
     applyButton.disabled = personalApplyDisabled();
     if (groupUI.mode === "group") {
-      status.textContent = groupUI.message || (groupUI.context
-        ? groupText("预览后确认，即可更换群头像。", "Preview, then confirm to update the group avatar.")
-        : groupText("请点聊天右上角「···」打开群设置，并保持打开。", "Open the chat's top-right … group settings and keep it open."));
-      applyButton.textContent = groupUI.context
-        ? groupText("设为当前群头像…", "Set group avatar…")
-        : groupText("请先打开目标群设置", "Open target group settings first");
+      status.textContent = groupUI.message || "";
+      applyButton.textContent = groupText("预览并确认", "Review group avatar");
       if (groupUI.pending) applyButton.textContent = groupText("正在确认结果…", "Checking result…");
       applyButton.disabled = !state.selected || !groupUI.context || !!groupUI.pending || state.requestPending;
     } else if (groupUI.pending) applyButton.disabled = true;
     if (avatarCheck.active || state.scanInProgress) applyButton.disabled = true;
-    footer.append(status, applyButton, createCreditRow());
+    footer.append(status, applyButton);
+    if (!workspace) footer.append(createCreditRow());
 
     footer.style.flexShrink = "0";
     const featureTabs = helperNavigation("avatar", state.locale);
@@ -3406,7 +3603,7 @@ function addHelperSeal(bar) {
     if (state.diagnosticEvents[0]?.level === "error" && !state.directUpdaterReady) {
       return t("statusError");
     }
-    return state.selected ? groupText("确认后才会更换头像。", "Your avatar changes only after confirmation.") : "";
+    return "";
   }
 
   function isFileInputForAvatarUpload(input) {
@@ -3940,9 +4137,10 @@ function addHelperSeal(bar) {
       row.append(button);
     }
     box.append(row);
-    if (groupUI.mode === "group") box.append(createElement("p", { className: "spga-target-summary", textContent: (groupUI.pending || groupUI.context)
+    if (groupUI.mode === "group") box.append(createElement("p", { className: "spga-target-summary",
+      attributes:groupUI.pending || groupUI.context ? {} : {"data-missing":""},textContent: (groupUI.pending || groupUI.context)
       ? groupText("目标群：", "Target group: ") + (groupUI.pending || groupUI.context).name
-      : groupText("请打开目标群的设置，并确认头像有“编辑”入口。", "Open the target group's settings with an editable avatar.") }));
+      : groupText("点聊天右上角「···」打开可编辑的群设置，并保持打开。", "Open editable group settings from … and keep them open.") }));
     return box;
   }
 
@@ -3965,12 +4163,23 @@ function addHelperSeal(bar) {
       ? groupText("群成员将看到新头像，群内可能出现修改通知。", "Group members will see the change and may receive a notification.")
       : groupText("确认后，联系人将看到你的新头像。", "Your contacts will see the new avatar.")});
     const caption = createElement("div", {className:"spga-caption",textContent:getSelectedDisplayName()});
-    const unavailable = () => { caption.textContent = getSelectedDisplayName() + groupText(" · 无法预览", " · Preview unavailable"); };
-    if (preview instanceof HTMLImageElement) preview.addEventListener("error", unavailable, {once:true});
-    else unavailable();
     const actions = createElement("div", {className:"spga-confirm-actions"});
     const cancel = createButton(groupText("取消", "Cancel"), "cancel-avatar");
     const confirm = createButton(groupText("确认更换", "Confirm change"), "confirm-avatar");
+    confirm.disabled=true;
+    let loaded=false;
+    const unavailable=()=>{
+      loaded=false;
+      confirm.disabled=true;
+      caption.textContent=groupText("预览失败，请取消后重新选图。","Preview unavailable. Cancel and choose another GIF.");
+    };
+    if(preview instanceof HTMLImageElement) {
+      preview.addEventListener("error", unavailable, {once:true});
+      preview.addEventListener("load",()=>{
+        if(!preview.naturalWidth || !preview.naturalHeight) return unavailable();
+        loaded=true;confirm.disabled=false;
+      }, {once:true});
+    } else unavailable();
     function dismiss() {
       if (group) { if (groupUI.dialog === dialog) closeGroupConfirmation(); }
       else if (personalDialog === dialog) { personalDialog = null; dialog.close(); dialog.remove(); }
@@ -3979,21 +4188,15 @@ function addHelperSeal(bar) {
     dialog.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });
     dialog.addEventListener("close", dismiss, {once:true});
     confirm.addEventListener("click", () => {
+      if (!loaded || !preview.isConnected || !preview.complete || !preview.naturalWidth || !preview.naturalHeight) return;
       if (!dialog.open || !dialog.isConnected || (group ? groupUI.dialog : personalDialog) !== dialog) return;
       confirm.disabled = true;
       dismiss();
       if (state.selected?.gifId !== operation.gifId || groupUI.mode !== operation.mode || state.requestPending ||
           groupUI.pending || avatarCheck.active || state.scanInProgress || !document.getElementById(PANEL_ID)?.classList.contains("spga-open")) return;
-      if (workspace) {
-        let verified = false;
-        const acknowledge = () => { verified = true; };
-        workspace.addEventListener("spga:avatar-account-current", acknowledge);
-        try { workspace.dispatchEvent(new Event("spga:verify-avatar-account")); }
-        finally { workspace.removeEventListener("spga:avatar-account-current", acknowledge); }
-        if (!workspace.isConnected || !verified) {
-          setStatus(groupText("无法核对当前账号，请重新打开助手或刷新网页。", "Could not verify the account. Reopen the helper or reload the page."));
-          return;
-        }
+      if (!avatarAccountMatches(workspace)) {
+        discardAvatarChoice();
+        return;
       }
       onConfirm();
     });
@@ -4063,14 +4266,11 @@ function addHelperSeal(bar) {
     const panel = document.getElementById(PANEL_ID);
     window.addEventListener("spga:credit-celebrate", () => {
       const workspace = document.getElementById("st-favorites-curator");
-      if (workspace?.dataset.open === "true") showCreditEasterEgg(workspace.shadowRoot?.getElementById("helperCredit"));
+      if (workspace?.dataset.open === "true" || workspace?.dataset.overlay) showCreditEasterEgg(workspace.shadowRoot?.getElementById("helperCredit"));
     });
     panel.addEventListener("click", async (event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLElement)) {
-        return;
-      }
-
+      const target = event.target.closest?.('[data-action]');
+      if (!(target instanceof HTMLElement)) return;
       const action = target.getAttribute("data-action");
       if (!action) {
         return;
@@ -4121,8 +4321,14 @@ function addHelperSeal(bar) {
         setStatus(t("scanCheckingAnimation"));
 
         const rawCandidates = collectRecentGifCandidates();
-        state.recentCandidates = await keepVerifiedAnimatedCandidates(rawCandidates);
+        const scanWorkspace = avatarWorkspace;
+        const verifiedCandidates = await keepVerifiedAnimatedCandidates(rawCandidates);
         state.scanInProgress = false;
+        if (!avatarAccountMatches(scanWorkspace)) {
+          discardAvatarChoice();
+          return;
+        }
+        state.recentCandidates = verifiedCandidates;
 
         if (state.recentCandidates.length) {
           state.candidatesOpen = true;
@@ -5066,7 +5272,8 @@ async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, 
     const hint = document.getElementById('spga-collections-hint');
     try {
       if (typeof unsafeWindow === "undefined" || typeof unsafeWindow.Function !== "function") throw new Error('page-context');
-      unsafeWindow.Function(`return (${launchFavoritesGallery.toString()})(${JSON.stringify(LOCAL_GIF_PRESETS.map(({ label, gifId }) => ({ label, gifId })))}, ${JSON.stringify(state.locale)}, ${JSON.stringify(entry)});`)();
+      const result = unsafeWindow.Function(`return (${launchFavoritesGallery.toString()})(${JSON.stringify(LOCAL_GIF_PRESETS.map(({ label, gifId }) => ({ label, gifId })))}, ${JSON.stringify(state.locale)}, ${JSON.stringify(entry)});`)();
+      if (result?.conflict) { offerInstallHelp(true); return; }
       document.getElementById(PANEL_ID)?.classList.remove('spga-open');
       if (hint) hint.textContent = '';
     } catch (_) {
@@ -5081,6 +5288,8 @@ async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, 
 function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'manage') {
 // Only fixed artwork from this table is inserted into either panel.
 const stickerIconPaths = {
+  down: '<path d="m6 9 6 6 6-6"/>',
+  more: '<circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/>',
   avatar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18a7 6 0 0 1 13 0"/>',
   shuffle: '<path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c1.7 0 3-1 4.5-3M14 9c1.7-2 3-3 5-3h2m-3-3 3 3-3 3"/>',
   groups: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/>',
@@ -5149,11 +5358,48 @@ function addHelperSeal(bar) {
   bar.prepend(seal);
 }
 
-  const helperStyle = "/* Reused inside both shadow roots and the namespaced avatar panel. */\n:host {\n  --st-brand-size:15px; --st-ink:#18324c; --st-muted:#52677d; --st-blue:#0965bd; --st-mint:#116d60;\n  --st-tint:#ecf5ff; --st-line:#dce6ee; --st-surface:#f4f8fc;\n  --st-shadow:0 12px 40px #17324d24, 0 2px 6px #17324d0d;\n  color-scheme:light;box-sizing:border-box;\n  font:14px/1.45 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  color:var(--st-ink);\n  container-type:inline-size;\n}\n:host .st-topbar {\n  display:flex;align-items:center;flex:none;gap:8px;min-height:50px;\n  padding:8px 12px;background:var(--st-surface);border:0;color:var(--st-ink);\n}\n:host .st-topbar .st-brand {\n  font:650 var(--st-brand-size)/1.35 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  color:var(--st-ink);margin:0;overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap;\n}\n:host .st-seal {display:block;width:28px;height:28px;object-fit:contain;flex:none;pointer-events:none}\n:host .st-controls {display:flex;gap:5px;align-items:center;margin-left:auto;flex:none}\n:host .st-controls button {\n  display:inline-flex;align-items:center;justify-content:center;min-width:32px;\n  width:32px;height:32px;min-height:32px;margin:0;padding:0;border:1px solid transparent;\n  border-radius:9px;background:transparent;color:var(--st-muted);box-shadow:none;\n}\n:host .st-controls button:hover {background:#e3edf8;color:var(--st-blue)}\n:host .st-controls .st-close {font:400 14px/1.4 system-ui;background:#c62828;border-color:#c62828;color:white}\n:host .st-controls .st-close:hover {background:#a72230;border-color:#a72230;color:white}\n:host .st-icon {display:block;flex:none;pointer-events:none}\n:host .st-tabs {\n  flex:none;display:grid;grid-template-columns:.85fr 1.1fr 1.1fr;\n  background:white;padding:0 10px;margin:0;gap:4px;border-radius:0;\n  box-shadow:inset 0 -1px var(--st-line);\n}\n:host .st-tabs button {\n  display:flex;position:relative;justify-content:center;align-items:center;gap:5px;\n  min-width:0;min-height:40px;margin:0;padding:4px 0;\n  color:var(--st-muted);background:transparent;font:600 13px/1.25 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  border:0;border-radius:0;box-shadow:none;white-space:nowrap;cursor:pointer;\n}\n:host .st-tabs button:hover {color:var(--st-blue);background:var(--st-tint)}\n:host .st-tabs button[aria-current=page] {color:var(--st-blue);cursor:default;background:transparent}\n:host .st-tabs button[aria-current=page]::after {\n  content:\"\";position:absolute;inset:auto 6px 0;height:3px;border-radius:3px 3px 0 0;background:currentColor;\n}\n:host .st-tabs button .st-icon {width:16px;height:16px}\n:host :is(button,input,summary,select):focus-visible {outline:2px solid var(--st-blue);outline-offset:-2px}\n@container (max-width:360px) {\n  :host .st-topbar {gap:5px;padding-inline:8px}\n  :host .st-topbar .st-brand {--st-brand-size:14px}\n  :host .st-controls {gap:2px}\n  :host .st-tabs {padding-inline:4px;gap:2px}\n  :host .st-tabs button {font-size:12px;gap:3px}\n}\n@container (max-width:315px) {\n  :host .st-tabs button .st-icon {display:none}\n  :host .st-topbar .st-brand {--st-brand-size:13px}\n}\n/* The same search field, group rail and tile treatment at either density. */\n:host .search-field input[type=search] {\n  width:100%;min-width:0;height:36px;background:var(--st-surface);border:1px solid var(--st-line);\n  border-radius:10px;color:var(--st-ink);padding:6px 10px 6px 36px;font-size:14px;box-sizing:border-box\n}\n:host .search-field input::placeholder {color:var(--st-muted)}\n:host .search-field>.st-icon {left:10px;top:50%;transform:translateY(-50%);color:var(--st-muted)}\n:host :is(#sort,#toolsToggle) {height:36px;min-width:36px;background:#fff;border:1px solid var(--st-line);border-radius:10px}\n:host :is(#sort,#toolsToggle):hover,:host #toolsToggle[aria-expanded=true] {color:var(--st-blue);background:var(--st-tint)}\n:host #groupTabs {display:flex;align-items:center;gap:4px}\n:host #groupTabs[hidden] {display:none}\n:host #groupStrip {display:flex;min-width:0;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px;scrollbar-width:thin}\n:host #groupTabs button {\n  flex:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\n  border:1px solid var(--st-line);border-radius:16px;background:#fff;color:var(--st-muted);\n  font:500 12px/1.3 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;min-height:29px;padding:4px 10px;\n}\n:host #groupTabs button:hover,:host #groupStrip [aria-pressed=true]{background:var(--st-tint);color:#0757a6;border-color:#a9c9ee}\n:host #groupTabs #allGroups{display:inline-flex;align-items:center;gap:5px;background:#edf7f5;border-color:#acd6cf;color:#176258;font-weight:600}\n:host #allGroups .st-icon{width:15px;height:15px}\n:host #groupTabs #allGroups[aria-pressed=true]{background:var(--st-mint);border-color:var(--st-mint);color:#fff}\n:host :is(.sticker,.card) {border:1px solid var(--st-line);border-radius:11px;background:white;box-shadow:none;color:var(--st-ink)}\n:host .card .preview {background:transparent}\n:host :is(.sticker,.card):hover {border-color:#9fc8ee;background:var(--st-tint)}\n:host .card.chosen,:host .card[aria-pressed=true] {background:var(--st-tint);border-color:var(--st-blue);box-shadow:inset 0 0 0 1px var(--st-blue)}\n:host .card.chosen::after {content:\"\u2713\";position:absolute;top:5px;right:5px;width:18px;height:18px;text-align:center;border-radius:50%;background:var(--st-blue);color:white;font:bold 12px/18px system-ui;pointer-events:none}\n:host .card {position:relative}\n:host .primary {background:var(--st-blue);color:white;border-color:var(--st-blue)}\n";
+// Same controls and status in both shadow roots and the standalone avatar window.
+function helperHeader(bar,version,onSettings) {
+  const controls=bar.querySelector('.st-controls');
+  let settings=controls.querySelector('#settingsOpen');
+  if (!settings) {
+    settings=document.createElement('button');
+    settings.type='button';
+    settings.innerHTML=stickerIcon('settings');
+  }
+  controls.querySelector('.st-close').before(settings);
+  settings.classList.add('st-settings');
+  settings.onclick=()=>onSettings('general');
+  const badge=document.createElement('button');
+  badge.type='button';
+  badge.className='st-version';
+  badge.textContent='v'+version;
+  badge.onclick=()=>onSettings('about');
+  bar.querySelector('.st-brand').after(badge);
+  return {badge,settings};
+}
+function paintHelperHeader(bar,locale) {
+  const en=locale==='en', settings=bar.querySelector('.st-settings'), badge=bar.querySelector('.st-version');
+  const update=document.getElementById('seatalk-personal-gif-avatar-panel')?.dataset.update;
+  const text=update ? (en ? 'New version available' : '发现新版本')+' · v'+update : (en?'About and updates':'关于与更新');
+  const label=(en?'Settings':'设置')+(update?' · '+text:'');
+  settings.title=label;settings.setAttribute('aria-label',label);
+  badge.title=text;badge.setAttribute('aria-label',badge.textContent+' · '+text);
+  bar.toggleAttribute('data-update',Boolean(update));
+}
+
+  const helperStyle = "/* Reused inside both shadow roots and the namespaced avatar panel. */\n:host {\n  --st-brand-size:15px; --st-ink:#18324c; --st-muted:#52677d; --st-blue:#0965bd; --st-mint:#116d60;\n  --st-tint:#ecf5ff; --st-line:#dce6ee; --st-surface:#f4f8fc;\n  --st-shadow:0 12px 40px #17324d24, 0 2px 6px #17324d0d;\n  color-scheme:light;box-sizing:border-box;\n  font:14px/1.45 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  color:var(--st-ink);\n  container-type:inline-size;\n}\n:host .st-topbar {\n  display:flex;align-items:center;flex:none;gap:8px;min-height:50px;\n  padding:8px 12px;background:var(--st-surface);border:0;color:var(--st-ink);\n}\n:host .st-topbar .st-brand {\n  font:650 var(--st-brand-size)/1.35 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  color:var(--st-ink);margin:0;overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap;\n}\n:host .st-seal {display:block;width:28px;height:28px;object-fit:contain;flex:none;pointer-events:none}\n:host .st-controls {display:flex;gap:5px;align-items:center;margin-left:auto;flex:none}\n:host .st-controls button {\n  display:inline-flex;align-items:center;justify-content:center;min-width:32px;\n  width:32px;height:32px;min-height:32px;margin:0;padding:0;border:1px solid transparent;\n  border-radius:9px;background:transparent;color:var(--st-muted);box-shadow:none;\n}\n:host .st-controls button:hover {background:#e3edf8;color:var(--st-blue)}\n:host .st-controls .st-close {font:400 14px/1.4 system-ui;background:#c62828;border-color:#c62828;color:white}\n:host .st-controls .st-close:hover {background:#a72230;border-color:#a72230;color:white}\n:host .st-icon {display:block;flex:none;pointer-events:none}\n:host .st-tabs {\n  flex:none;display:grid;grid-template-columns:.85fr 1.1fr 1.1fr;\n  background:white;padding:0 10px;margin:0;gap:4px;border-radius:0;\n  box-shadow:inset 0 -1px var(--st-line);\n}\n:host .st-tabs button {\n  display:flex;position:relative;justify-content:center;align-items:center;gap:5px;\n  min-width:0;min-height:40px;margin:0;padding:4px 0;\n  color:var(--st-muted);background:transparent;font:600 13px/1.25 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  border:0;border-radius:0;box-shadow:none;white-space:nowrap;cursor:pointer;\n}\n:host .st-tabs button:hover {color:var(--st-blue);background:var(--st-tint)}\n:host .st-tabs button[aria-current=page] {color:var(--st-blue);cursor:default;background:transparent}\n:host .st-tabs button[aria-current=page]::after {\n  content:\"\";position:absolute;inset:auto 6px 0;height:3px;border-radius:3px 3px 0 0;background:currentColor;\n}\n:host .st-tabs button .st-icon {width:16px;height:16px}\n:host :is(button,input,summary,select):focus-visible {outline:2px solid var(--st-blue);outline-offset:-2px}\n@container (max-width:360px) {\n  :host .st-topbar {gap:5px;padding-inline:8px}\n  :host .st-topbar .st-brand {--st-brand-size:14px}\n  :host .st-controls {gap:2px}\n  :host .st-tabs {padding-inline:4px;gap:2px}\n  :host .st-tabs button {font-size:12px;gap:3px}\n}\n@container (max-width:315px) {\n  :host .st-tabs button .st-icon {display:none}\n  :host .st-topbar .st-brand {--st-brand-size:13px}\n}\n:host .st-topbar .st-version {\n  display:inline-flex;flex:none;align-items:center;justify-content:center;\n  min-height:24px;padding:2px 6px;color:var(--st-muted);background:#fff;\n  font:500 11px/1.25 system-ui;border-radius:10px;border:1px solid var(--st-line);\n  cursor:pointer;white-space:nowrap;position:relative\n}\n:host .st-topbar .st-version:hover {color:var(--st-blue);border-color:#a9c9ee}\n:host .st-topbar .st-settings {position:relative;color:var(--st-muted);border:none;background:transparent}\n:host .st-topbar[data-update] .st-version::after {\n  content:'';width:8px;height:8px;border-radius:50%;background:#d12d39;\n  border:1px solid white;position:absolute;inset:-3px -3px auto auto\n}\n@container(max-width:430px) {\n  :host .st-topbar .st-version {display:none}\n  :host .st-topbar[data-update] .st-settings::after {content:'';width:8px;height:8px;border-radius:50%;background:#d12d39;position:absolute;top:1px;right:1px}\n}\n/* The same search field, group rail and tile treatment at either density. */\n:host .search-field input[type=search] {\n  width:100%;min-width:0;height:36px;background:var(--st-surface);border:1px solid var(--st-line);\n  border-radius:10px;color:var(--st-ink);padding:6px 10px 6px 36px;font-size:14px;box-sizing:border-box\n}\n:host .search-field input::placeholder {color:var(--st-muted)}\n:host .search-field>.st-icon {left:10px;top:50%;transform:translateY(-50%);color:var(--st-muted)}\n:host :is(#sort,#toolsToggle) {height:36px;min-width:36px;background:#fff;border:1px solid var(--st-line);border-radius:10px}\n:host :is(#sort,#toolsToggle):hover,:host #toolsToggle[aria-expanded=true] {color:var(--st-blue);background:var(--st-tint)}\n:host #groupTabs {display:flex;align-items:flex-start;gap:4px;--st-group-pad:3px}\n:host #groupTabs[hidden] {display:none}\n:host #groupStrip {display:flex;min-width:0;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;padding:var(--st-group-pad);scrollbar-width:thin;scrollbar-color:#9faebd transparent}\n:host #groupTabs button {\n  flex:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\n  border:1px solid var(--st-line);border-radius:16px;background:#fff;color:var(--st-muted);\n  font:500 12px/1.3 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;min-height:29px;padding:4px 10px;\n}\n:host #groupTabs button:hover,:host #groupStrip [aria-pressed=true]{background:var(--st-tint);color:#0757a6;border-color:#a9c9ee}\n:host #groupTabs #allGroups{margin-top:var(--st-group-pad);display:inline-flex;align-items:center;gap:5px;background:#edf7f5;border-color:#acd6cf;color:#176258;font-weight:600}\n:host #allGroups .st-icon{width:15px;height:15px}\n:host #groupTabs #allGroups[aria-pressed=true]{background:var(--st-mint);border-color:var(--st-mint);color:#fff}\n:host :is(.sticker,.card) {border:1px solid var(--st-line);border-radius:11px;background:white;box-shadow:none;color:var(--st-ink)}\n:host .card .preview {background:transparent}\n:host :is(.sticker,.card):hover {border-color:#9fc8ee;background:var(--st-tint)}\n:host .card.chosen,:host .card[aria-pressed=true] {background:var(--st-tint);border-color:var(--st-blue);box-shadow:inset 0 0 0 1px var(--st-blue)}\n:host .card.chosen::after {content:\"\u2713\";position:absolute;top:5px;right:5px;width:18px;height:18px;text-align:center;border-radius:50%;background:var(--st-blue);color:white;font:bold 12px/18px system-ui;pointer-events:none}\n:host .card {position:relative}\n:host .primary {background:var(--st-blue);color:white;border-color:var(--st-blue)}\n";
 /* Only authored UI copy is translated; sticker names and share-code data are never translated. */
 function createFavoritesLocalizer(initialLocale = 'zh') {
   let locale = initialLocale === 'en' ? 'en' : 'zh';
   const labels = {
+    "编辑":"Edit", "分享":"Share", "更多操作":"More actions", "查看完整口令":"Show full code",
+    "通用":"General", "数据备份":"Backups", "关于与诊断":"About & diagnostics", "关闭":"Close",
+    "宽屏支持左右分栏。重置布局不会刷新收藏。":"Wide windows support split view. Resetting the layout keeps your collection.",
+    "每天最多检查一次版本。更新后请保存草稿并刷新 SeaTalk。":"Checks run at most once a day. Save drafts and reload SeaTalk after updating.",
+    "前往 Greasy Fork":"Open Greasy Fork", "忽略此版本":"Skip this version",
+    "有多个副本？先备份备注和分组，再在油猴中仅启用最新版。":"Multiple copies? Back up notes and groups. Keep only the newest copy enabled in Tampermonkey.",
+    "头像诊断":"Avatar diagnostics",
     "从聊天收藏": "Collect from chat",
     "打开「表情快选 → 从聊天收藏」，拖过消息选表情。点工具栏的「预览」核对，可选分组或加关键字，再确认收藏。按 Esc 退出。": "Choose Quick stickers → Collect from chat and drag across messages. Choose Preview in the chat toolbar, optionally pick a group or add keywords, then confirm. Press Esc to exit.",
     "工具": "Tools",
@@ -5162,7 +5408,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "收藏表情": "Favorite stickers",
     "全部": "All",
     "未分组": "Ungrouped",
-    "批量整理": "Organize selection",
+    "批量整理": "Organize",
     "整理所选表情": "Organize selected stickers",
     "关闭整理": "Close organizer",
     "移到分组": "Move to group",
@@ -5174,7 +5420,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "保存整理": "Save changes",
     "分组与批量整理": "Groups and bulk editing",
     "管理页搜索当前分组。聊天工具栏的「表情快选」默认搜索全部收藏，切换分组后只搜索该组。两处都可以点最左侧的「全部」跨组搜索。": "The manager searches the current group. Quick stickers starts in All. Choose a group to search within it. In either panel, choose All on the left to search across groups.",
-    "多选后点「批量整理」，可改名、选分组或追加搜索关键字。重复的关键字会合并。留空可保留原值，覆盖已有名称前会显示数量。": "Use Organize selection to rename stickers, change their group or add search keywords. Duplicate keywords are merged. Leave fields blank to keep their values. The preview shows how many existing names will be replaced.",
+    "多选后点「批量整理」，可改名、选分组或追加搜索关键字。重复的关键字会合并。留空可保留原值，覆盖已有名称前会显示数量。": "Use Organize to rename stickers, change their group or add search keywords. Duplicate keywords are merged. Leave fields blank to keep their values. The preview shows how many existing names will be replaced.",
     "单击选一张，Ctrl 或 ⌘ 加单击可增减选择，Shift 加单击可连续选择。从网格空白处拖动可框选，按住 Shift 拖动可追加。选中一张后可放大预览或编辑名称、搜索关键字和分组。在「工具」内可全选本页或筛选。": "Click to select one sticker. Ctrl-click or ⌘-click to add or remove one, or Shift-click for a range. Drag from a gap to select an area. Hold Shift while dragging to add to your selection. Select one sticker to preview it or edit its name, keywords and group. Open Tools to select a page or change filters.",
     "每个口令最多分享 100 张表情。勾选「附带名称和搜索关键字」即可一起分享。": "Each code can contain up to 100 stickers. Select Include names and search keywords to share those details.",
     "备份包含表情包名称、搜索关键字、分组、图片形式及复核状态。导入只更新本机设置。": "Backups include sticker names, search keywords, groups, image formats and review status. Imports update local settings only.",
@@ -5272,16 +5518,16 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "点击图片可放大，勾选复选框可选择。「全选本页」只选择当前页；翻页或切换筛选后，之前的选择仍会保留。点击「查看已选」可统一核对。": "Click an image to enlarge it and check its box to select it. Select page affects only the current page. Paging and filtering keep earlier selections. Use Review selected to check them all.",
     "如需只看动图，先点击「识别动图」，再筛选「动图」。浏览和分享无需先识别。识别失败的图片会显示「未能识别」，不会当成静态图。": "To show only animations, first choose Inspect animation, then filter by Animated. Browsing and sharing need no inspection. Failed images appear as Could not identify, rather than still images.",
     "分享给朋友": "Share with friends",
-    "选择表情 → 点击「生成分享口令」→ 复制完整口令发给朋友。": "Select stickers → Share code → Copy the complete code and send it to a friend.",
+    "选择表情 → 点击「分享」→ 复制完整口令发给朋友。": "Select stickers → Share → Copy the complete code and send it to a friend.",
     "每次最多分享 100 个。表情越多，口令越长。点击名称旁的编辑按钮可修改分享名称，不会修改 SeaTalk 原收藏。": "Share up to 100 stickers per code. More stickers produce a longer code. Edit a name beside a sticker to change its share name; the SeaTalk favorite is not renamed.",
     "添加朋友分享的表情": "Add stickers shared by friends",
-    "点击「导入口令」→ 粘贴完整口令 → 点击「解析并预览」→ 选择表情 → 确认添加。": "Import code → Paste the complete code → Parse and preview → Select stickers → Confirm adding them.",
+    "点击「工具 → 导入口令」→ 粘贴完整口令 → 点击「解析并预览」→ 选择表情 → 确认添加。": "Tools → Import code → Paste the complete code → Parse and preview → Select stickers → Confirm adding them.",
     "已收藏的表情不会重复添加，但可以导入备注。已有备注默认保留，并合并去重关键词；也可逐条选择使用朋友的备注。预览失败的新表情暂时不能添加。": "Existing favorites are not added again, but their notes can be imported. Your notes are kept and keywords merged by default. You can choose a friend's notes for each sticker. New stickers with failed previews cannot be added.",
     "删除不需要的收藏": "Remove unwanted favorites",
-    "选择表情 → 点击「删除所选表情」→ 核对图片和数量 → 确认删除。": "Select stickers → Remove selected → Check the images and count → Confirm removal.",
+    "选择表情 → 点击「···」→ 删除所选表情 → 核对图片和数量 → 确认删除。": "Select stickers → More actions (…) → Remove selected → Check the images and count → Confirm removal.",
     "删除只影响你的收藏，不会删除聊天消息。本助手无法撤销删除，分享口令也不保证能恢复。筛选之外的已选表情也会包括在确认清单中。": "Removal affects only your favorites, not chat messages. The helper cannot undo removal, and a share code does not guarantee recovery. The confirmation includes selected stickers outside the current filter.",
     "收起、关闭和结果核对": "Minimize, close and check results",
-    "点击顶栏「−」保留页码、筛选和选择。下次通过「快选 → 我的表情」可以继续整理。宽屏时助手与聊天并排，拖动分隔线可调整宽度；在「设置 → 窗口布局」可切换为浮窗。": "Use − to keep your page, filters and selections. Return through Quick → My stickers. On wide screens, drag the divider to adjust the workspace width. Use Settings → Window layout for a floating window.",
+    "点击顶栏「−」保留页码、筛选和选择。下次通过「快选 → 我的表情」可以继续整理。宽屏时助手与聊天并排，拖动分隔线可调整宽度；在「设置 → 通用」可切换为浮窗。": "Use − to keep your page, filters and selections. Return through Quick → My stickers. On wide screens, drag the divider to adjust the workspace width. Use Settings → General for a floating window.",
     "操作结果不确定时，先刷新 SeaTalk 核对收藏，再决定是否重试。刷新会清空本次勾选。添加或删除进行中时，停止会等待当前表情的结果，再停止后续操作。": "If a result is uncertain, reload SeaTalk and check favorites before retrying. Reloading clears selections. During add or removal, Stop waits for the current sticker result before stopping later items.",
     "知道了，返回管理": "Got it",
     "表情预览": "Sticker preview",
@@ -5413,11 +5659,11 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "确认导入备注": "Confirm importing notes",
     "确认发送表情": "Confirm sticker send",
     "关闭发送确认": "Close send confirmation",
-    "只发送本次确认的表情；切换账号或会话后停止。结果未确认时不会自动重发。": "Send only the stickers confirmed here. Changing accounts or conversations stops the operation. Unconfirmed sends are never retried automatically.",
+    "切换会话或账号会停止发送。结果未确认时不会自动重发。": "Switching chats or accounts stops sending. Unconfirmed sends are never retried automatically.",
     "停止后续发送": "Stop later sends",
     "确认发送": "Confirm send",
     "备注、备份与发送": "Notes, backups and sending",
-    "名称和搜索关键字保存在当前账号的油猴本地存储。个人备份还包含分组、图片形式和复核状态。到「设置」可以导出备份或预览导入。分享口令可按需附带名称和搜索关键字。发送前请核对目标会话。": "Names and search keywords are saved locally for this account. Personal backups also include groups, image formats and review status. Open Settings to export a backup or preview an import. Share codes can optionally include names and search keywords. Check the conversation before sending.",
+    "名称和搜索关键字保存在当前账号的油猴本地存储。个人备份还包含分组、图片形式和复核状态。到「设置 → 数据备份」可以导出备份或预览导入。分享口令可按需附带名称和搜索关键字。发送前请核对目标会话。": "Names and search keywords are saved locally for this account. Personal backups also include groups, image formats and review status. Open Settings → Backups to export a backup or preview an import. Share codes can optionally include names and search keywords. Check the conversation before sending.",
     "每次最多分享 100 个。表情越多，口令越长。点击名称旁的编辑按钮可保存备注、关键词和表情文字，用于搜索，不会修改 SeaTalk 原收藏。": "Share up to 100 stickers per code. More stickers produce longer codes. Edit a sticker to save its name, keywords and visible text for searching. SeaTalk favorites are not renamed.",
     "请粘贴完整的 STGIF3 分享口令": "Paste a complete STGIF3 share code"
 };
@@ -5458,7 +5704,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
 
   const language = createFavoritesLocalizer(initialLocale);
   const { ui, tr } = language;
-  const helperVersion = "5.4.0";
+  const helperVersion = "5.4.1";
 /* Metadata only. This module never stores preview URLs, credentials or account identifiers in exports. */
 function validMetadataId(id) { return typeof id === 'string' && /^[a-zA-Z0-9]{64}$/.test(id) && ['b0701','b0702','b0705'].includes(id.slice(33,38)); }
 function metadataText(value, max, multiline = false) {
@@ -5915,6 +6161,7 @@ function getFavoritesSession(namespace) {
 }
 
   const existing = document.getElementById('st-favorites-curator');
+  if (existing && existing.dataset.helperVersion !== helperVersion) return {conflict:true};
   if (existing) { existing.__setLocale?.(initialLocale); if (entry === 'quick') existing.__openQuick?.(); else existing.__open?.(); return { reopened: true }; }
   const pickerSelector = '.sealabs-stickers-panel .sealabs-sticker, .sealabs-stickers-panel .sticker-wrapper';
   function readSource(element, requireActions = true) {
@@ -5977,6 +6224,7 @@ function getFavoritesSession(namespace) {
   let activeGroup = '', selectionAnchor = null, rubberBand = null, organizationDraft = null;
   const size = 48, activeRequests = new Set();
   const host = document.createElement('section'); host.id = 'st-favorites-curator';
+  host.dataset.helperVersion=helperVersion;
   host.dataset.open = host.dataset.managed = String(entry !== 'quick');
   if (entry === 'quick') host.style.display = 'none';
   host.dataset.locale = language.locale; host.lang = language.locale;
@@ -6075,6 +6323,88 @@ function getFavoritesSession(namespace) {
     .window-controls.st-controls button{padding:0;width:32px;min-width:32px;min-height:32px}
     @container(max-width:360px){#dragHandle.st-topbar{gap:5px;padding-inline:8px}}
     @container(max-width:340px){#dragHandle .st-seal{width:23px;height:23px}.window-controls.st-controls button{width:28px;min-width:28px}}
+    :host([data-overlay]) {pointer-events:none;background:transparent;box-shadow:none;border:0;visibility:hidden}
+    :host([data-overlay]) dialog[open] {pointer-events:auto;visibility:visible}
+    :host([data-overlay]) .app {display:none}
+    .app {background:#fff}
+    .st-sr {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+    #dragHandle h1.st-brand {flex:0 1 auto}
+    #dragHandle .window-controls {margin-left:auto}
+    .grid {grid-template-columns:repeat(auto-fill,minmax(min(108px,100%),1fr))}
+    .pagination {gap:5px;padding:4px 12px;border-bottom:1px solid #e6edf2;position:relative}
+    .pagination>button[data-icon] {border-color:transparent;min-height:30px;width:32px;color:#435e78}
+    #page {font-size:13px;color:var(--st-ink);background:#f3f7fa;border-radius:8px;min-width:62px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px 8px;min-height:30px;border-color:transparent}
+    #page svg,#viewSelected svg{width:14px;height:14px}
+    .selection-bar {position:relative;gap:6px;padding:8px 12px;justify-content:flex-end}
+    .selection-bar .selection-message{flex:1 1 auto;gap:2px;min-width:0;flex-wrap:nowrap}
+    .selection-bar #clear {margin:0;border-color:transparent;color:var(--st-muted)}
+    #viewSelected {padding:6px 5px 6px 8px;background:var(--st-tint);display:flex;align-items:center;gap:3px;width:auto;border:none;min-height:32px;color:var(--st-blue);font-size:13px;font-weight:600}
+    #viewSelected:not([aria-pressed=true]) svg {transform:rotate(180deg)}
+    #selectionHint {flex:1 0 100%;color:#954700;background:#fff5e7;padding:4px 8px;border-radius:5px;font-size:12px}
+    .selection-bar>button {font-size:13px;font-weight:600;color:var(--st-ink);border-color:var(--st-line)}
+    .selection-bar .st-icon{width:17px;height:17px}
+    footer .selection-bar #sendSelected {background:var(--st-blue);color:#fff;border-color:var(--st-blue)}
+    .st-flyout {position:absolute;z-index:4;display:flex;gap:6px;background:#fff;border:1px solid var(--st-line);padding:10px;border-radius:12px;box-shadow:var(--st-shadow)}
+    #jumpPanel {bottom:100%;left:50%;transform:translateX(-50%)}
+    #selectionMenu {bottom:calc(100% - 2px);right:10px;flex-direction:column;padding:5px}
+    #selectionMenu button {border:none;justify-content:flex-start;text-align:left;font-size:13px;min-height:36px}
+    #selectionMenu .danger {color:#b42318}
+    .toolbar {position:relative}
+    #toolsPanel {display:block;right:10px;top:140px;width:min(514px,calc(100% - 20px));max-height:min(52dvh,calc(100% - 155px));margin:0;padding:4px 14px 10px;overflow:auto}
+    #toolsPanel .status-row:has(span:empty):not(:has(button:not([hidden]))) {display:none}
+    #toolsPanel :is(button,select){font-size:13px;padding:5px 7px;min-height:34px}
+    #toolsPanel .inline-actions {gap:6px}
+    #toolsPanel p {font-size:12px;margin:3px 0}
+    #toolsPanel .status-row {margin:4px 0 0}
+    #personalSettings {width:min(500px,calc(100vw - 24px))}
+    #personalSettings[open]{display:flex;flex-direction:column}
+    #personalSettings .dialog-body{overflow:auto;min-height:0;overscroll-behavior:contain}
+    #personalSettings .dialog-actions, #personalSettings .dialog-header {flex:none}
+    #personalSettings h3 {font-size:14px;margin-top:0}
+    #personalSettings p {font-size:13px}
+    .settings-nav{display:flex;gap:3px;background:var(--st-surface);padding:4px;margin:10px 14px 0;border-radius:10px}
+    .settings-nav button{flex:1 1 auto;padding:5px;font-size:13px;color:var(--st-muted);border:none;background:transparent;white-space:normal}
+    .settings-nav button[aria-pressed=true]{background:#fff;color:var(--st-blue);font-weight:600;box-shadow:0 1px 4px #12293e22}
+    .settings-nav [data-update]::after{content:'';display:inline-block;width:7px;height:7px;margin-left:4px;vertical-align:top;border-radius:50%;background:#d12d39}
+    #personalSettings .helper-credit-row{display:flex;padding:10px 0 0;margin-top:14px}
+    #personalSettings .helper-github {width:34px;height:34px}
+    #personalSettings a {color:var(--st-blue)}
+    #personalSettings [data-pane=about] .inline-actions{align-items:center}
+    #personalSettings #updateListing{display:inline-flex;align-items:center;min-height:36px}
+    #personalSettings #updateListing.st-available{background:var(--st-blue);color:white;text-decoration:none;border-radius:8px;padding:6px 12px;font-weight:600}
+    #personalSettings #updateListing.st-available:hover{background:#0757a6}
+    #personalSettings input[type=file]{box-sizing:border-box;width:100%}
+    #personalSettings .file-label{min-width:0}
+    #personalSettings .dialog-actions:has(#personalImportConfirm[hidden]){justify-content:flex-end}
+    .guide details {border-bottom:1px solid var(--st-line)}
+    .guide summary,#shareText summary {padding:11px 0;font-weight:600;cursor:pointer;color:var(--st-ink)}
+    .guide details[open] summary,#shareText summary {color:var(--st-blue)}
+    #shareThumbs {padding:8px 0;max-height:28dvh}
+    #shareThumbs img {width:60px;height:60px;object-fit:contain}
+    @container(max-width:510px) {
+      .selection-bar>button:not([data-icon-only]){padding-inline:7px;gap:4px}
+      .selection-bar {padding-inline:8px;gap:4px}
+    }
+    @container(max-width:464px) {
+      #dragHandle.st-topbar {gap:5px;padding-inline:8px}
+    }
+    @container(min-width:431px) and (max-width:464px) {
+      #dragHandle h1.st-brand{--st-brand-size:14px}
+    }
+    @container(max-width:480px) {
+      .selection-bar {padding:6px 8px;gap:4px}
+      .selection-bar>button[data-icon] {width:32px;min-height:34px;padding:0}
+      .selection-bar>button .control-label {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+      .selection-bar .selection-message{flex-basis:auto}
+      .grid {grid-template-columns:repeat(auto-fill,minmax(min(94px,100%),1fr))}
+    }
+    @container(max-width:340px) {
+      .selection-bar .selection-message{flex-basis:100%}
+      .selection-bar #clear{margin-left:auto}
+      .selection-bar{justify-content:space-between}
+      .pagination{padding:4px 2px;gap:2px}
+    }
+
   </style>
   <button id="dockDivider" role="separator" aria-orientation="vertical" aria-label="调整侧栏宽度" hidden></button><section class="app">
     <div id="dragHandle" class="st-topbar" title="拖动此栏移动窗口"><h1 class="st-brand">SeaTalk 表情助手</h1><div class="window-controls st-controls"><button id="guideOpen" data-icon="help" data-icon-only>使用指南</button><button id="settingsOpen" data-icon="settings" data-icon-only>设置</button><button id="minimize" data-icon="minimize" data-icon-only class="icon-button" aria-label="收起我的表情" title="收起，保留当前选择">−</button><button id="close" data-icon="x" data-icon-only class="danger-fill st-close" aria-label="关闭批量管理">关闭批量管理</button></div></div>
@@ -6083,13 +6413,38 @@ function getFavoritesSession(namespace) {
       <div class="toolbar"><label class="search-field">${stickerIcon('search')}<input id="search" type="search" placeholder="搜索名称或关键字" aria-label="搜索收藏"></label><button id="toolsToggle" data-icon="sliders" data-icon-only aria-expanded="false" aria-controls="toolsPanel">工具<span id="toolsCount" aria-hidden="true" hidden></span></button></div>
       <div id="groupTabs" role="group" aria-label="收藏分组"><button id="allGroups" type="button">${stickerIcon('groups')}<span></span></button><div id="groupStrip"></div></div>
       <div id="activeFilters" role="group" aria-label="生效的筛选条件" hidden></div>
-      <div id="toolsPanel" hidden>
+      <div id="toolsPanel" class="st-flyout" hidden>
         <div class="inline-actions"><select id="filter" aria-label="显示范围"><option value="all">全部收藏</option><option value="selected">已选择</option></select><button id="syncFavorites">同步收藏</button><button id="scan">识别动图</button><button id="importOpen">导入口令</button><button id="selectPage">全选本页</button></div>
         <div class="filter-toolbar"><label>图片形式<select id="animation" aria-label="图片形式"><option value="all">全部形式</option><option value="animated">动图</option><option value="static">静态图</option><option value="unknown">未知</option></select></label><label>备注状态<select id="metadataFilter" aria-label="备注状态"><option value="all">全部备注</option><option value="annotated">已备注</option><option value="unannotated">未备注</option><option value="review">需复核</option></select></label><label>检测状态<select id="detectionFilter" aria-label="检测状态"><option value="all">全部检测状态</option><option value="unknown">未检测</option><option value="recognized">已识别</option><option value="failed">识别失败</option></select></label></div><div class="status-row"><span id="syncStatus" role="status">收藏自动同步；无需刷新网页。</span></div><div class="status-row"><span id="scanStatus" role="status">浏览和分享无需先识别动图。</span><button id="scanStop" hidden>停止识别</button></div><p id="summary"></p><p id="selectionDetails" hidden></p>
       </div><details id="hiddenTools" hidden><summary>开发工具</summary><button id="export">导出已选 JSON</button></details>
     </header>
     <main><div class="grid" role="group" aria-label="收藏表情"></div><div id="rubberBand" hidden></div><div id="emptyState" class="empty" hidden><h2 id="emptyTitle"></h2><p id="emptyMessage"></p><button id="emptyScan" hidden>识别动图</button><button id="emptyReset">查看全部收藏</button></div></main>
-    <footer><div class="pagination"><button id="first" data-icon="first" data-icon-only>首页</button><button id="prev" data-icon="prev" data-icon-only>上一页</button><span id="page"></span><button id="next" data-icon="next" data-icon-only>下一页</button><button id="last" data-icon="last" data-icon-only>末页</button><input id="jump" type="number" min="1" step="1" value="1" aria-label="跳转页码" title="跳转页码"><button id="jumpGo" data-icon="enter" data-icon-only>跳转</button></div><div class="selection-bar" hidden><div class="selection-message"><span id="count" role="status">已选择 0 个</span><span id="selectionHint"></span><button id="clear" data-icon="clear" data-icon-only>清空选择</button></div><button id="organizeSelected" data-icon="organize">批量整理</button><button id="editSelected" data-icon="edit" data-icon-only>编辑表情</button><button id="previewSelected" data-icon="zoom" data-icon-only>放大预览</button><button id="sendSelected" data-icon="send" class="primary" aria-label="发送所选表情">发送</button><button id="viewSelected" data-icon="selected" data-icon-only>查看已选</button><button id="shareOpen" data-icon="share" data-icon-only>生成分享口令</button><button id="remove" data-icon="trash" data-icon-only class="danger">删除所选表情</button></div><div class="helper-credit-row"><button id="helperCredit" class="helper-credit">Yixin.Zhong × Codex 制作</button><span class="helper-version" title="SeaTalk Sticker Helper">v${helperVersion}</span><a class="helper-github" href="https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper" target="_blank" rel="noopener noreferrer" title="查看 GitHub 项目" aria-label="查看 GitHub 项目"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg></a></div></footer><button id="resizeHandle" aria-label="调整窗口大小" title="拖动调整大小，也可用方向键调整"></button>
+    <footer>
+      <div class="pagination">
+        <button id="first" data-icon="first" data-icon-only>首页</button><button id="prev" data-icon="prev" data-icon-only>上一页</button>
+        <button id="page" type="button" aria-expanded="false" aria-controls="jumpPanel" title="跳转页码"></button>
+        <div id="jumpPanel" class="st-flyout" hidden><input id="jump" type="number" min="1" step="1" value="1" aria-label="跳转页码"><button id="jumpGo" data-icon="enter" data-icon-only>跳转</button></div>
+        <button id="next" data-icon="next" data-icon-only>下一页</button><button id="last" data-icon="last" data-icon-only>末页</button>
+      </div>
+      <div class="selection-bar" hidden>
+        <div class="selection-message">
+          <span class="st-sr" id="count" role="status">已选择 0 个</span>
+          <button id="viewSelected" aria-pressed="false"><span class="control-label"></span>${stickerIcon('down')}</button>
+          <button id="clear" data-icon="clear" data-icon-only>清空选择</button>
+        </div>
+        <button id="previewSelected" data-icon="zoom" data-icon-only>放大预览</button>
+        <button id="editSelected" data-icon="edit" aria-label="编辑表情">编辑</button>
+        <button id="organizeSelected" data-icon="organize">批量整理</button>
+        <button id="shareOpen" data-icon="share" aria-label="生成分享口令">分享</button>
+        <button id="moreActions" data-icon="more" data-icon-only aria-controls="selectionMenu" aria-expanded="false">更多操作</button>
+        <div id="selectionMenu" class="st-flyout" hidden>
+          <button id="selectPageMenu">全选本页</button>
+          <button id="remove" data-icon="trash" class="danger">删除所选表情</button>
+        </div>
+        <button id="sendSelected" data-icon="send" class="primary" aria-label="发送所选表情">发送</button>
+        <span id="selectionHint"></span>
+      </div>
+    </footer><button id="resizeHandle" aria-label="调整窗口大小" title="拖动调整大小，也可用方向键调整"></button>
   </section>
   <dialog id="organizeDialog" aria-labelledby="organizeTitle"><div class="dialog-header"><h2 id="organizeTitle">整理所选表情</h2><button data-close="organizeDialog" aria-label="关闭整理">×</button></div><div class="dialog-body metadata-form">
     <label>统一显示名称<input id="batchName" type="text" maxlength="80" placeholder="例如「奶龙」，留空保留原名称"></label>
@@ -6097,19 +6452,19 @@ function getFavoritesSession(namespace) {
     <label>追加搜索关键字<input id="batchKeywords" maxlength="2000" placeholder="用逗号分隔，例如：工作，上班，打工人"></label><p id="organizeImpact" aria-live="polite" aria-atomic="true"></p><p id="organizeError" role="alert"></p></div>
     <div class="dialog-actions"><button data-close="organizeDialog">取消</button><button id="organizeApply" class="primary" disabled>保存整理</button></div></dialog>
   <dialog id="guideDialog" aria-labelledby="guideTitle"><div class="dialog-header"><h2 id="guideTitle">我的表情使用指南</h2><button data-close="guideDialog" aria-label="关闭使用指南">×</button></div><div class="dialog-body guide"><p>整理、搜索和分享你的 SeaTalk 收藏表情。</p>
-    <section><h3>开始前</h3><p>点击聊天输入框工具栏的「表情快选」。点击表情可直接发送，点「我的表情」可整理收藏。若收藏尚未载入，先在 SeaTalk 原生表情面板打开一次爱心收藏。</p></section>
-    <section><h3>GIF 头像</h3><p>选择「我的头像」或「当前群头像」，从聊天获取 GIF 或挑选示例。更换群头像时保持目标群设置打开。核对图片和目标后再确认。</p></section>
-    <section><h3>从聊天收藏</h3><p>打开「表情快选 → 从聊天收藏」，拖过消息选表情。点工具栏的「预览」核对，可选分组或加关键字，再确认收藏。按 Esc 退出。</p></section>
-    <section><h3>收藏同步</h3><p>助手打开时，每 1.5 秒读取 SeaTalk 当前账号的收藏状态，自动同步新增和移除；也可点击「同步收藏」。原生表情面板关闭后仍可同步。这只更新右侧列表，保留备注、筛选和仍在收藏中的勾选，不会刷新网页或重新请求服务器。发送、添加、删除、识别或弹窗打开期间暂停同步，结束后恢复。操作结果不确定时，仍需刷新网页核对服务器保存结果。</p></section>
-    <section><h3>分组与批量整理</h3><p>管理页搜索当前分组。聊天工具栏的「表情快选」默认搜索全部收藏，切换分组后只搜索该组。两处都可以点最左侧的「全部」跨组搜索。</p><p>多选后点「批量整理」，可改名、选分组或追加搜索关键字。重复的关键字会合并。留空可保留原值，覆盖已有名称前会显示数量。</p></section>
-    <section><h3>选择和查看表情</h3><p>单击选一张，Ctrl 或 ⌘ 加单击可增减选择，Shift 加单击可连续选择。从网格空白处拖动可框选，按住 Shift 拖动可追加。选中一张后可放大预览或编辑名称、搜索关键字和分组。在「工具」内可全选本页或筛选。</p><p>「图片形式」按生效的动图、静态图或未知筛选；「备注状态」筛选已备注、未备注或需复核；「检测状态」单独查看未检测、已识别或识别失败。可先识别动图，也可在「编辑表情」中手动指定图片形式；手动标注优先，选择「自动识别」可恢复检测结果。未检测或识别失败不影响备注、搜索或分享。</p></section>
-    <section><h3>分享给朋友</h3><p>选择表情 → 点击「生成分享口令」→ 复制完整口令发给朋友。</p><p>每个口令最多分享 100 张表情。勾选「附带名称和搜索关键字」即可一起分享。</p></section>
-    <section><h3>添加朋友分享的表情</h3><p>点击「导入口令」→ 粘贴完整口令 → 点击「解析并预览」→ 选择表情 → 确认添加。</p><p>已收藏的表情不会重复添加，但可以导入备注。已有备注默认保留，并合并去重关键词；也可逐条选择使用朋友的备注。预览失败的新表情暂时不能添加。</p></section>
-    <section><h3>删除不需要的收藏</h3><p>选择表情 → 点击「删除所选表情」→ 核对图片和数量 → 确认删除。</p><p>删除只影响你的收藏，不会删除聊天消息。本助手无法撤销删除，分享口令也不保证能恢复。筛选之外的已选表情也会包括在确认清单中。</p></section>
-    <section><h3>收起、关闭和结果核对</h3><p>点击顶栏「−」保留页码、筛选和选择。下次通过「快选 → 我的表情」可以继续整理。宽屏时助手与聊天并排，拖动分隔线可调整宽度；在「设置 → 窗口布局」可切换为浮窗。</p><p>操作结果不确定时，先刷新 SeaTalk 核对收藏，再决定是否重试。刷新会清空本次勾选。添加或删除进行中时，停止会等待当前表情的结果，再停止后续操作。</p></section>
-<section><h3>备注、备份与发送</h3><p>名称和搜索关键字保存在当前账号的油猴本地存储。个人备份还包含分组、图片形式和复核状态。到「设置」可以导出备份或预览导入。分享口令可按需附带名称和搜索关键字。发送前请核对目标会话。</p></section></div><div class="dialog-actions"><span></span><button id="guideClose" class="primary">知道了，返回管理</button></div></dialog>
+    <details><summary>开始前</summary><p>点击聊天输入框工具栏的「表情快选」。点击表情可直接发送，点「我的表情」可整理收藏。若收藏尚未载入，先在 SeaTalk 原生表情面板打开一次爱心收藏。</p></details>
+    <details><summary>GIF 头像</summary><p>选择「我的头像」或「当前群头像」，从聊天获取 GIF 或挑选示例。更换群头像时保持目标群设置打开。核对图片和目标后再确认。</p></details>
+    <details><summary>从聊天收藏</summary><p>打开「表情快选 → 从聊天收藏」，拖过消息选表情。点工具栏的「预览」核对，可选分组或加关键字，再确认收藏。按 Esc 退出。</p></details>
+    <details><summary>收藏同步</summary><p>助手打开时，每 1.5 秒读取 SeaTalk 当前账号的收藏状态，自动同步新增和移除；也可点击「同步收藏」。原生表情面板关闭后仍可同步。这只更新右侧列表，保留备注、筛选和仍在收藏中的勾选，不会刷新网页或重新请求服务器。发送、添加、删除、识别或弹窗打开期间暂停同步，结束后恢复。操作结果不确定时，仍需刷新网页核对服务器保存结果。</p></details>
+    <details><summary>分组与批量整理</summary><p>管理页搜索当前分组。聊天工具栏的「表情快选」默认搜索全部收藏，切换分组后只搜索该组。两处都可以点最左侧的「全部」跨组搜索。</p><p>多选后点「批量整理」，可改名、选分组或追加搜索关键字。重复的关键字会合并。留空可保留原值，覆盖已有名称前会显示数量。</p></details>
+    <details><summary>选择和查看表情</summary><p>单击选一张，Ctrl 或 ⌘ 加单击可增减选择，Shift 加单击可连续选择。从网格空白处拖动可框选，按住 Shift 拖动可追加。选中一张后可放大预览或编辑名称、搜索关键字和分组。在「工具」内可全选本页或筛选。</p><p>「图片形式」按生效的动图、静态图或未知筛选；「备注状态」筛选已备注、未备注或需复核；「检测状态」单独查看未检测、已识别或识别失败。可先识别动图，也可在「编辑表情」中手动指定图片形式；手动标注优先，选择「自动识别」可恢复检测结果。未检测或识别失败不影响备注、搜索或分享。</p></details>
+    <details><summary>分享给朋友</summary><p>选择表情 → 点击「分享」→ 复制完整口令发给朋友。</p><p>每个口令最多分享 100 张表情。勾选「附带名称和搜索关键字」即可一起分享。</p></details>
+    <details><summary>添加朋友分享的表情</summary><p>点击「工具 → 导入口令」→ 粘贴完整口令 → 点击「解析并预览」→ 选择表情 → 确认添加。</p><p>已收藏的表情不会重复添加，但可以导入备注。已有备注默认保留，并合并去重关键词；也可逐条选择使用朋友的备注。预览失败的新表情暂时不能添加。</p></details>
+    <details><summary>删除不需要的收藏</summary><p>选择表情 → 点击「···」→ 删除所选表情 → 核对图片和数量 → 确认删除。</p><p>删除只影响你的收藏，不会删除聊天消息。本助手无法撤销删除，分享口令也不保证能恢复。筛选之外的已选表情也会包括在确认清单中。</p></details>
+    <details><summary>收起、关闭和结果核对</summary><p>点击顶栏「−」保留页码、筛选和选择。下次通过「快选 → 我的表情」可以继续整理。宽屏时助手与聊天并排，拖动分隔线可调整宽度；在「设置 → 通用」可切换为浮窗。</p><p>操作结果不确定时，先刷新 SeaTalk 核对收藏，再决定是否重试。刷新会清空本次勾选。添加或删除进行中时，停止会等待当前表情的结果，再停止后续操作。</p></details>
+<details><summary>备注、备份与发送</summary><p>名称和搜索关键字保存在当前账号的油猴本地存储。个人备份还包含分组、图片形式和复核状态。到「设置 → 数据备份」可以导出备份或预览导入。分享口令可按需附带名称和搜索关键字。发送前请核对目标会话。</p></details></div><div class="dialog-actions"><span></span><button id="guideClose" class="primary">知道了，返回管理</button></div></dialog>
   <dialog id="zoom" aria-labelledby="zoomTitle"><div class="dialog-header"><h2 id="zoomTitle">表情预览</h2><button data-close="zoom" aria-label="关闭预览">×</button></div><div class="dialog-body"><img class="zoom-image" alt="放大预览"><p></p></div><div class="dialog-actions"><span></span><button id="zoomClose">返回管理</button><button id="sendZoom" class="primary">发送到当前会话</button></div></dialog>
-  <dialog id="sharing" aria-labelledby="shareTitle"><div class="dialog-header"><h2 id="shareTitle">分享所选表情</h2><button data-close="sharing" aria-label="关闭分享">×</button></div><div class="dialog-body"><p>复制完整口令发给朋友，对方可在「导入口令」中预览并添加。</p><label class="metadata-choice"><input id="shareIncludeMetadata" type="checkbox" checked> 附带名称和搜索关键字</label><textarea id="shareCode" readonly aria-label="分享口令"></textarea><p id="shareStatus" role="status"></p></div><div class="dialog-actions"><button id="shareClose">返回管理</button><button id="shareCopy" class="primary">复制分享口令</button></div></dialog>
+  <dialog id="sharing" aria-labelledby="shareTitle"><div class="dialog-header"><h2 id="shareTitle">分享所选表情</h2><button data-close="sharing" aria-label="关闭分享">×</button></div><div class="dialog-body"><p>复制完整口令发给朋友，对方可在「导入口令」中预览并添加。</p><label class="metadata-choice"><input id="shareIncludeMetadata" type="checkbox" checked> 附带名称和搜索关键字</label><div id="shareThumbs" class="thumb-list"></div><details id="shareText"><summary>查看完整口令</summary><textarea id="shareCode" readonly aria-label="分享口令"></textarea></details><p id="shareStatus" role="status"></p></div><div class="dialog-actions"><button id="shareClose">返回管理</button><button id="shareCopy" class="primary">复制分享口令</button></div></dialog>
   <dialog id="importing" aria-labelledby="importTitle"><div class="dialog-header"><h2 id="importTitle">导入口令</h2><button data-close="importing" aria-label="关闭导入">×</button></div><div class="dialog-body"><p>粘贴好友的完整口令，先预览并选择，再确认添加。</p><textarea id="importCode" aria-label="粘贴分享口令" maxlength="2097152" placeholder="STGIF3.…"></textarea><div class="inline-actions"><button id="importParse">解析并预览</button><button id="importSelect">全选可添加</button></div><label class="metadata-choice"><input id="shareImportMetadata" type="checkbox" checked> 同时导入名称和搜索关键字，默认保留已有名称</label><div id="importPreview" class="import-grid"></div><p id="importStatus" role="status"></p></div><div class="dialog-actions"><button id="importCancel">取消</button><div class="right-actions"><button id="importStop" hidden>停止后续添加</button><button id="importConfirm" class="primary" disabled>确认添加所选表情</button></div></div></dialog>
   <dialog id="deletion" aria-labelledby="deleteTitle"><div class="dialog-header"><h2 id="deleteTitle">从我的表情中移除</h2><button data-close="deletion" aria-label="关闭删除确认">×</button></div><div class="dialog-body"><p id="deleteSummary"></p><p>删除后无法在本助手撤销。口令不保证能恢复，请核对以下表情。</p><div id="deletePreview" class="thumb-list"></div><p id="deleteProgress" role="status"></p></div><div class="dialog-actions"><button id="deleteCancel">取消</button><div class="right-actions"><button id="deleteStop" hidden>停止后续删除</button><button id="deleteConfirm" class="danger-fill">确认删除</button></div></div></dialog>
   <dialog id="output" aria-labelledby="exportTitle"><div class="dialog-header"><h2 id="exportTitle">开发者导出</h2><button data-close="output" aria-label="关闭导出">×</button></div><div class="dialog-body"><textarea readonly aria-label="导出 JSON"></textarea><p id="message"></p></div><div class="dialog-actions"><button id="outputClose">返回管理</button><div class="right-actions"><button id="download">下载 JSON</button><button id="copy" class="primary">复制 JSON</button></div></div></dialog>
@@ -6130,8 +6485,38 @@ function getFavoritesSession(namespace) {
   </div>
   <div class="dialog-actions"><button data-close="personalEditor">取消</button><button id="personalSave" class="primary">保存到本机</button></div>
 </dialog>
-<dialog id="personalSettings" aria-labelledby="personalSettingsTitle"><div class="dialog-header"><h2 id="personalSettingsTitle">设置</h2><button data-close="personalSettings" aria-label="关闭个人设置">×</button></div><div class="dialog-body"><section class="settings-section"><h3>语言</h3><div class="workspace-language" role="group" aria-label="语言"><button data-workspace-locale="zh" aria-pressed="false">中文</button><button data-workspace-locale="en" aria-pressed="false">EN</button></div></section><section class="settings-section"><h3>窗口布局</h3><div class="inline-actions"><button id="dockToggle" aria-label="切换分栏与浮窗" disabled>分栏</button><button id="resetPosition" aria-label="重置布局" title="恢复默认分栏、窗口位置和大小">重置布局</button></div><p>分栏让 SeaTalk 与助手并排显示；浮窗可自由拖动。重置布局恢复默认分栏、位置和大小，不会刷新收藏。</p></section><section class="settings-section"><h3>个人数据</h3><p>备份与恢复</p><p>备份包含表情包名称、搜索关键字、分组、图片形式及复核状态。导入只更新本机设置。</p><div class="inline-actions"><button id="personalExport">导出个人备份</button><label class="file-label">选择备份或标签文件<input id="personalImportFile" type="file" accept=".json,application/json"></label></div><p id="personalSettingsStatus" role="status"></p><section id="personalImportPanel" hidden><p>已有备注和分组优先保留，可逐条选择使用备份内容。需复核项默认不勾选。</p><label><input id="personalMergeKeywords" type="checkbox" checked> 合并并去重关键词</label><div class="inline-actions"><button id="personalSelectAll">全选（含需复核项）</button><button id="personalSelectSafe">选择无需复核项</button><button id="personalClearImport">清空勾选</button></div><div id="personalImportRows" class="metadata-import-list"></div></section></section></div><div class="dialog-actions"><button data-close="personalSettings">返回管理</button><button id="personalImportConfirm" class="primary" disabled>确认导入所选设置</button></div></dialog>
-<dialog id="sendConfirmation" aria-labelledby="sendTitle"><div class="dialog-header"><h2 id="sendTitle">确认发送表情</h2><button id="sendClose" aria-label="关闭发送确认">×</button></div><div class="dialog-body"><p id="sendTarget" class="notice"></p><p id="sendSummary"></p><div id="sendPreview" class="thumb-list"></div><p id="sendStatus" role="status"></p><p>只发送本次确认的表情；切换账号或会话后停止。结果未确认时不会自动重发。</p></div><div class="dialog-actions"><button id="sendCancel">取消</button><div class="right-actions"><button id="sendStop" hidden>停止后续发送</button><button id="sendConfirm" class="primary">确认发送</button></div></div></dialog>
+<dialog id="personalSettings" aria-labelledby="personalSettingsTitle">
+  <div class="dialog-header"><h2 id="personalSettingsTitle">设置</h2><button data-close="personalSettings" aria-label="关闭个人设置">×</button></div>
+  <div class="settings-nav" role="group" aria-label="设置">
+    <button data-section="general">通用</button>
+    <button data-section="data">数据备份</button>
+    <button data-section="about">关于与诊断</button>
+  </div>
+  <div class="dialog-body">
+    <div data-pane="general">
+      <section class="settings-section"><h3>语言</h3>
+      <div class="workspace-language" role="group" aria-label="语言"><button data-workspace-locale="zh" aria-pressed="false">中文</button><button data-workspace-locale="en" aria-pressed="false">EN</button></div></section>
+      <section class="settings-section"><h3>窗口布局</h3>
+        <div class="inline-actions"><button id="dockToggle" aria-label="切换分栏与浮窗" disabled>分栏</button><button id="resetPosition" aria-label="重置布局" title="恢复默认分栏、窗口位置和大小">重置布局</button></div>
+        <p>宽屏支持左右分栏。重置布局不会刷新收藏。</p>
+      </section>
+    </div>
+    <section data-pane="data" hidden>
+      <h3>备份与恢复</h3><p>备份包含表情包名称、搜索关键字、分组、图片形式及复核状态。导入只更新本机设置。</p>
+      <div class="inline-actions"><button id="personalExport">导出个人备份</button><label class="file-label">选择备份或标签文件<input id="personalImportFile" type="file" accept=".json,application/json"></label></div><p id="personalSettingsStatus" role="status"></p><section id="personalImportPanel" hidden><p>已有备注和分组优先保留，可逐条选择使用备份内容。需复核项默认不勾选。</p><label><input id="personalMergeKeywords" type="checkbox" checked> 合并并去重关键词</label><div class="inline-actions"><button id="personalSelectAll">全选（含需复核项）</button><button id="personalSelectSafe">选择无需复核项</button><button id="personalClearImport">清空勾选</button></div><div id="personalImportRows" class="metadata-import-list"></div></section>
+    </section>
+    <section data-pane="about" hidden>
+      <strong id="versionStatus" role="status"></strong>
+      <p>每天最多检查一次版本。更新后请保存草稿并刷新 SeaTalk。</p>
+      <div class="inline-actions"><a id="updateListing" target="_blank" rel="noopener noreferrer">前往 Greasy Fork</a><button id="skipVersion" hidden>忽略此版本</button></div>
+      <p>有多个副本？先备份备注和分组，再在油猴中仅启用最新版。</p>
+      <button id="diagnosticsOpen">头像诊断</button>
+      <div class="helper-credit-row"><button id="helperCredit" class="helper-credit">Yixin.Zhong × Codex 制作</button><span class="helper-version" title="SeaTalk Sticker Helper">v${helperVersion}</span><a class="helper-github" href="https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper" target="_blank" rel="noopener noreferrer" title="查看 GitHub 项目" aria-label="查看 GitHub 项目"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg></a></div>
+    </section>
+  </div>
+  <div class="dialog-actions"><button data-close="personalSettings">关闭</button><button id="personalImportConfirm" class="primary" hidden disabled>确认导入所选设置</button></div>
+</dialog>
+<dialog id="sendConfirmation" aria-labelledby="sendTitle"><div class="dialog-header"><h2 id="sendTitle">确认发送表情</h2><button id="sendClose" aria-label="关闭发送确认">×</button></div><div class="dialog-body"><p id="sendTarget" class="notice"></p><p id="sendSummary"></p><div id="sendPreview" class="thumb-list"></div><p id="sendStatus" role="status"></p><p>切换会话或账号会停止发送。结果未确认时不会自动重发。</p></div><div class="dialog-actions"><button id="sendCancel">取消</button><div class="right-actions"><button id="sendStop" hidden>停止后续发送</button><button id="sendConfirm" class="primary">确认发送</button></div></div></dialog>
 `;
   for (const button of root.querySelectorAll('button[data-icon]')) {
     const label = document.createElement('span');
@@ -6167,9 +6552,9 @@ function getFavoritesSession(namespace) {
     const close = document.createElement('button'); close.textContent = '×'; close.setAttribute('aria-label', ui('关闭提示','Dismiss notification'));
     close.style.cssText = 'min-height:24px;padding:0 5px;border:0;background:transparent;color:inherit;font-size:20px'; close.onclick = dismissActionNotice;
     notice.append(text,close);
-    (host.dataset.open === 'true' ? root.querySelector('dialog[open]') || $('.app') : document.body).append(notice); actionNotice = notice;
+    (root.querySelector('dialog[open]') || (host.dataset.open === 'true' ? $('.app') : document.body)).append(notice); actionNotice = notice;
     try { notice.showPopover(); } catch (_) { /* Keep the visible inline fallback. */ }
-    noticeTimer = setTimeout(dismissActionNotice, tone === 'success' ? 5000 : 9000);
+    if (tone !== 'error') noticeTimer = setTimeout(dismissActionNotice, tone === 'success' ? 2600 : 5000);
   }
   const activeItems = () => items.filter(item => !item.deleted);
   const selection = () => items.filter(item => item.selected && !item.deleted);
@@ -6196,6 +6581,9 @@ function getFavoritesSession(namespace) {
   }
   function count() {
     const selected = selection(), outside = selectionOutside(), locked = busy();
+    $('#organizeSelected').hidden = selected.length === 1;
+    $('#moreActions').disabled = locked;
+    if (!selected.length && !$('#selectionMenu').hidden) closeFlyouts();
     for (const button of root.querySelectorAll('[data-workspace-locale]')) button.setAttribute('aria-pressed',String(button.dataset.workspaceLocale === language.locale));
     for (const card of root.querySelectorAll('.grid .card')) card.disabled = locked;
     $('.selection-bar').hidden = !selected.length && !selectedView;
@@ -6218,10 +6606,11 @@ function getFavoritesSession(namespace) {
     $('#clear').disabled = locked || !selected.length;
     $('#viewSelected').disabled = locked || (!selected.length && !selectedView && $('#filter').value !== 'selected');
     const review = $('#viewSelected'), reviewAction = selectedView ? tr('返回筛选') : tr('查看已选');
-    review.querySelector('.control-label').textContent = review.title = reviewAction;
+    review.title=reviewAction;
+    review.querySelector('.control-label').textContent=selectedView ? reviewAction : ui('已选 '+selected.length,selected.length+' selected');
     review.setAttribute('aria-label', reviewAction);
     review.setAttribute('aria-pressed', String(!!selectedView));
-    $('#selectPage').disabled = locked || !filtered().length;
+    $('#selectPageMenu').disabled = $('#selectPage').disabled = locked || !filtered().length;
     $('#scan').disabled = locked || scanning;
     $('#syncFavorites').disabled = locked || scanning || workspaceAccountState !== 'ready';
     $('#importOpen').disabled = locked || scanning || !accountReady || !personalReady;
@@ -6269,6 +6658,7 @@ function getFavoritesSession(namespace) {
   const focusReturn = new WeakMap();
   function openDialog(dialog) {
     if (root.querySelector('dialog[open]')) return false;
+    closeFlyouts();
     focusReturn.set(dialog, root.activeElement);
     dialog.showModal(); return true;
   }
@@ -6306,7 +6696,14 @@ function getFavoritesSession(namespace) {
       $('.grid').append(card);
     }
     $('.pagination').hidden = list.length <= size;
-    $('#page').textContent = ui(`${page + 1} / ${Math.max(1, Math.ceil(list.length / size))} 页 · ${list.length} 个`, `Page ${page + 1} / ${Math.max(1, Math.ceil(list.length / size))} · ${list.length} stickers`);
+    const pageSummary = ui(`${page + 1} / ${Math.max(1, Math.ceil(list.length / size))} 页 · ${list.length} 个`, `Page ${page + 1} / ${Math.max(1, Math.ceil(list.length / size))} · ${list.length} stickers`);
+    const pageButton=$('#page');
+    pageButton.setAttribute('aria-label',pageSummary+' · '+tr('跳转页码'));
+    const pageTotal=Math.max(1,Math.ceil(list.length / size));
+    pageButton.textContent=(page+1)+' / '+pageTotal;
+    const resultCount=document.createElement('span');resultCount.className='st-sr';
+    resultCount.textContent=ui(' · '+list.length+' 个',' · '+list.length+' stickers');
+    pageButton.append(resultCount);pageButton.insertAdjacentHTML('beforeend',stickerIcon('down'));
     $('#jump').max = Math.max(1, Math.ceil(list.length / size)); $('#jump').value = page + 1;
     $('#first').disabled = $('#prev').disabled = page === 0;
     $('#last').disabled = $('#next').disabled = (page + 1) * size >= list.length;
@@ -6318,8 +6715,12 @@ function getFavoritesSession(namespace) {
   $('#prev').onclick = () => { page--; render(); }; $('#next').onclick = () => { page++; render(); };
   function jumpToPage() {
     const value = Number($('#jump').value), max = Math.max(1, Math.ceil(filtered().length / size));
-    if (!Number.isInteger(value) || value < 1 || value > max) { $('#scanStatus').textContent = ui(`请输入 1–${max} 的整数页码。`, `Enter a whole page number from 1 to ${max}.`); return; }
-    page = value - 1; render();
+    if (!Number.isInteger(value) || value < 1 || value > max) {
+      $('#scanStatus').textContent=ui(`请输入 1–${max} 的整数页码。`,`Enter a whole page number from 1 to ${max}.`);
+      notifyAction($('#scanStatus').textContent,'error');
+      $('#jump').focus();return;
+    }
+    closeFlyouts();page = value - 1; render(); $('#page').focus();
   }
   $('#jumpGo').onclick = jumpToPage;
   $('#jump').onkeydown = event => { if (event.key === 'Enter') jumpToPage(); };
@@ -6350,7 +6751,7 @@ function getFavoritesSession(namespace) {
     const next = value === 'en' ? 'en' : 'zh';
     if (next === language.locale) return;
     language.setLocale(next); host.dataset.locale = next; host.lang = next; $('.app').lang = next;
-    renderNavigation();
+    renderNavigation();quickView?.translate?.();syncChrome();
     applyStaticLocale(); host.setAttribute('aria-label', tr('SeaTalk 表情助手 · 我的表情'));
     for (const item of items) {
       if (item.generatedName && item.label === item.generatedName) {
@@ -6384,7 +6785,7 @@ function getFavoritesSession(namespace) {
   host.__close = hideWorkspace;
   function minimizeWorkspace() {
     if (root.querySelector('dialog[open]')) return;
-    dismissActionNotice(); stopFavoritesSync();
+    closeFlyouts(); dismissActionNotice(); stopFavoritesSync();
     host.dataset.open = host.dataset.managed = 'false'; host.style.display = 'none'; mini.hidden = true; count();
     window.dispatchEvent(new CustomEvent('spga:layout-change'));
     document.getElementById('spga-quick-toggle')?.focus();
@@ -6396,7 +6797,7 @@ function getFavoritesSession(namespace) {
     }
     scanCancelled = true; activeRequests.forEach(controller => controller.abort());
     for (const dialog of root.querySelectorAll('dialog[open]')) closeDialog(dialog);
-    dismissActionNotice(); stopFavoritesSync();
+    closeFlyouts(); dismissActionNotice(); stopFavoritesSync();
     host.dataset.open = host.dataset.managed = 'false'; host.style.display = 'none'; mini.hidden = true;
     window.dispatchEvent(new CustomEvent('spga:layout-change'));
     if (back) window.dispatchEvent(new CustomEvent('spga:collections-back'));
@@ -6451,6 +6852,104 @@ function getFavoritesSession(namespace) {
       notifyAction($('#message').textContent);
     } catch (_) { $('#message').textContent = ui('导出失败，请重试。','Export failed. Try again.'); notifyAction($('#message').textContent, 'error'); }
   };
+  // One settings dialog. Quick and Avatars can open it without revealing the management grid.
+  const chromeBar = $('#dragHandle');
+  helperHeader(chromeBar,helperVersion,openSettings);
+  function selectSettingsPane(section) {
+    for (const btn of root.querySelectorAll('[data-section]')) btn.setAttribute('aria-pressed',String(btn.dataset.section===section));
+    for (const pane of root.querySelectorAll('[data-pane]')) pane.hidden = pane.dataset.pane!==section;
+    $('#personalImportConfirm').hidden=section!=='data' || $('#personalImportPanel').hidden;
+    $('#personalSettings .dialog-body').scrollTop=0;
+  }
+  for(const btn of root.querySelectorAll('[data-section]')) btn.onclick=()=>selectSettingsPane(btn.dataset.section);
+  function syncChrome() {
+    paintHelperHeader(chromeBar,language.locale);
+    quickView?.updateBar?.();
+    const data=document.getElementById('seatalk-personal-gif-avatar-panel')?.dataset || {};
+    const latest = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(data.available) ? data.available : '';
+    const publicVersion=/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(data.publicVersion) ? data.publicVersion : '';
+    let status=ui('查看公开版本','View public version');
+    if (latest) status=(data.update===latest ? ui('发现新版本','New version') : ui('已忽略','Skipped'))+' v'+latest;
+    else if (data.checked==='failed') status=ui('暂时无法检查，可手动查看。','Check unavailable. Open the listing to verify.');
+    else if (data.checked==='current') status=publicVersion && publicVersion!==helperVersion
+      ? ui('公开版','Public release')+' v'+publicVersion : ui('已是最新版本','Up to date');
+    $('#versionStatus').textContent='v'+helperVersion+' · '+status;
+    $('#updateListing').classList.toggle('st-available',!!data.update);
+    $('#skipVersion').hidden=!latest || data.update!==latest;
+    $('#updateListing').href=ui('https://greasyfork.org/zh-CN/scripts/588931','https://greasyfork.org/en/scripts/588931');
+    for(const chip of root.querySelectorAll('[data-section=about]')) chip.toggleAttribute('data-update',!!data.update);
+  }
+  $('#skipVersion').onclick=()=>{
+    window.dispatchEvent(new Event('spga:skip-release'));
+    syncChrome();
+  };
+  window.addEventListener('spga:version-status',syncChrome);
+  host.addEventListener('spga:settings',e=>openSettings(e.detail==='about'?'about':'general'));
+  host.addEventListener('spga:upgrade-tip',()=>{
+    if (!quickView) return;
+    const node=document.createElement('span');
+    node.setAttribute('role','status');node.className='st-upgrade-tip';
+    node.textContent=ui('设置在右上角','Settings at top right');
+    const picker=quickView.grid.getRootNode();
+    picker.querySelector('#collect').before(node);
+    picker.querySelector('.st-settings').classList.add('st-new-settings');
+    setTimeout(()=>{node.remove();picker.querySelector('.st-settings').classList.remove('st-new-settings');},3000);
+  });
+  let openDiagnostics=false;
+  $('#diagnosticsOpen').onclick=()=>{openDiagnostics=true;closeDialog($('#personalSettings'));};
+  $('#personalSettings').addEventListener('close',()=>{
+    if ($('#personalSettings').open) return;
+    if(host.dataset.overlay) {
+      delete host.dataset.overlay;
+      if(host.dataset.open!=='true')host.style.display='none';
+    }
+    if(openDiagnostics) {
+      openDiagnostics=false;
+      if (busy()) return;
+      if (quickView) closeQuickPicker();
+      if (host.dataset.open==='true' && !hideWorkspace()) return;
+      window.dispatchEvent(new Event('spga:avatar-diagnostics'));
+    } else if (quickView) quickView.grid.getRootNode().querySelector('.st-settings')?.focus({preventScroll:true});
+    else if(host.dataset.open!=='true')document.querySelector('.spga-open .st-settings')?.focus({preventScroll:true});
+  });
+  window.addEventListener('spga:legacy-conflict',()=>{
+    if (quickView) closeQuickPicker();
+    if(host.dataset.open==='true') hideWorkspace();
+  });
+  // Keep fly-outs in the workspace so the browser's top layer is reserved for confirmations.
+  const flyouts = [['#toolsToggle','#toolsPanel'],['#page','#jumpPanel'],['#moreActions','#selectionMenu']];
+  function closeFlyouts(restore=false) {
+    for(const [trigger,body] of flyouts) {
+      if($(body).hidden) continue;
+      $(body).hidden=true;$(trigger).setAttribute('aria-expanded','false');
+      if (restore) $(trigger).focus({preventScroll:true});
+    }
+  }
+  for (const [trigger,body] of flyouts) {
+    const button=$(trigger), popup=$(body);
+    button.onclick=()=>{
+      const opening=popup.hidden;
+      closeFlyouts();
+      if (!opening) return;
+      popup.hidden=false;button.setAttribute('aria-expanded','true');
+      if (body==='#jumpPanel') { $('#jump').focus(); $('#jump').select(); }
+      else popup.querySelector('select,button')?.focus({preventScroll:true});
+    };
+  }
+  function closeOnOutside(event) {
+    if(host.dataset.open!=='true')return;
+    const path=event.composedPath();
+    if(!flyouts.some(([trigger,body])=>path.includes($(trigger))||path.includes($(body))))closeFlyouts();
+  }
+  document.addEventListener('pointerdown',closeOnOutside,true);
+  host.addEventListener('keydown',event=>{
+    if (event.key!=='Escape'||!flyouts.some(([,body])=>!$(body).hidden)) return;
+    event.stopImmediatePropagation();event.preventDefault();closeFlyouts(true);
+  },true);
+  $('#selectPageMenu').onclick=()=>{closeFlyouts();$('#selectPage').click();};
+  $('#selectionMenu').addEventListener('click',()=>closeFlyouts());
+  $('#toolsPanel').addEventListener('click',e=>{if (e.target.closest('#selectPage,#importOpen'))closeFlyouts();});
+
 
   let personalSnapshot = {schema:2,revision:0,items:[],groups:[]}, personalReady = false, personalAccount = null;
   let editorItem = null, editorRevision = 0, personalDraft = null, personalImportGeneration = 0;
@@ -6600,11 +7099,19 @@ function getFavoritesSession(namespace) {
     const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
     const link=document.createElement('a');link.href=url;link.download=filename;try { document.body.append(link); link.click(); } finally { link.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); }
   }
-  $('#settingsOpen').onclick=()=>{
-    if(busy())return;
+  function openSettings(section='general'){
+    if(busy() || root.querySelector('dialog[open]'))return;
+    if(host.dataset.open!=='true') {
+      host.dataset.overlay='true';host.style.display='';
+    }
+    selectSettingsPane(section);
+    syncChrome();
     $('#personalSettingsStatus').textContent=personalReady && workspaceAccountState === 'ready' ? ui(`已为 ${personalSnapshot.items.length} 张表情保存设置，共有 ${personalSnapshot.groups.length} 个分组。`,`Settings saved for ${personalSnapshot.items.length} stickers. Groups: ${personalSnapshot.groups.length}.`) : ui('个人数据暂不可用。你仍可调整语言和窗口布局。','Personal data is unavailable. You can still adjust the language and window layout.');
-    openDialog($('#personalSettings'));
-  };
+    if (openDialog($('#personalSettings'))) {
+      $('#personalSettings [aria-pressed=true][data-section]').focus();
+      updatePersonalImportCount();
+    }
+  }
   $('#personalExport').onclick=()=>{
     try{assertWorkspaceAccount();
       const filename='seatalk-personal-settings-'+new Date().toISOString().slice(0,10)+'.json';
@@ -6616,6 +7123,7 @@ function getFavoritesSession(namespace) {
   };
   const importedFormatText = value => ({animated:ui('动图（手动）','Animated (manual)'),static:ui('静态图（手动）','Still image (manual)'),unknown:ui('未知（手动）','Unknown (manual)')})[value];
   function updatePersonalImportCount() {
+    $('#personalImportConfirm').hidden=$('[data-pane=data]').hidden || $('#personalImportPanel').hidden;
     const count=personalDraft?.rows.filter(row=>row.check.checked).length || 0;
     $('#personalImportConfirm').disabled=!count || metadataSaving;
     if(personalDraft)$('#personalSettingsStatus').textContent=ui(`文件共 ${personalDraft.rows.length} 项，已选 ${count} 项；${personalDraft.reviewCount} 项需复核。`,`File: ${personalDraft.rows.length} entries; ${count} selected; ${personalDraft.reviewCount} need review.`);
@@ -6623,6 +7131,7 @@ function getFavoritesSession(namespace) {
   $('#personalImportFile').onchange=async()=>{
     if(metadataSaving)return;const generation=++personalImportGeneration;
     const file=$('#personalImportFile').files?.[0];personalDraft=null;$('#personalImportRows').replaceChildren();$('#personalImportPanel').hidden=true;$('#personalImportConfirm').disabled=true;
+    $('#personalImportConfirm').hidden=true;
     if(!file)return;
     try{
       assertWorkspaceAccount();
@@ -6891,10 +7400,6 @@ function getFavoritesSession(namespace) {
     if (event.key === 'Escape' && rubberBand) { event.stopImmediatePropagation(); finishBand(false); }
   }, {capture:true});
 
-  $('#toolsToggle').onclick = () => {
-    const panel = $('#toolsPanel'); panel.hidden = !panel.hidden;
-    $('#toolsToggle').setAttribute('aria-expanded', String(!panel.hidden));
-  };
   $('#previewSelected').onclick = () => {
     const selected = selection();
     if (busy() || selected.length !== 1) return;
@@ -7063,14 +7568,18 @@ function getFavoritesSession(namespace) {
       sendDraft={services,target,account:nativeWorkspaceAccountId(services),items:selected.map(item=>Object.freeze({gifId:item.gifId,url:item.url,label:item.label})),invalid:false};
       if(sendDraft.items.length>100)throw Error('SEND_SELECTION_INVALID');guardSend(sendDraft);
       $('#sendTarget').textContent=ui('发送到：','Send to: ')+target.name;
-      $('#sendSummary').textContent=ui(`将逐条发送 ${selected.length} 张表情。请核对会话和图片。`,`Send ${selected.length} stickers one at a time. Check the conversation and images.`);
+      $('#sendSummary').textContent=ui(`即将逐条发送 ${selected.length} 张表情，请核对。`,`Check the chat and ${selected.length===1?'sticker':selected.length+' stickers'} before sending.`);
       $('#sendStatus').textContent='';$('#sendPreview').replaceChildren();$('#sendConfirm').disabled=false;$('#sendStop').hidden=true;
       for(const item of sendDraft.items){const img=document.createElement('img');img.src=item.url;img.alt=item.label;img.referrerPolicy='no-referrer';$('#sendPreview').append(img);}
       if(!openDialog($('#sendConfirmation')))return;
       const watch=()=>{try{guardSend(sendDraft);}catch(_){$('#sendConfirm').disabled=true;$('#sendStatus').textContent=sendMessage('SEND_TARGET_CHANGED');}};
       const unsubscribe=services.store.subscribe(watch),timer=setInterval(watch,300);
       sendMonitor=()=>{clearInterval(timer);unsubscribe();};$('#sendCancel').focus();
-    }catch(error){$('#scanStatus').textContent=error.message?.startsWith('SEND_') ? sendMessage(error.message) : favoritesServiceMessage(error.message);}
+    } catch (error) {
+      const message = error.message?.startsWith('SEND_') ? sendMessage(error.message) : favoritesServiceMessage(error.message);
+      $('#scanStatus').textContent = message;
+      notifyAction(message,'error');
+    }
     finally{sendPreparing=false;count();}
   }
   function closeSend(){if(sendingBusy){sendStopped=true;$('#sendStatus').textContent=ui('等待当前发送结果后停止。','Waiting for the current send result before stopping.');return;}stopSendMonitor();closeDialog($('#sendConfirmation'));}
@@ -7270,12 +7779,23 @@ function getFavoritesSession(namespace) {
       ${helperStyle}
       :host .picker {box-shadow:var(--st-shadow);border-radius:14px;border-color:var(--st-line)}
       .searchbar{padding:10px 12px 3px}
-      main{border-top:1px solid var(--st-line);padding:10px 12px}
+      main{border-top:1px solid var(--st-line);padding:10px 12px 2px;margin-bottom:8px}
       #stickers{gap:6px}
       footer{padding:6px 12px}
-      #target{font-size:12px;color:var(--st-muted);text-align:right;min-width:min(110px,35%)}
+      .st-topbar:has(#target:not(:empty)){
+        display:grid;grid-template-columns:28px minmax(0,max-content) 1fr auto;
+        grid-template-rows:20px 15px;gap:0 8px;padding-block:6px
+      }
+      .st-topbar:has(#target:not(:empty)) .st-seal{grid-row:1/3}
+      .st-topbar:has(#target:not(:empty)) .st-brand{grid-area:1/2}
+      .st-topbar:has(#target:not(:empty)) .st-version{grid-area:1/3/3/4;justify-self:start}
+      .st-topbar:has(#target:not(:empty)) .st-controls{grid-area:1/4/3/5}
+      #target{grid-area:2/2;min-width:0;font-size:12px;line-height:1.2;color:var(--st-muted)}
       #target:empty{display:none}
-      @container(max-width:390px){.st-topbar:has(#target:not(:empty)){display:grid;grid-template-columns:26px 1fr auto;gap:0 7px;padding-block:6px}.st-topbar .st-seal{grid-row:1/3}.st-topbar .st-controls{grid-area:1/3/3/4}#target{grid-area:2/2;text-align:left;line-height:1.2}}
+      .st-upgrade-tip {font-size:11px;color:var(--st-blue)}
+      :host .st-controls .st-new-settings{background:var(--st-tint);color:var(--st-blue)}
+      @container(max-width:422px){.st-upgrade-tip{display:none}}
+      @container(max-width:430px){.st-topbar:has(#target:not(:empty)){grid-template-columns:28px minmax(0,1fr) 0 auto;column-gap:6px}}
       #collect{font-size:13px;color:var(--st-blue);background:var(--st-tint);border-radius:9px;padding-inline:9px}
     </style><div class="picker"><header class="st-topbar"><strong class="st-brand"></strong><span id="target"></span><div class="st-controls"><button id="close" class="icon-action st-close" type="button">${stickerIcon('x')}</button></div></header>
     <div class="searchbar"><label class="search-field">${stickerIcon('search')}<input type="search"></label><button id="sort" class="icon-action" type="button"></button></div>
@@ -7306,6 +7826,9 @@ function getFavoritesSession(namespace) {
     el('#manage').title = ui('管理表情','Manage stickers');
     el('#collect span').textContent = ui('从聊天收藏','Collect from chat');
     status.textContent = ui('正在读取收藏…','Loading favorites…');
+    const bar=el('header');
+    helperHeader(bar,helperVersion,openSettings);
+    paintHelperHeader(bar,language.locale);
     const titles = [...document.querySelectorAll('.messages-message-detail-view-header .title-wrap > .title')].filter(node=>node.getClientRects().length);
     const openingTitle = titles.length === 1 ? titles[0] : null;
     const openingText = openingTitle?.textContent.trim() || '';
@@ -7336,14 +7859,14 @@ function getFavoritesSession(namespace) {
       const x = viewport?.offsetLeft ?? 0, y = viewport?.offsetTop ?? 0;
       const width = viewport?.width ?? innerWidth, height = viewport?.height ?? innerHeight;
       const margin = 8, gap = 5 * scale;
-      const popupWidth = Math.min(378 * scale, Math.max(0, width - 2 * margin));
+      const popupWidth = Math.min(456 * scale, Math.max(0, width - 2 * margin));
       const left = Math.max(x + margin, Math.min(rect.left, x + width - popupWidth - margin));
       const above = rect.top - gap - y - margin, below = y + height - margin - rect.bottom - gap;
       const placeAbove = above >= below;
       const edge = placeAbove ? Math.min(rect.top - gap, y + height - margin) : Math.max(rect.bottom + gap, y + margin);
       const room = placeAbove ? edge - y - margin : y + height - margin - edge;
       panel.style.width = popupWidth / scale + 'px';
-      panel.style.maxHeight = Math.min(440, Math.max(0, room) / scale) + 'px';
+      panel.style.maxHeight = Math.min(536, Math.max(0, room) / scale) + 'px';
       panel.style.left = (left - frame.left) / frameScaleX + 'px';
       panel.style.top = (edge - frame.top) / frameScaleY + 'px';
       // Translate in local coordinates so async content stays attached above the icon.
@@ -7357,10 +7880,12 @@ function getFavoritesSession(namespace) {
       });
     }
     function outside(event) {
+      if (root.querySelector('dialog[open]')) return;
       const path = event.composedPath();
       if (!path.includes(panel) && !path.includes(anchor)) closeQuickPicker();
     }
     function escape(event) {
+      if (root.querySelector('dialog[open]')) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeQuickPicker(true); }
     }
     document.addEventListener('pointerdown',outside,true);
@@ -7475,6 +8000,26 @@ function getFavoritesSession(namespace) {
       const item = byId.get(button.dataset.id);
       if (item) void sendQuickSticker(view,item);
     });
+    view.updateBar = () => paintHelperHeader(bar,language.locale);
+    view.translate = () => {
+      panel.lang = language.locale;
+      el('strong').textContent=tr('SeaTalk 表情助手');
+      panel.setAttribute('aria-label',ui('表情快选','Quick stickers'));
+      groupTabs.setAttribute('aria-label',tr('收藏分组'));
+      for (const updated of helperNavigation('quick',language.locale).children) {
+        const current=el('[data-view='+updated.dataset.view+']');
+        current.title=updated.title;current.setAttribute('aria-label',updated.title);
+        current.lastChild.textContent=updated.textContent;
+      }
+      labelAction(el('#close'),ui('关闭','Close'));
+      el('#collect span').textContent=ui('从聊天收藏','Collect from chat');
+      renderSort(); view.updateBar();
+      if(view.target) el('#target').title=el('#target').textContent=ui('发给 ','To ')+view.target.name;
+      const scroll=scroller.scrollTop;
+      view.refreshSettings?.();
+      while(loaded<matches.length && scroller.scrollHeight<scroll+scroller.clientHeight) appendPage();
+      scroller.scrollTop=scroll;
+    };
     ensureWorkspaceReady().then(() => {
       if (view !== quickView) return;
       if (openingChatChanged()) { closeQuickPicker(); return; }
@@ -8017,9 +8562,9 @@ function getFavoritesSession(namespace) {
   const divider = $('#dockDivider'); let dockDrag = null;
   $('#dockToggle').onclick = () => {
     if ($('#dockToggle').disabled) return;
-    host.dataset.layout = host.dataset.docked === 'true' ? 'floating' : 'auto';
+    host.dataset.layout = host.dataset.layout === 'floating' ? 'auto' : 'floating';
     window.dispatchEvent(new CustomEvent('spga:layout-change'));
-    if (host.dataset.docked !== 'true' && geometryCustom) { const rect = host.getBoundingClientRect(); clampWindow(rect.left, rect.top); }
+    if (host.dataset.open === 'true' && host.dataset.docked !== 'true' && geometryCustom) { const rect = host.getBoundingClientRect(); clampWindow(rect.left, rect.top); }
   };
   divider.addEventListener('pointerdown', event => {
     if (event.button !== 0 || host.dataset.docked !== 'true') return;
@@ -8164,16 +8709,21 @@ function getFavoritesSession(namespace) {
     if (busy() || !selection().length || selection().length > 100) return;
     const selected = items.filter(item => item.selected && !item.deleted);
     try {
+      if (!$('#sharing').open) $('#shareText').open=false;
+      $('#shareThumbs').replaceChildren(...selected.map(item=>{
+        const img=document.createElement('img');img.src=item.url;img.alt=item.label;
+        img.referrerPolicy='no-referrer';return img;
+      }));
       $('#shareCode').value = encodeStickerShare(selected.map((item,index) => $('#shareIncludeMetadata').checked ?
         {gifId:item.gifId,label:item.label,keywords:item.metadata?.keywords || []} : {gifId:item.gifId,label:'Sticker '+(index+1)}));
-      $('#shareStatus').textContent = ui(`共 ${selected.length} 个表情${selectionOutside() ? `，其中 ${selectionOutside()} 个不在当前筛选中` : ''}。请复制完整口令；表情越多，口令越长。`, `${selected.length} stickers${selectionOutside() ? `, including ${selectionOutside()} outside the current filter` : ''}. Copy the complete code; more stickers make it longer.`);
+      $('#shareStatus').textContent = ui(`共 ${selected.length} 个表情${selectionOutside() ? `，其中 ${selectionOutside()} 个不在当前筛选中` : ''}。`, `${selected.length} stickers${selectionOutside() ? `, including ${selectionOutside()} outside the current filter` : ''}.`);
       if (openDialog($('#sharing'))) $('#shareCopy').focus();
-    } catch (error) { $('#scanStatus').textContent = tr(error.message); }
+    } catch (error) { $('#scanStatus').textContent = tr(error.message); notifyAction($('#scanStatus').textContent,'error'); }
   };
   $('#shareIncludeMetadata').onchange = () => $('#shareOpen').onclick();
   $('#shareCopy').onclick = async () => {
     try { await navigator.clipboard.writeText($('#shareCode').value); $('#shareStatus').textContent = tr('分享口令已复制，发给朋友即可。'); notifyAction($('#shareStatus').textContent); }
-    catch (_) { $('#shareCode').focus(); $('#shareCode').select(); $('#shareStatus').textContent = tr('请按 ⌘C / Ctrl+C 复制完整口令。'); notifyAction($('#shareStatus').textContent, 'info'); }
+    catch (_) { $('#shareText').open=true;$('#shareCode').focus(); $('#shareCode').select(); $('#shareStatus').textContent = tr('请按 ⌘C / Ctrl+C 复制完整口令。'); notifyAction($('#shareStatus').textContent, 'info'); }
   };
   $('#shareClose').onclick = () => closeDialog($('#sharing'));
   const hasSharedDetails = item => Array.isArray(item.keywords);
@@ -8469,6 +9019,7 @@ function getFavoritesSession(namespace) {
     });
     return workspaceReady;
   }
+  syncChrome();
   render();
   if (entry === 'quick') void openQuickPicker();
   else void ensureWorkspaceReady();
@@ -8499,7 +9050,8 @@ function planHelperSplit(viewportWidth, kind, preferredWidth, nativeAvailable = 
     html[data-spga-dock-kind="avatar"] #seatalk-personal-gif-avatar-panel {
       position:fixed!important;left:auto!important;right:12px!important;top:12px!important;bottom:auto!important;
       width:var(--spga-dock-width)!important;height:calc(100dvh - 24px)!important;max-height:calc(100dvh - 24px)!important;
-      max-width:calc(100vw - 24px)!important;transform:none!important;margin:0!important;}`;
+      max-width:calc(100vw - 24px)!important;transform:none!important;margin:0!important;}
+    html[data-spga-dock-kind="avatar"] #seatalk-personal-gif-avatar-panel:has(.spga-body) {height:auto!important;}`;
   document.head.append(style);
   let frame = 0, last = '';
   const nativeAvailable = () => {
@@ -8515,7 +9067,8 @@ function planHelperSplit(viewportWidth, kind, preferredWidth, nativeAvailable = 
     const available = nativeAvailable();
     const preferred = host?.dataset.dockWidth ? Number(host.dataset.dockWidth) : undefined;
     const plan = planHelperSplit(innerWidth, kind, preferred, available);
-    const docked = Boolean(plan && host?.dataset.layout !== 'floating');
+    const preferSplit = (favorites || avatar)?.dataset.layout !== 'floating';
+    const docked = Boolean(plan && preferSplit);
     const stateKey = `${kind}|${innerWidth}|${innerHeight}|${plan?.width}|${docked}`;
     if (stateKey !== last) {
       last = stateKey;
@@ -8530,9 +9083,9 @@ function planHelperSplit(viewportWidth, kind, preferredWidth, nativeAvailable = 
       const text = (zh, en) => favorites.dataset.locale === 'en' ? en : zh;
       const button = favorites.shadowRoot?.getElementById('dockToggle'), divider = favorites.shadowRoot?.getElementById('dockDivider');
       if (button) {
-        button.disabled = !planHelperSplit(innerWidth, 'favorites', preferred, available);
-        button.textContent = docked && kind === 'favorites' ? text('浮窗', 'Float') : text('分栏', 'Split view');
-        button.title = button.disabled ? text('当前页面或窗口宽度不适合分栏，将使用浮窗', 'Split view is unavailable at this window size or on this page; using a floating window') : docked && kind === 'favorites' ? text('切换为可拖动浮窗', 'Switch to a draggable floating window') : text('在右侧分栏，SeaTalk 使用左侧空间', 'Open a sidebar on the right, with SeaTalk on the left');
+        button.disabled = !planHelperSplit(innerWidth, kind || 'favorites', preferred, available);
+        button.textContent = preferSplit && !button.disabled ? text('浮窗', 'Float') : text('分栏', 'Split view');
+        button.title = button.disabled ? text('当前页面或窗口宽度不适合分栏，将使用浮窗', 'Split view is unavailable at this window size or on this page; using a floating window') : preferSplit && !button.disabled ? text('切换为可拖动浮窗', 'Switch to a draggable floating window') : text('在右侧分栏，SeaTalk 使用左侧空间', 'Open a sidebar on the right, with SeaTalk on the left');
       }
       if (divider) {
         divider.hidden = !(docked && kind === 'favorites');
@@ -8561,6 +9114,18 @@ function installQuickPickerToolbar(onOpen, getLocale) {
   const button = document.createElement('button');
   button.type = 'button';
   button.id = buttonId;
+  button.dataset.helperVersion=SCRIPT_VERSION;
+  let conflict = false;
+  function checkCopies() {
+    if (conflict) return true;
+    const duplicate = [...document.querySelectorAll('#spga-quick-toggle')].some(el => el !== button);
+    if (!duplicate && !document.getElementById(TOGGLE_ID)) return false;
+    conflict = true;
+    button.remove();removeTip();
+    window.dispatchEvent(new Event('spga:legacy-conflict'));
+    offerInstallHelp(true);
+    return true;
+  }
   button.setAttribute('aria-haspopup', 'dialog');
   button.setAttribute('aria-expanded', 'false');
   button.className = 'icon-container';
@@ -8639,6 +9204,7 @@ function installQuickPickerToolbar(onOpen, getLocale) {
   const observed = new Set();
   function mount() {
     pending = false;
+    if (checkCopies()) return;
     const composers = [...document.querySelectorAll('.messages-message-editor')];
     const toolbars = composers.map(editor => editor.querySelector(toolbarSelector)).filter(Boolean);
     const home = !homeHintSeen || tip?.dataset.hint === 'home' ? document.querySelector(homeSelector) : null;
@@ -8671,7 +9237,7 @@ function installQuickPickerToolbar(onOpen, getLocale) {
     event.stopPropagation();
     tipShown = true;
     removeTip();
-    onOpen();
+    if (!checkCopies()) onOpen();
   });
   updateLocale();
   window.addEventListener('spga:locale-change', updateLocale);
@@ -8679,7 +9245,7 @@ function installQuickPickerToolbar(onOpen, getLocale) {
   document.addEventListener('visibilitychange', schedule);
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && tip) removeTip(); });
   // Reconcile native view mounts without polling or inspecting messages.
-  const editorParts = '.home-main-window,.messages-message-editor,.messages-message-detail-view-header,.toolbar,.toolbar-left';
+  const editorParts = '#seatalk-personal-gif-avatar-toggle,#spga-quick-toggle,.home-main-window,.messages-message-editor,.messages-message-detail-view-header,.toolbar,.toolbar-left';
   const hasEditorPart = node => node === button || node.nodeType === 1 && (node.matches(editorParts) || !!node.querySelector(editorParts));
   new MutationObserver(records => {
     if (records.some(record => record.target === button.parentNode || [...record.addedNodes, ...record.removedNodes].some(hasEditorPart))) schedule();
@@ -9064,12 +9630,38 @@ function installPersonalSettingsBridge() {
     } catch (_) { /* Keep the ordinary floating helper if layout setup is unavailable. */ }
   }
   function init() {
+    readSavedState();
+    if (!claimHelperPage()) return;
     window.visualViewport?.addEventListener("resize", positionPanelNearToggle);
     window.visualViewport?.addEventListener("scroll", positionPanelNearToggle);
     window.addEventListener('spga:collections-back', openAvatarPanel);
-    readSavedState();
+    window.addEventListener('spga:avatar-diagnostics',()=>{
+      if(state.scanInProgress || state.requestPending || avatarCheck.active || groupUI.pending || personalDialog || groupUI.dialog)return;
+      state.diagnosticsOpen=true;
+      openAvatarPanel();
+      document.querySelector('.spga-open .spga-disclosure-status > summary')?.focus();
+    });
+    window.addEventListener('spga:version-status',()=>{
+      const bar=document.querySelector('.spga-open .st-topbar');
+      if(bar?.querySelector('.st-version'))paintHelperHeader(bar,state.locale);
+    });
     injectStyles();
     createPanel({ renderContents: false });
+    const panel = document.getElementById(PANEL_ID);
+    panel.dataset.helperVersion=SCRIPT_VERSION;
+    window.addEventListener('spga:skip-release', () => {
+      const version=panel.dataset.update;
+      if (!stableVersion(version)) return;
+      try {
+        if (readCheck()?.version !== version || !newerStableRelease(version,SCRIPT_VERSION)) return;
+        GM_setValue(UPDATE_SKIP_KEY,version);
+        publishVersionState();
+      } catch (_) {}
+    });
+    window.addEventListener('spga:legacy-conflict', () => {
+      panel.classList.remove('spga-open');
+      window.removeEventListener('spga:collections-back',openAvatarPanel);
+    });
     let activated = false;
     installQuickPickerToolbar(() => {
       if (!activated) {
@@ -9079,12 +9671,15 @@ function installPersonalSettingsBridge() {
         activated = true;
       }
       openCollectionsWorkspace('quick');
+      startVersionNotice();
+      showUpdateNoticeIfNeeded();
     }, () => state.locale);
   }
 
   // 仅供本地自动测试读取纯解析函数。正常安装时没有这个标记，不会暴露任何接口。
   if (globalThis.__SPGA_TEST_MODE__ === true) {
     globalThis.__SPGA_TEST_API__ = {
+      newerStableRelease, readReleaseMetadata, refreshRelease, publishVersionState,
       installHelperLayout, launchFavoritesGallery, openCollectionsWorkspace, init, groupUI, bindGroupStatus, confirmGroupAvatar, bindPanelEvents, injectStyles,
       localizeDiagnosticMessage, panelViewport, bindPanelDrag, positionPanelNearToggle,
       sanitizeDiagnosticText,

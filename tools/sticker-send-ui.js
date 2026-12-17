@@ -36,14 +36,18 @@
       sendDraft={services,target,account:nativeWorkspaceAccountId(services),items:selected.map(item=>Object.freeze({gifId:item.gifId,url:item.url,label:item.label})),invalid:false};
       if(sendDraft.items.length>100)throw Error('SEND_SELECTION_INVALID');guardSend(sendDraft);
       $('#sendTarget').textContent=ui('发送到：','Send to: ')+target.name;
-      $('#sendSummary').textContent=ui(`将逐条发送 ${selected.length} 张表情。请核对会话和图片。`,`Send ${selected.length} stickers one at a time. Check the conversation and images.`);
+      $('#sendSummary').textContent=ui(`即将逐条发送 ${selected.length} 张表情，请核对。`,`Check the chat and ${selected.length===1?'sticker':selected.length+' stickers'} before sending.`);
       $('#sendStatus').textContent='';$('#sendPreview').replaceChildren();$('#sendConfirm').disabled=false;$('#sendStop').hidden=true;
       for(const item of sendDraft.items){const img=document.createElement('img');img.src=item.url;img.alt=item.label;img.referrerPolicy='no-referrer';$('#sendPreview').append(img);}
       if(!openDialog($('#sendConfirmation')))return;
       const watch=()=>{try{guardSend(sendDraft);}catch(_){$('#sendConfirm').disabled=true;$('#sendStatus').textContent=sendMessage('SEND_TARGET_CHANGED');}};
       const unsubscribe=services.store.subscribe(watch),timer=setInterval(watch,300);
       sendMonitor=()=>{clearInterval(timer);unsubscribe();};$('#sendCancel').focus();
-    }catch(error){$('#scanStatus').textContent=error.message?.startsWith('SEND_') ? sendMessage(error.message) : favoritesServiceMessage(error.message);}
+    } catch (error) {
+      const message = error.message?.startsWith('SEND_') ? sendMessage(error.message) : favoritesServiceMessage(error.message);
+      $('#scanStatus').textContent = message;
+      notifyAction(message,'error');
+    }
     finally{sendPreparing=false;count();}
   }
   function closeSend(){if(sendingBusy){sendStopped=true;$('#sendStatus').textContent=ui('等待当前发送结果后停止。','Waiting for the current send result before stopping.');return;}stopSendMonitor();closeDialog($('#sendConfirmation'));}

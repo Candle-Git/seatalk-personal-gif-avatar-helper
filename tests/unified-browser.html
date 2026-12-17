@@ -15,11 +15,13 @@
   window.__SPGA_TEST_MODE__=true; window.unsafeWindow=window;
   const lang=new URLSearchParams(location.search).get('locale')==='en'?'en':'zh';
   const ui=(zh,en)=>lang==='en'?en:zh;
-  window.GM_getValue=()=>({locale:lang});
-  const saves=[],requests=[];
-  window.GM_setValue=(k,v)=>saves.push(JSON.stringify(v));
+  const saves=[],requests=[],stored=new Map();
+  window.GM_getValue=(k,fallback)=>stored.get(k)??fallback;
+  window.GM_setValue=(k,v)=>{stored.set(k,v);saves.push(JSON.stringify(v))};
   window.addEventListener('seatalk-personal-gif-avatar:set-config',e=>requests.push(e.detail));
   const id=n=>'a'.repeat(33)+'b0705'+String(n).padStart(26,'0');
+  stored.set('seatalk-personal-gif-avatar-helper-v1',{locale:lang,selected:{source:'recent',gifId:id(25),label:'Earlier session'}});
+  const versionCheckKey='spga:588931:version-check:1';
   const stickers=Array.from({length:28},(_,i)=>({id:id(i),name:ui('表情 ','Sticker ')+(i+1)}));
   let account=7;
   window.__SPGA_SHARE_FIXTURE_SERVICES__={
@@ -56,6 +58,9 @@
     check(root.querySelector('.st-seal') && root.querySelector('.st-topbar').scrollWidth<=root.querySelector('.st-topbar').clientWidth+1,active+' top bar fits');
     const close=root.querySelector('.st-close'),r=close.getBoundingClientRect();
     check(r.width>=28 && r.right<=innerWidth && r.top>=0,active+' close accessible');
+    check(close.previousElementSibling?.classList.contains('st-settings'),active+' settings next to close');
+    const brand=root.querySelector('.st-brand');
+    check(brand.scrollWidth<=brand.clientWidth+1 && brand.scrollHeight<=brand.clientHeight+1,active+' full title visible');
     return ['.st-topbar','.st-close','.st-tabs [aria-current]','.st-brand'].map(s=>{
       const style=getComputedStyle(root.querySelector(s));
       return [style.color,style.backgroundColor,style.fontSize,style.fontWeight,style.borderRadius].join('/');
@@ -66,6 +71,39 @@
     document.getElementById('spga-quick-toggle').click();
     check(await wait(()=>quick()?.querySelector('.sticker')),'quick view loads');
     const theme=profile(quick(),'quick');
+    check(!api.state.selected,'a previous session cannot preselect an avatar');
+    const settings=()=>manager().querySelector('#personalSettings');
+    const verifySettings=async(root,view)=>{
+      root.querySelector('.st-settings').click();
+      check(settings().open && settings().getBoundingClientRect().width>200,view+' opens shared settings');
+      check(!settings().querySelector('[data-pane=general]').hidden,view+' shows general preferences');
+      settings().querySelector('[data-section=data]').click();
+      check(settings().querySelector('#personalImportConfirm').hidden,view+' no empty import confirmation');
+      settings().querySelector('[data-close=personalSettings]').click();
+      check(await wait(()=>!settings().open && !manager().host.dataset.overlay),view+' returns from settings');
+      check(root.querySelector('.st-tabs [aria-current]')?.dataset.view===view,view+' stays selected');
+    };
+    const aligned=root=>Math.abs(root.querySelector('#allGroups').getBoundingClientRect().top-
+      root.querySelector('#groupStrip button').getBoundingClientRect().top)<0.5;
+    check(aligned(quick()),'quick pinned and scrolling groups align');
+    await verifySettings(quick(),'quick');
+    const toggle=document.getElementById('spga-quick-toggle');
+    stored.set(versionCheckKey,{at:Date.now(),version:'5.10.0',failed:false});
+    api.publishVersionState();
+    check(toggle.hasAttribute('data-update') && quick().querySelector('.st-topbar[data-update]'),'update reaches the toolbar and picker');
+    quick().querySelector('.st-version').click();
+    check(settings().open && !settings().querySelector('[data-pane=about]').hidden,'version opens About directly');
+    check(settings().querySelector('#versionStatus').textContent.includes('5.10.0') &&
+      settings().querySelector('#updateListing').getAttribute('href')===ui('https://greasyfork.org/zh-CN/scripts/588931','https://greasyfork.org/en/scripts/588931'),'original localized listing and release');
+    settings().querySelector('#skipVersion').click();
+    check(!toggle.hasAttribute('data-update') && settings().querySelector('#skipVersion').hidden,'skip clears update dots');
+    api.publishVersionState();
+    check(!toggle.hasAttribute('data-update') && settings().querySelector('#versionStatus').textContent.includes(ui('已忽略','Skipped')),'same release stays skipped');
+    stored.set(versionCheckKey,{at:Date.now(),version:'5.10.1',failed:false});
+    api.publishVersionState();
+    check(toggle.hasAttribute('data-update') && !settings().querySelector('#skipVersion').hidden,'next release appears');
+    settings().querySelector('[data-close=personalSettings]').click();
+    await wait(()=>!manager().host.dataset.overlay);
     const field=root=>{const s=getComputedStyle(root.querySelector('.search-field input'));return [s.height,s.borderRadius,s.backgroundColor].join('/')};
     const quickSearch=field(quick());
     nav(quick(),'manage').click();
@@ -74,9 +112,17 @@
     check(field(manager())===quickSearch,'search geometry and colors match');
     manager().querySelector('.card').click();
     check(manager().querySelector('.chosen'),'one sticker selected');
+    check(manager().querySelector('.st-topbar[data-update]') && aligned(manager()),'manager retains update and group alignment');
+    await verifySettings(manager(),'manage');
+    manager().querySelector('#shareOpen').click();
+    check(manager().querySelector('#sharing').open && manager().querySelectorAll('#shareThumbs img').length===1 &&
+      !manager().querySelector('#shareText').open,'thumbnail shown before expanding share code');
+    manager().querySelector('#shareClose').click();
     nav(manager(),'avatar').click();
     check(profile(panel(),'avatar')===theme,'avatar theme matches compact and expanded');
     check(!quick() && manager().host.dataset.open==='false','one visible panel');
+    check(!!panel().querySelector('.st-topbar[data-update]'),'avatar carries update dot');
+    await verifySettings(panel(),'avatar');
     check(apply().disabled,'empty selection cannot be submitted');
     nav(panel(),'manage').click();
     check(manager().querySelector('.chosen'),'selection survives switching');
@@ -85,7 +131,7 @@
     nav(quick(),'avatar').click();
     action('random-apply').click();
     check(!apply().disabled && !requests.length && !review(),'random choice only previews');
-    check(saves.every(s=>!s.includes('fixtureOnly')),'no signed URL saved');
+    check(saves.every(s=>!s.includes('fixtureOnly') && !Object.hasOwn(JSON.parse(s),'selected')),'no signed URL or avatar choice saved');
     apply().click();
     check(review() && document.activeElement===review().querySelector('button'),'cancel receives focus');
     const bounds=review().getBoundingClientRect();
@@ -94,14 +140,27 @@
     check(!review() && !requests.length,'cancel sends nothing');
     apply().click();review().dispatchEvent(new Event('cancel',{cancelable:true}));
     check(!review() && !requests.length,'escape sends nothing');
-    apply().click();api.state.selected.gifId=id(17);
+    apply().click();
+    const broken=review().querySelector('[data-action=confirm-avatar]');
+    check(broken.disabled,'loading preview cannot be confirmed');
+    await wait(()=>review()?.querySelector('.spga-empty-preview'));
+    broken.click();
+    check(broken.disabled && review() && !requests.length,'failed preview cannot be submitted');
+    review().querySelector('button').click();
+    manager().host.addEventListener('spga:preview-sample',event=>{
+      event.detail.image.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+    });
+    const loaded = async()=>{apply().click();check(await wait(()=>review() && !review().querySelector('[data-action=confirm-avatar]').disabled),'preview loaded before confirmation');};
+    await loaded();api.state.selected.gifId=id(17);
     review().querySelector('[data-action=confirm-avatar]').click();
     check(!review() && !requests.length,'stale image is rejected');
-    action('random-apply').click();apply().click();account=8;
+    action('random-apply').click();await loaded();account=8;
     review().querySelector('[data-action=confirm-avatar]').click();
     check(!requests.length,'account switch prevents submission');
+    check(!api.state.selected && !api.state.recentCandidates.length && apply().disabled,'stale avatar cleared after account change');
     account=7;api.state.pageHookReady=true;
-    apply().click();
+    action('random-apply').click();
+    await loaded();
     const confirm=review().querySelector('[data-action=confirm-avatar]');
     confirm.click();confirm.click();apply().click();
     check(!review() && requests.length===1 && requests[0].command==='apply-direct' && requests[0].gifId===api.state.selected.gifId,'exactly one approved request in isolated fixture');

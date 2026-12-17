@@ -56,3 +56,19 @@ SCOPE :is(button,input,summary,select):focus-visible {outline:2px solid var(--st
   SCOPE .st-tabs button .st-icon {display:none}
   SCOPE .st-topbar .st-brand {--st-brand-size:13px}
 }
+SCOPE .st-topbar .st-version {
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  min-height:24px;padding:2px 6px;color:var(--st-muted);background:#fff;
+  font:500 11px/1.25 system-ui;border-radius:10px;border:1px solid var(--st-line);
+  cursor:pointer;white-space:nowrap;position:relative
+}
+SCOPE .st-topbar .st-version:hover {color:var(--st-blue);border-color:#a9c9ee}
+SCOPE .st-topbar .st-settings {position:relative;color:var(--st-muted);border:none;background:transparent}
+SCOPE .st-topbar[data-update] .st-version::after {
+  content:'';width:8px;height:8px;border-radius:50%;background:#d12d39;
+  border:1px solid white;position:absolute;inset:-3px -3px auto auto
+}
+@container(max-width:430px) {
+  SCOPE .st-topbar .st-version {display:none}
+  SCOPE .st-topbar[data-update] .st-settings::after {content:'';width:8px;height:8px;border-radius:50%;background:#d12d39;position:absolute;top:1px;right:1px}
+}
