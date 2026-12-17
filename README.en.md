@@ -2,13 +2,15 @@
 
 # SeaTalk Sticker Helper · v5.4.1
 
-[First-time setup](#install-or-update) · [Update](https://greasyfork.org/en/scripts/588931) · [How to use](#start-in-a-chat) · [Release notes](docs/release-notes-5.4.1.md) · [Report an issue](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
+[First-time setup](#install-or-update) · [Update](https://greasyfork.org/en/scripts/588931) · [Change your avatar](#use-a-sticker-as-a-gif-avatar) · [How to use](#start-in-a-chat) · [Release notes](docs/release-notes-5.4.1.md) · [Report an issue](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
 
 ![The seal in a mint-green scarf helps you find, send and organize favorite stickers](docs/images/seatalk-sticker-helper-banner.en.svg)
 
 ## Install or update
 
-Use the **same desktop browser and profile** you use for SeaTalk. First install Tampermonkey so your browser can run scripts, then install the helper. The illustrations show Chrome.
+**Where will the seal appear?** In a chat on [SeaTalk Web](https://seatalkweb.com/) in your desktop browser. The script’s icon won’t appear in the SeaTalk desktop or mobile app.
+
+You need two things the first time. **Tampermonkey** lets the browser run scripts. **SeaTalk Sticker Helper** adds the seal to the chat toolbar. Use the same browser profile you use for SeaTalk. The illustrations show Chrome. Click any of them to zoom in.
 
 **Already using the helper?** Save any drafts, open the [original listing](https://greasyfork.org/en/scripts/588931), follow step 3 to confirm the update, then reload SeaTalk. Updating in place keeps your groups and notes. To restore a 5.2 backup, read [Older backups](#older-backups) before updating.
 
@@ -17,13 +19,13 @@ Use the **same desktop browser and profile** you use for SeaTalk. First install 
 - **Chrome** – Open [Tampermonkey in the Chrome Web Store](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=en). Click **Add to Chrome → Add extension**.
 - **Edge** – Open [Tampermonkey in Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/iikmkjmpaadaobahmlepeloendndfphd). Click **Get → Add extension**.
 
-If the button says **Remove from Chrome** or **Remove**, Tampermonkey is already installed. Go to step 2.
+**Is this the right extension?** Look for Tampermonkey’s black square with two white dots. The store links above go straight to the extension. If you see **Remove from Chrome** or **Remove**, it’s already installed. Go to step 2.
 
 ![Choose Add to Chrome on the Tampermonkey store page, then Add extension in the prompt](docs/images/setup-1-extension.en.svg)
 
 ### Step 2 · Turn on Allow User Scripts
 
-1. Open a new tab. Paste `chrome://extensions/` into the **address bar** and press Enter. In Edge, use `edge://extensions/`.
+1. Click **+** to open a new tab. Paste `chrome://extensions/` into the **address bar** and press Enter. In Edge, use `edge://extensions/`.
 2. Find **Tampermonkey** in the list. Make sure it’s enabled, then click **Details**.
 3. Scroll down and switch on **Allow User Scripts**. This is a separate switch from the one that enables the extension.
 
@@ -38,24 +40,70 @@ If the button says **Remove from Chrome** or **Remove**, Tampermonkey is already
 
 ![Click Install this script on Greasy Fork, then Install on the Tampermonkey confirmation page](docs/images/setup-3-script.en.svg)
 
-### Step 4 · Find the seal
+**Did it install?** Click the puzzle piece in the top-right corner of your browser, then **Tampermonkey → Dashboard**. Under **Installed Userscripts**, find **SeaTalk Sticker Helper** and check that its switch is on. Seeing Tampermonkey in the browser’s extension list only confirms you finished step 1.
 
-Sign in to [SeaTalk Web](https://seatalkweb.com/). If it’s already open, save any drafts and reload the page. Open a direct or group chat where you can type a message. Click the **seal in a mint-green scarf** on the toolbar above the message box.
+![Open the Tampermonkey Dashboard and check that SeaTalk Sticker Helper is enabled under Installed Userscripts](docs/images/check-script.en.svg)
+
+**No row for the helper?** Repeat step 3 and make sure you click the second **Install** button on the Tampermonkey page. If you opened the link from a chat, check that it opened in the same browser as SeaTalk.
+
+### Step 4 · Reload and find the seal in a chat
+
+1. Go back to [SeaTalk Web](https://seatalkweb.com/) and sign in. If it’s already open, save your drafts and reload that tab with **Ctrl + R** (**⌘ + R** on Mac).
+2. Wait for the chat list to load. Open a direct or group chat where you can type a message. **The seal only appears when there’s a message box.**
+3. Look at the toolbar just above the message box. Click the **seal in a mint-green scarf** next to the smiley.
 
 ![Click the seal beside the smiley on the chat toolbar to see Quick, My stickers and GIF avatars](docs/images/setup-4-seal.en.svg)
 
-**If Quick opens, you’re all set.** Close it with the × at the top right. **Clicking a sticker in Quick sends it immediately.**
+**If Quick opens, you’re all set.** Just checking? Close it with the × at the top right. **Clicking a sticker in Quick sends it immediately.** To change your profile picture, choose [GIF avatars](#use-a-sticker-as-a-gif-avatar) at the top instead.
 
 ### Troubleshooting installation
 
 | What you see | What to try |
 | --- | --- |
 | Code, a downloaded file or no installation prompt | No need to copy any code. Check both switches in step 2, reload Greasy Fork and click **Install this script** again. |
-| No seal after reloading | Click the puzzle icon in the browser toolbar → **Tampermonkey → Dashboard**. Check that SeaTalk Sticker Helper is enabled and Tampermonkey has site access to `seatalkweb.com`. Reload and open a chat with a message box. |
+| The script is enabled, but there’s no seal | Check for `seatalkweb.com` in the address bar and a message box in the chat. In Tampermonkey’s extension details from step 2, check **Allow User Scripts** and site access for SeaTalk, then reload the SeaTalk tab. |
 | The seal appears but the picker is empty | Click SeaTalk’s own sticker button and open the heart-shaped **Favorites** tab once. Reopen Quick. If it’s still empty, see [When favorites don’t appear](#when-favorites-dont-appear). |
 | The old panel still appears | Back up your groups and notes. In the Tampermonkey dashboard, disable older copies, leave the latest one enabled and reload SeaTalk. |
 
 [Installation checklist](docs/images/install-sticker-helper.en.png) · [Find the permission from the toolbar icon](docs/images/allow-user-scripts.dark.en.png)
+
+## Use a sticker as a GIF avatar
+
+Suppose someone just sent an animated star and you want it as your profile picture (DP). **You can use the sticker right in that chat.** No need to download it or ask them to send it again.
+
+### 1. Bring the sticker into view
+
+1. Open that conversation in [SeaTalk Web](https://seatalkweb.com/). Scroll until you can see the sticker in the message history. Close SeaTalk’s sticker picker and keep the message on screen.
+2. Click the **seal** above the message box. At the top of the panel, choose **GIF avatars → My avatar**. Choose **My avatar** even if you found the sticker in a group.
+3. Click **Get from chat** below the preview. Wait for **Finding…** to finish. The helper checks animated stickers visible in the chat.
+
+![Keep the star on screen, open GIF avatars, select My avatar and click Get from chat](docs/images/avatar-1-scan.en.svg)
+
+**Only have it in Favorites?** Search for your own name, open the chat marked **You** and double-check the chat title. Send the sticker to yourself with SeaTalk’s sticker button, then follow the steps above. To try a preview without sending anything, choose **Random GIF** and stop at the preview.
+
+### 2. Check the round preview
+
+The helper picks the most recent match first. If you see a cloud but want the star, find **GIFs found in this chat** and click **Use** beside the star. Check that the round preview at the top now shows the star. Your profile picture hasn’t changed yet.
+
+![Choose Use beside the star, check the round preview, then find Change my avatar at the bottom](docs/images/avatar-2-choose.en.svg)
+
+**Missing a sticker?** Each scan shows up to three matching stickers. Scroll until the one you want is near the bottom of the chat and click **Get from chat** again. Static stickers and GIFs sent as ordinary images or file attachments won’t work.
+
+### 3. Confirm the change
+
+1. Click the blue **Change my avatar…** button at the bottom. In the **Change my avatar?** dialog, check the image and the words **My personal avatar**. Just trying it out? Click **Cancel** to leave your avatar unchanged.
+2. To apply it, wait for the preview to load and click **Confirm change**. When you see **GIF applied!**, click **Love it!** to close the message. If the old picture lingers, reload and check before trying again.
+
+![Check My personal avatar and the star, click Confirm change and look for GIF applied!](docs/images/avatar-3-confirm.en.svg)
+
+**Confirm change is greyed out?** Wait for the preview. If it fails to load, click **Cancel** and choose another sticker. For a compatibility check, open **Settings → About & diagnostics → Avatar diagnostics** in **My avatar** and select **Check without changing avatar**.
+
+<details>
+<summary>I want to change a group avatar</summary>
+
+You’ll need permission to edit the group avatar. Open the target group, click **…** at the top right and keep the group settings open. Choose **GIF avatars → Group avatar** and check the group name. Pick a sticker, click **Review group avatar**, then double-check the group name and image before you click **Confirm change**. Group members may receive a notification.
+
+</details>
 
 ## Start in a chat
 
@@ -74,14 +122,6 @@ Click the **seal** beside the chat input to switch between **Quick**, **My stick
 Use the gear in any view for language, layout and backups. Active filters stay visible below search after you close Tools.
 
 After you open the helper, it checks the public Greasy Fork version at most once every 24 hours. This request omits account details, chat content, image URLs and cookies. A red dot means an update is available. Open **About & diagnostics** to view or skip it. A new Tampermonkey menu command, **Sticker Helper · Version and updates**, works even when the seal is missing.
-
-## Use a sticker as a GIF avatar
-
-1. Open **GIF avatars** and choose **My avatar** or **Group avatar**. For a group, you need permission to edit its avatar. Keep that group’s settings open.
-2. Choose **Get from chat** to find animated stickers loaded in the current conversation, or choose **Random GIF** for a sample. Regular image attachments won’t work.
-3. Review the circular preview and click the change button. Check the destination before confirming. Group changes may trigger a notification.
-
-The confirmation button stays disabled until the preview loads. If it fails, cancel and choose another GIF. For a compatibility check, open **Settings → About & diagnostics → Avatar diagnostics** in **My avatar**, then choose **Check without changing avatar**.
 
 ## Manage your favorites
 

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="250" viewBox="0 0 1040 250" role="img" aria-labelledby="title desc" font-family="Inter, Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">
+  <title id="title">Confirm the change and check the result</title>
+  <desc id="desc">Check the picture and the target. Click Confirm change. Close the message when GIF applied! appears.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2="0.4"><stop stop-color="#162944"/><stop offset="1" stop-color="#070f26"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1040" height="250" rx="24" fill="url(#night)"/>
+  <g transform="translate(24 22)">
+    <rect x="0" y="0" width="450" height="206" rx="19" fill="#fff"/>
+    <text x="225" y="36" fill="#142844" font-size="26" font-weight="600" text-anchor="middle">Change my avatar?</text>
+    <circle cx="78" cy="89" r="38" fill="#eaf5ff"/><path d="M40 89a38 38 0 1 0 76 0a38 38 0 1 0 -76 0" stroke="#a9c8eb" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(78 89)"><g transform="scale(0.8444444444444444)"><path d="M-6-35 Q0-47 6-35 L15-20 L34-17 Q47-15 37-4 L23 10 L26 30 Q28 41 17 35 L0 26 L-17 35 Q-28 41-26 30 L-23 10 L-37-4 Q-47-15-34-17 L-15-20Z" stroke="#533b46" stroke-width="3.4" fill="#ffdc79" stroke-linecap="round" stroke-linejoin="round"/><path d="M-19-14L-11-16L-5-26" stroke="#fff5b3" stroke-width="4.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-12" cy="0" r="2.9" fill="#472e39"/><circle cx="12" cy="0" r="2.9" fill="#472e39"/><path d="M-5 5Q0 13 5 5" stroke="#472e39" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-18 6h5M13 6h5" stroke="#f79973" stroke-width="4.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+    <text x="142" y="97" fill="#142844" font-size="25" font-weight="600" text-anchor="start">My personal avatar</text>
+    <rect x="20" y="140" width="124" height="46" rx="11" fill="white" stroke="#cfdbe7" stroke-width="2"/>
+    <text x="82" y="171" fill="#58708a" font-size="22" font-weight="600" text-anchor="middle">Cancel</text>
+    <rect x="158" y="140" width="272" height="46" rx="11" fill="#1557b7"/>
+    <text x="294" y="171" fill="white" font-size="24" font-weight="600" text-anchor="middle">Confirm change</text>
+    <g transform="translate(399 164)"><path d="M0 0L4 26L10 20L17 31L23 27L17 17L27 15Z" stroke="#fff" stroke-width="3.5" fill="#142844" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </g>
+  <g transform="translate(519 125)"><path d="M-20 0H20M5-15L20 0 5 15" stroke="#8fe9cb" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g transform="translate(566 22)">
+    <rect x="0" y="0" width="450" height="206" rx="19" fill="#fff"/>
+    <circle cx="225" cy="37" r="27" fill="#d6faea"/>
+    <path d="M213 37l8 8 16-17" stroke="#068466" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M166 22l5 9" stroke="#f8967c" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M279 33l7-11" stroke="#967cd6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 48l8 3" stroke="#709bef" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M294 50l8-3" stroke="#f3bf50" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="225" y="95" fill="#142844" font-size="30" font-weight="600" text-anchor="middle">GIF applied!</text>
+    <text x="225" y="126" fill="#58708a" font-size="21" font-weight="500" text-anchor="middle">Your animated avatar is now live.</text>
+    <rect x="110" y="143" width="230" height="47" rx="12" fill="#1557b7"/>
+    <text x="225" y="176" fill="white" font-size="24" font-weight="600" text-anchor="middle">Love it!</text>
+  </g>
+</svg>

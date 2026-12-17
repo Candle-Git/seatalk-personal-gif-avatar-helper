@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="250" viewBox="0 0 1040 250" role="img" aria-labelledby="title desc" font-family="Inter, Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">
+  <title id="title">确认助手已启用</title>
+  <desc id="desc">从油猴菜单打开管理面板，找到 SeaTalk 表情助手并确认开关已打开。</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2="0.4"><stop stop-color="#162944"/><stop offset="1" stop-color="#070f26"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1040" height="250" rx="24" fill="url(#night)"/>
+  <g transform="translate(24 22)">
+    <rect x="0" y="0" width="450" height="206" rx="19" fill="#fff"/>
+    <path d="M0 19Q0 0 19 0H431Q450 0 450 19V50H0Z" stroke="none" stroke-width="0" fill="#eaf0f9" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 50H450" stroke="#dce5ef" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="25" cy="25" r="6" fill="#ec8e80"/><circle cx="45" cy="25" r="6" fill="#eeba62"/><circle cx="65" cy="25" r="6" fill="#61be9e"/><text x="91" y="33" fill="#445d79" font-size="22" font-weight="600" text-anchor="start">浏览器工具栏</text>
+    <g transform="translate(26 68)"><rect x="0" y="0" width="42" height="42" rx="8" fill="#25272d"/><circle cx="12" cy="23" r="8" fill="#fff"/><circle cx="30" cy="23" r="8" fill="#fff"/></g>
+    <text x="84" y="98" fill="#142844" font-size="28" font-weight="600" text-anchor="start">篡改猴</text>
+    <rect x="18" y="124" width="414" height="60" rx="12" fill="#eef5ff" stroke="#8cb5ed" stroke-width="2"/>
+    <g transform="translate(36 141)"><rect x="0" y="0" width="11" height="11" rx="2" fill="#1557b7"/><rect x="15" y="0" width="11" height="11" rx="2" fill="#1557b7"/><rect x="0" y="15" width="11" height="11" rx="2" fill="#1557b7"/><rect x="15" y="15" width="11" height="11" rx="2" fill="#1557b7"/></g>
+    <text x="83" y="163" fill="#1557b7" font-size="26" font-weight="600" text-anchor="start">管理面板</text>
+    <g transform="translate(380 155)"><path d="M0 0L4 26L10 20L17 31L23 27L17 17L27 15Z" stroke="#fff" stroke-width="3.5" fill="#142844" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </g>
+  <g transform="translate(519 125)"><path d="M-20 0H20M5-15L20 0 5 15" stroke="#8fe9cb" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g transform="translate(566 22)">
+    <rect x="0" y="0" width="450" height="206" rx="19" fill="#fff"/>
+    <path d="M0 19Q0 0 19 0H431Q450 0 450 19V50H0Z" stroke="none" stroke-width="0" fill="#eaf0f9" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 50H450" stroke="#dce5ef" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="25" cy="25" r="6" fill="#ec8e80"/><circle cx="45" cy="25" r="6" fill="#eeba62"/><circle cx="65" cy="25" r="6" fill="#61be9e"/><text x="91" y="33" fill="#445d79" font-size="22" font-weight="600" text-anchor="start">管理面板</text>
+    <text x="24" y="96" fill="#142844" font-size="25" font-weight="600" text-anchor="start">已安装脚本</text>
+    <rect x="14" y="117" width="422" height="68" rx="13" fill="#e1f9ef" stroke="#61bd9e" stroke-width="2"/>
+    <g transform="translate(27 132)"><rect x="0" y="0" width="70" height="38" rx="19" fill="#1557b7"/><circle cx="50" cy="19" r="14" fill="white"/><path d="M44 19l4 4 8-9" stroke="#1557b7" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <text x="112" y="159" fill="#106553" font-size="24" font-weight="600" text-anchor="start">SeaTalk 表情助手</text>
+  </g>
+</svg>
