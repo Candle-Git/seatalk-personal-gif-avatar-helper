@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="250" viewBox="0 0 1040 250" role="img" aria-labelledby="title desc" font-family="Inter, Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">
+  <title id="title">Install Tampermonkey</title>
+  <desc id="desc">In the Chrome Web Store, choose Add to Chrome, then confirm with Add extension.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2="0.4"><stop stop-color="#162944"/><stop offset="1" stop-color="#070f26"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1040" height="250" rx="24" fill="url(#night)"/>
+  <g transform="translate(24 22)">
+    <rect x="0" y="0" width="450" height="206" rx="19" fill="#fff"/>
+    <path d="M0 19Q0 0 19 0H431Q450 0 450 19V50H0Z" stroke="none" stroke-width="0" fill="#eaf0f9" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 50H450" stroke="#dce5ef" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="25" cy="25" r="6" fill="#ec8e80"/><circle cx="45" cy="25" r="6" fill="#eeba62"/><circle cx="65" cy="25" r="6" fill="#61be9e"/><text x="91" y="33" fill="#445d79" font-size="22" font-weight="600" text-anchor="start">Chrome Web Store</text>
+    <g transform="translate(26 70)"><rect x="0" y="0" width="42" height="42" rx="8" fill="#25272d"/><circle cx="12" cy="23" r="8" fill="#fff"/><circle cx="30" cy="23" r="8" fill="#fff"/></g>
+    <text x="82" y="101" fill="#142844" font-size="29" font-weight="600" text-anchor="start">Tampermonkey</text>
+    <rect x="26" y="130" width="256" height="52" rx="26" fill="#1557b7"/><text x="154" y="165" fill="#fff" font-size="25" font-weight="650" text-anchor="middle">Add to Chrome</text><g transform="translate(262 167)"><path d="M0 0L4 26L10 20L17 31L23 27L17 17L27 15Z" stroke="#fff" stroke-width="3.5" fill="#142844" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </g>
+  <g transform="translate(519 125)"><path d="M-20 0H20M5-15L20 0 5 15" stroke="#8fe9cb" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g transform="translate(566 22)">
+    <rect x="0" y="0" width="450" height="206" rx="19" fill="#fff"/>
+    <path d="M0 19Q0 0 19 0H431Q450 0 450 19V50H0Z" stroke="none" stroke-width="0" fill="#eaf0f9" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 50H450" stroke="#dce5ef" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="25" cy="25" r="6" fill="#ec8e80"/><circle cx="45" cy="25" r="6" fill="#eeba62"/><circle cx="65" cy="25" r="6" fill="#61be9e"/><text x="91" y="33" fill="#445d79" font-size="22" font-weight="600" text-anchor="start">Chrome</text>
+    <text x="26" y="101" fill="#142844" font-size="28" font-weight="600" text-anchor="start">Add “Tampermonkey”?</text>
+    <text x="60" y="164" fill="#58708a" font-size="24" font-weight="550" text-anchor="start">Cancel</text>
+    <rect x="172" y="130" width="246" height="52" rx="26" fill="#1557b7"/><text x="295" y="165" fill="#fff" font-size="25" font-weight="650" text-anchor="middle">Add extension</text><g transform="translate(398 167)"><path d="M0 0L4 26L10 20L17 31L23 27L17 17L27 15Z" stroke="#fff" stroke-width="3.5" fill="#142844" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </g>
+</svg>

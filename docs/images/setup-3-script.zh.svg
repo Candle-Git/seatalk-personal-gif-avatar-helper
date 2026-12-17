@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="250" viewBox="0 0 1040 250" role="img" aria-labelledby="title desc" font-family="Inter, Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">
+  <title id="title">安装 SeaTalk 表情助手</title>
+  <desc id="desc">在 Greasy Fork 选择安装此脚本，在油猴的确认页再次点击安装。</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2="0.4"><stop stop-color="#162944"/><stop offset="1" stop-color="#070f26"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1040" height="250" rx="24" fill="url(#night)"/>
+  <g transform="translate(24 22)">
+    <rect x="0" y="0" width="450" height="206" rx="19" fill="#fff"/>
+    <path d="M0 19Q0 0 19 0H431Q450 0 450 19V50H0Z" stroke="none" stroke-width="0" fill="#eaf0f9" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 50H450" stroke="#dce5ef" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="25" cy="25" r="6" fill="#ec8e80"/><circle cx="45" cy="25" r="6" fill="#eeba62"/><circle cx="65" cy="25" r="6" fill="#61be9e"/><text x="91" y="33" fill="#445d79" font-size="22" font-weight="600" text-anchor="start">Greasy Fork</text><text x="425" y="33" fill="#58708a" font-size="21" font-weight="600" text-anchor="end">#588931</text>
+    <text x="26" y="102" fill="#142844" font-size="28" font-weight="600" text-anchor="start">SeaTalk 表情助手</text>
+    <rect x="26" y="130" width="276" height="52" rx="26" fill="#20743e"/><text x="164" y="165" fill="#fff" font-size="25" font-weight="650" text-anchor="middle">安装此脚本</text><g transform="translate(282 167)"><path d="M0 0L4 26L10 20L17 31L23 27L17 17L27 15Z" stroke="#fff" stroke-width="3.5" fill="#142844" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </g>
+  <g transform="translate(519 125)"><path d="M-20 0H20M5-15L20 0 5 15" stroke="#8fe9cb" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g transform="translate(566 22)">
+    <rect x="0" y="0" width="450" height="206" rx="19" fill="#fff"/>
+    <path d="M0 19Q0 0 19 0H431Q450 0 450 19V50H0Z" stroke="none" stroke-width="0" fill="#eaf0f9" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 50H450" stroke="#dce5ef" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="25" cy="25" r="6" fill="#ec8e80"/><circle cx="45" cy="25" r="6" fill="#eeba62"/><circle cx="65" cy="25" r="6" fill="#61be9e"/><text x="91" y="33" fill="#445d79" font-size="22" font-weight="600" text-anchor="start">篡改猴</text>
+    <text x="26" y="102" fill="#142844" font-size="28" font-weight="600" text-anchor="start">SeaTalk 表情助手</text>
+    <rect x="26" y="130" width="150" height="52" rx="26" fill="#1557b7"/><text x="101" y="165" fill="#fff" font-size="25" font-weight="650" text-anchor="middle">安装</text><g transform="translate(156 167)"><path d="M0 0L4 26L10 20L17 31L23 27L17 17L27 15Z" stroke="#fff" stroke-width="3.5" fill="#142844" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <text x="205" y="165" fill="#58708a" font-size="24" font-weight="550" text-anchor="start">取消</text>
+  </g>
+</svg>
