@@ -1,0 +1,81 @@
+    :host([data-overlay]) {pointer-events:none;background:transparent;box-shadow:none;border:0;visibility:hidden}
+    :host([data-overlay]) dialog[open] {pointer-events:auto;visibility:visible}
+    :host([data-overlay]) .app {display:none}
+    .app {background:#fff}
+    .st-sr {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+    #dragHandle h1.st-brand {flex:0 1 auto}
+    #dragHandle .window-controls {margin-left:auto}
+    .grid {grid-template-columns:repeat(auto-fill,minmax(min(108px,100%),1fr))}
+    .pagination {gap:5px;padding:4px 12px;border-bottom:1px solid #e6edf2;position:relative}
+    .pagination>button[data-icon] {border-color:transparent;min-height:30px;width:32px;color:#435e78}
+    #page {font-size:13px;color:var(--st-ink);background:#f3f7fa;border-radius:8px;min-width:62px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px 8px;min-height:30px;border-color:transparent}
+    #page svg,#viewSelected svg{width:14px;height:14px}
+    .selection-bar {position:relative;gap:6px;padding:8px 12px;justify-content:flex-end}
+    .selection-bar .selection-message{flex:1 1 auto;gap:2px;min-width:0;flex-wrap:nowrap}
+    .selection-bar #clear {margin:0;border-color:transparent;color:var(--st-muted)}
+    #viewSelected {padding:6px 5px 6px 8px;background:var(--st-tint);display:flex;align-items:center;gap:3px;width:auto;border:none;min-height:32px;color:var(--st-blue);font-size:13px;font-weight:600}
+    #viewSelected:not([aria-pressed=true]) svg {transform:rotate(180deg)}
+    #selectionHint {flex:1 0 100%;color:#954700;background:#fff5e7;padding:4px 8px;border-radius:5px;font-size:12px}
+    .selection-bar>button {font-size:13px;font-weight:600;color:var(--st-ink);border-color:var(--st-line)}
+    .selection-bar .st-icon{width:17px;height:17px}
+    footer .selection-bar #sendSelected {background:var(--st-blue);color:#fff;border-color:var(--st-blue)}
+    .st-flyout {position:absolute;z-index:4;display:flex;gap:6px;background:#fff;border:1px solid var(--st-line);padding:10px;border-radius:12px;box-shadow:var(--st-shadow)}
+    #jumpPanel {bottom:100%;left:50%;transform:translateX(-50%)}
+    #selectionMenu {bottom:calc(100% - 2px);right:10px;flex-direction:column;padding:5px}
+    #selectionMenu button {border:none;justify-content:flex-start;text-align:left;font-size:13px;min-height:36px}
+    #selectionMenu .danger {color:#b42318}
+    .toolbar {position:relative}
+    #toolsPanel {display:block;right:10px;top:140px;width:min(514px,calc(100% - 20px));max-height:min(52dvh,calc(100% - 155px));margin:0;padding:4px 14px 10px;overflow:auto}
+    #toolsPanel .status-row:has(span:empty):not(:has(button:not([hidden]))) {display:none}
+    #toolsPanel :is(button,select){font-size:13px;padding:5px 7px;min-height:34px}
+    #toolsPanel .inline-actions {gap:6px}
+    #toolsPanel p {font-size:12px;margin:3px 0}
+    #toolsPanel .status-row {margin:4px 0 0}
+    #personalSettings {width:min(500px,calc(100vw - 24px))}
+    #personalSettings[open]{display:flex;flex-direction:column}
+    #personalSettings .dialog-body{overflow:auto;min-height:0;overscroll-behavior:contain}
+    #personalSettings .dialog-actions, #personalSettings .dialog-header {flex:none}
+    #personalSettings h3 {font-size:14px;margin-top:0}
+    #personalSettings p {font-size:13px}
+    .settings-nav{display:flex;gap:3px;background:var(--st-surface);padding:4px;margin:10px 14px 0;border-radius:10px}
+    .settings-nav button{flex:1 1 auto;padding:5px;font-size:13px;color:var(--st-muted);border:none;background:transparent;white-space:normal}
+    .settings-nav button[aria-pressed=true]{background:#fff;color:var(--st-blue);font-weight:600;box-shadow:0 1px 4px #12293e22}
+    .settings-nav [data-update]::after{content:'';display:inline-block;width:7px;height:7px;margin-left:4px;vertical-align:top;border-radius:50%;background:#d12d39}
+    #personalSettings .helper-credit-row{display:flex;padding:10px 0 0;margin-top:14px}
+    #personalSettings .helper-github {width:34px;height:34px}
+    #personalSettings a {color:var(--st-blue)}
+    #personalSettings [data-pane=about] .inline-actions{align-items:center}
+    #personalSettings #updateListing{display:inline-flex;align-items:center;min-height:36px}
+    #personalSettings #updateListing.st-available{background:var(--st-blue);color:white;text-decoration:none;border-radius:8px;padding:6px 12px;font-weight:600}
+    #personalSettings #updateListing.st-available:hover{background:#0757a6}
+    #personalSettings input[type=file]{box-sizing:border-box;width:100%}
+    #personalSettings .file-label{min-width:0}
+    #personalSettings .dialog-actions:has(#personalImportConfirm[hidden]){justify-content:flex-end}
+    .guide details {border-bottom:1px solid var(--st-line)}
+    .guide summary,#shareText summary {padding:11px 0;font-weight:600;cursor:pointer;color:var(--st-ink)}
+    .guide details[open] summary,#shareText summary {color:var(--st-blue)}
+    #shareThumbs {padding:8px 0;max-height:28dvh}
+    #shareThumbs img {width:60px;height:60px;object-fit:contain}
+    @container(max-width:510px) {
+      .selection-bar>button:not([data-icon-only]){padding-inline:7px;gap:4px}
+      .selection-bar {padding-inline:8px;gap:4px}
+    }
+    @container(max-width:464px) {
+      #dragHandle.st-topbar {gap:5px;padding-inline:8px}
+    }
+    @container(min-width:431px) and (max-width:464px) {
+      #dragHandle h1.st-brand{--st-brand-size:14px}
+    }
+    @container(max-width:480px) {
+      .selection-bar {padding:6px 8px;gap:4px}
+      .selection-bar>button[data-icon] {width:32px;min-height:34px;padding:0}
+      .selection-bar>button .control-label {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+      .selection-bar .selection-message{flex-basis:auto}
+      .grid {grid-template-columns:repeat(auto-fill,minmax(min(94px,100%),1fr))}
+    }
+    @container(max-width:340px) {
+      .selection-bar .selection-message{flex-basis:100%}
+      .selection-bar #clear{margin-left:auto}
+      .selection-bar{justify-content:space-between}
+      .pagination{padding:4px 2px;gap:2px}
+    }

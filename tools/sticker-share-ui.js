@@ -119,16 +119,21 @@
     if (busy() || !selection().length || selection().length > 100) return;
     const selected = items.filter(item => item.selected && !item.deleted);
     try {
+      if (!$('#sharing').open) $('#shareText').open=false;
+      $('#shareThumbs').replaceChildren(...selected.map(item=>{
+        const img=document.createElement('img');img.src=item.url;img.alt=item.label;
+        img.referrerPolicy='no-referrer';return img;
+      }));
       $('#shareCode').value = encodeStickerShare(selected.map((item,index) => $('#shareIncludeMetadata').checked ?
         {gifId:item.gifId,label:item.label,keywords:item.metadata?.keywords || []} : {gifId:item.gifId,label:'Sticker '+(index+1)}));
-      $('#shareStatus').textContent = ui(`共 ${selected.length} 个表情${selectionOutside() ? `，其中 ${selectionOutside()} 个不在当前筛选中` : ''}。请复制完整口令；表情越多，口令越长。`, `${selected.length} stickers${selectionOutside() ? `, including ${selectionOutside()} outside the current filter` : ''}. Copy the complete code; more stickers make it longer.`);
+      $('#shareStatus').textContent = ui(`共 ${selected.length} 个表情${selectionOutside() ? `，其中 ${selectionOutside()} 个不在当前筛选中` : ''}。`, `${selected.length} stickers${selectionOutside() ? `, including ${selectionOutside()} outside the current filter` : ''}.`);
       if (openDialog($('#sharing'))) $('#shareCopy').focus();
-    } catch (error) { $('#scanStatus').textContent = tr(error.message); }
+    } catch (error) { $('#scanStatus').textContent = tr(error.message); notifyAction($('#scanStatus').textContent,'error'); }
   };
   $('#shareIncludeMetadata').onchange = () => $('#shareOpen').onclick();
   $('#shareCopy').onclick = async () => {
     try { await navigator.clipboard.writeText($('#shareCode').value); $('#shareStatus').textContent = tr('分享口令已复制，发给朋友即可。'); notifyAction($('#shareStatus').textContent); }
-    catch (_) { $('#shareCode').focus(); $('#shareCode').select(); $('#shareStatus').textContent = tr('请按 ⌘C / Ctrl+C 复制完整口令。'); notifyAction($('#shareStatus').textContent, 'info'); }
+    catch (_) { $('#shareText').open=true;$('#shareCode').focus(); $('#shareCode').select(); $('#shareStatus').textContent = tr('请按 ⌘C / Ctrl+C 复制完整口令。'); notifyAction($('#shareStatus').textContent, 'info'); }
   };
   $('#shareClose').onclick = () => closeDialog($('#sharing'));
   const hasSharedDetails = item => Array.isArray(item.keywords);

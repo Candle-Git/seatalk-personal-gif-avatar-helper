@@ -3,7 +3,7 @@
 <script src="../SeaTalk-Personal-GIF-Avatar-Helper.user.js"></script>
 <pre id="result"></pre><script>
 const a=__SPGA_TEST_API__,checks=[];function check(x,n){if(!x)throw Error(n);checks.push(n)}
-try {
+(async()=>{try {
 a.state.avatarPanelReady=true;
 a.state.locale='zh';a.injectStyles();a.createPanel();a.bindGroupStatus();a.bindPanelEvents();document.getElementById('seatalk-personal-gif-avatar-panel').classList.add('spga-open');
 a.groupUI.mode='group';a.state.selected={gifId:'baa2f40fca89613a479ddc196efaaad40b0705000003f1891780358408011068'};
@@ -13,7 +13,14 @@ check(a.groupUI.dialog.open,'confirmation opens');check(document.activeElement.t
 a.renderPanel();check(a.groupUI.dialog.open,'background render preserves confirmation');
 event({id:13,name:'另一个群',revision:2});check(!a.groupUI.dialog,'target change cancels');
 a.confirmGroupAvatar();a.groupUI.dialog.querySelector('button').click();check(!a.groupUI.pending,'cancel sends nothing');
-a.confirmGroupAvatar();a.groupUI.dialog.querySelectorAll('button')[1].click();check(a.groupUI.pending.id===13,'confirmed target frozen');check(!a.groupUI.dialog,'dialog closes on submit');check(document.querySelector('[data-action="enable"]').disabled,'pending locks submit');
+a.confirmGroupAvatar();
+const candidateImage=a.groupUI.dialog.querySelector("img");
+const approve=a.groupUI.dialog.querySelector('[data-action="confirm-avatar"]');
+check(approve.disabled,'cannot submit a group avatar before preview');
+candidateImage.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+await new Promise(resolve=>candidateImage.addEventListener('load',resolve,{once:true}));
+check(!approve.disabled,'loaded preview can be confirmed');
+approve.click();check(a.groupUI.pending.id===13,'confirmed target frozen');check(!a.groupUI.dialog,'dialog closes on submit');check(document.querySelector('[data-action="enable"]').disabled,'pending locks submit');
 window.dispatchEvent(new CustomEvent('seatalk-personal-gif-avatar:hook-status',{detail:{type:'group-result',requestId:a.groupUI.pending.requestId,code:'GROUP_OBSERVED'}}));
 check(!a.groupUI.pending,'success unlocks group');
 check(!!document.querySelector('.spga-success-card'),'success popup opens');
@@ -22,5 +29,5 @@ document.querySelector('.spga-success-close').click();
 document.querySelector('#seatalk-personal-gif-avatar-panel').classList.add('spga-open');
 a.renderPanel();
 document.querySelector('#result').textContent='PASS '+checks.length+'\n'+checks.join('\n');
-} catch(e){document.querySelector('#result').textContent='FAIL '+e.stack}
+} catch(e){document.querySelector("#result").textContent="FAIL "+e.stack}})();
 </script>

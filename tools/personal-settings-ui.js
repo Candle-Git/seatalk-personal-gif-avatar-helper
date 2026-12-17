@@ -147,11 +147,19 @@
     const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
     const link=document.createElement('a');link.href=url;link.download=filename;try { document.body.append(link); link.click(); } finally { link.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); }
   }
-  $('#settingsOpen').onclick=()=>{
-    if(busy())return;
+  function openSettings(section='general'){
+    if(busy() || root.querySelector('dialog[open]'))return;
+    if(host.dataset.open!=='true') {
+      host.dataset.overlay='true';host.style.display='';
+    }
+    selectSettingsPane(section);
+    syncChrome();
     $('#personalSettingsStatus').textContent=personalReady && workspaceAccountState === 'ready' ? ui(`已为 ${personalSnapshot.items.length} 张表情保存设置，共有 ${personalSnapshot.groups.length} 个分组。`,`Settings saved for ${personalSnapshot.items.length} stickers. Groups: ${personalSnapshot.groups.length}.`) : ui('个人数据暂不可用。你仍可调整语言和窗口布局。','Personal data is unavailable. You can still adjust the language and window layout.');
-    openDialog($('#personalSettings'));
-  };
+    if (openDialog($('#personalSettings'))) {
+      $('#personalSettings [aria-pressed=true][data-section]').focus();
+      updatePersonalImportCount();
+    }
+  }
   $('#personalExport').onclick=()=>{
     try{assertWorkspaceAccount();
       const filename='seatalk-personal-settings-'+new Date().toISOString().slice(0,10)+'.json';
@@ -163,6 +171,7 @@
   };
   const importedFormatText = value => ({animated:ui('动图（手动）','Animated (manual)'),static:ui('静态图（手动）','Still image (manual)'),unknown:ui('未知（手动）','Unknown (manual)')})[value];
   function updatePersonalImportCount() {
+    $('#personalImportConfirm').hidden=$('[data-pane=data]').hidden || $('#personalImportPanel').hidden;
     const count=personalDraft?.rows.filter(row=>row.check.checked).length || 0;
     $('#personalImportConfirm').disabled=!count || metadataSaving;
     if(personalDraft)$('#personalSettingsStatus').textContent=ui(`文件共 ${personalDraft.rows.length} 项，已选 ${count} 项；${personalDraft.reviewCount} 项需复核。`,`File: ${personalDraft.rows.length} entries; ${count} selected; ${personalDraft.reviewCount} need review.`);
@@ -170,6 +179,7 @@
   $('#personalImportFile').onchange=async()=>{
     if(metadataSaving)return;const generation=++personalImportGeneration;
     const file=$('#personalImportFile').files?.[0];personalDraft=null;$('#personalImportRows').replaceChildren();$('#personalImportPanel').hidden=true;$('#personalImportConfirm').disabled=true;
+    $('#personalImportConfirm').hidden=true;
     if(!file)return;
     try{
       assertWorkspaceAccount();

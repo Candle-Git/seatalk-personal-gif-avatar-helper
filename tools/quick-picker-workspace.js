@@ -106,12 +106,23 @@
       ${helperStyle}
       :host .picker {box-shadow:var(--st-shadow);border-radius:14px;border-color:var(--st-line)}
       .searchbar{padding:10px 12px 3px}
-      main{border-top:1px solid var(--st-line);padding:10px 12px}
+      main{border-top:1px solid var(--st-line);padding:10px 12px 2px;margin-bottom:8px}
       #stickers{gap:6px}
       footer{padding:6px 12px}
-      #target{font-size:12px;color:var(--st-muted);text-align:right;min-width:min(110px,35%)}
+      .st-topbar:has(#target:not(:empty)){
+        display:grid;grid-template-columns:28px minmax(0,max-content) 1fr auto;
+        grid-template-rows:20px 15px;gap:0 8px;padding-block:6px
+      }
+      .st-topbar:has(#target:not(:empty)) .st-seal{grid-row:1/3}
+      .st-topbar:has(#target:not(:empty)) .st-brand{grid-area:1/2}
+      .st-topbar:has(#target:not(:empty)) .st-version{grid-area:1/3/3/4;justify-self:start}
+      .st-topbar:has(#target:not(:empty)) .st-controls{grid-area:1/4/3/5}
+      #target{grid-area:2/2;min-width:0;font-size:12px;line-height:1.2;color:var(--st-muted)}
       #target:empty{display:none}
-      @container(max-width:390px){.st-topbar:has(#target:not(:empty)){display:grid;grid-template-columns:26px 1fr auto;gap:0 7px;padding-block:6px}.st-topbar .st-seal{grid-row:1/3}.st-topbar .st-controls{grid-area:1/3/3/4}#target{grid-area:2/2;text-align:left;line-height:1.2}}
+      .st-upgrade-tip {font-size:11px;color:var(--st-blue)}
+      :host .st-controls .st-new-settings{background:var(--st-tint);color:var(--st-blue)}
+      @container(max-width:422px){.st-upgrade-tip{display:none}}
+      @container(max-width:430px){.st-topbar:has(#target:not(:empty)){grid-template-columns:28px minmax(0,1fr) 0 auto;column-gap:6px}}
       #collect{font-size:13px;color:var(--st-blue);background:var(--st-tint);border-radius:9px;padding-inline:9px}
     </style><div class="picker"><header class="st-topbar"><strong class="st-brand"></strong><span id="target"></span><div class="st-controls"><button id="close" class="icon-action st-close" type="button">${stickerIcon('x')}</button></div></header>
     <div class="searchbar"><label class="search-field">${stickerIcon('search')}<input type="search"></label><button id="sort" class="icon-action" type="button"></button></div>
@@ -142,6 +153,9 @@
     el('#manage').title = ui('管理表情','Manage stickers');
     el('#collect span').textContent = ui('从聊天收藏','Collect from chat');
     status.textContent = ui('正在读取收藏…','Loading favorites…');
+    const bar=el('header');
+    helperHeader(bar,helperVersion,openSettings);
+    paintHelperHeader(bar,language.locale);
     const titles = [...document.querySelectorAll('.messages-message-detail-view-header .title-wrap > .title')].filter(node=>node.getClientRects().length);
     const openingTitle = titles.length === 1 ? titles[0] : null;
     const openingText = openingTitle?.textContent.trim() || '';
@@ -172,14 +186,14 @@
       const x = viewport?.offsetLeft ?? 0, y = viewport?.offsetTop ?? 0;
       const width = viewport?.width ?? innerWidth, height = viewport?.height ?? innerHeight;
       const margin = 8, gap = 5 * scale;
-      const popupWidth = Math.min(378 * scale, Math.max(0, width - 2 * margin));
+      const popupWidth = Math.min(456 * scale, Math.max(0, width - 2 * margin));
       const left = Math.max(x + margin, Math.min(rect.left, x + width - popupWidth - margin));
       const above = rect.top - gap - y - margin, below = y + height - margin - rect.bottom - gap;
       const placeAbove = above >= below;
       const edge = placeAbove ? Math.min(rect.top - gap, y + height - margin) : Math.max(rect.bottom + gap, y + margin);
       const room = placeAbove ? edge - y - margin : y + height - margin - edge;
       panel.style.width = popupWidth / scale + 'px';
-      panel.style.maxHeight = Math.min(440, Math.max(0, room) / scale) + 'px';
+      panel.style.maxHeight = Math.min(536, Math.max(0, room) / scale) + 'px';
       panel.style.left = (left - frame.left) / frameScaleX + 'px';
       panel.style.top = (edge - frame.top) / frameScaleY + 'px';
       // Translate in local coordinates so async content stays attached above the icon.
@@ -193,10 +207,12 @@
       });
     }
     function outside(event) {
+      if (root.querySelector('dialog[open]')) return;
       const path = event.composedPath();
       if (!path.includes(panel) && !path.includes(anchor)) closeQuickPicker();
     }
     function escape(event) {
+      if (root.querySelector('dialog[open]')) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeQuickPicker(true); }
     }
     document.addEventListener('pointerdown',outside,true);
@@ -311,6 +327,26 @@
       const item = byId.get(button.dataset.id);
       if (item) void sendQuickSticker(view,item);
     });
+    view.updateBar = () => paintHelperHeader(bar,language.locale);
+    view.translate = () => {
+      panel.lang = language.locale;
+      el('strong').textContent=tr('SeaTalk 表情助手');
+      panel.setAttribute('aria-label',ui('表情快选','Quick stickers'));
+      groupTabs.setAttribute('aria-label',tr('收藏分组'));
+      for (const updated of helperNavigation('quick',language.locale).children) {
+        const current=el('[data-view='+updated.dataset.view+']');
+        current.title=updated.title;current.setAttribute('aria-label',updated.title);
+        current.lastChild.textContent=updated.textContent;
+      }
+      labelAction(el('#close'),ui('关闭','Close'));
+      el('#collect span').textContent=ui('从聊天收藏','Collect from chat');
+      renderSort(); view.updateBar();
+      if(view.target) el('#target').title=el('#target').textContent=ui('发给 ','To ')+view.target.name;
+      const scroll=scroller.scrollTop;
+      view.refreshSettings?.();
+      while(loaded<matches.length && scroller.scrollHeight<scroll+scroller.clientHeight) appendPage();
+      scroller.scrollTop=scroll;
+    };
     ensureWorkspaceReady().then(() => {
       if (view !== quickView) return;
       if (openingChatChanged()) { closeQuickPicker(); return; }

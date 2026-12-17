@@ -53,3 +53,25 @@ dialog.spga-avatar-review .spga-confirm-actions {display:flex;gap:8px}
 dialog.spga-avatar-review button {flex:1;border:1px solid #dce6ee;border-radius:9px;background:white;color:#18324c;font:inherit;font-weight:600;min-height:38px;cursor:pointer}
 dialog.spga-avatar-review button:last-child {background:#0965bd;color:#fff;border-color:#0965bd}
 dialog.spga-avatar-review button:focus-visible {outline:2px solid #0965bd;outline-offset:2px}
+#${PANEL_ID} .st-topbar .st-brand { flex:0 1 auto }
+#${PANEL_ID} .st-controls {margin-left:auto}
+#${PANEL_ID} .spga-sticky-footer {padding-block:12px}
+#${PANEL_ID} .spga-target-summary[data-missing] {background:#eff6ff;color:#24567f}
+#${PANEL_ID} .spga-picker-actions {gap:0}
+#${PANEL_ID} .spga-picker-actions [data-action="scan-recent"] {margin-right:8px;flex:1.23}
+#${PANEL_ID} .spga-picker-actions [data-action="random-apply"] {border-radius:9px 0 0 9px}
+#${PANEL_ID} .spga-picker-actions .spga-examples {border-radius:0 9px 9px 0;border-left:0;flex:0 0 34px}
+#${PANEL_ID} .spga-examples[aria-expanded=true] {background:var(--st-tint)}
+#${PANEL_ID} [hidden] {display:none!important}
+#${PANEL_ID} .spga-disclosure-status:not([open]) {display:none}
+#${PANEL_ID} .spga-disclosure-status[open] {max-height:34vh;overflow:auto}
+dialog.spga-avatar-review button:disabled {background:#dfe6ef;color:#59677b;cursor:not-allowed}
+
+@container(min-width:376px) {
+  #${PANEL_ID} .st-topbar .st-version {display:inline-flex}
+  #${PANEL_ID} .st-topbar[data-update] .st-settings::after {display:none}
+}
+
+@container(min-width:376px) and (max-width:400px) {
+  #${PANEL_ID} .st-topbar {gap:5px;padding-inline:9px}
+}

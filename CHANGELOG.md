@@ -1,5 +1,14 @@
 # 更新日志 / Changelog
 
+## 5.4.1 - 2026-12-17
+
+- 统一设置入口，扩大快选，修复分组对齐。精简分页和选择操作，支持查看版本与忽略更新。
+- 头像选择仅在当前页面保留。预览失败时禁用确认。
+- Shared settings, a roomier picker, aligned group tabs, compact selection controls and optional update notices.
+- Avatar choices stay on the current page. Confirmation requires a loaded preview.
+
+[发布说明 / Release notes](docs/release-notes-5.4.1.md)
+
 ## 5.4.0 - 2026-12-17
 
 - 快选、我的表情和 GIF 头像共用顶部导航。小窗与展开面板统一了搜索、分组、选中状态和关闭按钮。

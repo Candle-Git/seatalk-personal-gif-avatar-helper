@@ -21,7 +21,8 @@ function installHelperLayout() {
     html[data-spga-dock-kind="avatar"] #seatalk-personal-gif-avatar-panel {
       position:fixed!important;left:auto!important;right:12px!important;top:12px!important;bottom:auto!important;
       width:var(--spga-dock-width)!important;height:calc(100dvh - 24px)!important;max-height:calc(100dvh - 24px)!important;
-      max-width:calc(100vw - 24px)!important;transform:none!important;margin:0!important;}`;
+      max-width:calc(100vw - 24px)!important;transform:none!important;margin:0!important;}
+    html[data-spga-dock-kind="avatar"] #seatalk-personal-gif-avatar-panel:has(.spga-body) {height:auto!important;}`;
   document.head.append(style);
   let frame = 0, last = '';
   const nativeAvailable = () => {
@@ -37,7 +38,8 @@ function installHelperLayout() {
     const available = nativeAvailable();
     const preferred = host?.dataset.dockWidth ? Number(host.dataset.dockWidth) : undefined;
     const plan = planHelperSplit(innerWidth, kind, preferred, available);
-    const docked = Boolean(plan && host?.dataset.layout !== 'floating');
+    const preferSplit = (favorites || avatar)?.dataset.layout !== 'floating';
+    const docked = Boolean(plan && preferSplit);
     const stateKey = `${kind}|${innerWidth}|${innerHeight}|${plan?.width}|${docked}`;
     if (stateKey !== last) {
       last = stateKey;
@@ -52,9 +54,9 @@ function installHelperLayout() {
       const text = (zh, en) => favorites.dataset.locale === 'en' ? en : zh;
       const button = favorites.shadowRoot?.getElementById('dockToggle'), divider = favorites.shadowRoot?.getElementById('dockDivider');
       if (button) {
-        button.disabled = !planHelperSplit(innerWidth, 'favorites', preferred, available);
-        button.textContent = docked && kind === 'favorites' ? text('浮窗', 'Float') : text('分栏', 'Split view');
-        button.title = button.disabled ? text('当前页面或窗口宽度不适合分栏，将使用浮窗', 'Split view is unavailable at this window size or on this page; using a floating window') : docked && kind === 'favorites' ? text('切换为可拖动浮窗', 'Switch to a draggable floating window') : text('在右侧分栏，SeaTalk 使用左侧空间', 'Open a sidebar on the right, with SeaTalk on the left');
+        button.disabled = !planHelperSplit(innerWidth, kind || 'favorites', preferred, available);
+        button.textContent = preferSplit && !button.disabled ? text('浮窗', 'Float') : text('分栏', 'Split view');
+        button.title = button.disabled ? text('当前页面或窗口宽度不适合分栏，将使用浮窗', 'Split view is unavailable at this window size or on this page; using a floating window') : preferSplit && !button.disabled ? text('切换为可拖动浮窗', 'Switch to a draggable floating window') : text('在右侧分栏，SeaTalk 使用左侧空间', 'Open a sidebar on the right, with SeaTalk on the left');
       }
       if (divider) {
         divider.hidden = !(docked && kind === 'favorites');

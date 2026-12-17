@@ -8,7 +8,7 @@ import tempfile
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description='Build the SeaTalk Sticker Helper release from reviewed local sources.')
-parser.add_argument('--version', default='5.4.0')
+parser.add_argument('--version', default='5.4.1')
 parser.add_argument('--output', default='SeaTalk-Personal-GIF-Avatar-Helper.user.js')
 args = parser.parse_args()
 version = args.version
@@ -56,6 +56,8 @@ workspace = workspace.replace('  /* FAVORITES_I18N */', (root / 'tools/favorites
 workspace = workspace.replace('  /* PERSONAL_CORE */', (root / 'tools/personal-settings-core.js').read_text())
 workspace = workspace.replace('  /* SEND_CORE */', (root / 'tools/sticker-send-core.js').read_text())
 workspace = workspace.replace('  /* PERSONAL_MARKUP */', (root / 'tools/personal-settings-markup.html').read_text())
+workspace = workspace.replace('  /* WORKSPACE_CHROME */', (root / 'tools/workspace-chrome.js').read_text())
+workspace = workspace.replace('  /* WORKSPACE_STYLE */', (root / 'tools/workspace-chrome.css').read_text())
 workspace = workspace.replace('  /* PERSONAL_UI */', (root / 'tools/personal-settings-ui.js').read_text())
 workspace = workspace.replace('  /* FAVORITES_ORGANIZATION */', (root / 'tools/favorites-organization.js').read_text())
 workspace = workspace.replace('  /* QUICK_PICKER */', (root / 'tools/quick-picker-workspace.js').read_text())
@@ -115,7 +117,7 @@ source = source.replace('helperToggle: "GIF头像助手"', 'helperToggle: "SeaTa
 source = source.replace('helperToggle: "GIF Avatar"', 'helperToggle: "SeaTalk GIF Helper"')
 # These views run in different realms. Embed the same navigation and design tokens in each.
 assert source.count('/* AVATAR_CONTROLS */') == source.count('/* AVATAR_PANEL_STYLE */') == 1
-source = source.replace('/* AVATAR_CONTROLS */', controls)
+source = source.replace('/* AVATAR_CONTROLS */', controls + '\n' + (root / 'tools/helper-updates.js').read_text())
 source = source.replace('/* AVATAR_PANEL_STYLE */', shared_style.replace('SCOPE', '#${PANEL_ID}') + (root / 'tools/avatar-panel.css').read_text())
 assert all(word not in source for word in ['launchStickerMarket', 'MARKET_CATALOG', 'openMarketWorkspace', '市场', 'market'])
 source = source.replace('5.0 预览版：适配新版个人 GIF 头像，新增收藏表情批量管理。', '适配新版个人 GIF 头像，新增收藏表情批量管理与分享。')
@@ -142,12 +144,12 @@ for line in source.splitlines(keepends=True):
 source = ''.join(product_lines)
 import re
 release_copy = {
-    'updateTitle': ['快选、整理和 GIF 头像', 'Quick stickers, favorites and GIF avatars'],
-    'updateSubtitle': ['点击聊天工具栏的海豹，在顶部切换功能。', 'Select the seal in the chat toolbar to switch views.'],
-    'updateHighlightOne': ['快选中点一下就发送', 'Click a sticker in Quick to send it'],
-    'updateHighlightTwo': ['在「我的表情」里选中并整理收藏', 'Select and organize favorites in My stickers'],
-    'updateHighlightThree': ['从当前聊天选择动态表情，预览圆形头像', 'Preview a GIF from the chat as a circular avatar'],
-    'updateHighlightFour': ['核对后再确认更换个人或群头像', 'Review and confirm your personal or group avatar'],
+    'updateTitle': ['更清爽的表情助手', 'A simpler Sticker Helper'],
+    'updateSubtitle': ['三个页面的设置都在右上角。', 'Settings are at the top right of every view.'],
+    'updateHighlightOne': ['更大的快选窗口，分组标签始终对齐', 'Browse a larger picker with aligned group tabs'],
+    'updateHighlightTwo': ['单选可编辑，多选可批量整理', 'Edit one sticker or organize several together'],
+    'updateHighlightThree': ['设置中可备份数据、查看版本和诊断', 'Backups, updates and diagnostics live in Settings'],
+    'updateHighlightFour': ['头像预览成功后才能确认更换', 'Confirm avatar changes only after the preview loads'],
 }
 for key, values in release_copy.items():
     pattern = re.compile(r'(^      ' + key + r': )"[^\n]*",', re.M)
