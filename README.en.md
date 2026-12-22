@@ -1,10 +1,12 @@
 [简体中文](README.md) · **English**
 
-# SeaTalk Sticker Helper · v5.4.1
+# SeaTalk Sticker Helper · v5.5.0 Christmas edition
 
-[First-time setup](#install-or-update) · [Update](https://greasyfork.org/en/scripts/588931) · [Change your avatar](#use-a-sticker-as-a-gif-avatar) · [How to use](#start-in-a-chat) · [Release notes](docs/release-notes-5.4.1.md) · [Report an issue](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
+[First-time setup](#install-or-update) · [Update](https://greasyfork.org/en/scripts/588931) · [Avatar workshop](#avatar-workshop) · [Use a sticker](#use-a-sticker-as-a-gif-avatar) · [Quick](#start-in-a-chat) · [Release notes](docs/release-notes-5.5.0.md) · [Report an issue](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
 
 ![The seal in a mint-green scarf helps you find, send and organize favorite stickers](docs/images/seatalk-sticker-helper-banner.en.svg)
+
+**Merry Christmas!** The seal has a Santa hat. Open the [avatar workshop](#avatar-workshop) to add falling snow to your current GIF or a cookie frame to your group picture. You can also [turn off the snowfall](#christmas-decorations) on SeaTalk Web.
 
 ## Install or update
 
@@ -52,9 +54,9 @@ You need two things the first time. **Tampermonkey** lets the browser run script
 2. Wait for the chat list to load. Open a direct or group chat where you can type a message. **The seal only appears when there’s a message box.**
 3. Look at the toolbar just above the message box. Click the **seal in a mint-green scarf** next to the smiley.
 
-![Click the seal beside the smiley on the chat toolbar to see Quick, My stickers and GIF avatars](docs/images/setup-4-seal.en.svg)
+![Click the seal beside the smiley on the chat toolbar to see Quick, My stickers and Avatars](docs/images/setup-4-seal.en.svg)
 
-**If Quick opens, you’re all set.** Just checking? Close it with the × at the top right. **Clicking a sticker in Quick sends it immediately.** To change your profile picture, choose [GIF avatars](#use-a-sticker-as-a-gif-avatar) at the top instead.
+**If Quick opens, you’re all set.** Just checking? Close it with the × at the top right. **Clicking a sticker in Quick sends it immediately.** To change your picture, choose [Avatars](#avatar-workshop) at the top.
 
 ### Troubleshooting installation
 
@@ -67,6 +69,48 @@ You need two things the first time. **Tampermonkey** lets the browser run script
 
 [Installation checklist](docs/images/install-sticker-helper.en.png) · [Find the permission from the toolbar icon](docs/images/allow-user-scripts.dark.en.png)
 
+## Avatar workshop
+
+**Want snow on your current GIF?** Click the **seal → Avatars → My avatar → Current avatar**. Once the original starts playing, choose **Effect → Snow**. Your animation keeps moving under the snow. Check your name and the preview before clicking **Confirm change**.
+
+![Choose Current avatar and try Candy and Snow on an animated seal. Check the small previews before confirming.](docs/images/workshop.en.png)
+
+**Changing a group picture?** Open a group you can edit. Click **…** at the top right and keep group settings open. Choose **seal → Avatars → Group avatar** and check the full group name. Members can see the change and may receive a notification.
+
+### Pick an image
+
+| Start with | What to choose |
+| --- | --- |
+| Your current picture or the group’s | Click **Current avatar**. If the original is unavailable or the group picture is a mosaic of member photos, use **Choose file** to open the original from your computer. |
+| A photo or GIF on your computer | Click **Choose file**. Select a still JPG, PNG or WebP, or an animated GIF. Rectangular images work too. |
+| A sticker or sample | Click **[Get from chat](#use-a-sticker-as-a-gif-avatar)** or **Random GIF**. Click the change button to review the original, or choose **Add effects** in the preview to edit it first. |
+
+**You can also start from your profile or group settings.** Click your picture at the top left of SeaTalk and choose **✦ Studio** (**✦** if space is tight). In group settings, click **✦ Avatar workshop** below the group name. Both shortcuts open the same editor with the destination selected. Pick **Current avatar** or **Choose file**. SeaTalk’s own **Edit** button still works as usual.
+
+### Try a frame or an effect
+
+1. Drag the image in the square preview or use the arrow keys to reposition it. Adjust **Zoom** or click **↺** to reset the crop.
+2. Try a **Candy** or **Cookie** frame. Choose **Snow**, **Blizzard**, **Hearts** or **Confetti** for extra motion. For just the frame, set **Effect** to **None**.
+3. Check the small previews at 32, 40, 45 and 48 pixels. **Save PNG** or **Save GIF** downloads the result. Previewing and downloading leave your avatar unchanged and don’t upload the image.
+
+**Does “None” stop the animation?** GIF avatars start with no added frame or effect. Adding just a frame keeps the original motion and timing. A framed still photo produces a PNG. Add a moving effect to make it a looping GIF. The change button stays disabled until you edit your current avatar.
+
+The workshop creates square files under 2 MB. Source GIFs can be up to 20 MiB, 4,096 pixels on the longest side and 240 frames, with a total of up to 128 million pixels across all frames. If you reach a limit, try a shorter GIF or a lower resolution.
+
+### Apply your avatar when ready
+
+| Workshop result | What to do | What happens in Favorites |
+| --- | --- | --- |
+| Still PNG | From your profile card or group settings, click **Crop in SeaTalk**, then crop and save. If you started from the seal and the native editor is unavailable, click **Save PNG** and select the file with SeaTalk’s **Edit** button. | No sticker is added. |
+| Personal GIF | Check your name and the animation, then choose **Confirm change**. | The workshop adds a temporary favorite. It removes it only after verifying that the avatar has its own copy and the single newly added sticker matches the finished GIF. |
+| Group GIF | Check the full group name and the animation, choose **Change group avatar**, then check the result in group settings. | The group avatar uses the sticker directly, so it stays in Favorites. |
+
+**The workshop sends no messages.** Here’s what to do if you see a prompt.
+
+- **Show how** – Click this button to minimize the workshop. Click the smiley above the message box, choose **♥ Favorites** and scroll to the **+** at the top. The preview reopens automatically. The workshop keeps your draft for up to three minutes.
+- **Review sticker** – The saved GIF differs from the original file. Review it again before deciding whether to apply it.
+- **Update unconfirmed** – Check your avatar and Favorites before trying again.
+
 ## Use a sticker as a GIF avatar
 
 Suppose someone just sent an animated star and you want it as your profile picture (DP). **You can use the sticker right in that chat.** No need to download it or ask them to send it again.
@@ -74,22 +118,24 @@ Suppose someone just sent an animated star and you want it as your profile pictu
 ### 1. Bring the sticker into view
 
 1. Open that conversation in [SeaTalk Web](https://seatalkweb.com/). Scroll until you can see the sticker in the message history. Close SeaTalk’s sticker picker and keep the message on screen.
-2. Click the **seal** above the message box. At the top of the panel, choose **GIF avatars → My avatar**. Choose **My avatar** even if you found the sticker in a group.
-3. Click **Get from chat** below the preview. Wait for **Finding…** to finish. The helper checks animated stickers visible in the chat.
+2. Click the **seal** above the message box. At the top of the panel, choose **Avatars → My avatar**. Choose **My avatar** even if you found the sticker in a group.
+3. Click **Get from chat** just below **Current avatar** and **Choose file**. Wait for **Finding…** to finish. The helper checks animated stickers visible in the chat.
 
-![Keep the star on screen, open GIF avatars, select My avatar and click Get from chat](docs/images/avatar-1-scan.en.svg)
+![Keep the star on screen, open Avatars, select My avatar and click Get from chat](docs/images/avatar-1-scan.en.svg)
 
-**Only have it in Favorites?** Search for your own name, open the chat marked **You** and double-check the chat title. Send the sticker to yourself with SeaTalk’s sticker button, then follow the steps above. To try a preview without sending anything, choose **Random GIF** and stop at the preview.
+**Already in Favorites?** Click the seal, open **My stickers**, select one supported animated GIF and click **Set as avatar**. Add a frame or effect if you like. Check your name and the preview, then click **Confirm change**. Your original favorite stays in place, and using it as is adds no duplicate. No need to send it first.
 
-### 2. Check the round preview
+### 2. Check the square preview
 
-The helper picks the most recent match first. If you see a cloud but want the star, find **GIFs found in this chat** and click **Use** beside the star. Check that the round preview at the top now shows the star. Your profile picture hasn’t changed yet.
+The helper picks the most recent match first. If you see a cloud but want the star, find **GIFs found in this chat** and click **Use** beside the star. Check that the square preview now shows the star. Your profile picture hasn’t changed yet.
 
-![Choose Use beside the star, check the round preview, then find Change my avatar at the bottom](docs/images/avatar-2-choose.en.svg)
+![Choose Use beside the star, check the square preview, then find Change my avatar at the bottom](docs/images/avatar-2-choose.en.svg)
 
-**Missing a sticker?** Each scan shows up to three matching stickers. Scroll until the one you want is near the bottom of the chat and click **Get from chat** again. Static stickers and GIFs sent as ordinary images or file attachments won’t work.
+**Missing a sticker?** Each scan shows up to three matching stickers. Scroll until the one you want is near the bottom of the chat and click **Get from chat** again. This button finds animated stickers only. For a GIF sent as an image or attachment, download the original and use **Choose file**.
 
-### 3. Confirm the change
+### 3. Use the original or add effects
+
+Want snow around the star? Click **Add effects** in the preview and [try a frame or an effect](#try-a-frame-or-an-effect). To use the original, follow these two steps.
 
 1. Click the blue **Change my avatar…** button at the bottom. In the **Change my avatar?** dialog, check the image and the words **My personal avatar**. Just trying it out? Click **Cancel** to leave your avatar unchanged.
 2. To apply it, wait for the preview to load and click **Confirm change**. When you see **GIF applied!**, click **Love it!** to close the message. If the old picture lingers, reload and check before trying again.
@@ -101,13 +147,13 @@ The helper picks the most recent match first. If you see a cloud but want the st
 <details>
 <summary>I want to change a group avatar</summary>
 
-You’ll need permission to edit the group avatar. Open the target group, click **…** at the top right and keep the group settings open. Choose **GIF avatars → Group avatar** and check the group name. Pick a sticker, click **Review group avatar**, then double-check the group name and image before you click **Confirm change**. Group members may receive a notification.
+You’ll need permission to edit the group avatar. Open the target group, click **…** at the top right and keep the group settings open. Choose **Avatars → Group avatar** and check the group name. Pick a sticker, click **Review group avatar**, then double-check the group name and image before you click **Confirm change**. Group members may receive a notification.
 
 </details>
 
 ## Start in a chat
 
-Click the **seal** beside the chat input to switch between **Quick**, **My stickers** and **GIF avatars**. The compact and expanded panels share the same navigation.
+Click the **seal** beside the chat input to switch between **Quick**, **My stickers** and **Avatars**. The compact and expanded panels share the same navigation.
 
 | I want to… | How |
 | --- | --- |
@@ -117,11 +163,19 @@ Click the **seal** beside the chat input to switch between **Quick**, **My stick
 
 **Quick starts on All. The manager starts on Ungrouped.** Search applies to the selected group. Choose **All** on the far left to search every group.
 
+## Christmas decorations
+
+During the holidays, a one-time Christmas greeting appears when you first open SeaTalk Web after updating and signing in. You can close the greeting. Look for the seal’s Santa hat and a dusting of snow along the top of the chat window.
+
+Click the seal and open **Settings → General → Christmas edition** to switch between **Snowfall**, **Still** and **Off**. Snowfall pauses when your system’s Reduce Motion setting is on. These choices affect only this browser and leave your exported avatars unchanged.
+
+From **January 1, 2027 at 00:00** in your browser’s local time, the greeting no longer appears. Snowfall and decorations are off by default. If you chose **Still** or **Off**, that choice stays in place. You can turn snowfall back on whenever you like.
+
 ## Versions and settings
 
 Use the gear in any view for language, layout and backups. Active filters stay visible below search after you close Tools.
 
-After you open the helper, it checks the public Greasy Fork version at most once every 24 hours. This request omits account details, chat content, image URLs and cookies. A red dot means an update is available. Open **About & diagnostics** to view or skip it. A new Tampermonkey menu command, **Sticker Helper · Version and updates**, works even when the seal is missing.
+After you open the helper, it checks the public Greasy Fork version at most once every 24 hours. This request omits account details, chat content, image URLs and cookies. A red dot means an update is available. Open **About & diagnostics** to view or skip it. If the seal is missing, open **Sticker Helper · Version and updates** from the Tampermonkey menu.
 
 ## Manage your favorites
 
@@ -139,6 +193,6 @@ After you open the helper, it checks the public Greasy Fork version at most once
 
 ## Older backups
 
-Tampermonkey stores settings for each account in this browser. Version 5.4 reads only `STGIF3` share codes and version 3 personal backups (`schema: 3`). Restore a 5.2 backup in 5.2 before updating in place. Generate fresh codes after upgrading, and export a new backup before moving to another computer.
+Tampermonkey stores settings for each account in this browser. Version 5.5 reads only `STGIF3` share codes and version 3 personal backups (`schema: 3`). Restore a 5.2 backup in 5.2 before updating in place. Generate fresh codes after upgrading, and export a new backup before moving to another computer.
 
 Previously saved sticker text and private notes remain searchable in the original browser. New backups and share codes omit those two fields. Keep your 5.2 backup if you need an archive.

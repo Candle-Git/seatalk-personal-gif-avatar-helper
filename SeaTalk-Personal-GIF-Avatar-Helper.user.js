@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         SeaTalk 表情助手
-// @name:zh-CN   SeaTalk 表情助手 · v5.4.1
-// @name:en      SeaTalk Sticker Helper · v5.4.1
+// @name:zh-CN   SeaTalk 表情助手 · v5.5.0
+// @name:en      SeaTalk Sticker Helper · v5.5.0
 // @namespace    https://seatalkweb.com/
-// @version      5.4.1
-// @description  快选发送、分组整理和分享收藏表情，预览并确认更换个人或群 GIF 头像。
-// @description:en Send, organize and share stickers. Preview and confirm a GIF avatar for yourself or an editable group.
+// @version      5.5.0
+// @description  快选发送、分组整理和分享表情，用头像工坊为自己或群组制作方形头像和循环 GIF。
+// @description:en Send, organize and share stickers. Create square photos or looping GIF avatars for your profile or a group you can edit.
 // @author       Yixin.Zhong × Codex
 // @match        https://seatalkweb.com/*
 // @match        https://*.seatalkweb.com/*
@@ -38,7 +38,7 @@
   const UPDATE_MODAL_ID = "seatalk-personal-gif-avatar-update-modal";
   const EASTER_EGG_LAYER_ID = "seatalk-personal-gif-avatar-easter-egg";
   // 界面显示已安装的脚本版本，更新提示单独记录已读状态。
-  const SCRIPT_VERSION = "5.4.1";
+  const SCRIPT_VERSION = "5.5.0";
   const UPDATE_NOTICE_VERSION = SCRIPT_VERSION;
 
   // 动图验证只读取 SeaTalk 图片域名中的候选文件，不会上传、保存或打印带签名参数的地址。
@@ -189,12 +189,12 @@
       reloadSeaTalk: "刷新 SeaTalk",
       updateBadge: "NEW",
       updateVersion: "版本 {version}",
-      updateTitle: "更清爽的表情助手",
-      updateSubtitle: "三个页面的设置都在右上角。",
-      updateHighlightOne: "更大的快选窗口，分组标签始终对齐",
-      updateHighlightTwo: "单选可编辑，多选可批量整理",
-      updateHighlightThree: "设置中可备份数据、查看版本和诊断",
-      updateHighlightFour: "头像预览成功后才能确认更换",
+      updateTitle: "圣诞特别版 · 头像工坊",
+      updateSubtitle: "点小海豹 → 头像工坊，选择个人或群。",
+      updateHighlightOne: "用当前头像、本地图片或聊天表情制作头像",
+      updateHighlightTwo: "GIF 加框也会动，照片只加框可存 PNG",
+      updateHighlightThree: "更换前核对小图预览和目标名称",
+      updateHighlightFour: "设置里可以关闭飘雪和圣诞装饰",
       updateClose: "知道了，去试试！",
       toggleLabel: "语言",
       helperToggle: "SeaTalk 表情助手",
@@ -259,12 +259,12 @@
       reloadSeaTalk: "Refresh SeaTalk",
       updateBadge: "NEW",
       updateVersion: "Version {version}",
-      updateTitle: "A simpler Sticker Helper",
-      updateSubtitle: "Settings are at the top right of every view.",
-      updateHighlightOne: "Browse a larger picker with aligned group tabs",
-      updateHighlightTwo: "Edit one sticker or organize several together",
-      updateHighlightThree: "Backups, updates and diagnostics live in Settings",
-      updateHighlightFour: "Confirm avatar changes only after the preview loads",
+      updateTitle: "Christmas edition · Avatar workshop",
+      updateSubtitle: "Open Avatars from the seal and choose your profile or a group.",
+      updateHighlightOne: "Start from your current avatar, a local image or a sticker",
+      updateHighlightTwo: "A framed GIF keeps moving. Photos with just a frame stay PNGs.",
+      updateHighlightThree: "Check the small preview and the name before applying",
+      updateHighlightFour: "Change the snowfall and decorations in Settings",
       updateClose: "Got it — let me try!",
       toggleLabel: "Language",
       helperToggle: "SeaTalk Sticker Helper",
@@ -2556,7 +2556,7 @@
 #${PANEL_ID} .spga-target-summary {margin-top:8px;background:#edf8f4;color:#155e56}
 #${PANEL_ID} .spga-picker {padding:0}
 #${PANEL_ID} .spga-selected {grid-template-columns:88px minmax(0,1fr);padding:16px;gap:16px;background:var(--st-surface);border:1px solid var(--st-line)}
-#${PANEL_ID} .spga-selected :is(img,.spga-empty-preview) {width:88px;height:88px;border-radius:50%;background:white;object-fit:cover;box-sizing:border-box;box-shadow:0 0 0 3px #fff,0 0 0 4px #cde0ee;color:var(--st-blue)}
+#${PANEL_ID} .spga-selected :is(img,.spga-empty-preview) {width:88px;height:88px;border-radius:6px;background:white;object-fit:cover;box-sizing:border-box;box-shadow:0 0 0 3px #fff,0 0 0 4px #cde0ee;color:var(--st-blue)}
 #${PANEL_ID} .spga-selected-eyebrow {color:var(--st-mint);font-size:12px;letter-spacing:0;font-weight:600;text-transform:none}
 #${PANEL_ID} .spga-selected-name {font-size:16px;color:var(--st-ink);line-height:1.4;overflow-wrap:anywhere}
 #${PANEL_ID} .spga-selected-status {font-size:12px;line-height:1.45;color:var(--st-muted)}
@@ -2589,7 +2589,7 @@ dialog.spga-avatar-review {
 }
 dialog.spga-avatar-review::backdrop {background:#152e495c}
 dialog.spga-avatar-review h3 {font-size:17px;color:inherit;margin:0 0 18px}
-dialog.spga-avatar-review :is(img,.spga-empty-preview) {display:grid;place-items:center;width:96px;height:96px;border-radius:50%;margin:auto;object-fit:cover;background:#ecf5ff;box-shadow:0 0 0 3px #fff,0 0 0 4px #cde0ee;color:#0965bd}
+dialog.spga-avatar-review :is(img,.spga-empty-preview) {display:grid;place-items:center;width:96px;height:96px;border-radius:6px;margin:auto;object-fit:cover;background:#ecf5ff;box-shadow:0 0 0 3px #fff,0 0 0 4px #cde0ee;color:#0965bd}
 dialog.spga-avatar-review .spga-caption {margin:10px 0 12px;font-size:12px;color:#52677d}
 dialog.spga-avatar-review p {margin:5px 0 18px;color:#52677d;font-size:13px}
 dialog.spga-avatar-review .spga-confirm-actions {display:flex;gap:8px}
@@ -2617,6 +2617,20 @@ dialog.spga-avatar-review button:disabled {background:#dfe6ef;color:#59677b;curs
 
 @container(min-width:376px) and (max-width:400px) {
   #${PANEL_ID} .st-topbar {gap:5px;padding-inline:9px}
+}
+#${PANEL_ID} .spga-art-sources {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#${PANEL_ID} .spga-art-sources button {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:14px 2px;min-width:0;background:#f6faff;color:#194e79;border:1px solid var(--st-line);border-radius:12px}
+#${PANEL_ID} .spga-art-sources .st-icon {width:25px;height:25px;color:var(--st-blue)}
+#${PANEL_ID} .spga-art-sources small {font:400 11px/1.4 system-ui;color:var(--st-muted);white-space:normal}
+#${PANEL_ID} .spga-picker:has(.spga-selected) .spga-art-sources button {flex-direction:row;min-height:36px;padding:5px 2px;font-size:13px}
+#${PANEL_ID} .spga-picker:has(.spga-selected) .spga-art-sources .st-icon {width:17px;height:17px}
+#${PANEL_ID} .spga-selected {margin-top:12px}
+#${PANEL_ID} [data-action="studio-sticker"] {display:inline-flex;gap:4px;align-items:center;justify-content:center;min-height:30px;margin-top:7px;padding:2px 10px;background:white;border:1px solid #cfe1f4;color:var(--st-blue);font-size:13px}
+#${PANEL_ID} :is(.spga-art-sources button,[data-action="studio-sticker"]):not(:disabled):hover {background:#edf6ff;border-color:#91c7ff;filter:none}
+#${PANEL_ID} .spga-sticky-footer:has(.spga-apply-button[hidden]):has(.spga-footer-status:empty):not(:has(.spga-credit-row)) {display:none}
+@container(max-width:340px) {
+  #${PANEL_ID} .spga-art-sources small {font-size:10px;letter-spacing:-.15px}
+  #${PANEL_ID} .spga-picker:has(.spga-selected) .spga-art-sources button {font-size:12px}
 }
 
     `;
@@ -2649,6 +2663,8 @@ const stickerIconPaths = {
   down: '<path d="m6 9 6 6 6-6"/>',
   more: '<circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/>',
   avatar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18a7 6 0 0 1 13 0"/>',
+  photo: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 4-5 5 6"/>',
+  effects: '<path d="M10 4c.7 6 2 7.5 8 8-6 .8-7.2 2.4-8 8-.9-5.7-2.1-7.2-8-8 5.8-.5 7.1-2.1 8-8Z"/><path d="M19 2v6m-3-3h6m-2 12v4m-2-2h4"/>',
   shuffle: '<path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c1.7 0 3-1 4.5-3M14 9c1.7-2 3-3 5-3h2m-3-3 3 3-3 3"/>',
   groups: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
@@ -2688,7 +2704,7 @@ function helperNavigation(current, locale) {
   for (const [view, icon, zh, english] of [
     ['quick', 'send', '快选', 'Quick'],
     ['manage', 'grid', '我的表情', 'My stickers'],
-    ['avatar', 'avatar', 'GIF 头像', 'GIF avatars'],
+    ['avatar', 'avatar', '头像工坊', 'Avatars'],
   ]) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -2705,6 +2721,16 @@ function helperNavigation(current, locale) {
   }
   return nav;
 }
+function festiveBadge(image){
+  const wrap=document.createElement('span');
+  wrap.style.cssText='display:block;position:relative;flex:none;width:28px;height:28px;pointer-events:none';
+  image.style.cssText='display:block;object-fit:contain;width:100%;height:100%;pointer-events:none';
+  const hat=document.createElement('span');
+  hat.setAttribute('aria-hidden','true');
+  hat.style.cssText='position:absolute;inset:-18.75% 0 0;pointer-events:none;background:var(--spga-hat,none) center/contain no-repeat';
+  wrap.append(image,hat);
+  return wrap;
+}
 function addHelperSeal(bar) {
   const src = document.querySelector('#spga-quick-toggle img')?.getAttribute('src');
   if (!src?.startsWith('data:image/png;base64,')) return;
@@ -2712,8 +2738,9 @@ function addHelperSeal(bar) {
   seal.src = src;
   seal.alt = '';
   seal.draggable = false;
-  seal.className = 'st-seal';
-  bar.prepend(seal);
+  const decorated = festiveBadge(seal);
+  decorated.className = 'st-seal';
+  bar.prepend(decorated);
 }
 
 // Same controls and status in both shadow roots and the standalone avatar window.
@@ -3521,6 +3548,24 @@ function claimHelperPage() {
       );
     }
     const picker = createElement("section", { className: "spga-picker" });
+    const sources = createElement('div', {className:'spga-art-sources',attributes:{
+      role:'group', 'aria-label':groupText('图片来源','Image source')
+    }});
+    const studioAction = (kind,icon,zh,en,tipZh,tipEn) => {
+      const button=createButton('', 'studio-'+kind);
+      const label=groupText(zh,en);
+      button.title=groupText(tipZh,tipEn);
+      button.setAttribute('aria-haspopup','dialog');
+      button.disabled=busy || (groupUI.mode==='group' && !groupUI.context);
+      button.innerHTML=stickerIcon(icon);
+      button.append(createElement('strong',{textContent:label}));
+      if(kind!=='sticker' && !state.selected)button.append(createElement('small',{textContent:button.title}));
+      return button;
+    };
+    sources.append(
+      studioAction('current','avatar','当前头像','Current avatar','给原来的动图加特效','Keep the original motion'),
+      studioAction('file','photo','本地选图','Choose file','JPG · PNG · WebP · GIF','JPG · PNG · WebP · GIF')
+    );
     const actions = createElement("div", { className: "spga-picker-actions" });
     const samples = createLocalPresetView();
     samples.hidden=!state.examplesOpen;
@@ -3539,7 +3584,13 @@ function claimHelperPage() {
       if(state.examplesOpen) samples.querySelector('select').focus({preventScroll:true});
     };
     actions.append(scanButton, randomButton, more);
-    picker.append(createSelectedView(), actions);
+    picker.append(sources,actions);
+    if(state.selected){
+      const selected=createSelectedView();
+      selected.querySelector('.spga-selected-copy').append(
+        studioAction('sticker','effects','加特效','Add effects','保留原动画，添加边框或特效','Keep the motion and add a frame or effect'));
+      picker.append(selected);
+    }
     body.append(createTargetSelector(), picker, samples);
 
     if (state.recentCandidates.length) {
@@ -3570,6 +3621,7 @@ function claimHelperPage() {
       applyButton.disabled = !state.selected || !groupUI.context || !!groupUI.pending || state.requestPending;
     } else if (groupUI.pending) applyButton.disabled = true;
     if (avatarCheck.active || state.scanInProgress) applyButton.disabled = true;
+    applyButton.hidden=!state.selected;
     footer.append(status, applyButton);
     if (!workspace) footer.append(createCreditRow());
 
@@ -4295,6 +4347,20 @@ function claimHelperPage() {
       if (!state.avatarPanelReady) return;
       if ((state.scanInProgress || state.requestPending || groupUI.pending || avatarCheck.active || groupUI.dialog || personalDialog) &&
           ["random-apply", "scan-recent", "choose-recent", "enable"].includes(action)) return;
+      if (['studio-current','studio-file','studio-sticker'].includes(action)) {
+        if (!event.isTrusted || event.detail>1 || !panel.classList.contains('spga-open') || !panel.contains(target) ||
+            target.disabled || state.scanInProgress || state.requestPending || state.enabled || avatarCheck.active ||
+            groupUI.dialog || groupUI.pending || personalDialog || document.getElementById('spga-avatar-workshop')) return;
+        const isGroup=groupUI.mode==='group', kind=action.slice(7);
+        if (isGroup && !groupUI.context) return;
+        if (kind==='sticker' && (!isCustomGifStickerId(state.selected?.gifId) ||
+            !avatarAccountMatches(document.getElementById('st-favorites-curator')))) return discardAvatarChoice();
+        openCollectionsWorkspace(isGroup?'group-workshop':'workshop','', {
+          kind, groupId:isGroup?groupUI.context.id:null, groupName:isGroup?groupUI.context.name:'',
+          id:kind==='sticker'?state.selected.gifId:''
+        });
+        return;
+      }
       if (action === "random-apply") {
         if (groupUI.pending || state.enabled || state.requestPending || !LOCAL_GIF_PRESETS.length) {
           return;
@@ -4449,7 +4515,7 @@ function claimHelperPage() {
     for (const tab of panel.querySelectorAll('[role="tab"]')) {
       tab.disabled = Boolean(avatarCheck.active || state.requestPending || groupUI.pending);
     }
-    for (const control of panel.querySelectorAll('.st-tabs button:not([aria-current]),[data-action="scan-recent"],[data-action="random-apply"],[data-action="choose-recent"],[data-role="local-select"]')) {
+    for (const control of panel.querySelectorAll('.st-tabs button:not([aria-current]),[data-action^="studio-"],[data-action="scan-recent"],[data-action="random-apply"],[data-action="choose-recent"],[data-role="local-select"]')) {
       control.disabled = Boolean(avatarCheck.active || state.requestPending || groupUI.pending || state.scanInProgress || state.enabled);
     }
     if (groupUI.mode === "personal") setStatus(buildStatusText());
@@ -4617,7 +4683,7 @@ function claimHelperPage() {
         // The page's Function gives import() and native hooks the page realm.
         // No DOM script insertion, CSP rewriting, or remote code evaluation.
         const start = unsafeWindow.Function(
-          `"use strict"; (${pageHook.toString()})(${JSON.stringify(HOOK_EVENTS)});`
+          `"use strict"; ${resourceUrl.toString()}\n${registerAvatarResource.toString()}\n(${pageHook.toString()})(${JSON.stringify(HOOK_EVENTS)});`
         );
         start();
       }
@@ -5072,12 +5138,6 @@ async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, 
     }
 
 
-    function resourceUrl(fileUrl, id) {
-      const url = new URL(fileUrl(id));
-      if (url.protocol !== "https:" || url.hostname !== "f.haiserve.com" ||
-          !url.pathname.startsWith("/download/" + id)) throw Error("RESOURCE_SERVICE_MISSING");
-      return url;
-    }
     async function discoverAvatarResourceServices() {
       const candidates = getAvatarModuleCandidates();
       if (!candidates.styles.includes(runtime.esmChunkUrl) || runtime.esmAccountModuleUrl !== candidates.accounts[0]) {
@@ -5119,24 +5179,10 @@ async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, 
           accountId: () => services.session.loggedIn === true ? services.session.userId : 0,
           profile,
           report: code => report({ type: "stage", code }),
-          register: async gifId => {
-            const origin = resourceUrl(services.fileUrl, gifId).origin;
-            const url = new URL("/refresh/", origin);
-            url.searchParams.set("trace_id", Array.from(crypto.getRandomValues(new Uint32Array(2)),
-              value => value.toString(16).padStart(8, "0")).join(""));
-            const response = await fetch(url.href, {
-              method: "POST", mode: "cors", cache: "no-cache", credentials: "omit",
-              headers: { "Content-Type": "application/x-www-form-urlencoded", fid: gifId },
-              body: new URLSearchParams({ userid: String(services.session.userId),
-                token: services.session.fileServerToken, app: "11", from: "3" }).toString(),
-              signal: AbortSignal.timeout(12000),
-            });
-            const data = await response.json();
-            return { httpStatus: response.status, errorCode: data.ErrorCode ?? null, fileName: data.FileName };
-          },
+          register: gifId => registerAvatarResource(services, gifId),
           sameContent: async (originalId, avatarId) => {
             const read = async id => {
-              const response = await fetch(resourceUrl(services.fileUrl, id).href, { signal: AbortSignal.timeout(8000) });
+              const response = await fetch(resourceUrl(services.fileUrl, id).href, { signal: AbortSignal.timeout(8000), redirect: "error", credentials: "omit", referrerPolicy: "no-referrer" });
               if (!response.ok) throw Error("RESOURCE_CONTENT_ERROR");
               const declared = Number(response.headers.get("Content-Length"));
               if (declared > 20 * 1024 * 1024) throw Error("RESOURCE_CONTENT_ERROR");
@@ -5267,13 +5313,42 @@ async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, 
   }
 
 
+  // Shared by two private page functions. No service object is exposed on window.
+  function resourceUrl(fileUrl, id) {
+    const url = new URL(fileUrl(id));
+    if (url.origin !== "https://f.haiserve.com" || url.username || url.password || url.hash ||
+        url.pathname !== "/download/" + id) throw Error("RESOURCE_SERVICE_MISSING");
+    return url;
+  }
+  async function registerAvatarResource(services, gifId, signal) {
+    const origin = resourceUrl(services.fileUrl, gifId).origin;
+    const url = new URL("/refresh/", origin);
+    url.searchParams.set("trace_id", Array.from(crypto.getRandomValues(new Uint32Array(2)),
+      value => value.toString(16).padStart(8, "0")).join(""));
+    const response = await fetch(url.href, {
+      method: "POST", mode: "cors", cache: "no-cache", credentials: "omit",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", fid: gifId },
+      body: new URLSearchParams({ userid: String(services.session.userId),
+        token: services.session.fileServerToken, app: "11", from: "3" }).toString(),
+      redirect: "error",
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(12000)]) : AbortSignal.timeout(12000),
+    });
+    const data = await response.json();
+    return { httpStatus: response.status, errorCode: data.ErrorCode ?? null, fileName: data.FileName };
+  }
+
   // Collections are run in the page realm, where SeaTalk owns its React state.
-  function openCollectionsWorkspace(entry = 'manage') {
+  function openCollectionsWorkspace(entry = 'manage', studioProfile = '', studioIntent = null) {
     const hint = document.getElementById('spga-collections-hint');
     try {
       if (typeof unsafeWindow === "undefined" || typeof unsafeWindow.Function !== "function") throw new Error('page-context');
-      const result = unsafeWindow.Function(`return (${launchFavoritesGallery.toString()})(${JSON.stringify(LOCAL_GIF_PRESETS.map(({ label, gifId }) => ({ label, gifId })))}, ${JSON.stringify(state.locale)}, ${JSON.stringify(entry)});`)();
+      const presets = LOCAL_GIF_PRESETS.map(({ label, gifId }) => ({ label, gifId }));
+      const result = unsafeWindow.Function("presets", "locale", "entry", "studioProfile", "intent",
+        `"use strict"; ${resourceUrl.toString()}\n${registerAvatarResource.toString()}
+        return (${launchFavoritesGallery.toString()})(JSON.parse(presets), locale, entry, studioProfile, JSON.parse(intent));`
+      )(JSON.stringify(presets), state.locale, entry, studioProfile, JSON.stringify(studioIntent));
       if (result?.conflict) { offerInstallHelp(true); return; }
+      if (studioIntent && !document.getElementById('spga-avatar-workshop')) return;
       document.getElementById(PANEL_ID)?.classList.remove('spga-open');
       if (hint) hint.textContent = '';
     } catch (_) {
@@ -5285,12 +5360,14 @@ async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, 
   }
 
 /* Integrated favorites window. Signed URLs and all workspace state stay in page memory. */
-function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'manage') {
+function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'manage', studioProfile = '', studioIntent = null) {
 // Only fixed artwork from this table is inserted into either panel.
 const stickerIconPaths = {
   down: '<path d="m6 9 6 6 6-6"/>',
   more: '<circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/>',
   avatar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18a7 6 0 0 1 13 0"/>',
+  photo: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 4-5 5 6"/>',
+  effects: '<path d="M10 4c.7 6 2 7.5 8 8-6 .8-7.2 2.4-8 8-.9-5.7-2.1-7.2-8-8 5.8-.5 7.1-2.1 8-8Z"/><path d="M19 2v6m-3-3h6m-2 12v4m-2-2h4"/>',
   shuffle: '<path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c1.7 0 3-1 4.5-3M14 9c1.7-2 3-3 5-3h2m-3-3 3 3-3 3"/>',
   groups: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
@@ -5330,7 +5407,7 @@ function helperNavigation(current, locale) {
   for (const [view, icon, zh, english] of [
     ['quick', 'send', '快选', 'Quick'],
     ['manage', 'grid', '我的表情', 'My stickers'],
-    ['avatar', 'avatar', 'GIF 头像', 'GIF avatars'],
+    ['avatar', 'avatar', '头像工坊', 'Avatars'],
   ]) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -5347,6 +5424,16 @@ function helperNavigation(current, locale) {
   }
   return nav;
 }
+function festiveBadge(image){
+  const wrap=document.createElement('span');
+  wrap.style.cssText='display:block;position:relative;flex:none;width:28px;height:28px;pointer-events:none';
+  image.style.cssText='display:block;object-fit:contain;width:100%;height:100%;pointer-events:none';
+  const hat=document.createElement('span');
+  hat.setAttribute('aria-hidden','true');
+  hat.style.cssText='position:absolute;inset:-18.75% 0 0;pointer-events:none;background:var(--spga-hat,none) center/contain no-repeat';
+  wrap.append(image,hat);
+  return wrap;
+}
 function addHelperSeal(bar) {
   const src = document.querySelector('#spga-quick-toggle img')?.getAttribute('src');
   if (!src?.startsWith('data:image/png;base64,')) return;
@@ -5354,8 +5441,9 @@ function addHelperSeal(bar) {
   seal.src = src;
   seal.alt = '';
   seal.draggable = false;
-  seal.className = 'st-seal';
-  bar.prepend(seal);
+  const decorated = festiveBadge(seal);
+  decorated.className = 'st-seal';
+  bar.prepend(decorated);
 }
 
 // Same controls and status in both shadow roots and the standalone avatar window.
@@ -5428,6 +5516,13 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "确认导入所选设置": "Import selected settings",
     "Yixin.Zhong × Codex 制作": "Made by Yixin.Zhong × Codex",
     "查看 GitHub 项目": "View GitHub project",
+    "设为头像": "Set as avatar",
+    "设为我的头像": "Set as my avatar",
+    "圣诞特别版": "Christmas edition",
+    "圣诞装饰": "Christmas decorations",
+    "全屏飘雪": "Snowfall",
+    "仅装饰": "Still",
+    "关闭装饰": "Off",
     "窗口布局": "Window layout",
     "个人数据": "Personal data",
     "备份与恢复": "Backup and restore",
@@ -5472,8 +5567,8 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "关闭批量管理": "Close favorites",
     "✕ 关闭": "✕ Close",
     "助手功能": "Helper tools",
-    "GIF 头像": "GIF avatars",
-    "选择「我的头像」或「当前群头像」，从聊天获取 GIF 或挑选示例。更换群头像时保持目标群设置打开。核对图片和目标后再确认。": "Choose My avatar or Group avatar. Get a GIF from the chat or choose a sample. For a group, keep its settings open. Check the image and destination before confirming.",
+    "头像工坊": "Avatars",
+    "选择「我的头像」或「当前群头像」。用「当前头像」给原动图加框或加特效，也可以本地选图、从聊天获取或挑选示例。更换群头像时保持群设置打开，核对预览与群名后再确认。": "Choose My avatar or Group avatar. Use Current avatar to add a frame or effect while keeping the animation, or start from a file, chat sticker or sample. For groups, keep settings open. Check the preview and group name before you confirm.",
     "我的表情": "My stickers",
     "搜索表情名称": "Search sticker names",
     "搜索收藏": "Search favorites",
@@ -5704,7 +5799,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
 
   const language = createFavoritesLocalizer(initialLocale);
   const { ui, tr } = language;
-  const helperVersion = "5.4.1";
+  const helperVersion = "5.5.0";
 /* Metadata only. This module never stores preview URLs, credentials or account identifiers in exports. */
 function validMetadataId(id) { return typeof id === 'string' && /^[a-zA-Z0-9]{64}$/.test(id) && ['b0701','b0702','b0705'].includes(id.slice(33,38)); }
 function metadataText(value, max, multiline = false) {
@@ -6162,7 +6257,14 @@ function getFavoritesSession(namespace) {
 
   const existing = document.getElementById('st-favorites-curator');
   if (existing && existing.dataset.helperVersion !== helperVersion) return {conflict:true};
-  if (existing) { existing.__setLocale?.(initialLocale); if (entry === 'quick') existing.__openQuick?.(); else existing.__open?.(); return { reopened: true }; }
+  const workshop = entry === 'workshop' || entry === 'group-workshop';
+  if (existing) {
+    existing.__setLocale?.(initialLocale);
+    if (workshop) existing.__openStudio?.(studioProfile, entry === 'group-workshop', studioIntent);
+    else if (entry === 'quick') existing.__openQuick?.();
+    else existing.__open?.();
+    return { reopened: true };
+  }
   const pickerSelector = '.sealabs-stickers-panel .sealabs-sticker, .sealabs-stickers-panel .sticker-wrapper';
   function readSource(element, requireActions = true) {
     let fiber = element?.[Object.keys(element).find(key => key.startsWith('__reactFiber$') || key.startsWith('__reactInternalInstance$'))];
@@ -6225,8 +6327,8 @@ function getFavoritesSession(namespace) {
   const size = 48, activeRequests = new Set();
   const host = document.createElement('section'); host.id = 'st-favorites-curator';
   host.dataset.helperVersion=helperVersion;
-  host.dataset.open = host.dataset.managed = String(entry !== 'quick');
-  if (entry === 'quick') host.style.display = 'none';
+  host.dataset.open = host.dataset.managed = String(entry !== 'quick' && !workshop);
+  if (entry === 'quick' || workshop) host.style.display = 'none';
   host.dataset.locale = language.locale; host.lang = language.locale;
   host.setAttribute('aria-label', tr('SeaTalk 表情助手 · 我的表情'));
   const miniId = 'st-favorites-minimized';
@@ -6362,6 +6464,8 @@ function getFavoritesSession(namespace) {
     #personalSettings .dialog-actions, #personalSettings .dialog-header {flex:none}
     #personalSettings h3 {font-size:14px;margin-top:0}
     #personalSettings p {font-size:13px}
+    #winterSettings{display:inline-flex;max-width:100%;gap:3px;flex-wrap:wrap}
+    #winterSettings button{width:auto;min-width:0;white-space:nowrap;padding:5px 9px}
     .settings-nav{display:flex;gap:3px;background:var(--st-surface);padding:4px;margin:10px 14px 0;border-radius:10px}
     .settings-nav button{flex:1 1 auto;padding:5px;font-size:13px;color:var(--st-muted);border:none;background:transparent;white-space:normal}
     .settings-nav button[aria-pressed=true]{background:#fff;color:var(--st-blue);font-weight:600;box-shadow:0 1px 4px #12293e22}
@@ -6433,6 +6537,7 @@ function getFavoritesSession(namespace) {
           <button id="clear" data-icon="clear" data-icon-only>清空选择</button>
         </div>
         <button id="previewSelected" data-icon="zoom" data-icon-only>放大预览</button>
+        <button id="avatarSelected" data-icon="avatar" aria-label="设为我的头像" title="设为我的头像" hidden>设为头像</button>
         <button id="editSelected" data-icon="edit" aria-label="编辑表情">编辑</button>
         <button id="organizeSelected" data-icon="organize">批量整理</button>
         <button id="shareOpen" data-icon="share" aria-label="生成分享口令">分享</button>
@@ -6453,7 +6558,7 @@ function getFavoritesSession(namespace) {
     <div class="dialog-actions"><button data-close="organizeDialog">取消</button><button id="organizeApply" class="primary" disabled>保存整理</button></div></dialog>
   <dialog id="guideDialog" aria-labelledby="guideTitle"><div class="dialog-header"><h2 id="guideTitle">我的表情使用指南</h2><button data-close="guideDialog" aria-label="关闭使用指南">×</button></div><div class="dialog-body guide"><p>整理、搜索和分享你的 SeaTalk 收藏表情。</p>
     <details><summary>开始前</summary><p>点击聊天输入框工具栏的「表情快选」。点击表情可直接发送，点「我的表情」可整理收藏。若收藏尚未载入，先在 SeaTalk 原生表情面板打开一次爱心收藏。</p></details>
-    <details><summary>GIF 头像</summary><p>选择「我的头像」或「当前群头像」，从聊天获取 GIF 或挑选示例。更换群头像时保持目标群设置打开。核对图片和目标后再确认。</p></details>
+    <details><summary>头像工坊</summary><p>选择「我的头像」或「当前群头像」。用「当前头像」给原动图加框或加特效，也可以本地选图、从聊天获取或挑选示例。更换群头像时保持群设置打开，核对预览与群名后再确认。</p></details>
     <details><summary>从聊天收藏</summary><p>打开「表情快选 → 从聊天收藏」，拖过消息选表情。点工具栏的「预览」核对，可选分组或加关键字，再确认收藏。按 Esc 退出。</p></details>
     <details><summary>收藏同步</summary><p>助手打开时，每 1.5 秒读取 SeaTalk 当前账号的收藏状态，自动同步新增和移除；也可点击「同步收藏」。原生表情面板关闭后仍可同步。这只更新右侧列表，保留备注、筛选和仍在收藏中的勾选，不会刷新网页或重新请求服务器。发送、添加、删除、识别或弹窗打开期间暂停同步，结束后恢复。操作结果不确定时，仍需刷新网页核对服务器保存结果。</p></details>
     <details><summary>分组与批量整理</summary><p>管理页搜索当前分组。聊天工具栏的「表情快选」默认搜索全部收藏，切换分组后只搜索该组。两处都可以点最左侧的「全部」跨组搜索。</p><p>多选后点「批量整理」，可改名、选分组或追加搜索关键字。重复的关键字会合并。留空可保留原值，覆盖已有名称前会显示数量。</p></details>
@@ -6496,6 +6601,14 @@ function getFavoritesSession(namespace) {
     <div data-pane="general">
       <section class="settings-section"><h3>语言</h3>
       <div class="workspace-language" role="group" aria-label="语言"><button data-workspace-locale="zh" aria-pressed="false">中文</button><button data-workspace-locale="en" aria-pressed="false">EN</button></div></section>
+      <section class="settings-section"><h3>圣诞特别版</h3>
+        <div id="winterSettings" class="workspace-language" role="group" aria-label="圣诞装饰">
+          <button type="button" data-spga-winter-mode="snow">全屏飘雪</button>
+          <button type="button" data-spga-winter-mode="still">仅装饰</button>
+          <button type="button" data-spga-winter-mode="off">关闭装饰</button>
+        </div>
+        <p id="winterHint"></p>
+      </section>
       <section class="settings-section"><h3>窗口布局</h3>
         <div class="inline-actions"><button id="dockToggle" aria-label="切换分栏与浮窗" disabled>分栏</button><button id="resetPosition" aria-label="重置布局" title="恢复默认分栏、窗口位置和大小">重置布局</button></div>
         <p>宽屏支持左右分栏。重置布局不会刷新收藏。</p>
@@ -6570,7 +6683,8 @@ function getFavoritesSession(namespace) {
   const filtered = () => items.filter(matches);
   const effectiveAnimation = item => item.metadata?.animationOverride && item.metadata.animationOverride !== 'auto' ? item.metadata.animationOverride : ['animated','static'].includes(item.animation) ? item.animation : 'unknown';
   const detectionText = item => ({animated:tr('动图'),static:tr('静态图'),unknown:tr('未检测'),failed:tr('识别失败')})[item.animation];
-  const busy = () => captureActive || deleting || importingBusy || sendingBusy || sendPreparing || metadataSaving;
+  let studioView = null;
+  const busy = () => !!studioView || captureActive || deleting || importingBusy || sendingBusy || sendPreparing || metadataSaving;
   const selectionOutside = () => selection().filter(item => !matches(item)).length;
   function updateSummary() {
     const list = activeItems(), classified = list.filter(item => ['animated', 'static'].includes(effectiveAnimation(item))).length;
@@ -6590,6 +6704,8 @@ function getFavoritesSession(namespace) {
     $('#editSelected').hidden = $('#previewSelected').hidden = selected.length !== 1;
     $('#editSelected').disabled = locked || !personalReady;
     $('#previewSelected').disabled = locked;
+    $('#avatarSelected').hidden = selected.length !== 1 || !studioSupported(selected[0]?.gifId);
+    $('#avatarSelected').disabled = locked || scanning || workspaceAccountState !== 'ready';
     $('#organizeSelected').disabled = locked || !personalReady || !selected.length;
     $('#toolsToggle').disabled = locked;
     for (const chip of $('#activeFilters').children) chip.disabled = locked;
@@ -6862,7 +6978,20 @@ function getFavoritesSession(namespace) {
     $('#personalSettings .dialog-body').scrollTop=0;
   }
   for(const btn of root.querySelectorAll('[data-section]')) btn.onclick=()=>selectSettingsPane(btn.dataset.section);
+  function syncWinterSettings() {
+    const selected = document.documentElement.dataset.spgaChristmas || 'off';
+    for (const button of root.querySelectorAll('[data-spga-winter-mode]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.spgaWinterMode === selected));
+    }
+    $('#winterHint').textContent = selected === 'snow' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      ? ui('已跟随系统减少动态效果，暂停飘雪。', 'Snowfall paused to respect Reduce Motion.')
+      : Date.now() < new Date(2027, 0, 1).getTime()
+        ? ui('元旦零点自动停雪。只影响此浏览器。', 'Snowfall stops at local midnight on Jan 1. Only this browser changes.')
+        : ui('仅影响此浏览器，不改变聊天或头像。', 'Only this browser changes. Chats and avatars are unaffected.');
+  }
+  window.addEventListener('spga:winter-state', syncWinterSettings);
   function syncChrome() {
+    syncWinterSettings();
     paintHelperHeader(chromeBar,language.locale);
     quickView?.updateBar?.();
     const data=document.getElementById('seatalk-personal-gif-avatar-panel')?.dataset || {};
@@ -6913,6 +7042,7 @@ function getFavoritesSession(namespace) {
     else if(host.dataset.open!=='true')document.querySelector('.spga-open .st-settings')?.focus({preventScroll:true});
   });
   window.addEventListener('spga:legacy-conflict',()=>{
+    studioView?.ui?.close();
     if (quickView) closeQuickPicker();
     if(host.dataset.open==='true') hideWorkspace();
   });
@@ -9019,9 +9149,3879 @@ function getFavoritesSession(namespace) {
     });
     return workspaceReady;
   }
+const localStudio={};
+/* The preview, thumbnail and exports share one normalized square scene.
+   Progress is cyclic on [0,1). No duplicate end frame or random jumps. */
+(() => {
+  'use strict';
+  const TAU = Math.PI * 2;
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(x,hi));
+  const random = (n) => {
+    let x = n | 0;
+    return () => {
+      x = (Math.imul(x,1664525)+1013904223) >>> 0;
+      return x / 4294967296;
+    };
+  };
+  const canvas=(w,h=w)=>{
+    const node=document.createElement('canvas');
+    node.width=w;node.height=h;
+    return node;
+  };
+  function readImage(img, sample=false) {
+    const w=img.naturalWidth,h=img.naturalHeight;
+    if(!w||!h||w*h>48000000||Math.max(w,h)>16384) throw Error('图片尺寸不合适，请使用 4800 万像素以内的图片。');
+    const scale=Math.min(1,1600/Math.max(w,h));
+    const layer=canvas(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));
+    const ctx=layer.getContext('2d',{willReadFrequently:true});
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(img,0,0,layer.width,layer.height);
+    const data=ctx.getImageData(0,0,layer.width,layer.height).data;
+    // Ignore the invisible padding around pre-transparent artwork when centering the artwork.
+    let x1=layer.width,y1=layer.height,x2=-1,y2=-1,empty=0;
+    for(let y=0,i=3;y<layer.height;y++){
+      for(let x=0;x<layer.width;x++,i+=4){
+        if(data[i]<12){empty++;continue;}
+        if(x<x1)x1=x;if(y<y1)y1=y;if(x>x2)x2=x;if(y>y2)y2=y;
+      }
+    }
+    if(x2<0) throw Error('这张图片是透明的，请换一张带有可见内容的图片。');
+    const hasTransparency=empty>layer.width*layer.height*.004;
+    return { layer, sample, hasTransparency, bounds:hasTransparency ? [x1,y1,x2-x1+1,y2-y1+1] : [0,0,layer.width,layer.height] };
+  }
+  const trimSize=s=>s.border==='cookie'?63:s.border==='candy'?52:0;
+  function geometry(s) {
+    const [, , w,h]=s.source.bounds;
+    const trim=trimSize(s);
+    if(s.source.motion){
+      // Fit the complete animation inside the trim. A single pan and zoom
+      // applies to every frame, even when the visible subject moves.
+      const frame=800-2*trim,size=frame*s.zoom/100,longest=Math.max(w,h);
+      const width=size*(w/longest),height=size*(h/longest);
+      const maxX=Math.max(0,(width-frame)/2),maxY=Math.max(0,(height-frame)/2);
+      return {frame,width,height,x:clamp(s.x,-maxX,maxX),y:clamp(s.y,-maxY,maxY),anchor:0,maxX,maxY};
+    }
+    // Fit the whole square crop inside the decorative trim. Switching frames
+    // does not zoom the picture behind the trim or mask its four corners.
+    const frame=s.source.hasTransparency ? 0 : 800-2*trim;
+    // Framed portraits reaching the bottom edge shouldn't float above it.
+    const edge=s.source.hasTransparency && s.source.bounds[1]+h>=s.source.layer.height-2;
+    const scale=(frame ? frame/Math.min(w,h) : (800-2*trim)*(edge ? .96 : .895)/Math.max(w,h))*s.zoom/100;
+    const width=w*scale,height=h*scale;
+    const maxX=frame ? Math.max(0,(width-frame)/2) : width*.42;
+    const maxY=frame ? Math.max(0,(height-frame)/2) : height*.42;
+    const anchor=edge?Math.max(0,400-trim-height/2)+1:0;
+    return {frame,width,height,x:clamp(s.x,-maxX,maxX),y:clamp(s.y,-maxY,maxY),anchor,maxX,maxY};
+  }
+  function tint(hex,v) {
+    const ns=hex.slice(1).match(/../g).map(n=>parseInt(n,16));
+    return 'rgb('+ns.map(n=>Math.round(n+(v>0 ? (255-n) : n)*v)).join(',')+')';
+  }
+  function disc(c,x,y,r,color) {
+    c.beginPath(); c.arc(x,y,r,0,TAU);
+    if (color) {c.fillStyle=color;c.fill();}
+  }
+  function backdrop(c,hex) {
+    const bg=c.createRadialGradient(346,268,20,414,392,575);
+    bg.addColorStop(0,tint(hex,.23));
+    bg.addColorStop(.67,hex);
+    bg.addColorStop(1,tint(hex,-.4));
+    c.fillStyle=bg;c.fillRect(0,0,800,800);
+    const seed=random(95);
+    for(let i=0;i<68;i++){
+      const x=seed()*800,y=seed()*800;
+      disc(c,x,y,seed()*2.15+1,'#fffbe848');
+    }
+    // Evergreen silhouettes below the subject give depth even in the square crop.
+    for(let i=0;i<13;i++){
+      const x=i*70-24;
+      const h=185+Math.abs(x-400)*.56+seed()*125;
+      c.save();
+      c.translate(x,824);c.scale(h/220,h/220);
+      c.fillStyle= i%2 ? '#041e272b':'#06162222';
+      c.beginPath();
+      c.moveTo(0,-220);
+      for(const k of [1,-1]){
+        const points=[[26,-150],[16,-155],[44,-100],[28,-106],[55,-52],[36,-56],[70,0]];
+        for (const [a,b] of k>0?points:points.reverse()) c.lineTo(a*k,b);
+      }
+      c.closePath();c.fill();c.restore();
+    }
+  }
+  function base(c,s,layer) {
+    const side=c.canvas.width;
+    c.save();c.scale(side/800,side/800);
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    const geo=geometry(s);
+    const {frame,width,height,x,y}=geo;
+    if(s.source.motion){
+      // The encoder expects opaque pixels. Clear the entire logical screen
+      // before drawing so transparent frames never show the previous pose.
+      c.fillStyle='#f5f8fc';c.fillRect(0,0,800,800);
+    }else if(s.source.hasTransparency)backdrop(c,'#135d47');
+    c.drawImage(layer,...s.source.bounds,400+x-width/2,400+geo.anchor+y-height/2,width,height);
+    c.restore();
+  }
+  // All motion is periodic. Keep the central face area clear even when a
+  // particle drifts across the image rather than staying at either side.
+  function faceWeight(x,y){
+    const z=clamp((Math.hypot((x-400)/222,(y-356)/177)-.83)/.63,0,1);
+    return z*z*(3-2*z);
+  }
+  // At 45 CSS pixels, 18 drawing units are one screen pixel. Keep a few
+  // readable, staggered flakes near the rim and let the centre breathe.
+  const haloSnow = (() => {
+    const r=random(5839);
+    const pieces=[];
+    for(let i=0;i<64;i++) {
+      const near=i%5===0;
+      const lane=(i*5)%9;
+      const baseX=near ? (i%2 ? 660:140)+(r()-.5)*108 : (lane+.2+r()*.6)*800/9;
+      pieces.push({near,x:baseX,phase:(i*.61803398875+r()*.068)%1,spin:r(),
+        amp:25+r()*36,radius:near?36+9*r():i%3===0?14+5*r():7.5+6*r(),
+        alpha:near?.98:.70+.30*r()});
+    }
+    return pieces;
+  })();
+  function brightSnow(c,t,s){
+    const n=Math.round(15+3.5*(s.density??6));
+    const weight=s.snowStyle==='bold'?1.36:1.03;
+    for(let i=0;i<n;i++){
+      const v=haloSnow[i],p=t+v.spin;
+      const f=(t+v.phase)%1;
+      const y=-76+952*f;
+      const offset=trimSize(s);
+      const x=offset+(v.x+v.amp*Math.sin(TAU*p)+9*Math.sin(TAU*(p*2+v.phase)))*(1-offset/400);
+      const w=faceWeight(x,y);
+      const opacity=(v.near?.018:.07)+(v.near?.982:.93)*w;
+      const size=v.radius*(.6+.4*w)*weight;
+      c.globalAlpha=v.alpha*opacity;
+      if(v.near){
+        c.save();c.translate(x,y);c.rotate(TAU*p/6);c.scale(size,size);
+        c.lineCap='round';c.lineJoin='round';c.beginPath();
+        for(let arm=0;arm<6;arm++){
+          // Build vertex coordinates explicitly so Skia, WebKit and native
+          // browser Canvas all preserve six separate branches.
+          const a=arm*TAU/6,ux=Math.cos(a),uy=Math.sin(a);
+          c.moveTo(0,0);c.lineTo(ux,uy);
+          c.moveTo(.74*ux-.20*uy,.74*uy+.20*ux);
+          c.lineTo(.53*ux,.53*uy);
+          c.lineTo(.74*ux+.20*uy,.74*uy-.20*ux);
+        }
+        c.strokeStyle='#143e6240';c.lineWidth=.27;c.stroke();
+        c.strokeStyle='#f9ffff';c.lineWidth=.16;c.stroke();
+        disc(c,0,0,.25,'#fff');c.restore();
+      } else {
+        disc(c,x,y+1.5,size+1.8,'#12415d4c');
+        disc(c,x,y,size,'#fff');
+      }
+    }
+  }
+  function heart(c,x,y,r,a,color){
+    c.save();c.translate(x,y);c.rotate(a);c.scale(r,r);
+    c.beginPath();c.moveTo(0,.98);
+    c.bezierCurveTo(-.2,.8,-1.08,.32,-1.08,-.34);
+    c.bezierCurveTo(-1.08,-.96,-.36,-1.12,0,-.57);
+    c.bezierCurveTo(.36,-1.12,1.08,-.96,1.08,-.34);
+    c.bezierCurveTo(1.08,.32,.2,.8,0,.98);
+    c.lineJoin='round';c.lineWidth=.32;c.strokeStyle='#68203891';c.stroke();
+    c.lineWidth=.21;c.strokeStyle='#fff5df';c.stroke();c.fillStyle=color;c.fill();
+    c.beginPath();c.moveTo(-.74,-.31);c.quadraticCurveTo(-.73,-.56,-.5,-.58);
+    c.lineCap='round';c.lineWidth=.15;c.strokeStyle='#fffbf4';c.stroke();c.restore();
+  }
+  function floatingHearts(c,t,s){
+    const n=5+Math.round((s.density??6)*.85), margin=trimSize(s);
+    const palette=['#ff3862','#ff7896','#ff4a52','#ff98b3'];
+    for(let i=0;i<n;i++){
+      const p=(t+(i+.1*Math.sin(i*4))/n)%1, side=i%2?1:-1;
+      const lane=102+((i*67)%115);
+      const y=880-960*p;
+      const x=400+side*(400-margin-(lane+40*Math.sin(TAU*(p+i*.17))+10*Math.sin(TAU*2*p))*(1-margin/400));
+      const w=faceWeight(x,y);
+      const expansion=.91+.09*Math.sin(TAU*(3*p+i*.16));
+      const size=(i%3===1?29:43)*expansion*(.62+.38*w);
+      c.globalAlpha=(.10+.90*w)*clamp(7*Math.min(p,1-p),0,1);
+      heart(c,x,y,size,.28*Math.sin(TAU*(2*p+i*.22)),palette[i%4]);
+    }
+  }
+  const ribbonSeeds=(()=>{
+    const rnd=random(1239);
+    return Array.from({length:48},(_,i)=>({
+      x:((i*7)%13+.15+rnd()*.7)*800/13,phase:(i*.381966+rnd()*.12)%1,spin:rnd(),
+      depth:.73+.39*rnd(),side:i%2?-1:1,turns:2+Math.floor(rnd()*3)
+    }));
+  })();
+  function confetti(c,t,s){
+    const colors=['#ff3861','#53ddf4','#ffc42e','#85ecac','#ff7ed4','#f9ed7b'];
+    const n=12+Math.round(2.8*(s.density??6));
+    for(let i=0;i<n;i++){
+      const v=ribbonSeeds[i],f=(t+v.phase)%1;
+      const y=920*f-60;
+      const x=v.x+v.side*56*Math.sin(TAU*(f+v.spin));
+      const w=faceWeight(x,y);
+      c.globalAlpha=.035+.965*w;
+      c.save();c.translate(x,y);
+      c.rotate(TAU*(v.spin+v.side*f)+.37*Math.sin(TAU*3*f));
+      const scale=v.depth*(.62+.38*w);
+      c.scale(scale*(.34+.66*Math.abs(Math.cos(TAU*(v.turns*f+v.spin)))),scale);
+      c.beginPath();c.moveTo(-15,-31);c.quadraticCurveTo(-7,-5,-16,24);
+      c.lineTo(13,33);c.quadraticCurveTo(24,2,14,-25);c.closePath();
+      c.strokeStyle='#23144273';c.lineJoin='round';c.lineWidth=8;c.stroke();
+      c.strokeStyle='#fff4df';c.lineWidth=4;c.stroke();c.fillStyle=colors[i%colors.length];c.fill();
+      c.restore();
+    }
+  }
+  function squareRim(c,inset,width,color){
+    c.strokeStyle=color;c.lineWidth=width;c.lineJoin='miter';
+    c.strokeRect(inset,inset,800-2*inset,800-2*inset);
+  }
+  // Draw on a 0..800 coordinate system, rotating the current edge to the top.
+  function edges(c,draw){
+    for(let i=0;i<4;i++){
+      c.save();c.translate(400,400);c.rotate(i*TAU/4);c.translate(-400,-400);
+      draw(i);c.restore();
+    }
+  }
+  function berrySprig(c,x,y,angle){
+    c.save();c.translate(x,y);c.rotate(angle);c.lineJoin='round';c.lineCap='round';
+    for(const k of [1,-1]){
+      c.save();c.scale(k,1);
+      c.beginPath();c.moveTo(-9,0);c.quadraticCurveTo(12,-41,48,-43);
+      c.quadraticCurveTo(46,-20,92,-24);c.quadraticCurveTo(79,4,104,18);
+      c.quadraticCurveTo(76,16,59,41);c.quadraticCurveTo(36,20,17,37);c.closePath();
+      c.lineWidth=14;c.strokeStyle='#fff3dc';c.stroke();
+      c.lineWidth=6;c.strokeStyle='#0a482e';c.stroke();
+      c.fillStyle=k===1?'#10804b':'#23a467';c.fill();
+      c.beginPath();c.moveTo(3,2);c.quadraticCurveTo(50,-5,85,13);
+      c.lineWidth=4;c.strokeStyle='#98db8b';c.stroke();c.restore();
+    }
+    for(const [bx,by] of [[-22,4],[14,-9],[11,24]]){
+      disc(c,bx,by,22,'#82132e');disc(c,bx,by-2,17.5,'#f32741');
+      disc(c,bx-5,by-8,5,'#fff7e2');
+    }
+    c.restore();
+  }
+  function sugarCane(c,t){
+    // The repeat length divides each side evenly, so the stripes flow
+    // clockwise through the mitred corners and never jump at the loop.
+    squareRim(c,27,57,'#fff4d9');
+    const span=800/7;
+    edges(c,()=>{
+      c.beginPath();c.moveTo(-1,-1);c.lineTo(801,-1);c.lineTo(750,51);c.lineTo(50,51);c.closePath();c.clip();
+      c.fillStyle='#fff9ee';c.fillRect(0,0,800,52);
+      for(let i=-2;i<9;i++){
+        const x=(i+t)*span;
+        for(const [off,width,col] of [[0,51,'#e41335'],[63,10,'#ed3351']]){
+          c.fillStyle=col;c.beginPath();c.moveTo(x+off,-2);c.lineTo(x+off+width,-2);
+          c.lineTo(x+off+width-39,54);c.lineTo(x+off-39,54);c.fill();
+        }
+      }
+      const lacquer=c.createLinearGradient(0,0,0,51);
+      for(const [p,k] of [[0,'#7e142631'],[.23,'#fff2d850'],[.49,'#ffffff00'],[.73,'#e4aa6808'],[1,'#810c2c49']])lacquer.addColorStop(p,k);
+      c.fillStyle=lacquer;c.fillRect(0,0,800,52);
+    });
+    squareRim(c,3,6,'#c61c36');
+    squareRim(c,50,5,'#a91b32');
+    squareRim(c,56,6,'#fff4db');
+    squareRim(c,60,2,'#63332078');
+    const wiggle=.065*Math.sin(TAU*2*t);
+    berrySprig(c,77,77,-Math.PI/4+wiggle);
+    berrySprig(c,723,723,Math.PI*.75+wiggle);
+  }
+  function gingerbread(c,x,y,angle){
+    c.save();c.translate(x,y);c.rotate(angle);c.lineJoin='round';c.lineCap='round';
+    // One baked silhouette and a continuous icing contour at chat size.
+    const limb=(a,b,d,e)=>{c.moveTo(a,b);c.lineTo(d,e);};
+    for(const [color,delta] of [['#783719',20],['#fff6dd',12],['#c57631',0]]){
+      c.strokeStyle=color;c.lineWidth=34+delta;
+      c.beginPath();limb(-51,2,-25,12);limb(-25,12,25,12);limb(25,12,50,-5);
+      limb(-21,58,-3,20);limb(21,58,3,20);c.stroke();
+      disc(c,0,-32,37+delta/2,color);
+    }
+    disc(c,-13,-36,5,'#512821');disc(c,13,-36,5,'#512821');
+    c.beginPath();c.arc(0,-31,15,.16*Math.PI,.84*Math.PI);c.strokeStyle='#fff5e5';c.lineWidth=4.7;c.stroke();
+    for(const k of [1,-1]){
+      disc(c,22*k,-27,5.5,'#ff9985');
+      c.strokeStyle='#fff2db';c.lineWidth=5;c.beginPath();limb(k*39,-8,k*45,12);limb(k*11,46,k*29,37);c.stroke();
+    }
+    disc(c,0,12,7,'#e62e3a');disc(c,0,31,6,'#16714b');c.restore();
+  }
+  function bakedEdge(c){
+    squareRim(c,33,69,'#7a3519');
+    squareRim(c,32,62,'#cf7631');
+    squareRim(c,32,49,'#e6994d');
+    const crumb=random(7522);
+    edges(c,()=>{
+      for(let i=0;i<100;i++)disc(c,crumb()*800,4+crumb()*55,1+crumb()*2.8,i%3?'#a6542180':'#ffdc8880');
+      c.lineCap='round';c.lineJoin='round';
+      for(const [y,stroke,weight] of [[54,'#90411e',19],[51,'#fff6da',15],[48,'#fffdf3',6]]){
+        c.beginPath();c.moveTo(54,y);
+        const span=692/10;
+        for(let i=0;i<10;i++){
+          const x=54+i*span;
+          c.bezierCurveTo(x+13,y+19,x+span-13,y+19,x+span,y);
+        }
+        c.strokeStyle=stroke;c.lineWidth=weight;c.stroke();
+      }
+      for(let i=0;i<8;i++){
+        const x=86+i*88;
+        disc(c,x,25,8,'#ac5c2a');disc(c,x,23,6,'#fff2bf');
+      }
+    });
+    squareRim(c,4,5,'#90431c');
+    squareRim(c,9,3,'#fad085');
+  }
+  function cookieTrim(c,t){
+    const palette=['#e93844','#168962','#ffc02b','#e8384f','#118965','#fff1c4'];
+    edges(c,k=>{
+      for(let i=0;i<7;i++){
+        const pos=i+7*k;
+        const pulse=Math.pow(.5+.5*Math.cos(TAU*(2*t-pos/7)),3);
+        const x=118+i*94,y=30+4*pulse,r=12+8*pulse;
+        disc(c,x,y+3,r+3,'#913f1d');disc(c,x,y,r+2,'#fff6dd');disc(c,x,y,r-1,palette[pos%palette.length]);
+        disc(c,x-r*.27,y-r*.34,r*.23,'#fff9df');
+      }
+    });
+    gingerbread(c,83,92,-.47+.15*Math.sin(TAU*2*t));
+    gingerbread(c,718,704,.43-.15*Math.sin(TAU*2*t));
+    for(const [x,y,k] of [[735,65,1],[64,735,-1]]){
+      heart(c,x,y,39+8*Math.sin(TAU*(3*t+.1*k)),.32*k,'#ec3046');
+    }
+  }
+  function foreground(c,phase,s) {
+    if(s.fx==='none' && !trimSize(s))return;
+    const t=s.fx==='none' ? .16 : phase-Math.floor(phase);
+    c.save();c.scale(c.canvas.width/800,c.canvas.height/800);
+    c.save();
+    if(s.fx==='snow')brightSnow(c,t,s);
+    if(s.fx==='hearts')floatingHearts(c,t,s);
+    if(s.fx==='confetti')confetti(c,t,s);
+    c.restore();
+    if(s.border==='candy')sugarCane(c,t);
+    if(s.border==='cookie')cookieTrim(c,t);
+    c.restore();
+  }
+  function scene(s,side){
+    const still=canvas(side);
+    const c=still.getContext('2d',{alpha:false});
+    const frames=s.source.motion?.frames;
+    let current=-1;
+    function paint(index){
+      base(c,s,frames?frames[index]:s.source.layer);
+      if(s.border==='cookie'){
+        c.save();c.scale(side/800,side/800);bakedEdge(c);c.restore();
+      }
+      current=index;
+    }
+    if(!frames)paint(0);
+    return (target,phase,index=0)=>{
+      if(frames && current!==index)paint(index);
+      target.drawImage(still,0,0);
+      foreground(target,phase,s);
+    };
+  }
+  localStudio.AvatarArt=Object.freeze({readImage,geometry,scene,canvas});
+})();
+
+/*
+ * Offline avatar export. An invocation takes ownership of the supplied RGBA
+ * ArrayBuffers (including any other views sharing them). Every pixel is opaque.
+ * delay is one value or one per frame, in milliseconds. GIF stores ticks
+ * of 10 ms. maxBytes is an optional exclusive limit for size retries.
+ * A single self-contained classic worker handles each request.
+ */
+(function () {
+  'use strict';
+
+  localStudio.encodeAvatarGif = async function encodeAvatarGif({
+    width, height, frames, delay, maxBytes, onProgress, signal
+  }) {
+    const abortError = () => signal.reason || new DOMException('Export cancelled', 'AbortError');
+    if (signal && signal.aborted) throw abortError();
+    if (![width, height].every(n => Number.isInteger(n) && n > 0 && n <= 65535)) {
+      throw new RangeError('GIF dimensions must be integers from 1 to 65535');
+    }
+    if (!Array.isArray(frames) || !frames.length) throw new TypeError('Missing GIF frames');
+    if (Array.isArray(delay) && delay.length !== frames.length) throw new RangeError('Expected one delay per frame');
+    for (const ms of Array.isArray(delay) ? delay : [delay]) {
+      if (!Number.isInteger(ms) || ms < 0 || Math.round(ms / 10) > 65535) {
+        throw new RangeError('Invalid frame delay in milliseconds');
+      }
+    }
+    if (maxBytes !== undefined && (!Number.isSafeInteger(maxBytes) || maxBytes <= 0)) {
+      throw new RangeError('Invalid GIF size limit');
+    }
+    const transfers = new Set();
+    for (const frame of frames) {
+      if (!(frame instanceof Uint8ClampedArray) || frame.length !== width * height * 4) {
+        throw new TypeError('Expected full-size RGBA Uint8ClampedArray frames');
+      }
+      transfers.add(frame.buffer);
+    }
+    const report = p => { if (onProgress) onProgress(p); };
+    report(0);
+    if (signal && signal.aborted) throw abortError();
+
+    const source = [gifLibrary.toString(), '\n(', avatarWorker.toString(), ')();'];
+    const url = URL.createObjectURL(new Blob(source, { type: 'text/javascript' }));
+    let worker, cancel;
+    try {
+      worker = new Worker(url);
+      return await new Promise((resolve, reject) => {
+        cancel = () => reject(abortError());
+        if (signal) signal.addEventListener('abort', cancel, { once: true });
+        worker.onerror = e => reject(new Error(e.message || 'GIF worker failed'));
+        worker.onmessageerror = () => reject(new Error('Cannot read GIF worker response'));
+        worker.onmessage = ({ data }) => {
+          try {
+            if (typeof data === 'number') return report(data);
+            if (data.error === 'GIF_TOO_LARGE') throw new RangeError(data.error);
+            if (data.error) throw new Error(data.error);
+            const result = new Blob([data.bytes], { type: 'image/gif' });
+            report(1);
+            resolve(result);
+          } catch (error) { reject(error); }
+        };
+        worker.postMessage({ width, height, frames, delay, maxBytes }, Array.from(transfers));
+      });
+    } finally {
+      if (signal && cancel) signal.removeEventListener('abort', cancel);
+      if (worker) worker.terminate();
+      URL.revokeObjectURL(url);
+    }
+  };
+
+  function avatarWorker() {
+    'use strict';
+    const { quantize, GIFEncoder } = gifLibrary();
+
+    // Include the actual portrait and a bounded sample of the moving highlights.
+    // Sampling only changed pixels keeps small bright details in the palette.
+    function buildPalette(pixels) {
+      const base = pixels[0];
+      const budget = Math.max(1, Math.floor(32768 / pixels.length));
+      const samples = new Uint32Array(base.length + (pixels.length - 1) * budget);
+      samples.set(base);
+      let count = base.length;
+      for (let t = 1; t < pixels.length; ++t) {
+        const frame = pixels[t];
+        let seen = 0, seed = t;
+        for (let i = 0; i < frame.length; ++i) {
+          if (frame[i] === base[i]) continue;
+          // Deterministic reservoir sampling across the entire image.
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          const j = seen < budget ? seen : Math.floor(seed / 4294967296 * (seen + 1));
+          if (j < budget) samples[count + j] = frame[i];
+          ++seen;
+        }
+        count += Math.min(seen, budget);
+      }
+      const colors = new Set();
+      for (let i = 0; i < count; ++i) {
+        colors.add(samples[i]);
+        if (colors.size > 255) {
+          return quantize(new Uint8Array(samples.buffer.slice(0, count * 4)), 255);
+        }
+      }
+      // Preserve flat artwork exactly, including colors in the same RGB565 bin.
+      return Array.from(colors, c => [c & 255, c >>> 8 & 255, c >>> 16 & 255]);
+    }
+
+    // A moving portrait can change completely after frame one. Sample every
+    // pose equally and cap the quadratic quantizer's work on busy footage.
+    function motionPalette(pixels) {
+      const budget = Math.min(pixels[0].length, Math.max(1, Math.floor(131072 / pixels.length)));
+      const samples = new Uint32Array(budget * pixels.length);
+      const colors = new Set(), bins = new Uint8Array(65536);
+      let used = 0, count = 0, seed = 53;
+      for (const frame of pixels) {
+        if (colors.size <= 255) {
+          for (const color of frame) {
+            colors.add(color);
+            if (colors.size > 255) break;
+          }
+        }
+        const stride = frame.length / budget;
+        for (let i = 0; i < budget; i++) {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          const color = frame[Math.floor((i + seed / 4294967296) * stride)];
+          samples[count++] = color;
+          const key = (color & 248) << 8 | (color >>> 5 & 2016) | (color >>> 19 & 31);
+          if (!bins[key]) { bins[key] = 1; ++used; }
+        }
+      }
+      if (colors.size <= 255) return Array.from(colors, c => [c & 255, c >>> 8 & 255, c >>> 16 & 255]);
+      return quantize(new Uint8Array(samples.buffer), 255, {format: used > 8192 ? 'rgb444' : 'rgb565'});
+    }
+
+    // A stable, shared lookup prevents identical colors from shimmering.
+    // For moving inputs preserve exact palette hits, then use a 256 KiB
+    // RGB666 table instead of caching millions of distinct RGB values.
+    function indexLookup(palette, moving) {
+      const cache = new Map();
+      const table = moving ? new Uint8Array(1 << 18) : null;
+      if (moving) palette.forEach(([r,g,b],i) => cache.set((r | g << 8 | b << 16 | 0xff000000) >>> 0, i + 1));
+      return function indexOf(color) {
+        const known = cache.get(color);
+        if (known !== undefined) return known;
+        let r = color & 255, g = color >>> 8 & 255, b = color >>> 16 & 255, key;
+        if (table) {
+          key = (r >> 2) << 12 | (g >> 2) << 6 | b >> 2;
+          if (table[key]) return table[key];
+          r = (r & 252) + 1.5; g = (g & 252) + 1.5; b = (b & 252) + 1.5;
+        }
+        let best = Infinity, index = 0;
+        for (let i = 0; i < palette.length; ++i) {
+          const rgb = palette[i];
+          const dr = r - rgb[0], dg = g - rgb[1], db = b - rgb[2];
+          const distance = dr * dr + dg * dg + db * db;
+          if (distance < best) {
+            best = distance;
+            index = i + 1; // Zero is reserved for unchanged pixels.
+            if (!distance) break;
+          }
+        }
+        if (table) table[key] = index;
+        else cache.set(color, index);
+        return index;
+      };
+    }
+
+    function encode({ width, height, frames, delay, maxBytes }) {
+      const pixels = frames.map(frame => frame.byteOffset % 4
+        ? new Uint32Array(frame.slice().buffer)
+        : new Uint32Array(frame.buffer, frame.byteOffset, width * height));
+      const moving = Array.isArray(delay);
+      const palette = moving ? motionPalette(pixels) : buildPalette(pixels);
+      const indexOf = indexLookup(palette, moving);
+      self.postMessage(0.2);
+      const gif = GIFEncoder({ initialCapacity: width * height });
+      const previous = new Uint8Array(width * height);
+      const delta = new Uint8Array(previous.length);
+      for (let t = 0; t < pixels.length; ++t) {
+        const frame = pixels[t], old = pixels[t - 1];
+        let left = width, top = height, right = -1, bottom = -1;
+        delta.fill(0);
+        for (let i = 0; i < frame.length; ++i) {
+          if (old && frame[i] === old[i]) continue;
+          const index = indexOf(frame[i]);
+          if (index === previous[i]) continue;
+          delta[i] = previous[i] = index;
+          const x = i % width, y = Math.floor(i / width);
+          if (x < left) left = x;
+          if (x > right) right = x;
+          if (y < top) top = y;
+          bottom = y;
+        }
+        // A 1x1 transparent no-op preserves the duration of an identical frame.
+        if (right < 0) left = top = right = bottom = 0;
+        const w = right - left + 1, h = bottom - top + 1;
+        if (w !== width || top !== 0) {
+          for (let y = 0; y < h; ++y) {
+            const start = (top + y) * width + left;
+            delta.copyWithin(y * w, start, start + w);
+          }
+        }
+        gif.writeFrame(delta.subarray(0, w * h), w, h, {
+          left, top, delay: moving ? delay[t] : delay, repeat: 0, dispose: 1,
+          palette: t ? null : [[0, 0, 0], ...palette],
+          transparent: t !== 0, transparentIndex: 0
+        });
+        // Reserve one byte for the trailer and stop before wasting time
+        // encoding the rest of a rendition that already exceeds the limit.
+        if (maxBytes && gif.bytesView().length + 1 >= maxBytes) throw new RangeError('GIF_TOO_LARGE');
+        self.postMessage(0.4 + 0.59 * (t + 1) / pixels.length);
+      }
+      gif.finish();
+      return gif.bytesView();
+    }
+
+    self.onmessage = ({ data }) => {
+      try {
+        const bytes = encode(data);
+        self.postMessage({ bytes }, [bytes.buffer]);
+      } catch (error) {
+        self.postMessage({ error: error.message || String(error) });
+      }
+    };
+  }
+
+  /*
+   * gifenc 1.0.3, bundled from npm's dist/gifenc.js with unused exports
+   * and palettize helpers omitted. The image descriptor accepts offsets
+   * for rectangular deltas. No runtime dependencies or network requests.
+
+The MIT License (MIT)
+Copyright (c) 2017 Matt DesLauriers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+OR OTHER DEALINGS IN THE SOFTWARE.
+
+  */
+/*
+  LZWEncoder.js
+  Authors
+  Kevin Weiner (original Java version - kweiner@fmsware.com)
+  Thibault Imbert (AS3 version - bytearray.org)
+  Johan Nordberg (JS version - code@johan-nordberg.com)
+  Acknowledgements
+  GIFCOMPR.C - GIF Image compression routines
+  Lempel-Ziv compression based on 'compress'. GIF modifications by
+  David Rowley (mgardi@watdcsu.waterloo.edu)
+  GIF Image compression - modified 'compress'
+  Based on: compress.c - File compression ala IEEE Computer, June 1984.
+  By Authors: Spencer W. Thomas (decvax!harpo!utah-cs!utah-gr!thomas)
+  Jim McKie (decvax!mcvax!jim)
+  Steve Davies (decvax!vax135!petsd!peora!srd)
+  Ken Turkowski (decvax!decwrl!turtlevax!ken)
+  James A. Woods (decvax!ihnp4!ames!jaw)
+  Joe Orost (decvax!vax135!petsd!joe)
+  Matt DesLauriers (@mattdesl - V8/JS optimizations)
+  Mathieu Henri (@p01 - JS optimization)
+*/
+// Modified from:
+// https://github.com/mcychan/PnnQuant.js/blob/master/src/pnnquant.js
+
+/* Fast pairwise nearest neighbor based algorithm for multilevel thresholding
+Copyright (C) 2004-2019 Mark Tyler and Dmitry Groshev
+Copyright (c) 2018-2021 Miller Cy Chan
+* error measure; time used is proportional to number of bins squared - WJ */
+  function gifLibrary() {
+    // src/constants.js
+    var constants_default = {
+      signature: "GIF",
+      version: "89a",
+      trailer: 59,
+      extensionIntroducer: 33,
+      applicationExtensionLabel: 255,
+      graphicControlExtensionLabel: 249,
+      imageSeparator: 44,
+      signatureSize: 3,
+      versionSize: 3,
+      globalColorTableFlagMask: 128,
+      colorResolutionMask: 112,
+      sortFlagMask: 8,
+      globalColorTableSizeMask: 7,
+      applicationIdentifierSize: 8,
+      applicationAuthCodeSize: 3,
+      disposalMethodMask: 28,
+      userInputFlagMask: 2,
+      transparentColorFlagMask: 1,
+      localColorTableFlagMask: 128,
+      interlaceFlagMask: 64,
+      idSortFlagMask: 32,
+      localColorTableSizeMask: 7
+    };
+
+    // src/stream.js
+    function createStream(initialCapacity = 256) {
+      let cursor = 0;
+      let contents = new Uint8Array(initialCapacity);
+      return {
+        get buffer() {
+          return contents.buffer;
+        },
+        reset() {
+          cursor = 0;
+        },
+        bytesView() {
+          return contents.subarray(0, cursor);
+        },
+        bytes() {
+          return contents.slice(0, cursor);
+        },
+        writeByte(byte) {
+          expand(cursor + 1);
+          contents[cursor] = byte;
+          cursor++;
+        },
+        writeBytes(data, offset = 0, byteLength = data.length) {
+          expand(cursor + byteLength);
+          for (let i = 0; i < byteLength; i++) {
+            contents[cursor++] = data[i + offset];
+          }
+        },
+        writeBytesView(data, offset = 0, byteLength = data.byteLength) {
+          expand(cursor + byteLength);
+          contents.set(data.subarray(offset, offset + byteLength), cursor);
+          cursor += byteLength;
+        }
+      };
+      function expand(newCapacity) {
+        var prevCapacity = contents.length;
+        if (prevCapacity >= newCapacity)
+          return;
+        var CAPACITY_DOUBLING_MAX = 1024 * 1024;
+        newCapacity = Math.max(newCapacity, prevCapacity * (prevCapacity < CAPACITY_DOUBLING_MAX ? 2 : 1.125) >>> 0);
+        if (prevCapacity != 0)
+          newCapacity = Math.max(newCapacity, 256);
+        const oldContents = contents;
+        contents = new Uint8Array(newCapacity);
+        if (cursor > 0)
+          contents.set(oldContents.subarray(0, cursor), 0);
+      }
+    }
+
+    // src/lzwEncode.js
+    var BITS = 12;
+    var DEFAULT_HSIZE = 5003;
+    var MASKS = [
+      0,
+      1,
+      3,
+      7,
+      15,
+      31,
+      63,
+      127,
+      255,
+      511,
+      1023,
+      2047,
+      4095,
+      8191,
+      16383,
+      32767,
+      65535
+    ];
+    function lzwEncode(width, height, pixels, colorDepth, outStream = createStream(512), accum = new Uint8Array(256), htab = new Int32Array(DEFAULT_HSIZE), codetab = new Int32Array(DEFAULT_HSIZE)) {
+      const hsize = htab.length;
+      const initCodeSize = Math.max(2, colorDepth);
+      accum.fill(0);
+      codetab.fill(0);
+      htab.fill(-1);
+      let cur_accum = 0;
+      let cur_bits = 0;
+      const init_bits = initCodeSize + 1;
+      const g_init_bits = init_bits;
+      let clear_flg = false;
+      let n_bits = g_init_bits;
+      let maxcode = (1 << n_bits) - 1;
+      const ClearCode = 1 << init_bits - 1;
+      const EOFCode = ClearCode + 1;
+      let free_ent = ClearCode + 2;
+      let a_count = 0;
+      let ent = pixels[0];
+      let hshift = 0;
+      for (let fcode = hsize; fcode < 65536; fcode *= 2) {
+        ++hshift;
+      }
+      hshift = 8 - hshift;
+      outStream.writeByte(initCodeSize);
+      output(ClearCode);
+      const length = pixels.length;
+      for (let idx = 1; idx < length; idx++) {
+        next_block: {
+          const c = pixels[idx];
+          const fcode = (c << BITS) + ent;
+          let i = c << hshift ^ ent;
+          if (htab[i] === fcode) {
+            ent = codetab[i];
+            break next_block;
+          }
+          const disp = i === 0 ? 1 : hsize - i;
+          while (htab[i] >= 0) {
+            i -= disp;
+            if (i < 0)
+              i += hsize;
+            if (htab[i] === fcode) {
+              ent = codetab[i];
+              break next_block;
+            }
+          }
+          output(ent);
+          ent = c;
+          if (free_ent < 1 << BITS) {
+            codetab[i] = free_ent++;
+            htab[i] = fcode;
+          } else {
+            htab.fill(-1);
+            free_ent = ClearCode + 2;
+            clear_flg = true;
+            output(ClearCode);
+          }
+        }
+      }
+      output(ent);
+      output(EOFCode);
+      outStream.writeByte(0);
+      return outStream.bytesView();
+      function output(code) {
+        cur_accum &= MASKS[cur_bits];
+        if (cur_bits > 0)
+          cur_accum |= code << cur_bits;
+        else
+          cur_accum = code;
+        cur_bits += n_bits;
+        while (cur_bits >= 8) {
+          accum[a_count++] = cur_accum & 255;
+          if (a_count >= 254) {
+            outStream.writeByte(a_count);
+            outStream.writeBytesView(accum, 0, a_count);
+            a_count = 0;
+          }
+          cur_accum >>= 8;
+          cur_bits -= 8;
+        }
+        if (free_ent > maxcode || clear_flg) {
+          if (clear_flg) {
+            n_bits = g_init_bits;
+            maxcode = (1 << n_bits) - 1;
+            clear_flg = false;
+          } else {
+            ++n_bits;
+            maxcode = n_bits === BITS ? 1 << n_bits : (1 << n_bits) - 1;
+          }
+        }
+        if (code == EOFCode) {
+          while (cur_bits > 0) {
+            accum[a_count++] = cur_accum & 255;
+            if (a_count >= 254) {
+              outStream.writeByte(a_count);
+              outStream.writeBytesView(accum, 0, a_count);
+              a_count = 0;
+            }
+            cur_accum >>= 8;
+            cur_bits -= 8;
+          }
+          if (a_count > 0) {
+            outStream.writeByte(a_count);
+            outStream.writeBytesView(accum, 0, a_count);
+            a_count = 0;
+          }
+        }
+      }
+    }
+    var lzwEncode_default = lzwEncode;
+
+    // src/rgb-packing.js
+    function rgb888_to_rgb565(r, g, b) {
+      return r << 8 & 63488 | g << 2 & 992 | b >> 3;
+    }
+    function rgba8888_to_rgba4444(r, g, b, a) {
+      return r >> 4 | g & 240 | (b & 240) << 4 | (a & 240) << 8;
+    }
+    function rgb888_to_rgb444(r, g, b) {
+      return r >> 4 << 8 | g & 240 | b >> 4;
+    }
+
+    // src/pnnquant2.js
+    function clamp(value, min, max) {
+      return value < min ? min : value > max ? max : value;
+    }
+    function sqr(value) {
+      return value * value;
+    }
+    function find_nn(bins, idx, hasAlpha) {
+      var nn = 0;
+      var err = 1e100;
+      const bin1 = bins[idx];
+      const n1 = bin1.cnt;
+      const wa = bin1.ac;
+      const wr = bin1.rc;
+      const wg = bin1.gc;
+      const wb = bin1.bc;
+      for (var i = bin1.fw; i != 0; i = bins[i].fw) {
+        const bin = bins[i];
+        const n2 = bin.cnt;
+        const nerr2 = n1 * n2 / (n1 + n2);
+        if (nerr2 >= err)
+          continue;
+        var nerr = 0;
+        if (hasAlpha) {
+          nerr += nerr2 * sqr(bin.ac - wa);
+          if (nerr >= err)
+            continue;
+        }
+        nerr += nerr2 * sqr(bin.rc - wr);
+        if (nerr >= err)
+          continue;
+        nerr += nerr2 * sqr(bin.gc - wg);
+        if (nerr >= err)
+          continue;
+        nerr += nerr2 * sqr(bin.bc - wb);
+        if (nerr >= err)
+          continue;
+        err = nerr;
+        nn = i;
+      }
+      bin1.err = err;
+      bin1.nn = nn;
+    }
+    function create_bin() {
+      return {
+        ac: 0,
+        rc: 0,
+        gc: 0,
+        bc: 0,
+        cnt: 0,
+        nn: 0,
+        fw: 0,
+        bk: 0,
+        tm: 0,
+        mtm: 0,
+        err: 0
+      };
+    }
+    function create_bin_list(data, format) {
+      const bincount = format === "rgb444" ? 4096 : 65536;
+      const bins = new Array(bincount);
+      const size = data.length;
+      if (format === "rgba4444") {
+        for (let i = 0; i < size; ++i) {
+          const color = data[i];
+          const a = color >> 24 & 255;
+          const b = color >> 16 & 255;
+          const g = color >> 8 & 255;
+          const r = color & 255;
+          const index = rgba8888_to_rgba4444(r, g, b, a);
+          let bin = index in bins ? bins[index] : bins[index] = create_bin();
+          bin.rc += r;
+          bin.gc += g;
+          bin.bc += b;
+          bin.ac += a;
+          bin.cnt++;
+        }
+      } else if (format === "rgb444") {
+        for (let i = 0; i < size; ++i) {
+          const color = data[i];
+          const b = color >> 16 & 255;
+          const g = color >> 8 & 255;
+          const r = color & 255;
+          const index = rgb888_to_rgb444(r, g, b);
+          let bin = index in bins ? bins[index] : bins[index] = create_bin();
+          bin.rc += r;
+          bin.gc += g;
+          bin.bc += b;
+          bin.cnt++;
+        }
+      } else {
+        for (let i = 0; i < size; ++i) {
+          const color = data[i];
+          const b = color >> 16 & 255;
+          const g = color >> 8 & 255;
+          const r = color & 255;
+          const index = rgb888_to_rgb565(r, g, b);
+          let bin = index in bins ? bins[index] : bins[index] = create_bin();
+          bin.rc += r;
+          bin.gc += g;
+          bin.bc += b;
+          bin.cnt++;
+        }
+      }
+      return bins;
+    }
+    function quantize(rgba, maxColors, opts = {}) {
+      const {
+        format = "rgb565",
+        clearAlpha = true,
+        clearAlphaColor = 0,
+        clearAlphaThreshold = 0,
+        oneBitAlpha = false
+      } = opts;
+      if (!rgba || !rgba.buffer) {
+        throw new Error("quantize() expected RGBA Uint8Array data");
+      }
+      if (!(rgba instanceof Uint8Array) && !(rgba instanceof Uint8ClampedArray)) {
+        throw new Error("quantize() expected RGBA Uint8Array data");
+      }
+      const data = new Uint32Array(rgba.buffer);
+      let useSqrt = opts.useSqrt !== false;
+      const hasAlpha = format === "rgba4444";
+      const bins = create_bin_list(data, format);
+      const bincount = bins.length;
+      const bincountMinusOne = bincount - 1;
+      const heap = new Uint32Array(bincount + 1);
+      var maxbins = 0;
+      for (var i = 0; i < bincount; ++i) {
+        const bin = bins[i];
+        if (bin != null) {
+          var d = 1 / bin.cnt;
+          if (hasAlpha)
+            bin.ac *= d;
+          bin.rc *= d;
+          bin.gc *= d;
+          bin.bc *= d;
+          bins[maxbins++] = bin;
+        }
+      }
+      if (sqr(maxColors) / maxbins < 0.022) {
+        useSqrt = false;
+      }
+      var i = 0;
+      for (; i < maxbins - 1; ++i) {
+        bins[i].fw = i + 1;
+        bins[i + 1].bk = i;
+        if (useSqrt)
+          bins[i].cnt = Math.sqrt(bins[i].cnt);
+      }
+      if (useSqrt)
+        bins[i].cnt = Math.sqrt(bins[i].cnt);
+      var h, l, l2;
+      for (i = 0; i < maxbins; ++i) {
+        find_nn(bins, i, false);
+        var err = bins[i].err;
+        for (l = ++heap[0]; l > 1; l = l2) {
+          l2 = l >> 1;
+          if (bins[h = heap[l2]].err <= err)
+            break;
+          heap[l] = h;
+        }
+        heap[l] = i;
+      }
+      var extbins = maxbins - maxColors;
+      for (i = 0; i < extbins; ) {
+        var tb;
+        for (; ; ) {
+          var b1 = heap[1];
+          tb = bins[b1];
+          if (tb.tm >= tb.mtm && bins[tb.nn].mtm <= tb.tm)
+            break;
+          if (tb.mtm == bincountMinusOne)
+            b1 = heap[1] = heap[heap[0]--];
+          else {
+            find_nn(bins, b1, false);
+            tb.tm = i;
+          }
+          var err = bins[b1].err;
+          for (l = 1; (l2 = l + l) <= heap[0]; l = l2) {
+            if (l2 < heap[0] && bins[heap[l2]].err > bins[heap[l2 + 1]].err)
+              l2++;
+            if (err <= bins[h = heap[l2]].err)
+              break;
+            heap[l] = h;
+          }
+          heap[l] = b1;
+        }
+        var nb = bins[tb.nn];
+        var n1 = tb.cnt;
+        var n2 = nb.cnt;
+        var d = 1 / (n1 + n2);
+        if (hasAlpha)
+          tb.ac = d * (n1 * tb.ac + n2 * nb.ac);
+        tb.rc = d * (n1 * tb.rc + n2 * nb.rc);
+        tb.gc = d * (n1 * tb.gc + n2 * nb.gc);
+        tb.bc = d * (n1 * tb.bc + n2 * nb.bc);
+        tb.cnt += nb.cnt;
+        tb.mtm = ++i;
+        bins[nb.bk].fw = nb.fw;
+        bins[nb.fw].bk = nb.bk;
+        nb.mtm = bincountMinusOne;
+      }
+      let palette = [];
+      var k = 0;
+      for (i = 0; ; ++k) {
+        let r = clamp(Math.round(bins[i].rc), 0, 255);
+        let g = clamp(Math.round(bins[i].gc), 0, 255);
+        let b = clamp(Math.round(bins[i].bc), 0, 255);
+        let a = 255;
+        if (hasAlpha) {
+          a = clamp(Math.round(bins[i].ac), 0, 255);
+          if (oneBitAlpha) {
+            const threshold = typeof oneBitAlpha === "number" ? oneBitAlpha : 127;
+            a = a <= threshold ? 0 : 255;
+          }
+          if (clearAlpha && a <= clearAlphaThreshold) {
+            r = g = b = clearAlphaColor;
+            a = 0;
+          }
+        }
+        const color = hasAlpha ? [r, g, b, a] : [r, g, b];
+        const exists = existsInPalette(palette, color);
+        if (!exists)
+          palette.push(color);
+        if ((i = bins[i].fw) == 0)
+          break;
+      }
+      return palette;
+    }
+    function existsInPalette(palette, color) {
+      for (let i = 0; i < palette.length; i++) {
+        const p = palette[i];
+        let matchesRGB = p[0] === color[0] && p[1] === color[1] && p[2] === color[2];
+        let matchesAlpha = p.length >= 4 && color.length >= 4 ? p[3] === color[3] : true;
+        if (matchesRGB && matchesAlpha)
+          return true;
+      }
+      return false;
+    }
+
+    // src/index.js
+    function GIFEncoder(opt = {}) {
+      const {initialCapacity = 4096, auto = true} = opt;
+      const stream = createStream(initialCapacity);
+      const HSIZE = 5003;
+      const accum = new Uint8Array(256);
+      const htab = new Int32Array(HSIZE);
+      const codetab = new Int32Array(HSIZE);
+      let hasInit = false;
+      return {
+        reset() {
+          stream.reset();
+          hasInit = false;
+        },
+        finish() {
+          stream.writeByte(constants_default.trailer);
+        },
+        bytes() {
+          return stream.bytes();
+        },
+        bytesView() {
+          return stream.bytesView();
+        },
+        get buffer() {
+          return stream.buffer;
+        },
+        get stream() {
+          return stream;
+        },
+        writeHeader,
+        writeFrame(index, width, height, opts = {}) {
+          const {
+            transparent = false,
+            transparentIndex = 0,
+            delay = 0,
+            palette = null,
+            repeat = 0,
+            colorDepth = 8,
+            dispose = -1
+          } = opts;
+          let first = false;
+          if (auto) {
+            if (!hasInit) {
+              first = true;
+              writeHeader();
+              hasInit = true;
+            }
+          } else {
+            first = Boolean(opts.first);
+          }
+          width = Math.max(0, Math.floor(width));
+          height = Math.max(0, Math.floor(height));
+          if (first) {
+            if (!palette) {
+              throw new Error("First frame must include a { palette } option");
+            }
+            encodeLogicalScreenDescriptor(stream, width, height, palette, colorDepth);
+            encodeColorTable(stream, palette);
+            if (repeat >= 0) {
+              encodeNetscapeExt(stream, repeat);
+            }
+          }
+          const delayTime = Math.round(delay / 10);
+          encodeGraphicControlExt(stream, dispose, delayTime, transparent, transparentIndex);
+          const useLocalColorTable = Boolean(palette) && !first;
+          encodeImageDescriptor(stream, width, height, useLocalColorTable ? palette : null, opts.left, opts.top);
+          if (useLocalColorTable)
+            encodeColorTable(stream, palette);
+          encodePixels(stream, index, width, height, colorDepth, accum, htab, codetab);
+        }
+      };
+      function writeHeader() {
+        writeUTFBytes(stream, "GIF89a");
+      }
+    }
+    function encodeGraphicControlExt(stream, dispose, delay, transparent, transparentIndex) {
+      stream.writeByte(33);
+      stream.writeByte(249);
+      stream.writeByte(4);
+      if (transparentIndex < 0) {
+        transparentIndex = 0;
+        transparent = false;
+      }
+      var transp, disp;
+      if (!transparent) {
+        transp = 0;
+        disp = 0;
+      } else {
+        transp = 1;
+        disp = 2;
+      }
+      if (dispose >= 0) {
+        disp = dispose & 7;
+      }
+      disp <<= 2;
+      const userInput = 0;
+      stream.writeByte(0 | disp | userInput | transp);
+      writeUInt16(stream, delay);
+      stream.writeByte(transparentIndex || 0);
+      stream.writeByte(0);
+    }
+    function encodeLogicalScreenDescriptor(stream, width, height, palette, colorDepth = 8) {
+      const globalColorTableFlag = 1;
+      const sortFlag = 0;
+      const globalColorTableSize = colorTableSize(palette.length) - 1;
+      const fields = globalColorTableFlag << 7 | colorDepth - 1 << 4 | sortFlag << 3 | globalColorTableSize;
+      const backgroundColorIndex = 0;
+      const pixelAspectRatio = 0;
+      writeUInt16(stream, width);
+      writeUInt16(stream, height);
+      stream.writeBytes([fields, backgroundColorIndex, pixelAspectRatio]);
+    }
+    function encodeNetscapeExt(stream, repeat) {
+      stream.writeByte(33);
+      stream.writeByte(255);
+      stream.writeByte(11);
+      writeUTFBytes(stream, "NETSCAPE2.0");
+      stream.writeByte(3);
+      stream.writeByte(1);
+      writeUInt16(stream, repeat);
+      stream.writeByte(0);
+    }
+    function encodeColorTable(stream, palette) {
+      const colorTableLength = 1 << colorTableSize(palette.length);
+      for (let i = 0; i < colorTableLength; i++) {
+        let color = [0, 0, 0];
+        if (i < palette.length) {
+          color = palette[i];
+        }
+        stream.writeByte(color[0]);
+        stream.writeByte(color[1]);
+        stream.writeByte(color[2]);
+      }
+    }
+    function encodeImageDescriptor(stream, width, height, localPalette, left = 0, top = 0) {
+      stream.writeByte(44);
+      writeUInt16(stream, left);
+      writeUInt16(stream, top);
+      writeUInt16(stream, width);
+      writeUInt16(stream, height);
+      if (localPalette) {
+        const interlace = 0;
+        const sorted = 0;
+        const palSize = colorTableSize(localPalette.length) - 1;
+        stream.writeByte(128 | interlace | sorted | 0 | palSize);
+      } else {
+        stream.writeByte(0);
+      }
+    }
+    function encodePixels(stream, index, width, height, colorDepth = 8, accum, htab, codetab) {
+      lzwEncode_default(width, height, index, colorDepth, stream, accum, htab, codetab);
+    }
+    function writeUInt16(stream, short) {
+      stream.writeByte(short & 255);
+      stream.writeByte(short >> 8 & 255);
+    }
+    function writeUTFBytes(stream, text) {
+      for (var i = 0; i < text.length; i++) {
+        stream.writeByte(text.charCodeAt(i));
+      }
+    }
+    function colorTableSize(length) {
+      return Math.max(Math.ceil(Math.log2(length)), 1);
+    }
+    return { GIFEncoder, quantize };
+  }
+})();
+
+  function readUint32(bytes, offset, littleEndian = false) {
+    if (offset < 0 || offset + 4 > bytes.length) {
+      return -1;
+    }
+
+    const view = new DataView(bytes.buffer, bytes.byteOffset + offset, 4);
+    return view.getUint32(0, littleEndian);
+  }
+
+  function readAscii(bytes, offset, length) {
+    if (offset < 0 || offset + length > bytes.length) {
+      return "";
+    }
+    return String.fromCharCode(...bytes.subarray(offset, offset + length));
+  }
+
+  /**
+   * 跳过 GIF 中由多个“小数据块”组成的内容。
+   * 每段开头的 1 字节表示该段长度，长度为 0 表示结束。
+   * @returns {number} 下一段结构的位置；-1 表示文件不完整
+   */
+  function skipGifSubBlocks(bytes, startOffset) {
+    let offset = startOffset;
+    while (offset < bytes.length) {
+      const blockLength = bytes[offset];
+      offset += 1;
+      if (blockLength === 0) {
+        return offset;
+      }
+      if (offset + blockLength > bytes.length) {
+        return -1;
+      }
+      offset += blockLength;
+    }
+    return -1;
+  }
+
+  /**
+   * 严格解析 GIF 结构并统计真正的图像帧。
+   * 不能简单搜索 0x2C，因为压缩数据里也可能碰巧出现同一个字节。
+   */
+  function countGifFrames(bytes) {
+    const signature = readAscii(bytes, 0, 6);
+    if (signature !== "GIF87a" && signature !== "GIF89a") {
+      return -1;
+    }
+    if (bytes.length < 13) {
+      return -1;
+    }
+
+    const logicalScreenPacked = bytes[10];
+    let offset = 13;
+    if (logicalScreenPacked & 0x80) {
+      const globalColorTableLength = 3 * (2 ** ((logicalScreenPacked & 0x07) + 1));
+      offset += globalColorTableLength;
+    }
+
+    let frameCount = 0;
+    while (offset < bytes.length) {
+      const marker = bytes[offset];
+      offset += 1;
+
+      if (marker === 0x3b) {
+        return frameCount;
+      }
+
+      if (marker === 0x21) {
+        // 扩展块：跳过扩展标签，再跳过后续所有子块。
+        if (offset >= bytes.length) {
+          return -1;
+        }
+        offset += 1;
+        offset = skipGifSubBlocks(bytes, offset);
+        if (offset < 0) {
+          return -1;
+        }
+        continue;
+      }
+
+      if (marker === 0x2c) {
+        // 图像描述符固定占 9 字节，随后可能有局部颜色表和 LZW 数据。
+        if (offset + 9 > bytes.length) {
+          return -1;
+        }
+        const imagePacked = bytes[offset + 8];
+        offset += 9;
+        if (imagePacked & 0x80) {
+          const localColorTableLength = 3 * (2 ** ((imagePacked & 0x07) + 1));
+          offset += localColorTableLength;
+        }
+        if (offset >= bytes.length) {
+          return -1;
+        }
+
+        // 跳过 LZW 最小码长字节，再跳过压缩图像子块。
+        offset += 1;
+        offset = skipGifSubBlocks(bytes, offset);
+        if (offset < 0) {
+          return -1;
+        }
+
+        frameCount += 1;
+
+        continue;
+      }
+
+      // 出现 GIF 规范之外的结构时不猜测，按“无法确认”处理。
+      return -1;
+    }
+
+    return -1;
+  }
+
+  function countAnimatedWebpFrames(bytes) {
+    if (readAscii(bytes, 0, 4) !== "RIFF" || readAscii(bytes, 8, 4) !== "WEBP") {
+      return -1;
+    }
+
+    let offset = 12;
+    let frameCount = 0;
+    while (offset + 8 <= bytes.length) {
+      const chunkType = readAscii(bytes, offset, 4);
+      const chunkLength = readUint32(bytes, offset + 4, true);
+      if (chunkLength < 0) {
+        return -1;
+      }
+
+      const dataStart = offset + 8;
+      const nextOffset = dataStart + chunkLength + (chunkLength % 2);
+      if (nextOffset > bytes.length) {
+        return -1;
+      }
+
+      if (chunkType === "ANMF") {
+        frameCount += 1;
+        if (frameCount >= 2) {
+          return frameCount;
+        }
+      }
+      offset = nextOffset;
+    }
+
+    return frameCount;
+  }
+
+  function countAnimatedPngFrames(bytes) {
+    const pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    if (bytes.length < pngSignature.length || !pngSignature.every((value, index) => bytes[index] === value)) {
+      return -1;
+    }
+
+    let offset = 8;
+    while (offset + 12 <= bytes.length) {
+      const chunkLength = readUint32(bytes, offset, false);
+      const chunkType = readAscii(bytes, offset + 4, 4);
+      if (chunkLength < 0 || offset + 12 + chunkLength > bytes.length) {
+        return -1;
+      }
+
+      if (chunkType === "acTL") {
+        if (chunkLength < 8) {
+          return -1;
+        }
+        return readUint32(bytes, offset + 8, false);
+      }
+      if (chunkType === "IEND") {
+        return 0;
+      }
+      offset += 12 + chunkLength;
+    }
+
+    return -1;
+  }
+
+  /**
+   * 根据文件真实内容识别格式并数帧，而不是相信网址后缀或服务器文件名。
+   * @returns {{ verified: boolean, animated: boolean, format: string, frameCount: number }}
+   */
+  function detectAnimationFromBytes(input) {
+    const bytes = input instanceof Uint8Array ? input : new Uint8Array(input || 0);
+    let format = "unknown";
+    let frameCount = -1;
+
+    const gifSignature = readAscii(bytes, 0, 6);
+    if (gifSignature === "GIF87a" || gifSignature === "GIF89a") {
+      format = "gif";
+      frameCount = countGifFrames(bytes);
+    } else if (readAscii(bytes, 0, 4) === "RIFF" && readAscii(bytes, 8, 4) === "WEBP") {
+      format = "webp";
+      frameCount = countAnimatedWebpFrames(bytes);
+    } else {
+      const pngFrameCount = countAnimatedPngFrames(bytes);
+      if (pngFrameCount >= 0) {
+        format = "png";
+        frameCount = pngFrameCount;
+      }
+    }
+
+    return {
+      verified: frameCount >= 0,
+      animated: frameCount >= 2,
+      format,
+      frameCount,
+    };
+  }
+
+
+// Decode the original logical screen in order. GIF image blocks may contain
+// just the changed rectangle. Sampling a playing <img> loses frames and timing.
+// GIF_INVALID rejects incomplete animations. GIF_LIMIT rejects sources above
+// 20 MiB, 4096 px on either side, 240 frames or 128M logical screen pixels.
+// Keep at most 16M pixels of composited output, with a 512 px longest side.
+async function decodeStudioGif(bytes,signal){
+  const invalid=()=>{throw Error('GIF_INVALID');};
+  const limit=()=>{throw Error('GIF_LIMIT');};
+  const check=()=>{if(signal?.aborted)throw signal.reason || new DOMException('Cancelled','AbortError');};
+  check();
+  if(!ArrayBuffer.isView(bytes) || bytes.BYTES_PER_ELEMENT!==1 || bytes.length<14)invalid();
+  if(bytes.length>20*1024*1024)limit();
+  const data=new Uint8Array(bytes);
+  if(!['GIF87a','GIF89a'].includes(String.fromCharCode(...data.subarray(0,6))))invalid();
+  let pos=6;
+  function take(n){
+    const start=pos;
+    pos+=n;
+    if(pos>data.length)invalid();
+    return start;
+  }
+  const byte=()=>data[take(1)];
+  const word=()=>byte()+256*byte();
+  const screenW=word(),screenH=word(),area=screenW*screenH;
+  if(!area)invalid();
+  if(screenW>4096 || screenH>4096)limit();
+  function colors(flags){
+    if(!(flags&128))return null;
+    const palette=new Uint32Array(2<<(flags&7));
+    const rgba=new Uint8Array(palette.buffer);
+    for(let i=0;i<rgba.length;i+=4){
+      rgba[i]=byte();rgba[i+1]=byte();rgba[i+2]=byte();rgba[i+3]=255;
+    }
+    return palette;
+  }
+  function skipBlocks(){
+    for(let size=byte();size;size=byte())take(size);
+  }
+  const flags=byte();take(2);
+  const globalTable=colors(flags),images=[];
+  let control;
+  // Check every descriptor and the aggregate work budget before allocating
+  // a canvas. A plain-text rendering block cannot safely stand in for a frame.
+  for(;;){
+    const marker=byte();
+    if(marker===0x3b)break;
+    if(marker===0x21){
+      const kind=byte();
+      if(kind===0xf9){
+        if(control || byte()!==4)invalid();
+        const options=byte(),ticks=word(),index=byte();
+        const disposal=(options>>2)&7;
+        if(byte()!==0 || disposal>3 || (options&0xe0))invalid();
+        // GIF uses hundredths of a second. Browsers treat 0/1 as 100 ms.
+        control={delay:ticks<2?100:ticks*10,transparent:options&1?index:-1,disposal};
+      }else{
+        if(kind===0x01)invalid();
+        skipBlocks();
+      }
+      continue;
+    }
+    if(marker!==0x2c)invalid();
+    if(images.length>=240 || area*(images.length+1)>128000000)limit();
+    const left=word(),top=word(),w=word(),h=word(),packed=byte();
+    if(!w || !h || left+w>screenW || top+h>screenH || (packed&0x18))invalid();
+    const table=colors(packed)||globalTable;
+    const depth=byte(),start=pos;
+    if(!table || depth<2 || depth>8 || !data[start])invalid();
+    skipBlocks();
+    images.push({left,top,w,h,interlaced:!!(packed&64),table,depth,start,
+      ...(control || {delay:100,transparent:-1,disposal:0})});
+    control=null;
+  }
+  if(pos!==data.length || control || images.length<2)invalid();
+
+  // A 12-bit GIF LZW dictionary. Reads stop at this image's sub-block
+  // terminator. Both short rasters and surplus pixels invalidate the image.
+  const scratch=new Uint8Array(Math.max(...images.map(i=>i.w*i.h)));
+  const prefix=new Uint16Array(4096),suffix=new Uint8Array(4096),stack=new Uint8Array(4097);
+  let lastYield=performance.now();
+  async function pause(){
+    await new Promise(resolve=>setTimeout(resolve,0));
+    check();lastYield=performance.now();
+  }
+  async function unpack({start,depth,w,h}){
+    const raster=scratch.subarray(0,w*h),clear=1<<depth,end=clear+1;
+    let p=start,remaining=0,bits=0,available=0,written=0,budget=0;
+    let width=depth+1,next=end+1,last=-1,first=0;
+    for(;;){
+      while(available<width){
+        if(!remaining){
+          remaining=data[p++];
+          if(!remaining)invalid();
+        }
+        bits|=data[p++]<<available;
+        remaining--;available+=8;
+      }
+      const code=bits&((1<<width)-1);
+      bits>>>=width;available-=width;
+      if(++budget>=131072){
+        budget=0;
+        if(performance.now()-lastYield>=12)await pause();
+      }
+      if(code===clear){
+        width=depth+1;next=end+1;last=-1;
+        continue;
+      }
+      if(code===end){
+        if(written!==raster.length)invalid();
+        return raster;
+      }
+      if(code>next || (code===next && last<0))invalid();
+      let value=code,n=0;
+      if(code===next){stack[n++]=first;value=last;}
+      while(value>end){stack[n++]=suffix[value];value=prefix[value];}
+      first=value;stack[n++]=first;
+      if(written+n>raster.length)invalid();
+      budget+=n;
+      while(n)raster[written++]=stack[--n];
+      if(last>=0 && next<4096){
+        prefix[next]=last;suffix[next++]=first;
+        if(next===(1<<width) && width<12)width++;
+      }
+      last=code;
+    }
+  }
+
+  const scale=Math.min(1,512/Math.max(screenW,screenH),Math.sqrt(16000000/(area*images.length)));
+  const width=Math.max(1,Math.floor(screenW*scale)),height=Math.max(1,Math.floor(screenH*scale));
+  function canvas(w,h){
+    const node=document.createElement('canvas');
+    node.width=w;node.height=h;
+    return node;
+  }
+  const screen=canvas(screenW,screenH),frames=[],delays=[];
+  let opaque=0,hasTransparency=false,duration=0;
+  try{
+    const ctx=screen.getContext('2d',{willReadFrequently:true});
+    if(!ctx)limit();
+    const surface=ctx.createImageData(screenW,screenH);
+    const pixels=new Uint32Array(surface.data.buffer);
+    // Disposal 3 only needs the old pixels underneath the changed rectangle.
+    const previous=new Uint32Array(Math.max(...images.map(i=>i.disposal===3?i.w*i.h:0)));
+    for(const image of images){
+      check();
+      const indices=await unpack(image);
+      check();
+      const {left,top,w,h,interlaced,table,transparent,disposal,delay}=image;
+      const previousCount=opaque;
+      const passes=interlaced?[[0,8],[4,8],[2,4],[1,2]]:[[0,1]];
+      let offset=0;
+      for(const [start,step] of passes){
+        for(let y=start;y<h;y+=step){
+          let i=(top+y)*screenW+left;
+          if(disposal===3)previous.set(pixels.subarray(i,i+w),y*w);
+          for(let x=0;x<w;x++,i++){
+            const index=indices[offset++];
+            if(index===transparent)continue;
+            if(index>=table.length)invalid();
+            if(!pixels[i])opaque++;
+            pixels[i]=table[index];
+          }
+        }
+      }
+      ctx.putImageData(surface,0,0);
+      const frame=canvas(width,height),out=frame.getContext('2d');
+      frames.push(frame);
+      if(!out)limit();
+      out.imageSmoothingQuality='high';
+      out.drawImage(screen,0,0,width,height);
+      delays.push(delay);duration+=delay;
+      if(opaque<area)hasTransparency=true;
+      // Apply disposal only after copying the displayed frame. Clearing leaves
+      // transparent pixels, just like a browser rendering GIF over a web page.
+      if(disposal===2){
+        for(let y=top;y<top+h;y++){
+          const start=y*screenW+left;
+          for(let i=start;i<start+w;i++)if(pixels[i])opaque--;
+          pixels.fill(0,start,start+w);
+        }
+      }else if(disposal===3){
+        for(let y=0;y<h;y++)pixels.set(previous.subarray(y*w,(y+1)*w),(top+y)*screenW+left);
+        opaque=previousCount;
+      }
+      if(performance.now()-lastYield>=12)await pause();
+    }
+    check();
+    return {frames,delays,duration,width,height,hasTransparency};
+  }catch(error){
+    for(const frame of frames)frame.width=0;
+    throw error;
+  }finally{screen.width=0;}
+}
+
+// All frames share one logical screen, including transparent padding.
+// Trimming each frame independently would cancel motion and cause jitter.
+function studioMotionSource(decoded) {
+  const {width,height,frames,delays,duration,hasTransparency}=decoded;
+  if(!Array.isArray(frames) || frames.length<2 || frames.length>240 ||
+     !Array.isArray(delays) || delays.length!==frames.length ||
+     ![width,height].every(n=>Number.isInteger(n) && n>0 && n<=4096))throw Error('GIF_SOURCE');
+  let total=0;
+  for(let i=0;i<frames.length;i++){
+    const ms=delays[i];
+    if(frames[i]?.width!==width || frames[i]?.height!==height ||
+       !Number.isInteger(ms) || ms<20 || ms>655350 || ms%10)throw Error('GIF_SOURCE');
+    total+=ms;
+  }
+  if(total!==duration)throw Error('GIF_SOURCE');
+  return {layer:frames[0],bounds:[0,0,width,height],hasTransparency:!!hasTransparency,motion:decoded};
+}
+
+// Keep every original frame boundary. For moving effects, repeat a short
+// animation a whole number of times and subdivide holds in centiseconds.
+// Never round the source to a fixed frame rate or stretch its playback.
+function studioMotionPlan(source,fx) {
+  const {delays,duration:period}=source.motion;
+  const active=fx!=='none';
+  const budget=Math.max(96,delays.length);
+  const loops=active?Math.min(Math.floor(budget/delays.length),Math.max(1,Math.round(4320/period))):1;
+  const duration=period*loops;
+  const parts=delays.map(()=>1);
+  let count=delays.length;
+  while(active && (count+1)*loops<=budget){
+    // Give the next sample to the longest hold, aiming for ~60 ms.
+    let next=-1,longest=0;
+    for(let i=0;i<delays.length;i++){
+      const hold=delays[i]/parts[i];
+      if(hold>longest && parts[i]<Math.round(delays[i]/60)){next=i;longest=hold;}
+    }
+    if(next<0)break;
+    ++parts[next];++count;
+  }
+  const cycles=Math.max(1,Math.min(Math.round(duration/4320),Math.floor(count*loops/32)));
+  const steps=[];
+  let elapsed=0;
+  for(let loop=0;loop<loops;loop++){
+    for(let index=0;index<delays.length;index++){
+      const ticks=delays[index]/10,n=parts[index];
+      for(let part=0;part<n;part++){
+        const delay=10*(Math.round((part+1)*ticks/n)-Math.round(part*ticks/n));
+        steps.push({index,phase:(elapsed*cycles%duration)/duration,delay});
+        elapsed+=delay;
+      }
+    }
+  }
+  return {steps,duration};
+}
+
+// The workshop decodes the preview separately. Accept only the static RGB(A)
+// PNG layout produced by its canvas, never a renamed GIF, APNG or trailer.
+function validStudioStill(bytes){
+  try{
+    if(!(bytes instanceof Uint8Array) || bytes.length<57 || bytes.length>=2000000 ||
+       ![137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v))return false;
+    const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const crc=new Uint32Array(256);
+    for(let n=0;n<256;n++){
+      let v=n;
+      for(let k=0;k<8;k++)v=(v>>>1)^((v&1)?0xedb88320:0);
+      crc[n]=v;
+    }
+    let size=0,chunks=0,minData=0;
+    const seen=new Set();
+    for(let i=8;i+12<=bytes.length;){
+      const length=data.getUint32(i),start=i+8,end=start+length;
+      if(++chunks>4096 || end+4>bytes.length)return false;
+      const tag=String.fromCharCode(...bytes.subarray(i+4,start));
+      let check=0xffffffff;
+      for(let j=i+4;j<end;j++)check=(check>>>8)^crc[(bytes[j]^check)&255];
+      if((~check>>>0)!==data.getUint32(end))return false;
+      if(i===8){
+        if(tag!=='IHDR' || length!==13)return false;
+        const side=data.getUint32(start);
+        if(![512,640].includes(side) || side!==data.getUint32(start+4) ||
+           bytes[start+8]!==8 || ![2,6].includes(bytes[start+9]) ||
+           bytes[start+10] || bytes[start+11] || bytes[start+12])return false;
+        // Every scanline has one filter byte. Even a maximum-length DEFLATE
+        // copy (258 bytes) needs at least one length bit and one distance bit.
+        const raw=side*(1+side*(bytes[start+9]===2?3:4));
+        minData=6+Math.ceil(raw/(258*4));
+      }else if(tag==='IDAT'){
+        if(!size){
+          const header=data.getUint16(start);
+          if(length<3 || (bytes[start]&15)!==8 || (bytes[start]>>>4)>7 ||
+             header%31 || (header&32) || (bytes[start+2]&6)===6)return false;
+        }
+        size+=length;
+      }else if(tag==='IEND'){
+        return size>=minData && length===0 && end+4===bytes.length;
+      }else{
+        // Chromium and WebKit can include different color/profile chunks.
+        // An allowlist also excludes all three animation chunk types.
+        if(size || seen.has(tag) || !['sRGB','eXIf','gAMA','cHRM','iCCP','pHYs','cICP'].includes(tag))return false;
+        seen.add(tag);
+      }
+      i=end+4;
+    }
+  }catch(_){}
+  return false;
+}
+
+// Bind at the trusted click. Hand off to the native editor once. A rebuilt
+// group control can be rebound within the same verified drawer before handoff.
+function bindStudioStill({group,cardName}={}){
+  const only=(parent,selector)=>{
+    const matches=parent?.querySelectorAll(selector);
+    return matches?.length===1?matches[0]:null;
+  };
+  const visible=node=>{
+    if(!node?.isConnected || !node.getClientRects().length ||
+       (node.checkVisibility && !node.checkVisibility({opacityProperty:true,visibilityProperty:true})))return false;
+    const r=node.getBoundingClientRect();
+    return r.width>0 && r.height>0 && r.bottom>0 && r.right>0 && r.top<innerHeight && r.left<innerWidth;
+  };
+  const forbidden='.messages-message-editor,.messages-message-item,.messages-stickers-panel,.sealabs-stickers-panel,'+
+    '.add-sticker-button-container,.ant-upload-disabled,[aria-disabled=true],[aria-hidden=true],[inert]';
+  function identify(initial){
+    let root,owner,label,badge,name;
+    if(group){
+      if(group.current()!==true || !Number.isSafeInteger(group.id) || group.id<=0)return null;
+      root=group.row;
+      if(!visible(root) || !root.matches('.contact-chat-setting-drawer.ant-drawer-open:not(.hide) '+
+         '.chat-setting-group-wrapper .chat-setting-group-normal > .chat-setting-name-wrapper'))return null;
+      owner=only(root,':scope > .avatar-upload');
+      label=only(owner,'.avatar-overlay');
+      name=only(root,'.chat-setting-name .username');
+      if(!label || label!==group.overlay || !name || label.closest(forbidden))return null;
+    }else{
+      if(typeof cardName!=='string' || !cardName.trim())return null;
+      const cards=[...document.querySelectorAll('.seatalk-profile-panel-container')].filter(visible);
+      const badges=[...document.querySelectorAll('.seatalk-popover-wrapped-children .avatar-box img.avatar-badge')].filter(node=>{
+        if(!visible(node) || node.closest(forbidden+',.seatalk-profile-panel-container'))return false;
+        const r=node.getBoundingClientRect();
+        return r.width>=32 && r.width<=96 && r.height>=32 && r.height<=96 && r.top<innerHeight*.35 && r.left<innerWidth*.35;
+      });
+      if(cards.length!==1 || badges.length!==1)return null;
+      root=cards[0];badge=badges[0];
+      const top=only(root,':scope > .seatalk-profile-panel-top-container');
+      const slot=only(top,':scope > .seatalk-profile-panel-top-left-container > .seatalk-profile-panel-icons');
+      // The opener may be unmounted when the modal receives its first click.
+      if(!slot || (initial && !only(slot,':scope > button[data-spga-avatar-studio]')))return null;
+      owner=only(top,':scope > .seatalk-profile-panel-avatar');
+      label=only(owner,'label');
+      name=only(root,'.seatalk-profile-panel-name');
+      if(!label || !name || name.textContent.trim()!==cardName.trim())return null;
+    }
+    const input=only(owner,group?'input[type=file]':'label > input[type=file]');
+    if(!input || input!==only(root,'input[type=file]') || input.ownerDocument!==document || !input.isConnected ||
+       input.multiple || input.disabled || input.matches(':disabled,[webkitdirectory],[directory]') ||
+       input.closest(forbidden) || input.parentElement.closest('[hidden]') || input.form)return null;
+    const types=input.accept.trim().toLowerCase().split(',').map(t=>t.trim()).sort().join(',');
+    const png=types==='' || types.split(',').some(type=>type==='.png'||type==='image/png'||type==='image/*');
+    if(group?!png:types!=='.jpeg,.jpg,.png')return null;
+    // The group binding checks the current displayed name, ID, icon and
+    // edit action on every read. A name-only repaint must not retire the
+    // still-valid upload control. Personal cards retain the exact name node.
+    return {input,root,owner,name:group?undefined:name,label,badge};
+  }
+
+  let bound,observer,closed=false;
+  const watched=new Set();
+  function close(){closed=true;observer?.disconnect();watched.clear();}
+  // Ant Upload can remount the whole control. An isolated file-input
+  // replacement, detached drawer or a changed group never qualifies.
+  function rebind(){
+    if(!group || closed || !bound || bound.label.isConnected || bound.input.isConnected)return false;
+    const next=identify(false);
+    if(!next || next.label===bound.label || next.input===bound.input || next.input.files?.length!==0)return false;
+    observe(next);return true;
+  }
+  function inspect(changes){
+    if(closed)return;
+    if(group && changes.length && !bound.label.isConnected){
+      try{if(rebind())return;}catch(_){}
+      close();return;
+    }
+    for(const change of changes){
+      if(change.type!=='childList' || change.target===bound.name ||
+         [...change.removedNodes].some(node=>watched.has(node))){close();break;}
+    }
+  }
+  function matches(file){
+    if(closed || !bound)return false;
+    try{
+      inspect(observer.takeRecords());
+      if(closed)return false;
+      const live=identify(false);
+      if(live && Object.keys(bound).every(key=>live[key]===bound[key])){
+        const list=live.input.files;
+        if(list && (file?list.length===1 && list[0]===file:list.length===0))return true;
+      }
+    }catch(_){}
+    close();return false;
+  }
+  function observe(next){
+      observer?.disconnect();watched.clear();bound=next;
+      observer=new MutationObserver(inspect);
+      // Watch direct parents only, so even detach/reinsert in one turn
+      // invalidates this preview without observing the chat subtree.
+      for(const part of Object.values(bound)){
+        for(let node=part;node && !watched.has(node);node=node.parentElement){
+          watched.add(node);
+          observer.observe(node,{childList:true,attributes:true,
+            attributeFilter:['accept','type','multiple','disabled','hidden','inert','aria-hidden','aria-disabled','webkitdirectory']});
+        }
+      }
+      if(bound.name)observer.observe(bound.name,{subtree:true,childList:true,characterData:true});
+  }
+  try{
+    const first=identify(true);
+    if(first && first.input.files?.length===0)observe(first);
+    else close();
+  }catch(_){close();}
+  function handoff(bytes){
+    if(!matches() || !validStudioStill(bytes))return false;
+    const input=bound.input;
+    let file,dispatched=false;
+    try{
+      const transfer=new DataTransfer();
+      file=new File([bytes],'Workshop-Avatar.png',{type:'image/png'});
+      transfer.items.add(file);
+      if(!matches())return false;
+      input.files=transfer.files;
+      if(!matches(file))return false;
+      // Latch before dispatch. A native handler may clear the input, open
+      // the cropper, or reenter synchronously. No additional action follows.
+      close();
+      dispatched=true;
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+      return true;
+    }catch(_){return false;}
+    finally{
+      close();
+      try{if(!dispatched && file && input.files?.[0]===file)input.value='';}catch(_){}
+    }
+  }
+  return Object.freeze({current:()=>matches(),handoff,close});
+}
+
+// The editor renders a local preview before allowing any upload.
+// The session interface deliberately offers no chat or message operations.
+function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',onClose,reviewing=false,onReview}){
+  const t=(zh,en)=>locale==='en'?en:zh;
+  const layer=document.createElement('section');
+  layer.id='spga-avatar-workshop';
+  const dom=layer.attachShadow({mode:'closed'});
+  const label=group?(reviewing?t('核对群头像','Review group avatar'):t('群头像工坊','Group avatar workshop')):reviewing?t('核对新收藏','Review new favorite'):t('头像工坊','Avatar workshop');
+  const action=group?t('更换群头像','Change group avatar'):t('确认更换','Confirm change');
+  const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" width="23" height="23"><path d="M10 4c.7 6 2 7.5 8 8-6 .8-7.2 2.4-8 8-.9-5.7-2.1-7.2-8-8 5.8-.5 7.1-2.1 8-8Z"/><path d="M19 2v6m-3-3h6m-2 12v4m-2-2h4"/></svg>';
+  const buttons=(items,kind)=>items.map(([key,name])=>
+    '<button type="button" data-'+kind+'="'+key+'" aria-pressed="false">'+name+'</button>').join('');
+  const borders=buttons([['plain',t('无框','None')],['candy',t('圣诞糖','Candy')],['cookie',t('糖霜饼干','Cookie')]],'border');
+  const effects=buttons([['none',t('无','None')],['visible',t('大雪花','Snow')],['bold',t('特大雪花','Blizzard')],['hearts',t('飘心','Hearts')],['confetti',t('彩纸','Confetti')]],'fx');
+  const sizes=[32,40,45,48];
+  const small=sizes.map(n=>'<div><span class="mini" style="width:'+n+'px;height:'+n+'px"><canvas width="'+(n*2)+'" height="'+(n*2)+'"></canvas><img hidden alt=""></span>'+n+' px</div>').join('');
+  const closeText=t('关闭','Close');
+  // WebKit may reuse stale viewport units across separate shadow roots.
+  // Include the layout size so reopening after resize gets a fresh sheet.
+  dom.innerHTML=`<style>/* region ${innerWidth} ${innerHeight} */*{box-sizing:border-box}
+:host{all:initial;color-scheme:light}
+[hidden]{display:none!important}
+button,input,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button,a{cursor:pointer}
+button{background:transparent;padding:0;border:0}
+button:disabled{cursor:default;opacity:.52}
+:focus-visible{outline:3px solid #71b7ff;outline-offset:2px}
+dialog,.dock{font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;color:#1b3550;background:#fff;border:1px solid #dde8f4;box-shadow:0 14px 62px #0823442b;overflow-wrap:anywhere}
+dialog{border-radius:19px;max-height:calc(100dvh - 24px);padding:0;width:min(452px,calc(100vw - 24px));max-width:none;margin:auto;overscroll-behavior:contain;scrollbar-width:thin}
+dialog::backdrop{background:rgb(12 30 51 / .32)}
+header,footer,.row,.links,.dock,.sizes>div,.controls,.choice,.avatar-title{display:flex;align-items:center}
+header{gap:10px;padding:15px 19px 12px;position:sticky;top:0;z-index:2;background:#fff}
+h2{font-size:17px;line-height:1.35;font-weight:680;margin:0}
+#account{max-width:275px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#56718a;display:block;margin-top:2px;unicode-bidi:plaintext}
+.mark{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#e8f4ff;color:#1375d1;flex:none}
+.close{width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;display:grid;place-items:center;margin-left:auto;color:#4e657d;background:#f1f5f9;flex:none}
+.close:hover{color:#d03f4e;background:#fff1f1}
+main{padding:0 19px}
+.preview{display:flex;align-items:center;justify-content:center;gap:22px;border-radius:15px;min-height:180px;background:linear-gradient(120deg,#eaf4ff 0%,#f1f7ff 65%,#e9f3ff);padding:15px 10px}
+#frame{position:relative;width:min(200px,53%);aspect-ratio:1;border-radius:12px;overflow:hidden;background:#dceafb;box-shadow:0 0 0 4px #fff,0 7px 16px #0e427f1a}
+#frame[tabindex="0"]{cursor:grab;touch-action:none}
+#frame[tabindex="0"]:active{cursor:grabbing}
+img,canvas{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+#frame>img,.mini>img{position:absolute;inset:0}
+.sizes{display:grid;gap:7px;min-width:102px;justify-items:start}
+.sizes>div{display:grid;grid-template-columns:48px auto;gap:8px;color:#506c89;font-size:12px;justify-items:center}
+.mini{display:block;border-radius:4px;overflow:hidden;position:relative;box-shadow:0 0 0 2px #fff;background:#dceafb}
+.row{gap:9px;font-size:12px;color:#61778c;padding:10px 0 3px}
+#zoom{display:block;flex:1;min-width:60px;height:4px;accent-color:#117bde;cursor:pointer}
+#scale{width:38px;text-align:right;font-variant-numeric:tabular-nums}
+#reset{font-size:18px;line-height:22px;color:#547392;width:24px}
+.controls{gap:10px;margin:9px 0}
+.key{font-size:13px;color:#4d657b;min-width:36px;flex:none}
+.choice{gap:4px;background:#f1f5fa;border-radius:10px;padding:4px;flex:1;min-width:0}
+.choice button{white-space:nowrap;border-radius:7px;padding:6px 3px;font-size:13px;line-height:20px;flex:auto;color:#465f78;font-weight:500;display:flex;align-items:center;justify-content:center;gap:4px}
+.choice button[aria-pressed=true]{background:white;color:#066bcc;box-shadow:0 1px 4px #143c631f;font-weight:650}
+.choice button:not([aria-pressed=true]):hover{background:#e4ecf6}
+.choice [data-border]::before{content:"";width:16px;height:16px;flex:none;box-sizing:border-box;display:block;border-radius:3px;background:#cad9e8;box-shadow:inset 0 0 0 1px #44557420}
+.choice [data-border=plain]::before{background:linear-gradient(-45deg,transparent 45%,#94a5b5 46% 54%,transparent 55%);border:1px solid #9dafc2;box-shadow:none}
+.choice [data-border=candy]::before{background:repeating-linear-gradient(-55deg,#eb1d3d 0 3px,#fff7eb 3px 6px);border:1px solid #e63b44}
+.choice [data-border=cookie]::before{background:radial-gradient(circle at 4px 4px,#7b3d18 1.3px,transparent 1.7px),radial-gradient(circle at 10px 8px,#8c461e 1.4px,transparent 1.8px),radial-gradient(circle at 3px 11px,#7b3d18 1px,transparent 1.5px),#e69c48;border:1px solid #b56029;box-shadow:inset 0 0 0 1.5px #fff2d7}
+dialog[data-target=group] #account{white-space:normal;overflow-wrap:anywhere;color:#0d6270;font-weight:600;max-width:none}
+header>div{min-width:0}
+dialog[lang=en] .motion button{font-size:12px;padding-inline:2px}
+.links{min-height:27px;gap:12px;color:#106fcb;font-size:13px}
+.links button,.links a,.dock button{color:#106fcb;text-decoration:none;white-space:nowrap}
+.links a:hover,.links button:hover{text-decoration:underline}
+#info{margin-left:auto;font-size:12px;color:#71869a;text-align:right}
+progress{display:block;appearance:none;border:0;border-radius:5px;width:100%;height:3px;overflow:hidden;accent-color:#1882e3;background:#e2edfa}
+progress::-webkit-progress-bar{background:#e2edfa}
+progress::-webkit-progress-value{background:#1882e3}
+#status{font-size:13px;line-height:1.5;margin:9px 0 0;color:#61788f}
+#status[data-tone="warn"]{color:#a94426}
+#status[data-tone="ok"]{color:#05795a;font-weight:600}
+footer{gap:12px;padding:14px 19px 16px;position:sticky;bottom:0;background:white}
+#note{font-size:12px;line-height:1.5;color:#546e86;flex:1}
+#apply{padding:10px 19px;border-radius:10px;color:white;background:#0876db;font-size:14px;font-weight:640;min-height:41px;min-width:110px}
+#apply:not(:disabled):hover{background:#0465c1}
+.dock{position:fixed;top:18px;right:18px;z-index:2147483647;width:min(337px,calc(100vw - 36px));padding:13px 15px;border-radius:14px;gap:12px;font-size:13px}
+.dock p{margin:0 0 4px}
+#dockImg{width:44px;height:44px;border-radius:4px}
+@media(max-width:395px){main{padding:0 12px}header,footer{padding:13px}.preview{gap:11px}.sizes{min-width:91px}.sizes>div{gap:4px}.key{min-width:26px}.controls{gap:6px}.choice{gap:2px}.choice button{font-size:12px;padding:6px 1px}.row{gap:6px}.links{gap:8px;flex-wrap:wrap}#info{font-size:11px}#account{max-width:190px}}
+@media(max-width:410px){.motion{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.motion button,dialog[lang=en] .motion button{white-space:normal;line-height:15px;min-height:31px;padding-inline:1px;font-size:11.5px}dialog[lang=en] .motion{display:flex;flex-wrap:wrap}.choice [data-border]::before{width:14px;height:14px}.choice button{gap:3px}#apply{min-width:96px;padding:9px 13px}}
+@media(max-width:350px){.key{min-width:23px;font-size:12px}.motion{display:flex;flex-wrap:wrap}.choice button{font-size:11px;gap:2px}.links{font-size:12px}}
+@media(max-height:570px){.preview{min-height:140px;padding-block:10px}.sizes{gap:3px}#frame{max-width:142px}.controls{margin:6px 0}header,footer{padding-block:9px}}
+#sources{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
+#sources button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;padding:21px 4px;border:1px solid #dbe7f3;border-radius:14px;background:#f6faff;min-width:0;color:#194e79}
+#sources button:not(:disabled):hover{background:#edf6ff;border-color:#91c7ff}
+#sources button[aria-pressed=true]{background:#e8f4ff;color:#086bc4;border-color:#b1d9ff}
+#sources svg{width:28px;height:28px;margin-bottom:3px;fill:none;stroke:#1477c3;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#sources strong{font-size:14px;font-weight:620}
+#sources small{color:#516b84;font-size:12px}
+#sources.compact{margin-top:0}
+#sources.compact button{flex-direction:row;border-radius:9px;padding:6px;gap:6px}
+#sources.compact svg{width:17px;height:17px;margin:0}
+#sources.compact strong{font-size:13px}
+#sources.compact small{display:none}
+#format{font-size:12px;font-weight:600;color:#176b60}
+.links:not(:has(#format:not(:empty),#info:not(:empty),a:not([hidden]))){display:none}
+main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
+@media(max-width:385px){
+ #sources{gap:6px}
+ #sources.compact button{gap:3px;padding:6px 2px}
+ #sources.compact strong,#sources small{font-size:11px}
+}
+@media(max-height:620px){#sources.compact{margin-bottom:7px}#sources.compact button{padding-block:4px}}
+</style>
+    <dialog aria-labelledby="heading" aria-describedby="account note" lang="${locale==='en'?'en':'zh-CN'}" data-target="${group?'group':'personal'}">
+      <header><span class="mark">${icon}</span><div><h2 id="heading">${label}</h2><span id="account"></span></div>
+        <button type="button" class="close" id="close" aria-label="${closeText}">×</button></header>
+      <main>
+        <div id="sources" role="group" aria-label="${t('图片来源','Image source')}">
+          <button id="current" type="button" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18a7 6 0 0 1 13 0"/></svg>
+            <strong>${t('当前头像','Current avatar')}</strong>
+            <small>${t('给原来的动图加特效','Keep the original motion')}</small>
+          </button>
+          <button id="again" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 4-5 5 6"/></svg>
+            <strong>${t('本地选图','Choose file')}</strong>
+            <small>JPG · PNG · WebP · GIF</small>
+          </button>
+        </div>
+        <section class="preview" hidden>
+          <div id="frame" role="img" aria-label="${t('方形头像预览','Square avatar preview')}">
+            <canvas width="512" height="512"></canvas><img hidden alt="${t('生成效果','Avatar preview')}">
+          </div>
+          <div class="sizes">${small}</div>
+        </section>
+        <section id="editing" hidden>
+          <div class="row">
+            <label for="zoom">${t('缩放','Zoom')}</label>
+            <input id="zoom" type="range" min="100" max="260" value="100" step="1">
+            <span id="scale">100%</span><button id="reset" aria-label="${t('重置构图','Reset crop')}" title="${t('重置构图','Reset crop')}">↺</button>
+          </div>
+          <div class="controls"><span class="key">${t('边框','Frame')}</span><div class="choice" role="group" aria-label="${t('边框','Frame')}">${borders}</div></div>
+          <div class="controls"><span class="key">${t('特效','Effect')}</span><div class="choice motion" role="group" aria-label="${t('特效','Effect')}">${effects}</div></div>
+        </section>
+        <div class="links">
+          <span id="format"></span>
+          <a id="save" hidden download="Winter-Avatar.gif">${t('保存 GIF','Save GIF')}</a>
+          <span id="info"></span></div>
+        <progress hidden max="1" value="0" aria-label="${t('生成进度','Rendering')}"></progress>
+        <div id="status" role="status" aria-live="polite" hidden></div>
+      </main>
+      <footer hidden><span id="note"></span><button id="apply" type="button" disabled>${action}</button></footer>
+    </dialog>
+    <aside class="dock" hidden>
+      <img id="dockImg" alt=""><div><p>${t('作品已保留。打开 ♥ 收藏，滑到顶部看到「＋」后会自动返回。','Draft kept. Scroll to the + in ♥ Favorites to return.')}</p>
+      <button id="resume">${t('返回预览','Back to preview')}</button></div>
+      <button class="close" id="discard" aria-label="${t('放弃草稿','Discard draft')}">×</button>
+    </aside>`;
+  const $=q=>dom.querySelector(q), all=q=>Array.from(dom.querySelectorAll(q));
+  const dlg=$('dialog'),frame=$('#frame'),canvas=$('#frame canvas'),result=$('#frame img'),button=$('#apply');
+  const note=$('#note'),info=$('#info'),save=$('#save'),account=$('#account'),progress=$('progress'),status=$('#status');
+  const input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp,image/gif';
+  input.hidden=true;dom.append(input);
+  document.body.append(layer);
+  const checkImage=(bytes,direct)=>{
+    const d=detectAnimationFromBytes(bytes);
+    const w=bytes[6]+256*bytes[7],h=bytes[8]+256*bytes[9];
+    if(!w || !h || w*h>16777216 || !d.verified || !d.animated || d.format!=='gif' ||
+       bytes[bytes.length-1]!==0x3b || (!direct && (w!==h || bytes.length>=2000000)))throw Error('IMAGE');
+  };
+  let serial=0,delay,renderJob,raf,watcher,parked=false,returnTimer,deadline,disposed=false,terminal=false;
+  let draft,preview,prepared=false,preparing,submitting=false,drag,effect='visible',border='plain',readyMode='';
+  const canEdit=()=>!disposed && !terminal && !reviewing && !submitting;
+  const sources=$('#sources'),current=$('#current'),choose=$('#again'),footer=$('footer');
+  const sourceChoice=hasImage=>{
+    sources.hidden=fromFavorite;
+    sources.classList.toggle('compact',hasImage);
+    $('.preview').hidden=footer.hidden=!hasImage;
+    current.disabled=!prepared || submitting || terminal;
+    choose.disabled=submitting || terminal;
+    current.setAttribute('aria-pressed',String(draft?.origin==='current'));
+    choose.setAttribute('aria-pressed',String(draft?.origin==='file'));
+  };
+  const guard=k=>k===serial && !disposed && !terminal;
+  const notify=(msg='',tone='')=>{status.hidden=!msg;status.textContent=msg;status.dataset.tone=tone;};
+  const details=()=>{
+    if(preview?.unchanged)return !draft?.source.motion?t('选个边框或特效试试。','Choose a frame or effect to try it on.'):t('选个边框或特效，原动画会保留。','Pick a frame or effect. The original motion stays.');
+    if(preview?.type==='image/png' || (!preview && draft?.fx==='none' && !draft.source.motion))return group?
+      t('静态 PNG，不加入收藏。请在 SeaTalk 中核对群名并保存。','Static PNG. Check the group and save in SeaTalk. No sticker is added.'):
+      t('静态 PNG，不加入收藏。在 SeaTalk 中裁剪并保存。','Static PNG. Crop and save in SeaTalk. No sticker is added.');
+    if(group){
+      return reviewing?
+        t('动图与原文件不同。确认后群成员可见，表情会保留。','Different GIF. Visible to group members after confirmation. The sticker stays in Favorites.'):
+        t('群成员可见，可能有群通知。群头像引用这张表情，收藏会保留。','Visible to members. SeaTalk may notify the group. The linked sticker stays in Favorites.');
+    }
+    if(reviewing)return t('动图与原文件不同，确认后保留此收藏。','Different GIF. This sticker stays in Favorites.');
+    if(fromFavorite && !preview?.edited)return t('只更换个人头像，保留原收藏。','Your existing favorite will be kept.');
+    return t('临时加入收藏，核对头像成功后自动移除。不发消息。','Adds a temporary favorite and removes it after verification. No messages.');
+  };
+  note.textContent=details();
+  sourceChoice(false);
+  function cancelWork(){
+    ++serial;clearTimeout(delay);renderJob?.abort();renderJob=null;
+    cancelAnimationFrame(raf);raf=0;progress.hidden=true;
+  }
+  function releasePreview(){
+    for(const el of [...all('.preview img'),$('#dockImg')]){el.hidden=true;el.removeAttribute('src');}
+    for(const el of all('canvas'))el.hidden=false;
+    save.hidden=true;save.removeAttribute('href');
+    if(preview)URL.revokeObjectURL(preview.url);
+    preview=null;readyMode='';button.disabled=true;info.textContent='';$('#format').textContent='';
+  }
+  function close(){
+    if(disposed)return;
+    disposed=true;cancelWork();clearInterval(watcher);clearTimeout(returnTimer);clearTimeout(deadline);
+    session.close();releasePreview();releaseDraft();
+    window.removeEventListener('pagehide',close);
+    if(dlg.open)dlg.close();layer.remove();onClose(submitting,!terminal);
+  }
+  function invalidate(){
+    if(disposed || terminal)return;
+    if(!layer.isConnected)return close();
+    const writing=submitting;
+    submitting=false;terminal=true;cancelWork();releasePreview();clearInterval(watcher);clearTimeout(returnTimer);
+    if(parked)resume();
+    if(!dlg.open && layer.isConnected)dlg.showModal();
+    session.close();account.textContent='';account.removeAttribute('title');releaseDraft();
+    for(const c of all('canvas'))c.width=c.width;
+    note.textContent='';$('#editing').hidden=sources.hidden=$('.preview').hidden=true;footer.hidden=false;
+    notify(group?t('群、权限或账号已变化，已停止。请核对群头像和收藏。','Group, permissions or account changed. Check the group avatar and Favorites.'):writing?t('账号状态变化，已停止后续操作。请核对收藏和当前头像。','Account changed. Check Favorites and your avatar.'):
+      t('账号状态变化，请重新打开工坊。','Account changed. Reopen the workshop.'),'warn');
+    button.disabled=false;button.textContent=closeText;
+  }
+  function show(){
+    if(disposed || !layer.isConnected || parked)return;
+    if(!dlg.open)dlg.showModal();
+  }
+  function park(){
+    if(disposed || submitting || terminal || !preview || !prepared)return;
+    parked=true;dlg.close();$('.dock').hidden=false;
+    $('#dockImg').src=preview.url;$('#dockImg').hidden=false;
+    returnTimer=setTimeout(close,180000);
+  }
+  function resume(){
+    if(!parked || disposed)return;
+    clearTimeout(returnTimer);parked=false;readyMode='';$('.dock').hidden=true;
+    $('#dockImg').removeAttribute('src');show();sync();
+  }
+  function sync(){
+    if(terminal || disposed || submitting)return;
+    if(!prepared || !preview){button.disabled=true;return;}
+    if(preview.unchanged){
+      note.textContent=details();button.disabled=true;return;
+    }
+    const ready=session.availability(preview.type,preview.edited);
+    if(parked && !['ready','account','missing'].includes(ready))return;
+    if(readyMode===ready && !parked)return;
+    readyMode=ready;
+    button.disabled=true;button.textContent=preview.type==='image/png'?t('去裁剪','Crop in SeaTalk'):action;note.textContent=details();
+    if(ready==='account')return invalidate();
+    if(ready==='review'){
+      note.textContent=t('上次结果未确认。请先核对头像和收藏，避免重复提交。','Check your avatar and Favorites for the previous attempt first.');
+      button.textContent=t('我已核对','Reviewed');button.disabled=false;return;
+    }
+    if(ready==='no-editor'){
+      note.textContent=t('请先保存 PNG，再到 SeaTalk 的「编辑」里选择这张图。','Save the PNG, then choose it from Edit in SeaTalk.');
+      return;
+    }
+    if(ready==='missing'){
+      notify(t('表情已不在收藏中，请重新选择。','This sticker is no longer in Favorites.'),'warn');return;
+    }
+    if(ready==='list'){
+      note.textContent=t('无法完整读取收藏，请同步后重新打开。','Sync Favorites and reopen the workshop.');return;
+    }
+    if(ready==='picker'){
+      note.textContent=t('首次使用需打开一次 ♥ 收藏，作品会保留。','Open ♥ Favorites once. Your draft will be kept.');
+      button.textContent=t('去打开收藏','Show how');button.disabled=false;return;
+    }
+    if(!['ready','automatic'].includes(ready))return;
+    if(prepared)notify();
+    if(ready==='automatic' && !group)note.textContent=t('将切到 ♥ 收藏，核对头像成功后自动移除临时 GIF。不发消息。','Opens Favorites and removes the temporary GIF after verification. No messages.');
+    if(parked){readyMode='';resume();return;}
+    button.disabled=false;
+  }
+  async function prepare(){
+    account.textContent=group?t('正在核对目标群…','Checking the group…'):t('正在核对个人资料…','Checking your profile…');
+    try{
+      const data=await session.prepare();
+      if(disposed || terminal)return;
+      account.textContent=(group?t('目标群 · ','Group · '):t('我的头像 · ','My avatar · '))+data.name;
+      account.title=account.textContent;prepared=true;
+      current.disabled=false;
+      if(fromFavorite){
+        if(reviewing){sourceChoice(true);await display(data.bytes,serial,'image/gif',{direct:true});}
+        else await loadSource('favorite',data.bytes);
+      }
+      sync();
+    }catch(error){
+      if(disposed || terminal)return;
+      account.textContent=t('暂时无法应用','Cannot apply yet');
+      if(group && ['SERVICE','TIMEOUT'].includes(error?.message)){
+        notify(t('SeaTalk 尚未就绪。可先保存图片，刷新后再打开群设置。','SeaTalk is not ready. Save the image, reload, and reopen group settings.'),'warn');
+        return;
+      }
+      if(group && error?.message==='ACCOUNT'){
+        notify(t('无法核对登录账号。请确认登录后重新打开群设置。','Check your sign-in and reopen group settings.'),'warn');
+        return;
+      }
+      if(group){
+        if(fromFavorite)$('.preview').hidden=true;
+        notify(t('无法核对原群或编辑权限，请从群设置重新打开。','Could not verify the group or edit access. Reopen from group settings.'),'warn');
+      }else if(fromFavorite){
+        $('.preview').hidden=true;
+        notify(t('无法确认这是收藏中的动态 GIF，请返回重选。','Cannot verify this favorite as an animated GIF. Choose another.'),'warn');
+      }else{
+        notify(t('当前个人资料无法核对。仍可保存图片，未上传。','Could not verify your profile. You can still save the image. Nothing was uploaded.'),'warn');
+      }
+    }
+  }
+  function startSession(){
+    show();
+    if(!preparing)preparing=prepare();
+    if(!watcher)watcher=setInterval(()=>{
+      if(!layer.isConnected || (!dlg.open && !parked))return close();
+      if(prepared && !submitting && !terminal && preview)sync();
+    },450);
+  }
+  async function display(bytes,k,type='image/gif',{direct=false,unchanged=false,edited=false}={}){
+    if(!guard(k))return;
+    if(type==='image/png'){
+      if(fromFavorite || !draft || draft.source.motion || draft.fx!=='none' || !validStudioStill(bytes))throw Error('IMAGE');
+    }else if(type==='image/gif')checkImage(bytes,direct || unchanged);
+    else throw Error('IMAGE');
+    const url=URL.createObjectURL(new Blob([bytes],{type}));
+    const loaded=new Image();
+    try{
+      loaded.src=url;await loaded.decode();
+      if(!guard(k)){URL.revokeObjectURL(url);return;}
+      if(!loaded.complete || !loaded.naturalWidth || !loaded.naturalHeight)throw Error('IMAGE');
+      for(const img of all('.preview img'))img.src=url;
+      await result.decode();
+      if(!guard(k)){URL.revokeObjectURL(url);return;}
+      if(!result.complete || result.naturalWidth!==loaded.naturalWidth || result.naturalHeight!==loaded.naturalHeight)throw Error('IMAGE');
+      cancelAnimationFrame(raf);raf=0;
+      for(const el of all('canvas'))el.hidden=true;
+      for(const img of all('.preview img'))img.hidden=false;
+      preview={bytes,url,k,type,edited,unchanged};
+      $('#format').textContent=type==='image/png'?'PNG':t('动态 GIF','Animated GIF');
+      info.textContent=loaded.naturalWidth+' × '+loaded.naturalHeight+' · '+Math.ceil(bytes.length/1000)+' KB';
+      progress.hidden=true;
+      if(edited && draft && !unchanged){
+        const format=type==='image/png'?'PNG':'GIF';
+        save.href=url;save.download='Winter-Avatar.'+format.toLowerCase();
+        save.textContent=t('保存 ','Save ')+format;save.hidden=false;
+      }
+      if(prepared)notify();
+      sync();
+    }catch(e){URL.revokeObjectURL(url);throw e;}
+  }
+  // Preview the same square composition while preparing an exact PNG or GIF.
+// Each edit invalidates the previous preview, including an active Worker.
+const art=localStudio.AvatarArt, MAX_BYTES=2000000, PERIOD=4320;
+const sleep=()=>new Promise(resolve=>setTimeout(resolve,0));
+async function validate(file) {
+  if(!file||file.size>24*1024*1024)throw Error('请选择小于 24 MB 的图片。');
+  const a=new Uint8Array(await file.slice(0,32).arrayBuffer());
+  const type=String.fromCharCode(...a);
+  const png=type.startsWith('\x89PNG\r\n\x1A\n');
+  const jpg=a[0]===255&&a[1]===216&&a[2]===255;
+  const webp=type.startsWith('RIFF')&&type.slice(8,12)==='WEBP';
+  if(!jpg&&!png&&!webp)throw Error('请用 JPG、PNG 或 WebP 图片。');
+  if(png&&a.length>=24){
+    const h=new DataView(a.buffer);
+    if(h.getUint32(16)*h.getUint32(20)>48000000)throw Error('图片太大，请先缩小到 4800 万像素以内。');
+  }
+  return file.slice(0,file.size,jpg?'image/jpeg':png?'image/png':'image/webp');
+}
+function snapshot(scene,side,t) {
+  const canvas=art.canvas(side);
+  scene(canvas.getContext('2d',{alpha:false}),t);
+  return canvas;
+}
+const check=signal=>{if(signal.aborted)throw signal.reason||new DOMException('Cancelled','AbortError');};
+async function makeGif(s,signal,progress,plan) {
+  const profiles=plan
+    ? [512,448,384,320,256,208,160,128,96,80].filter(side=>side*side*plan.steps.length<=16777216)
+      .map(side=>[side,plan.steps.length])
+    : [[512,72],[448,54],[384,48],[320,36],[256,27],[208,24]];
+  for(const [side,count] of profiles){
+    check(signal);
+    if(side!==profiles[0][0])progress(0,'compress');
+    const render=art.scene(s,side);
+    const surface=art.canvas(side);
+    const c=surface.getContext('2d',{alpha:false,willReadFrequently:true});
+    const frames=[];
+    try{
+      for(let k=0;k<count;k++){
+        check(signal);
+        const step=plan?.steps[k];
+        render(c,step?.phase??k/count,step?.index);
+        frames.push(c.getImageData(0,0,side,side).data);
+        if(k%4===0){progress(.43*k/count);await sleep();}
+      }
+      const blob=await localStudio.encodeAvatarGif({width:side,height:side,frames,
+        delay:plan?plan.steps.map(step=>step.delay):PERIOD/count,signal,maxBytes:MAX_BYTES,
+        onProgress:p=>progress(.43+.57*p)});
+      check(signal);
+      if(blob.size>0&&blob.size<MAX_BYTES)return {blob,side,count};
+    }catch(error){
+      if(error.message!=='GIF_TOO_LARGE')throw error;
+    }finally{surface.width=0;}
+  }
+  throw Error('GIF_TOO_LARGE');
+}
+async function makePng(s,signal,progress) {
+  check(signal);
+  progress(.3,'生成 PNG');
+  const side=640;
+  const canvas=snapshot(art.scene(s,side),side,0);
+  const blob=await new Promise(ok=>canvas.toBlob(ok,'image/png'));
+  check(signal);
+  if(!blob||blob.type!=='image/png'||!blob.size||blob.size>=MAX_BYTES)throw Error('PNG 生成失败，请更换图片后重试。');
+  return {blob,side};
+}
+const ctx=canvas.getContext('2d',{alpha:false});
+const thumb=all('.mini canvas');
+function releaseDraft(){
+  if(draft){
+    const source=draft.source;
+    for(const layer of source.motion?.frames||[source.layer])layer.width=0;
+  }
+  draft=drag=null;
+}
+function redraw(){
+  if(!canEdit() || !draft)return;
+  cancelWork();releasePreview();
+  if(prepared)notify();
+  const k=serial;
+  draft.border=border;
+  draft.fx=['visible','bold'].includes(effect)?'snow':effect;
+  draft.snowStyle=effect==='bold'?'bold':'visible';
+  const geom=art.geometry(draft);
+  draft.x=geom.x;draft.y=geom.y;
+  const motion=draft.source.motion;
+  const still=!motion && draft.fx==='none';
+  const original=effect==='none' && border==='plain' && draft.zoom===100 && !draft.x && !draft.y;
+  const unchanged=original && ['current','sticker'].includes(draft.origin);
+  const reuse=original && motion && (unchanged || fromFavorite || draft.direct);
+  note.textContent=details();
+  button.textContent=still?t('去裁剪','Crop in SeaTalk'):action;
+  for(const x of all('[data-border]'))x.setAttribute('aria-pressed',String(x.dataset.border===border));
+  for(const x of all('[data-fx]'))x.setAttribute('aria-pressed',String(x.dataset.fx===effect));
+  $('#zoom').min=draft.source.hasTransparency && !motion?'50':'100';$('#zoom').value=draft.zoom;
+  $('#scale').textContent=draft.zoom+'%';
+  $('#editing').hidden=false;
+  frame.tabIndex=0;frame.title=t('拖动或按方向键调整构图','Drag or use arrow keys to frame the photo');
+  const plan=motion?studioMotionPlan(draft.source,draft.fx):null;
+  const scene=art.scene({...draft},canvas.width);
+  let last=-100;
+  const start=performance.now();
+  function render(now){
+    if(!guard(k) || preview)return;
+    if(now-last>=(plan?16:49)){
+      last=now;
+      if(plan){
+        let elapsed=(now-start)%plan.duration;
+        const step=plan.steps.find(part=>(elapsed-=part.delay)<0)||plan.steps[0];
+        scene(ctx,step.phase,step.index);
+      }else scene(ctx,(now%PERIOD)/PERIOD);
+      for(const c of thumb){
+        const mini=c.getContext('2d',{alpha:false});
+        mini.imageSmoothingQuality='high';mini.drawImage(canvas,0,0,c.width,c.height);
+      }
+    }
+    if(!still)raf=requestAnimationFrame(render);
+  }
+  render(start);
+  info.textContent=t('正在准备预览…','Preparing preview…');
+  progress.value=0;progress.hidden=false;
+  delay=setTimeout(async()=>{
+    if(!guard(k))return;
+    const job=renderJob=new AbortController();
+    try{
+      if(reuse){
+        // Switching back to the original must not add a second sticker or
+        // re-encode an unchanged GIF. A current avatar is preview-only.
+        await display(draft.bytes,k,'image/gif',{direct:fromFavorite,unchanged});
+        return;
+      }
+      const {blob}=await (still?makePng:makeGif)({...draft},job.signal,(v,stage)=>{
+        if(!guard(k))return;
+        progress.value=v;
+        if(stage==='compress')info.textContent=t('正在压缩至 2 MB 以内…','Fitting the GIF under 2 MB…');
+      },plan);
+      if(!guard(k))return;
+      const bytes=new Uint8Array(await blob.arrayBuffer());
+      await display(bytes,k,still?'image/png':'image/gif',{edited:true,unchanged});
+    }catch(error){
+      if(job.signal.aborted || !guard(k))return;
+      progress.hidden=true;info.textContent='';
+      notify(error?.message==='GIF_TOO_LARGE'?
+        t('动图仍超过 2 MB，请换一段更短的 GIF。','The result is still over 2 MB. Choose a shorter GIF.'):
+        still?t('图片生成失败，请重新选择。','Could not create the PNG. Choose a photo again.'):
+        t('动图生成失败，请调整特效或换张图片。','Could not render a GIF. Change the effect or photo.'),'warn');
+    }finally{if(renderJob===job)renderJob=null;}
+  },reuse?0:still?75:220);
+}
+function pickFile(){
+  if(!canEdit() || fromFavorite)return;
+  try{input.value='';input.click();}
+  catch(_){show();notify(t('请点「本地选图」选择照片。','Choose an image from your device.'),'warn');}
+}
+async function loadSource(origin,value){
+  if(!canEdit() || (fromFavorite && origin!=='favorite'))return;
+  const keepPhotoSettings=draft?.origin==='file' && !draft.source.motion;
+  cancelWork();releasePreview();releaseDraft();
+  const job=renderJob=new AbortController(),k=serial;
+  if(prepared)notify();
+  sourceChoice(false);
+  current.disabled=true;
+  $('#editing').hidden=true;
+  frame.removeAttribute('tabindex');frame.removeAttribute('title');
+  info.textContent=t('正在读取原图…','Loading original…');
+  for(const c of all('canvas'))c.getContext('2d').clearRect(0,0,c.width,c.height);
+  let url;
+  try{
+    if(origin==='current' || origin==='sticker'){
+      await preparing;
+      if(!guard(k) || !prepared)return;
+      let timeout;
+      try{
+        value=await Promise.race([session.readArtwork(origin,job.signal),new Promise((_,reject)=>{
+          timeout=setTimeout(()=>reject(Error('READ_TIMEOUT')),16000);
+        })]);
+      }finally{clearTimeout(timeout);}
+    }
+    if(!guard(k))return;
+    const file=origin==='file'?value:new Blob([value]);
+    if(!file?.size || file.size>24*1024*1024)throw Error('SIZE');
+    const signature=String.fromCharCode(...new Uint8Array(await file.slice(0,6).arrayBuffer()));
+    if(!guard(k))return;
+    if(signature==='GIF89a' || signature==='GIF87a'){
+      if(file.size>20*1024*1024)throw Error('GIF_LIMIT');
+      const bytes=origin==='file'?new Uint8Array(await file.arrayBuffer()):value;
+      if(!guard(k))return;
+      const direct=bytes.length<MAX_BYTES && bytes[6]===bytes[8] && bytes[7]===bytes[9];
+      let motion;
+      try{
+        motion=await decodeStudioGif(bytes,job.signal);
+      }catch(error){
+        // A long but compact ready-made GIF can still use its original bytes.
+        // The legacy path validates the full file and native image decode.
+        if(error.message!=='GIF_LIMIT' || !guard(k) || !direct ||
+            !['file','favorite'].includes(origin) || bytes[6]+256*bytes[7]>1024)throw error;
+        checkImage(bytes,false);
+        sourceChoice(true);
+        await display(bytes,k,'image/gif',{direct:fromFavorite});
+        if(guard(k))notify(t('动图帧数较多，仅可原样使用。','Too many frames to edit. You can use the original GIF.'),'warn');
+        return;
+      }
+      if(!guard(k)){for(const img of motion.frames)img.width=0;return;}
+      draft={source:studioMotionSource(motion),origin,bytes,direct,density:6,zoom:100,x:0,y:0};
+      effect='none';border='plain';
+    }else{
+      if(origin==='favorite' || origin==='sticker')throw Error('GIF_INVALID');
+      const blob=await validate(file);
+      if(!guard(k))return;
+      if(blob.type!=='image/jpeg' && detectAnimationFromBytes(new Uint8Array(await blob.arrayBuffer())).animated)throw Error('FORMAT');
+      if(!guard(k))return;
+      const img=new Image();
+      img.src=url=URL.createObjectURL(blob);
+      await img.decode();
+      if(!guard(k))return;
+      const source=art.readImage(img);
+      draft={source,origin,density:6,zoom:100,x:0,y:0};
+      if(origin==='current' || !keepPhotoSettings){
+        border='plain';effect=origin==='current'?'none':'visible';
+      }
+    }
+    sourceChoice(true);
+    renderJob=null;
+    redraw();
+  }catch(error){
+    if(job.signal.aborted || !guard(k))return;
+    sourceChoice(false);info.textContent='';
+    notify(error?.message==='GIF_LIMIT'?
+      t('这张 GIF 太大或帧数太多。请用更短、更小的动图。','This GIF is too large or has too many frames. Try a smaller, shorter one.'):
+      origin==='current'?t('无法读取单张头像原图。请点「本地选图」选择原文件。','No single original is available. Choose the file from your device.'):
+      origin==='favorite'?t('无法读取这张动态 GIF，请返回重选。','Could not read an animated GIF. Choose another sticker.'):
+      origin==='sticker'?t('无法读取这张表情的 GIF 原图，请重新选择。','Could not load the original GIF. Choose a different sticker.'):
+      t('请选择静态 JPG、PNG、WebP 或动态 GIF。','Choose a still JPG, PNG, WebP or an animated GIF.'),'warn');
+  }finally{
+    if(url)URL.revokeObjectURL(url);
+    if(renderJob===job){renderJob=null;job.abort();}
+    if(guard(k))current.disabled=!prepared;
+  }
+}
+input.onchange=()=>{
+  const file=input.files?.[0];input.value='';
+  if(file && !fromFavorite)void loadSource('file',file);
+};
+choose.onclick=pickFile;
+current.onclick=()=>{if(!current.disabled && !fromFavorite && draft?.origin!=='current')void loadSource('current');};
+for(const x of all('[data-border]'))x.onclick=()=>{
+  if(!canEdit() || !draft || border===x.dataset.border)return;
+  const old=art.geometry(draft);
+  border=x.dataset.border;
+  const next=art.geometry({...draft,border});
+  draft.x*=next.width/old.width;draft.y*=next.height/old.height;
+  redraw();
+};
+for(const x of all('[data-fx]'))x.onclick=()=>{
+  if(!canEdit() || !draft || effect===x.dataset.fx)return;
+  effect=x.dataset.fx;redraw();
+};
+$('#zoom').oninput=e=>{
+  if(!canEdit() || !draft)return;
+  const zoom=Number(e.target.value);
+  draft.x*=zoom/draft.zoom;draft.y*=zoom/draft.zoom;draft.zoom=zoom;redraw();
+};
+$('#reset').onclick=()=>{
+  if(!canEdit() || !draft)return;
+  draft.x=draft.y=0;draft.zoom=100;redraw();
+};
+const move=(x,y)=>{
+  if(!canEdit() || !draft)return;
+  const g=art.geometry({...draft,x,y});
+  if(draft.x===g.x && draft.y===g.y)return;
+  draft.x=g.x;draft.y=g.y;redraw();
+};
+frame.onpointerdown=e=>{
+  if(e.button!==0 || drag || !canEdit() || !draft)return;
+  frame.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:draft.x,top:draft.y};
+};
+frame.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const k=800/frame.getBoundingClientRect().width;
+  move(drag.left+(e.clientX-drag.x)*k,drag.top+(e.clientY-drag.y)*k);
+};
+frame.onpointercancel=frame.onlostpointercapture=frame.onpointerup=e=>{if(drag?.id===e.pointerId)drag=null;};
+frame.onkeydown=e=>{
+  if(!canEdit() || !draft)return;
+  const step=e.shiftKey?16:4;
+  const key={ArrowUp:[0,-step],ArrowDown:[0,step],ArrowLeft:[-step,0],ArrowRight:[step,0]}[e.key];
+  if(key){e.preventDefault();e.stopPropagation();move(draft.x+key[0],draft.y+key[1]);}
+};
+
+  let reviewOffer=null;
+  async function confirm(event){
+    if(!event.isTrusted || event.detail>1 || button.disabled || disposed || submitting)return;
+    if(terminal){
+      const selected=reviewOffer;reviewOffer=null;
+      close();
+      if(selected)onReview?.(selected);
+      return;
+    }
+    if(!prepared || !preview || preview.unchanged || !dlg.open || parked || preview.k!==serial || !result.complete ||
+       !result.naturalWidth || result.src!==preview.url || result.hidden || !layer.isConnected)return;
+    const state=session.availability(preview.type,preview.edited);
+    if(state==='review' && state===readyMode){
+      session.acknowledge();button.disabled=true;
+      deadline=setTimeout(()=>{if(!disposed && !terminal)sync();},650);return;
+    }
+    if(state==='picker')return park();
+    if(!['ready','automatic'].includes(state) || state!==readyMode)return sync();
+    submitting=true;button.disabled=true;button.textContent=t('处理中…','Working…');
+    frame.removeAttribute('tabindex');drag=null;
+    $('#editing').hidden=sources.hidden=true;
+    const mode=preview.type;
+    const labels={
+      opening:t('正在打开收藏…','Opening Favorites…'),
+      validate:t('检查动图…','Checking animation…'),snapshot:t('核对账号和收藏…','Checking account and favorites…'),
+      add:t('正在加入收藏…','Adding to Favorites…'),wait:t('等待收藏同步…','Waiting for Favorites…'),
+      verify:t('正在核对原图…','Verifying the GIF…'),recheck:t('正在核对头像…','Checking your profile…'),
+      apply:t('正在准备头像…','Preparing avatar…'),submitting:t('正在更换头像…','Updating avatar…'),
+      checking:t('核对更换结果…','Checking the result…'),
+      cleanup:t('头像已更换，正在移除临时表情…','Avatar updated. Removing the temporary sticker…')
+    };
+    let outcome;
+    try{
+      outcome=await session.submit(preview.bytes,stage=>{if(!disposed && !terminal)notify(labels[stage]);},mode,preview.edited);
+    }catch(_){outcome={status:'stop',applyAttempted:true};}
+    if(disposed || terminal)return;
+    if(outcome.status==='handoff' && mode==='image/png'){
+      submitting=false;close();return;
+    }
+    if(outcome.status==='assist'){
+      submitting=false;$('#editing').hidden=!draft;sources.hidden=fromFavorite;
+      if(draft)frame.tabIndex=0;
+      readyMode='';notify();sync();park();return;
+    }
+    submitting=false;terminal=true;clearInterval(watcher);session.close();note.textContent='';
+    button.textContent=t('完成','Done');button.disabled=false;
+    if(mode==='image/png'){
+      notify(t('未能确认原编辑入口。请保存 PNG，在 SeaTalk 中手动选择。','Could not confirm the editor. Save the PNG and choose it in SeaTalk.'),'warn');
+      return;
+    }
+    if(outcome.status==='applied'){
+      if(outcome.cleanup==='unconfirmed' || outcome.cleanup==='skipped'){
+        notify(outcome.cleanup==='skipped'?
+          t('头像已更换。无法安全核对临时表情，未自动移除。','Avatar updated. The temporary sticker could not be verified and was left in Favorites.'):
+          t('头像已更换，临时表情移除结果未确认。请核对收藏，无需再次更换。','Avatar updated. Removal unconfirmed. Check Favorites without resubmitting.'),'warn');
+        return;
+      }
+      notify(group?
+        t('已看到新群头像，关联表情已保留。','New group avatar observed. Linked sticker kept.'):
+        outcome.cleanup==='removed'?t('个人头像已更换，临时表情已移除。','Avatar updated. Temporary sticker removed.'):
+        outcome.cleanup==='absent'?t('个人头像已更换，临时表情已不在收藏中。','Avatar updated. No temporary favorite remains.'):
+        t('个人头像已更换，原收藏已保留。','Avatar updated. Existing favorite kept.'),'ok');
+      deadline=setTimeout(close,2100);
+    }
+    else if(outcome.review && onReview){
+      reviewOffer=outcome.review;
+      button.textContent=t('查看新收藏','Review sticker');
+      notify(t('有一张新收藏与原文件不同。头像未更换。','One new favorite differs from the original. Your avatar was not changed.'),'warn');
+    }
+    else if(group)notify(outcome.applyAttempted?
+      t('群头像更换结果未确认，请核对目标群。没有自动重试。','Group update unconfirmed. Check the group before trying again.'):
+      t('未提交群头像更换。请核对群设置和收藏。','No group update submitted. Check group settings and Favorites.'),'warn');
+    else if(outcome.applyAttempted)notify(t('更换结果未确认，请先核对当前头像。没有自动重试。','Update unconfirmed. Check your avatar before retrying.'),'warn');
+    else if(outcome.addAttempted)notify(t('未提交头像更换。请先核对「我的表情」，有这张动图时可直接选「设为头像」。','Could not match the GIF. Select the saved sticker in My stickers and choose Set as avatar.'),'warn');
+    else notify(t('当前资料或收藏无法核对，已停止，未提交头像。','Could not verify the profile or sticker. No avatar change submitted.'),'warn');
+  }
+  button.onclick=confirm;
+  $('#close').onclick=$('#discard').onclick=close;
+  $('#resume').onclick=resume;
+  dlg.addEventListener('cancel',e=>{e.preventDefault();close();});
+  dlg.addEventListener('close',()=>{if(!parked && !dlg.open)close();});
+  window.addEventListener('pagehide',close,{once:true});
+  const active=()=>layer.isConnected && (dlg.open || parked && !submitting);
+  return {start:kind=>{
+    startSession();
+    if(!fromFavorite && kind){
+      if(kind==='file')pickFile();
+      else void loadSource(kind);
+    }
+  },close,invalidate,active};
+}
+
+// One receipt per confirmed preview. No automatic start, retries or cleanup
+// writes. The host must bind active() to this specific preview/account epoch,
+// cancel on changes, and independently guard every delayed native/API write.
+function createAvatarReceipt(adapters, { timeoutMs = 30000 } = {}) {
+  const required = ['accountId', 'active', 'detect', 'profile', 'favorites',
+    'addGif', 'afterFavorites', 'readOriginal', 'applyAvatar'];
+  if (required.some(key => typeof adapters?.[key] !== 'function') ||
+      !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 2147483647) {
+    throw new TypeError('invalid-receipt-configuration');
+  }
+  const supported = id => /^[A-Za-z0-9]{64}$/.test(id) &&
+    ['b0701', 'b0705'].includes(id.slice(33, 38));
+  function snapshot(list) {
+    if (list?.complete !== true || !Array.isArray(list.ids)) return null;
+    // Copy first so sparse arrays, duplicate entries and live list mutations
+    // cannot conceal an unknown candidate.
+    const ids = [...list.ids];
+    if (ids.some(id => typeof id !== 'string' || !id.trim()) || new Set(ids).size !== ids.length) return null;
+    return Object.freeze(ids);
+  }
+  const validProfile = p => typeof p?.name === 'string' && typeof p.avatar === 'string';
+  const now = () => globalThis.performance?.now?.() ?? Date.now();
+  let state = 'idle', stage = 'validate', timer, deadline, account, settle, controller;
+  let source = null, addAttempted = false, applyAttempted = false;
+
+  function result(reason, id) {
+    return Object.freeze({ stage, addAttempted, applyAttempted,
+      ...(reason ? { status: 'stop', reason } : { status: 'applied', id }) });
+  }
+  function finish(reason, id) {
+    if (state !== 'running') return;
+    state = 'done';
+    clearTimeout(timer);
+    source?.fill(0);
+    source = null;
+    // A cancelled write may already have reached the platform. Preserve
+    // attempted flags even when the adapter never settles or settles late.
+    if (reason) controller.abort(reason);
+    settle(result(reason, id));
+    settle = null;
+  }
+  function active() {
+    if (state !== 'running') return false;
+    if (now() >= deadline) { finish('timeout'); return false; }
+    try {
+      if (adapters.active() === true && adapters.accountId() === account) return state === 'running';
+    } catch { /* fail closed */ }
+    finish('context-changed');
+    return false;
+  }
+  function advance(next) {
+    if (!active()) return false;
+    stage = next;
+    adapters.onStage?.(stage);
+    return active();
+  }
+  function animated(bytes) {
+    const signature = String.fromCharCode(...bytes.subarray(0, 6));
+    const width = bytes[6] + 256 * bytes[7], height = bytes[8] + 256 * bytes[9];
+    if (!['GIF87a', 'GIF89a'].includes(signature) || !width || width !== height ||
+        bytes[bytes.length - 1] !== 0x3b) return false;
+    // Use the same animation detector as the existing helper.
+    const info = adapters.detect(Uint8Array.from(bytes));
+    return info?.verified === true && info.animated === true && info.format === 'gif' &&
+      Number.isSafeInteger(info.frameCount) && info.frameCount >= 2;
+  }
+
+  async function run(input) {
+    if (input?.confirmed !== true) return finish('unconfirmed');
+    account = input.account;
+    if (!Number.isSafeInteger(account) || account <= 0 || !(input.original instanceof Uint8Array) ||
+        input.original.length < 14 || input.original.length >= 2000000) return finish('invalid-input');
+    source = Uint8Array.from(input.original);
+    input = null;
+    if (!advance('validate')) return;
+    if (!animated(source)) return finish('invalid-gif');
+
+    if (!advance('snapshot')) return;
+    const base = Object.freeze({ account, active, signal: controller.signal });
+    const first = await adapters.profile(base);
+    if (!active()) return;
+    if (!validProfile(first)) return finish('profile-unavailable');
+    const profile = Object.freeze({ name: first.name, avatar: first.avatar });
+    const ctx = Object.freeze({ ...base, profile });
+    const beforeList = await adapters.favorites(ctx);
+    if (!active()) return;
+    const prior = snapshot(beforeList);
+    if (!prior) return finish('incomplete');
+    const existing = new Set(prior);
+
+    // addGif must resolve to true only after issuing one native GIF selection.
+    // A dispatch is not proof of a successful addition.
+    if (!advance('add')) return;
+    addAttempted = true;
+    const issued = await adapters.addGif(source.slice(), ctx);
+    if (!active()) return;
+    if (issued !== true) return finish('add-unknown');
+
+    if (!advance('wait')) return;
+    const afterList = await adapters.afterFavorites(prior, ctx);
+    if (!active()) return;
+    const after = snapshot(afterList);
+    if (!after) return finish('incomplete');
+    const current = new Set(after);
+    if (prior.some(id => !current.has(id))) return finish('incomplete');
+
+    if (!advance('verify')) return;
+    let matched = null;
+    for (const id of current) {
+      if (existing.has(id) || !supported(id)) continue;
+      if (!active()) return;
+      const raw = await adapters.readOriginal(id, ctx);
+      if (!active()) return;
+      if (!(raw instanceof Uint8Array) || !raw.length) return finish('unverified');
+      if (source.length !== raw.length || !source.every((value, i) => value === raw[i])) continue;
+      if (matched) return finish('ambiguous');
+      // Full byte equality also establishes identity with the verified animation.
+      matched = id;
+    }
+    if (!matched) return finish('not-found');
+
+    if (!advance('recheck')) return;
+    const latest = await adapters.profile(ctx);
+    if (!active()) return;
+    if (!validProfile(latest)) return finish('profile-unavailable');
+    if (latest.name !== profile.name || latest.avatar !== profile.avatar) return finish('profile-changed');
+
+    // The existing personal updater must still enforce ctx.active() and
+    // ctx.profile immediately before its own writes. Never infer a receipt
+    // from dispatch, a changed URL, or a UI timeout.
+    if (!advance('apply')) return;
+    applyAttempted = true;
+    const applied = await adapters.applyAvatar(matched, ctx);
+    if (!active()) return;
+    if (applied !== true) return finish('apply-unknown');
+    finish(null, matched);
+  }
+
+  function start(input) {
+    if (state !== 'idle') {
+      const reason = state === 'running' ? 'duplicate' : 'expired';
+      finish(reason);
+      return Promise.resolve(result(reason));
+    }
+    state = 'running';
+    controller = new AbortController();
+    deadline = now() + timeoutMs;
+    const outcome = new Promise(resolve => { settle = resolve; });
+    timer = setTimeout(() => finish('timeout'), timeoutMs);
+    run(input).catch(() => {
+      if (!active()) return;
+      if (applyAttempted) finish('apply-unknown');
+      else if (stage === 'add' && addAttempted) finish('add-unknown');
+      else finish('unavailable');
+    });
+    return outcome;
+  }
+  function cancel() {
+    if (state === 'idle') state = 'done';
+    else finish('cancelled');
+  }
+  return Object.freeze({ start, cancel });
+}
+
+/* Discover only observed SeaTalk modules; never guess a build hash or an account. */
+const AVATAR_RESOURCE_DISCOVERY_CODES = [
+  'RESOURCE_FILE_URL_MISSING', 'RESOURCE_FILE_URL_AMBIGUOUS',
+  'RESOURCE_PROFILE_SERVICE_MISSING', 'RESOURCE_MODULE_DECLARATIONS_INVALID', 'RESOURCE_ACCOUNT_MODULE_MISSING',
+  'RESOURCE_ACCOUNT_MODULE_IMPORT_FAILED', 'ACCOUNT_MISSING', 'ACCOUNT_AMBIGUOUS',
+];
+
+function getAvatarModuleCandidates() {
+  const layout = readSeaTalkDeclarations();
+  const { styles, modern: declaredBuild, viewer: viewerDeclared } = layout;
+  const accounts = layout.bundled ? new Set(styles) : new Set([...layout.db, ...layout.src]);
+  if ((declaredBuild && styles.size !== 1) || styles.size > 1 ||
+      (!accounts.size && (declaredBuild || viewerDeclared))) throw Error('RESOURCE_MODULE_DECLARATIONS_INVALID');
+  if (styles.size && !accounts.size && typeof performance !== 'undefined' && typeof performance.getEntriesByType === 'function') {
+    // On other builds, accept only an actual script dependency from the narrow
+    // db-pure family. Fetch, preload and historical chunk-src entries are not
+    // evidence that the main app evaluated them.
+    for (const entry of performance.getEntriesByType('resource')) {
+      if (entry.initiatorType === 'script' && SEATALK_CHUNK.exec(entry.name)?.[1] === 'db-pure') accounts.add(entry.name);
+    }
+  }
+  if (styles.size && !accounts.size) throw Error('RESOURCE_ACCOUNT_MODULE_MISSING');
+  if (accounts.size > 1) throw Error('RESOURCE_MODULE_DECLARATIONS_INVALID');
+  return { styles: [...styles], accounts: [...accounts], declaredBuild, bundled: layout.bundled };
+}
+
+function findAvatarUpdater(module, declaredBuild) {
+  return Object.values(module).find(value => {
+    if (!value || (typeof value !== 'object' && typeof value !== 'function')) return false;
+    // In this build ContactService stores its dispatcher as an own data field.
+    // Looking up arbitrary method names first can touch unrelated lazy exports.
+    if (declaredBuild && !Object.getOwnPropertyDescriptor(value, 'onUserInfoChanged')?.value) return false;
+    return typeof value.updateUserInfo === 'function' && (value.onUserInfoChanged || value.onUserInfosChanged);
+  });
+}
+
+async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, loadModule, bundled = false }) {
+  const fileUrls = [...new Set(Object.values(module))].filter(value => {
+    if (typeof value !== 'function') return false;
+    const source = Function.prototype.toString.call(value);
+    return source.includes('maxWidth') && source.includes('gfsToken') && source.includes('blob:');
+  });
+  if (!fileUrls.length) throw Error('RESOURCE_FILE_URL_MISSING');
+  if (fileUrls.length !== 1) throw Error('RESOURCE_FILE_URL_AMBIGUOUS');
+  if (typeof updater?.forceFetchInfo !== 'function') throw Error('RESOURCE_PROFILE_SERVICE_MISSING');
+
+  if (SEATALK_CHUNK.exec(chunkUrl)?.[1] !== 'styles') throw Error('RESOURCE_MODULE_DECLARATIONS_INVALID');
+  const sessions = new Set();
+  let accountModule;
+  if (bundled) {
+    if (urls.length !== 1 || urls[0] !== chunkUrl) throw Error('RESOURCE_MODULE_DECLARATIONS_INVALID');
+    accountModule = module;
+  } else {
+    const candidates = new Set(urls.filter(url => url !== SEATALK_VIEWER &&
+      ['src', 'db-pure'].includes(SEATALK_CHUNK.exec(url)?.[1])));
+    if (!candidates.size) throw Error('RESOURCE_ACCOUNT_MODULE_MISSING');
+    if (candidates.size !== 1) throw Error('RESOURCE_MODULE_DECLARATIONS_INVALID');
+    try { accountModule = await loadModule([...candidates][0]); }
+    catch (_) { throw Error('RESOURCE_ACCOUNT_MODULE_IMPORT_FAILED'); }
+  }
+  for (const value of Object.values(accountModule)) {
+    if (value && typeof value === 'object' && value.loggedIn === true &&
+        Number.isSafeInteger(value.userId) && value.userId > 0 &&
+        typeof value.fileServerToken === 'string' && value.fileServerToken.length > 0) {
+      sessions.add(value);
+    }
+  }
+  if (!sessions.size) throw Error('ACCOUNT_MISSING');
+  if (sessions.size !== 1) throw Error('ACCOUNT_AMBIGUOUS');
+  return { session: [...sessions][0], fileUrl: fileUrls[0] };
+}
+
+/* Register the selected sticker for avatar use before updating personal info. */
+async function applyRegisteredAvatar(gifId, adapters) {
+  const fail = (code, errorCode = null) => {
+    const error = new Error(code); error.flowCode = code; error.errorCode = errorCode; throw error;
+  };
+  const check = () => {
+    if (!adapters.active()) fail('RESOURCE_OPERATION_CHANGED');
+  };
+  if (!/^[A-Za-z0-9]{64}$/.test(gifId) || !['b0701', 'b0705'].includes(gifId.slice(33, 38))) {
+    fail('RESOURCE_INVALID');
+  }
+  const userId = adapters.accountId();
+  if (!Number.isSafeInteger(userId) || userId <= 0) fail('ACCOUNT_MISSING');
+  const accountCheck = () => { check(); if (adapters.accountId() !== userId) fail('RESOURCE_ACCOUNT_CHANGED'); };
+  accountCheck();
+  const profile = await adapters.profile(userId);
+  accountCheck();
+  if (!profile || typeof profile.name !== 'string' || typeof profile.avatar !== 'string') fail('RESOURCE_PROFILE_MISSING');
+  adapters.report('RESOURCE_REGISTER_START');
+  let registration;
+  try { registration = await adapters.register(gifId); }
+  catch (_) { fail('RESOURCE_REGISTER_ERROR'); }
+  accountCheck();
+  const code = registration?.errorCode;
+  if (!registration || !Number.isInteger(registration.httpStatus) ||
+      registration.httpStatus < 200 || registration.httpStatus >= 300 ||
+      (code !== null && code !== undefined && Number(code) !== 0)) fail('RESOURCE_REGISTER_ERROR', code);
+  const avatarId = registration.fileName;
+  const expectedType = 'b03' + gifId.slice(33, 38).slice(3);
+  if (typeof avatarId !== 'string' || !/^[A-Za-z0-9]{64}$/.test(avatarId) ||
+      avatarId.slice(33, 38) !== expectedType) fail('RESOURCE_INVALID');
+  adapters.report('RESOURCE_REGISTERED');
+  let matches = false;
+  try { matches = await adapters.sameContent(gifId, avatarId); }
+  catch (_) { fail('RESOURCE_CONTENT_ERROR'); }
+  accountCheck();
+  if (!matches) fail('RESOURCE_CONTENT_ERROR');
+  adapters.report('RESOURCE_CONTENT_VERIFIED');
+  const latest = await adapters.profile(userId);
+  accountCheck();
+  if (latest?.name !== profile.name || latest?.avatar !== profile.avatar) fail('RESOURCE_PROFILE_CHANGED');
+  adapters.report('API_PENDING');
+  await adapters.update(userId, { name: profile.name, avatar: avatarId });
+  accountCheck();
+  return { avatarId };
+}
+
+// All functions in this module run inside the existing private gallery closure.
+// Work with the native favorites control only. A hidden but mounted control
+// still belongs to the picker. A generic composer attachment never qualifies.
+function nativeFavoriteInput() {
+  const matches = document.querySelectorAll('.messages-stickers-panel .add-sticker-button-container .ant-upload input[type="file"][multiple]');
+  if(matches.length!==1)return null;
+  const input=matches[0],types=input.accept.toLowerCase().split(',').map(s=>s.trim());
+  if(!input.isConnected || input.disabled || input.matches(':disabled') || !input.multiple ||
+     input.closest('.ant-upload-disabled,[aria-disabled="true"]') || input.files?.length ||
+     !types.includes('image/gif') || !types.includes('image/png') ||
+     !(types.includes('image/jpeg')||types.includes('image/jpg')))return null;
+  return input;
+}
+function addNativeFavorite(bytes,ctx,expectedInput,onIssue) {
+  const input=nativeFavoriteInput();
+  if(!ctx.active() || !input || input!==expectedInput)throw Error('PICKER');
+  const transfer=new DataTransfer();
+  transfer.items.add(new File([bytes],'Winter-Avatar.gif',{type:'image/gif'}));
+  if(!ctx.active() || nativeFavoriteInput()!==input)throw Error('PICKER');
+  input.files=transfer.files;
+  if(input.files?.length!==1 || input.files[0]?.size!==bytes.length ||
+     input.files[0].type!=='image/gif' || !input.isConnected || !ctx.active()){
+    input.value='';throw Error('PICKER');
+  }
+  // React's upload widget owns and clears the file selection from here.
+  onIssue();
+  input.dispatchEvent(new Event('change',{bubbles:true}));
+  return true;
+}
+function studioList(services) {
+  const {rows,verified}=currentQuickList(services);
+  if(!verified || !Array.isArray(rows))throw Error('LIST');
+  const ids=Array.from(rows,entry=>{
+    const values=[entry?.id,entry?.url].filter(validMetadataId);
+    if(!values.length || values.some(id=>id!==values[0]))throw Error('LIST');
+    return values[0];
+  });
+  if(new Set(ids).size!==ids.length)throw Error('LIST');
+  return {ids,complete:true};
+}
+function studioHas(services,id){
+  return studioList(services).ids.includes(id);
+}
+function studioSupported(id) {
+  return validMetadataId(id) && ['b0701','b0705'].includes(id.slice(33,38));
+}
+function requireStudioContext(ctx) {
+  if(!ctx.active() || ctx.signal.aborted)throw Error('CONTEXT');
+}
+async function waitStudioDelta(services,prior,ctx,original,cache) {
+  const before=new Set(prior),start=performance.now();
+  let last=null,since=0,firstChange=0;
+  for(;;){
+    requireStudioContext(ctx);
+    const rows=studioList(services);
+    const added=rows.ids.filter(id=>!before.has(id)).sort();
+    const key=added.join(' ');
+    if(added.length>6 || rows.ids.length!==before.size+added.length)throw Error('CHANGED');
+    if(key && !firstChange)firstChange=performance.now();
+    if(key!==last){last=key;since=performance.now();}
+    if(key && performance.now()-since>=420){
+      // An unrelated addition may finish ahead of this GIF. Do not return
+      // just because it appeared first. Never fetch a prior favorite here.
+      let match=false;
+      for(const id of added.filter(studioSupported)){
+        requireStudioContext(ctx);
+        if(!cache.has(id)){
+          if(cache.size>=6)throw Error('CHANGED');
+          const raw=await studioReadOriginal(services,id,ctx);
+          if(raw.length>=2000000)throw Error('UNEXPECTED_MEDIA');
+          cache.set(id,raw);
+        }
+        if(sameStudioBytes(original,cache.get(id)))match=true;
+      }
+      requireStudioContext(ctx);
+      const current=studioList(services);
+      const stable=current.ids.length===rows.ids.length &&
+        current.ids.filter(id=>!before.has(id)).sort().join(' ')===key;
+      if(stable && (match || performance.now()-firstChange>=5000))return current;
+    }
+    if(performance.now()-start>15000)throw Error('UNCONFIRMED');
+    await new Promise(ok=>setTimeout(ok,140));
+  }
+}
+function validatedStudioUrl(fileUrl,id,current=false){
+  const formats=current ? ['b0301','b0302','b0305','b0701','b0702','b0705'] : ['b0301','b0305','b0701','b0705'];
+  if(typeof id!=='string' || !/^[A-Za-z0-9]{64}$/.test(id) || !formats.includes(id.slice(33,38)))throw Error('MEDIA');
+  const url=new URL(fileUrl(id));
+  if(url.origin!=='https://f.haiserve.com' || url.username || url.password ||
+     url.pathname!=='/download/'+id || url.hash)throw Error('MEDIA');
+  return url;
+}
+async function studioReadOriginal(services,id,ctx,current=false){
+  requireStudioContext(ctx);
+  const url=validatedStudioUrl(services.fileUrl,id,current);
+  const signal=AbortSignal.any([ctx.signal,AbortSignal.timeout(9000)]);
+  const response=await fetch(url.href,{signal,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+  const limit=20*1024*1024;
+  if(!response.ok || response.redirected || !response.body || Number(response.headers.get('Content-Length'))>limit){
+    await response.body?.cancel().catch(()=>{});throw Error('MEDIA');
+  }
+  const reader=response.body.getReader(),parts=[];
+  let size=0;
+  try{
+    for(;;){
+      requireStudioContext(ctx);
+      const {value,done}=await reader.read();
+      if(done)break;
+      size+=value.byteLength;
+      if(size>limit)throw Error('MEDIA');
+      parts.push(value);
+    }
+  }finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
+  requireStudioContext(ctx);
+  if(!size)throw Error('MEDIA');
+  const out=new Uint8Array(size);
+  let cursor=0;for(const part of parts){out.set(part,cursor);cursor+=part.byteLength;}
+  return out;
+}
+// Resolve the same declared module and account as the installed profile flow.
+// No account, token or media link leaves the page via UI events.
+async function bindStudioClient(services,account,ctx){
+  requireStudioContext(ctx);
+  const candidates=getAvatarModuleCandidates();
+  const chunkUrl=candidates.styles[0];
+  if(!chunkUrl || candidates.styles.length!==1)throw Error('SERVICE');
+  const module=await import(chunkUrl);
+  requireStudioContext(ctx);
+  const updater=findAvatarUpdater(module,candidates.declaredBuild);
+  const api=await resolveAvatarResourceServices({chunkUrl,updater,module,urls:candidates.accounts,
+    bundled:candidates.bundled,loadModule:url=>import(url)});
+  requireStudioContext(ctx);
+  const check=()=>{
+    const plan=getAvatarModuleCandidates();
+    return services.session===api.session && api.session.loggedIn===true && api.session.userId===account &&
+      nativeWorkspaceAccountId(services)===account && api.fileUrl===services.fileUrl &&
+      plan.styles[0]===chunkUrl && plan.accounts[0]===candidates.accounts[0] && plan.bundled===candidates.bundled;
+  };
+  if(!check())throw Error('ACCOUNT');
+  return {updater,check};
+}
+async function fetchStudioProfile(client,account,ctx){
+  requireStudioContext(ctx);
+  if(!client.check())throw Error('ACCOUNT');
+  const rows=await client.updater.forceFetchInfo(account);
+  requireStudioContext(ctx);
+  const matches=rows?.filter(row=>row.userid===account);
+  const own=matches?.length===1 && matches[0].userInfo;
+  if(!client.check() || typeof own?.name!=='string' || !own.name.trim() || typeof own.avatar!=='string')throw Error('PROFILE');
+  return Object.freeze({name:own.name,avatar:own.avatar});
+}
+const studioSameProfile=(one,two)=>one?.name===two?.name && one?.avatar===two?.avatar;
+const sameStudioBytes=(a,b)=>a.length===b.length && a.every((v,i)=>v===b[i]);
+function studioMatchesName(card,actual){
+  const normalize=s=>s.normalize('NFKC').replace(/\s*\((?:您|你|我|me|you)\)\s*$/i,'').replace(/\s+/g,' ').trim();
+  return typeof card==='string' && typeof actual==='string' && !!normalize(card) && normalize(card)===normalize(actual);
+}
+async function applyStudioPersonal({services,client,profile,bytes,id,ctx,onStage,onVerified}){
+  const account=ctx.account;
+  const guard=()=>{
+    requireStudioContext(ctx);
+    if(!client.check() || !studioSupported(id) || !studioHas(services,id))throw Error('CONTEXT');
+  };
+  const readProfile=async()=>{
+    guard();
+    const p=await fetchStudioProfile(client,account,ctx);
+    if(!studioSameProfile(profile,p))throw Error('PROFILE_CHANGED');
+    return p;
+  };
+  const result=await applyRegisteredAvatar(id,{
+    active:()=>ctx.active() && client.check(),
+    accountId:()=>nativeWorkspaceAccountId(services),
+    profile:readProfile,
+    report:code=>{if(code==='API_PENDING')onStage('submitting');},
+    register:gifId=>{
+      guard();
+      validatedStudioUrl(services.fileUrl,gifId);
+      return registerAvatarResource(services,gifId,ctx.signal);
+    },
+    sameContent:async(originalId,avatarId)=>{
+      guard();
+      const registered=await studioReadOriginal(services,avatarId,ctx);
+      return originalId===id && sameStudioBytes(bytes,registered);
+    },
+    update:async(userId,payload)=>{
+      guard();
+      if(userId!==account || payload.name!==profile.name)throw Error('ACCOUNT');
+      const value=await Reflect.apply(client.updater.updateUserInfo,client.updater,[userId,payload]);
+      if(value===false || (value?.errorCode!=null && Number(value.errorCode)!==0))throw Error('UNCONFIRMED');
+    }
+  });
+  // The native picker can drop a temporary row immediately after the write.
+  // The independent avatar receipt is checked against the account, not the
+  // continued presence of the old sticker. Cleanup rechecks the whole list.
+  requireStudioContext(ctx);
+  // A resolved write still needs a fresh same-account profile read.
+  onStage('checking');
+  for(let i=0;i<3;i++){
+    if(i)await new Promise(ok=>setTimeout(ok,550*i));
+    const p=await fetchStudioProfile(client,account,ctx);
+    if(p.avatar===result.avatarId && p.name===profile.name){
+      requireStudioContext(ctx);
+      onVerified?.(result.avatarId);
+      return true;
+    }
+    if(!studioSameProfile(p,profile))break;
+  }
+  throw Error('UNCONFIRMED');
+}
+
+// Do not infer the target from icon order. The native UI renders its heart
+// as a CSS data-image. Only recognize the exact observed icon (light/dark
+// variants or future builds may fall back to the visible assisted flow).
+function isFavoritesTab(node){
+  const label=(node.getAttribute('aria-label')||node.getAttribute('title')||'').trim();
+  if(label)return /^(收藏|我的表情|收藏表情|favorites|favourites)$/i.test(label);
+  const bg=getComputedStyle(node).backgroundImage;
+  if(bg.length!==4013 || !bg.startsWith('url("data:image/png;base64,'))return false;
+  let signature=2166136261;
+  for(const ch of bg)signature=Math.imul(signature^ch.charCodeAt(0),16777619)>>>0;
+  return signature===2181865610;
+}
+function findNativeSmile(){
+  const seals=document.querySelectorAll('.messages-message-editor > .toolbar > .toolbar-left > #spga-quick-toggle');
+  if(seals.length!==1 || !seals[0].getClientRects().length)return null;
+  const outer=seals[0].previousElementSibling;
+  if(!outer?.matches('span.icon-container') || outer.children.length!==1 || outer.querySelector('input,a,button'))return null;
+  const inner=outer.firstElementChild;
+  if(!inner.matches('div.common-icon') || !inner.getClientRects().length || inner.children.length!==1)return null;
+  const svg=inner.firstElementChild;
+  if(svg.localName!=='svg' || svg.getAttribute('viewBox')!=='0 0 32 32' || svg.children.length!==4 ||
+     !svg.querySelector('circle[cx="16"][cy="16"][r="9"]') ||
+     !svg.querySelector('rect[x="18"][y="13"][width="2"][height="2"]') ||
+     !svg.querySelector('rect[x="12"][y="13"][width="2"][height="2"]'))return null;
+  const mouth=svg.querySelector('path')?.getAttribute('d')||'';
+  return mouth.length===77 && mouth.replace(/[^a-z]/gi,'')==='MCC' ? inner : null;
+}
+function nativeFavoritesPlan(){
+  // Existing inputs that are ambiguous, busy or disabled are never replaced.
+  if(document.querySelector('.messages-stickers-panel .add-sticker-button-container input'))return null;
+  const panels=document.querySelectorAll('.messages-stickers-panel');
+  const seal=document.getElementById('spga-quick-toggle');
+  const view=seal?.closest('.message-list-container-for-drawer');
+  if(!view || !seal.getClientRects().length)return null;
+  if(!panels.length){
+    const smile=findNativeSmile();
+    return smile?{view,smile}:null;
+  }
+  if(panels.length!==1 || !view.contains(panels[0]))return null;
+  const panel=panels[0],tabs=panel.querySelectorAll('.tabs .sticker-nav-content > .tab');
+  const selected=[...tabs].filter(x=>x.classList.contains('selected'));
+  const matches=[...tabs].filter(isFavoritesTab);
+  if(selected.length!==1 || matches.length!==1 ||
+     matches[0].matches('[aria-disabled="true"],[disabled]') ||
+     matches[0].querySelector('a,button,input') || matches[0].parentElement!==selected[0].parentElement)return null;
+  if(matches[0]===selected[0]){
+    const grids=panel.querySelectorAll('.sealabs-stickers-panel .ReactVirtualized__Grid__innerScrollContainer');
+    const grid=grids.length===1 && grids[0].parentElement;
+    if(!grid || !grid.matches('.ReactVirtualized__Grid,[role="grid"]') || grid.scrollTop<=0)return null;
+    return {view,panel,heart:matches[0],grid};
+  }
+  return {view,panel,heart:matches[0],previous:selected[0]};
+}
+// Only invoked from the trusted confirmation handler. Never touch another
+// chat, the generic upload control, a sticker tile or the profile Edit input.
+async function revealStudioFavorites(ctx,remember){
+  let plan=nativeFavoritesPlan();
+  if(!plan)return null;
+  const view=plan.view;
+  const live=()=>ctx.active() && !ctx.signal.aborted && view.isConnected && view.contains(document.getElementById('spga-quick-toggle'));
+  const undo=[];
+  remember(()=>{
+    if(!live())return;
+    for(const fn of undo.reverse()){try{if(live())fn();}catch(_){}}
+  });
+  const wait=async fn=>{
+    for(let n=0;n<24 && live();n++){
+      const value=fn();if(value)return value;
+      await new Promise(ok=>setTimeout(ok,70));
+    }
+    return null;
+  };
+  if(plan.smile){
+    const smile=plan.smile;
+    if(!live() || smile!==findNativeSmile())return null;
+    smile.click();
+    const panel=await wait(()=>view.querySelector('.messages-stickers-panel'));
+    if(!panel || !live())return null;
+    undo.push(()=>{
+      if(panel.isConnected && view.contains(panel) && findNativeSmile()===smile &&
+        panel.parentElement?.matches('.messages-message-editor-helper-panel:not(.stickerPanelHidden)'))smile.click();
+    });
+    const active=nativeFavoriteInput();
+    if(active && panel.contains(active))return active;
+    plan=await wait(()=>{const p=nativeFavoritesPlan();return p?.panel===panel?p:null;});
+  }
+  if(!plan?.heart || !live() || plan.view!==view)return null;
+  const {heart,previous,panel}=plan;
+  if(!heart.isConnected || !panel.contains(heart) || !isFavoritesTab(heart))return null;
+  if(plan.grid){
+    const grid=plan.grid,oldTop=grid.scrollTop;
+    if(!panel.contains(grid) || !heart.classList.contains('selected'))return null;
+    grid.scrollTop=0;
+    undo.push(()=>{
+      if(grid.isConnected && view.contains(grid) && panel.contains(heart) && heart.classList.contains('selected') &&
+          isFavoritesTab(heart) && Math.abs(grid.scrollTop)<1)grid.scrollTop=oldTop;
+    });
+    return wait(()=>{
+      const input=nativeFavoriteInput();
+      return input && grid.contains(input) && heart.classList.contains('selected')?input:null;
+    });
+  }
+  heart.click();
+  undo.push(()=>{
+    if(!panel.isConnected || !view.contains(panel) || !panel.contains(previous) || !panel.contains(heart) ||
+       previous.parentElement!==heart.parentElement || !previous.matches('.tab:not(.selected)') ||
+       !heart.matches('.tab.selected') || !isFavoritesTab(heart) || previous.querySelector('a,button,input'))return;
+    previous.click();
+  });
+  return wait(()=>{
+    const found=nativeFavoriteInput();
+    return found && panel.contains(found) && heart.classList.contains('selected')?found:null;
+  });
+}
+
+// The quick picker may serve a nonempty store while the mounted tab is a
+// commit ahead. Never infer ownership from that single snapshot: a delayed
+// sync of an existing favorite can look just like a successful upload.
+function studioCleanupIds(rows){
+  if(!Array.isArray(rows))throw Error('LIST');
+  return Array.from(rows,row=>{
+    const keys=[row?.id,row?.url].filter(validMetadataId);
+    if(!keys.length || keys.some(key=>key!==keys[0]))throw Error('LIST');
+    return keys[0];
+  });
+}
+function studioCleanupSource(input,panel){
+  const grid=panel.querySelector('.sealabs-stickers-panel');
+  let source;
+  for(const node of [input,grid?.querySelector('.sealabs-sticker,.sticker-wrapper'),grid,panel]){
+    if(!node || node.closest('.messages-stickers-panel')!==panel)continue;
+    try{source=readSource(node,false);if(source.actions?.actionRemoveCustomStickers)break;}catch(_){}
+  }
+  if(!source)throw Error('PICKER');
+  return source;
+}
+function studioCleanupBaseline(services,snapshot,input,panel){
+  try{
+    if(!panel?.isConnected || !input || nativeFavoriteInput()!==input ||
+       input.closest('.messages-stickers-panel')!==panel || snapshot?.complete!==true ||
+       !Array.isArray(snapshot.ids))return false;
+    const before=new Set(snapshot.ids);
+    if(before.size!==snapshot.ids.length || ![...before].every(validMetadataId))return false;
+    const matches=rows=>{
+      const ids=studioCleanupIds(rows);
+      return ids.length===before.size && new Set(ids).size===before.size && ids.every(id=>before.has(id));
+    };
+    return matches(services.store.getState().messages.customStickers) &&
+      matches(studioCleanupSource(input,panel).list);
+  }catch(_){return false;}
+}
+// Only an exact-match upload receipt may supply this session-local snapshot.
+// Consume it at most once, including when a native operation times out.
+const studioCleanupReceipts=new WeakSet();
+async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,verifiedBefore,input,panel,ctx,verifyTarget}={}){
+  let sent=false,stop,timer,unsubscribe;
+  const unknown=()=>sent?'unconfirmed':'skipped';
+  try{
+    if(issued!==true || verifiedBefore!==true || !studioSupported(id) || typeof avatarId!=='string' ||
+       !/^[A-Za-z0-9]{64}$/.test(avatarId) || avatarId===id ||
+       avatarId.slice(33,38)!=='b03'+id.slice(36,38) ||
+       !(bytes instanceof Uint8Array) || !bytes.length || bytes.length>=2000000 ||
+       !input || !panel || typeof verifyTarget!=='function' ||
+       snapshot?.complete!==true || !Array.isArray(snapshot.ids) || studioCleanupReceipts.has(snapshot))return 'skipped';
+    const prior=new Set(snapshot.ids);
+    if(prior.has(id) || prior.size!==snapshot.ids.length || ![...prior].every(validMetadataId))return 'skipped';
+    studioCleanupReceipts.add(snapshot);
+    const expected=Uint8Array.from(bytes),account=ctx.account;
+    if(!Number.isSafeInteger(account) || account<=0 || ctx.signal.aborted)return 'skipped';
+
+    stop=new AbortController();
+    const signal=AbortSignal.any([ctx.signal,stop.signal]);
+    const limit=12000,deadline=performance.now()+limit;
+    const active=()=>!signal.aborted && performance.now()<deadline && ctx.active()===true &&
+      nativeWorkspaceAccountId(services)===account && assertWorkspaceAccount()===account;
+    const scope=Object.freeze({...ctx,account,active,signal});
+    const check=()=>requireStudioContext(scope);
+    // A second upload, a missing old item, or a duplicate ID invalidates
+    // ownership. A reordered list is fine. Never search for a substitute.
+    const presence=ids=>{
+      const seen=new Set(ids),present=seen.has(id);
+      if(seen.size!==ids.length || seen.size!==prior.size+Number(present) ||
+         [...prior].some(key=>!seen.has(key)))throw Error('CHANGED');
+      return present;
+    };
+    const fromRows=rows=>presence(studioCleanupIds(rows));
+    const stored=()=>fromRows(services.store.getState().messages.customStickers);
+    function observe(){
+      check();
+      const current=nativeFavoriteInput(),origin=input.closest('.messages-stickers-panel');
+      // React can replace the input after upload, but the owning panel must
+      // remain mounted. Never fall back to another picker or a global action.
+      if(!current || !panel.isConnected || current.closest('.messages-stickers-panel')!==panel ||
+         (origin && origin!==panel) || (input!==current && input.isConnected))throw Error('PICKER');
+      const source=studioCleanupSource(current,panel);
+      const present=fromRows(source.list);
+      // Empty stores are meaningful only when the same mounted native tab
+      // independently reports the complete empty list.
+      if(present!==stored())return null;
+      if(present || prior.size){
+        const list=studioList(services);
+        if(list.complete!==true || presence(list.ids)!==present)return null;
+      }
+      check();
+      return {present,actions:source.actions};
+    }
+    const exact=async key=>{
+      check();
+      const raw=await studioReadOriginal(services,key,scope);
+      check();
+      return raw instanceof Uint8Array && sameStudioBytes(expected,raw);
+    };
+    async function intact(checkSticker=false){
+      const files=checkSticker?[id,avatarId]:[avatarId];
+      if(!(await Promise.all(files.map(exact))).every(Boolean))return false;
+      check();
+      const ok=await verifyTarget(scope);
+      check();
+      return ok===true;
+    }
+    async function run(){
+      const first=observe();
+      if(!first)return 'skipped';
+      if(!first.present)return await intact() && observe()?.present===false?'absent':'skipped';
+      if(typeof first.actions?.actionRemoveCustomStickers!=='function')return 'skipped';
+      // Invalidate even transient departures while asynchronous reads run.
+      unsubscribe=services.store.subscribe(()=>{
+        try{if(!active() || (!sent && !stored()))stop.abort();}catch(_){stop.abort();}
+      });
+      if(!await intact(true))return 'skipped';
+      const current=observe();
+      if(!current?.present || typeof current.actions?.actionRemoveCustomStickers!=='function')return 'skipped';
+      check();
+      sent=true;
+      const result=await current.actions.actionRemoveCustomStickers([id]);
+      check();
+      const code=result?.errorCode??result?.ErrorCode;
+      if(result===false || result?.success===false || result?.error || (code!=null && Number(code)!==0))return 'unconfirmed';
+      // Observe only. The store and mounted React view may commit on
+      // different ticks. Neither a resolved dispatch nor an empty fallback
+      // proves removal. Check the independent avatar again after disappearance.
+      for(let i=0;i<32;i++){
+        await new Promise(ok=>setTimeout(ok,150));
+        check();
+        if(observe()?.present===false){
+          if(!await intact())return 'unconfirmed';
+          return observe()?.present===false?'removed':'unconfirmed';
+        }
+      }
+      return 'unconfirmed';
+    }
+    const cancelled=new Promise(resolve=>{
+      signal.addEventListener('abort',()=>resolve(unknown()),{once:true});
+      timer=setTimeout(()=>stop.abort(),limit);
+    });
+    return await Promise.race([run(),cancelled]);
+  }catch(_){return unknown();}
+  finally{
+    clearTimeout(timer);
+    stop?.abort();
+    try{unsubscribe?.();}catch(_){}
+  }
+}
+
+    function groupAvatarMatches(editor, gifId) {
+      if (editor.icons.length === 1 && editor.icons[0] === gifId) return true;
+      // Only inspect the avatar containing this group's edit overlay, never chat GIFs.
+      const avatar = editor.avatarElement;
+      if (!avatar) return false;
+      const urls = [];
+      for (const node of [avatar, ...avatar.querySelectorAll("*")]) {
+        if (node.tagName === "IMG") urls.push(node.currentSrc || node.src);
+        const background = getComputedStyle(node).backgroundImage;
+        for (const match of background.matchAll(/url\(["']?([^"')]+)["']?\)/g)) urls.push(match[1]);
+      }
+      return urls.some(value => {
+        try { return new URL(value, location.href).pathname.split("/").some(part => part === gifId || (part.startsWith(gifId + "_") && /^\d+$/.test(part.slice(gifId.length + 1)))); }
+        catch (_) { return false; }
+      });
+    }
+
+// Use exactly the same native controls for the launcher and for revalidation.
+// The edit overlay itself is normally hidden until the avatar is hovered.
+function studioGroupControls(){
+  const area='.contact-chat-setting-drawer.ant-drawer-open:not(.hide)';
+  const selector=area+' .chat-setting-group-wrapper .chat-setting-group-normal > .chat-setting-name-wrapper';
+  const rows=[...document.querySelectorAll(selector)].filter(row=>{
+    if(!row.isConnected || !row.getClientRects().length ||
+       row.closest('[hidden],[inert],[aria-hidden="true"]') ||
+       (row.checkVisibility && !row.checkVisibility({visibilityProperty:true})))return false;
+    const box=row.getBoundingClientRect();
+    return box.width>0 && box.height>0 && box.right>0 && box.bottom>0 &&
+      box.top<innerHeight && box.left<innerWidth;
+  });
+  if(rows.length!==1)return null;
+  const row=rows[0],drawer=row.closest(area);
+  const only=(scope,query)=>{
+    const nodes=scope?.querySelectorAll(query);
+    return nodes?.length===1?nodes[0]:null;
+  };
+  const upload=only(row,':scope > .avatar-upload');
+  const overlay=only(upload,'.avatar-overlay'),input=only(upload,'input[type=file]');
+  const nameNode=only(row,'.chat-setting-name .username');
+  const avatarElement=only(row,':scope > .common-avatar');
+  const blocked='.ant-upload-disabled,[aria-disabled=true],[aria-hidden=true],[inert]';
+  if(!overlay || overlay!==only(row,'.avatar-overlay') || !input || input.multiple ||
+     input.matches(':disabled,[webkitdirectory],[directory]') || overlay.closest(blocked) ||
+     input.closest(blocked) || upload.closest('[hidden]') || !avatarElement || !nameNode?.textContent?.trim())return null;
+  return {row,drawer,upload,overlay,input,avatarElement,nameNode};
+}
+
+// React may reuse an unchanged subtree after a parent commits. Both upward
+// links can then lead to the previous root. Resolve the committed child at each
+// shared level, staying on the ancestry of this one visible editor.
+function studioGroupProps(overlay,name){
+  const key=Object.keys(overlay).find(k=>k.startsWith('__reactFiber$') || k.startsWith('__reactInternalInstance$'));
+  const leaf=key && overlay[key];
+  if(!leaf)return null;
+  const pathOf=first=>{
+    const path=[];
+    for(let n=first;n && path.length<160;n=n.return)path.push(n);
+    return path;
+  };
+  const paths=[pathOf(leaf)];
+  if(leaf.alternate)paths.push(pathOf(leaf.alternate));
+  const normalize=s=>s.normalize('NFKC').replace(/\s+/g,' ').trim();
+  const read=path=>{
+    for(const node of path){
+      const p=node.memoizedProps,info=p?.info;
+      if(info?.type!=='group')continue;
+      if(typeof p.actions?.actionChangeGroupInfo!=='function')continue;
+      const icons=info.icons??[];
+      if(!Number.isSafeInteger(info.id) || info.id<=0 || typeof info.name!=='string' ||
+         !normalize(info.name) || normalize(info.name)!==normalize(name) ||
+         !Array.isArray(icons) || icons.some(icon=>typeof icon!=='string'))return null;
+      return {id:info.id,name:info.name,icons:[...icons],actions:p.actions,
+        profile:Object.freeze({name:info.name,avatar:JSON.stringify(icons)})};
+    }
+    return null;
+  };
+  const rootOf=path=>path[path.length-1];
+  const committed=paths.filter(path=>rootOf(path).stateNode?.current===rootOf(path));
+  // A single unambiguous current chain is the common case.
+  if(committed.length===1)return read(committed[0]);
+  if(paths.length===1 && !rootOf(paths[0]).stateNode?.current)return read(paths[0]);
+  for(const path of paths){
+    const root=rootOf(path),current=root.stateNode?.current;
+    if(!current || (current!==root && current!==root.alternate && current.alternate!==root))continue;
+    let parent=current;
+    const live=[parent];
+    for(let i=path.length-2;i>=0;i--){
+      const wanted=path[i];
+      let child=parent.child,scanned=0;
+      while(child && child!==wanted && child!==wanted.alternate && ++scanned<256)child=child.sibling;
+      if(!child || (child!==wanted && child!==wanted.alternate))break;
+      live.push(child);parent=child;
+    }
+    if(live.length===path.length)return read(live.reverse());
+  }
+  // Some renderers expose neither a usable root nor child lists. We still
+  // have a live, editable control. Accept it only if both branches identify
+  // the very same group and original icon. Never choose between two targets.
+  if(paths.length!==2 || paths.some(path=>rootOf(path).stateNode?.current?.child))return null;
+  const [a,b]=paths.map(read);
+  if(!a || !b || a.id!==b.id || !studioSameProfile(a.profile,b.profile))return null;
+  return a;
+}
+function studioGroupEditor(){
+  const controls=studioGroupControls();
+  if(!controls)return null;
+  const group=studioGroupProps(controls.overlay,controls.nameNode.textContent);
+  return group && {...controls,...group};
+}
+function bindStudioGroup(){
+  let live=studioGroupEditor();
+  if(!live)return null;
+  const {id,name,profile,drawer}=live;
+  let invalid=false,submitted='',closed=false,monitor;
+  function read(){
+    if(invalid || closed)return null;
+    let next;
+    try{next=studioGroupEditor();}catch(_){}
+    // Replacing React nodes inside the same drawer is normal. A different
+    // group with the same name, a different drawer, or a revoked edit is not.
+    // After dispatch only observe the result, never issue another write.
+    if(!next || next.id!==id || next.name!==name || next.drawer!==drawer ||
+       (!submitted && !studioSameProfile(next.profile,profile))){
+      invalid=true;return null;
+    }
+    live=next;return live;
+  }
+  function listen(stop){
+    monitor?.disconnect();
+    monitor=new MutationObserver(changes=>{
+      if(closed)return;
+      for(const c of changes){
+        if(c.type!=='attributes')continue;
+        const node=c.target,attr=c.attributeName;
+        const inUpload=node===live.input || node===live.upload || node===live.overlay ||
+          (live.upload.contains(node) && (node.contains(live.input)||node.contains(live.overlay)));
+        if(node===drawer && attr==='class'){
+          const classes=(c.oldValue||'').split(/\s+/);
+          if(!classes.includes('ant-drawer-open') || classes.includes('hide'))invalid=true;
+        }
+        if(node!==drawer && node!==live.row && !inUpload)continue;
+        if((attr==='disabled' && node===live.input && c.oldValue!==null) ||
+           ((attr==='aria-hidden'||attr==='aria-disabled') && c.oldValue==='true') ||
+           ((attr==='inert'||attr==='hidden') && node!==live.input && c.oldValue!==null) ||
+           (attr==='class' && inUpload && (c.oldValue||'').split(/\s+/).includes('ant-upload-disabled')))invalid=true;
+      }
+      if(!read())stop();
+    });
+    monitor.observe(drawer,{subtree:true,childList:true,characterData:true,attributes:true,attributeOldValue:true,
+      attributeFilter:['class','disabled','aria-disabled','hidden','inert','aria-hidden','multiple','type']});
+    if(drawer.parentElement)monitor.observe(drawer.parentElement,{childList:true});
+  }
+  async function apply(sticker,ctx,services,stage){
+    requireStudioContext(ctx);
+    if(submitted || !studioSupported(sticker) || !studioHas(services,sticker))throw Error('GROUP');
+    const editor=read();
+    if(!editor || !studioSameProfile(editor.profile,profile) || groupAvatarMatches(editor,sticker))throw Error('GROUP');
+    stage('submitting');
+    requireStudioContext(ctx);
+    const current=read();
+    if(!current || !studioSameProfile(current.profile,profile) || !studioHas(services,sticker))throw Error('GROUP');
+    // The action may throw after sending. Latch before calling it.
+    submitted=sticker;
+    const outcome=await current.actions.actionChangeGroupInfo({gid:id,info:{i:[sticker]}});
+    requireStudioContext(ctx);
+    const code=outcome?.errorCode??outcome?.ErrorCode;
+    if(outcome===false || outcome?.success===false || outcome?.error || (code!=null && Number(code)!==0))throw Error('UNCONFIRMED');
+    stage('checking');
+    for(let i=0;i<72;i++){
+      requireStudioContext(ctx);
+      const observed=read();
+      if(!observed)throw Error('GROUP');
+      if(groupAvatarMatches(observed,sticker))return true;
+      await new Promise(ok=>setTimeout(ok,240));
+    }
+    throw Error('UNCONFIRMED');
+  }
+  return Object.freeze({id,name,profile,drawer,listen,apply,
+    get row(){return live.row;},get overlay(){return live.overlay;},
+    current:()=>!!read(),close:()=>{closed=true;monitor?.disconnect();}});
+}
+
+// One preview and one confirmed action per session. All identifiers and
+// decoded bytes are closure-local. The dialog only renders the person's name.
+let studioNeedsReview='';
+function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInvalid}){
+  const controller=new AbortController();
+  // Freeze the real avatar input synchronously, before any file chooser opens.
+  const still=favoriteId?null:bindStudioStill({group,cardName});
+  let services,account,client,profile,unsubscribe,receipt,consumed=false,invalid=false,disposed=false;
+  let deadline,timer,undoPicker,manual=false;
+  function restorePicker(){
+    const undo=undoPicker;undoPicker=null;
+    try{undo?.();}catch(_){}
+  }
+  const accountValid=()=>{
+    try{
+      return !disposed && !invalid && isCurrent() && host.isConnected && !controller.signal.aborted &&
+        !!account && assertWorkspaceAccount()===account && nativeWorkspaceAccountId(services)===account &&
+        (!client || client.check()) && (!group || group.current()) && (!deadline || performance.now()<deadline);
+    }catch(_){return false;}
+  };
+  function close(){
+    if(disposed)return;
+    restorePicker();
+    disposed=true;clearTimeout(timer);unsubscribe?.();controller.abort();receipt?.cancel();still?.close();group?.close();
+  }
+  function invalidate(){
+    if(invalid || disposed)return;
+    invalid=true;close();onInvalid();
+  }
+  const ctx=()=>Object.freeze({account,profile,active:accountValid,signal:controller.signal});
+  async function bounded(work,ms){
+    let timeout;
+    try{
+      return await Promise.race([work(),new Promise((_,fail)=>{
+        timeout=setTimeout(()=>{close();fail(Error('TIMEOUT'));},ms);
+      })]);
+    }finally{clearTimeout(timeout);}
+  }
+  const prepare=()=>bounded(readTarget,16000);
+  async function readTarget(){
+    if(group && !group.current())throw Error('GROUP');
+    group?.listen(invalidate);
+    await ensureWorkspaceReady();
+    if(disposed || !isCurrent() || workspaceAccountState!=='ready' || !favoritesSyncServices)throw Error('SERVICE');
+    if(group && !group.current())throw Error('GROUP');
+    services=favoritesSyncServices;account=assertWorkspaceAccount();
+    if(!accountValid())throw Error('ACCOUNT');
+    unsubscribe=services.store.subscribe(()=>{if(!accountValid())invalidate();});
+    if(group)profile=group.profile;
+    else{
+      client=await bindStudioClient(services,account,ctx());
+      profile=await fetchStudioProfile(client,account,ctx());
+      if(cardName && !studioMatchesName(cardName,profile.name))throw Error('ACCOUNT');
+    }
+    if(favoriteId && (!studioSupported(favoriteId) || !studioHas(services,favoriteId)))throw Error('NOT_FAVORITE');
+    const bytes=favoriteId ? await studioReadOriginal(services,favoriteId,ctx()) : null;
+    if(!accountValid())throw Error('ACCOUNT');
+    return {name:profile.name,bytes};
+  }
+  // Only a deliberate choice reads the verified profile's original. A group
+  // mosaic has no single original. Never guess a member's image or a URL.
+  async function readArtwork(kind,signal){
+    const context={...ctx(),signal:AbortSignal.any([controller.signal,signal])};
+    requireStudioContext(context);
+    let id;
+    if(kind==='current'){
+      if(!group){
+        const current=await fetchStudioProfile(client,account,context);
+        if(!studioSameProfile(profile,current)){invalidate();throw Error('PROFILE_CHANGED');}
+        id=current.avatar;
+      }else{
+        const icons=JSON.parse(profile.avatar);
+        if(!Array.isArray(icons) || icons.length!==1)throw Error('NO_ORIGINAL');
+        id=icons[0];
+      }
+    }else if(kind==='sticker' && studioSupported(stickerId))id=stickerId;
+    else throw Error('NO_ORIGINAL');
+    requireStudioContext(context);
+    return studioReadOriginal(services,id,context,kind==='current');
+  }
+  function availability(type='image/gif',edited=false){
+    const direct=favoriteId && !edited;
+    if(!profile || !accountValid())return 'account';
+    if(consumed)return 'done';
+    if(studioNeedsReview && !((direct || type==='image/png') && studioNeedsReview==='add'))return 'review';
+    if(type==='image/png')return still?.current()?'ready':'no-editor';
+    if(type!=='image/gif')return 'no-editor';
+    if(!direct && !nativeFavoriteInput())return !manual && nativeFavoritesPlan()?'automatic':'picker';
+    try{
+      const list=studioList(services);
+      if(favoriteId && !list.ids.includes(favoriteId))return 'missing';
+    }catch(_){return 'list';}
+    return 'ready';
+  }
+  async function submit(source,onStage,type='image/gif',edited=false){
+    if(!['ready','automatic'].includes(availability(type,edited)))return {status:'stop',reason:'context-changed'};
+    const direct=favoriteId && !edited;
+    let input=type==='image/png'||direct?null:nativeFavoriteInput();
+    consumed=true;
+    const bytes=source.slice();
+    let issued=false,updating=false;
+    const stage=value=>{if(value==='submitting'){updating=true;studioNeedsReview='update';}onStage(value);};
+    const sameProfile=async context=>{
+      requireStudioContext(context);
+      const current=group?group.profile:await fetchStudioProfile(client,account,context);
+      if(!studioSameProfile(profile,current))throw Error('PROFILE_CHANGED');
+      if(favoriteId && !studioHas(services,favoriteId))throw Error('NOT_FAVORITE');
+      return current;
+    };
+    let snapshot,reviewId,avatarId,panel,verifiedBefore=false;
+    const applyAvatar=(id,context)=>group?group.apply(id,context,services,stage):
+      applyStudioPersonal({services,client,profile,bytes,id,ctx:context,onStage:stage,onVerified:value=>{avatarId=value;}});
+    const media=new Map();
+    try{
+      if(type==='image/png'){
+        if(!still || favoriteId || !validStudioStill(bytes))return {status:'stop',reason:'invalid-image'};
+        stage('recheck');
+        await bounded(()=>sameProfile(ctx()),11000);
+        if(!accountValid() || !still.current())return {status:'stop',reason:'no-editor'};
+        // The site owns cropping, uploading and Save. Never mark this as an
+        // observed avatar update and never fall back to Favorites.
+        return still.handoff(bytes)?{status:'handoff'}:{status:'stop',reason:'no-editor'};
+      }
+      if(direct){
+        deadline=performance.now()+35000;
+        const context=ctx();
+        stage('verify');
+        const result=await Promise.race([
+          (async()=>{
+            await sameProfile(context);
+            requireStudioContext(context);
+            if(!studioHas(services,favoriteId))throw Error('NOT_FAVORITE');
+            const raw=await studioReadOriginal(services,favoriteId,context);
+            if(!sameStudioBytes(bytes,raw))throw Error('CHANGED');
+            requireStudioContext(context);
+            stage('apply');
+            return applyAvatar(favoriteId,context);
+          })(),
+          new Promise((_,fail)=>{timer=setTimeout(()=>{controller.abort();fail(Error('TIMEOUT'));},35000);})
+        ]);
+        if(result===true)studioNeedsReview='';
+        return {status:result===true?'applied':'stop',applyAttempted:updating};
+      }
+      if(!input){
+        stage('opening');
+        await bounded(()=>sameProfile(ctx()),11000);
+        if(!accountValid())throw Error('ACCOUNT');
+        input=nativeFavoriteInput() || await revealStudioFavorites(ctx(),undo=>{undoPicker=undo;});
+        if(!accountValid())throw Error('ACCOUNT');
+        if(!input){
+          manual=true;consumed=false;
+          return {status:'assist'};
+        }
+      }
+      receipt=createAvatarReceipt({
+        accountId:()=>nativeWorkspaceAccountId(services),active:accountValid,
+        detect:detectAnimationFromBytes,profile:sameProfile,
+        favorites:()=>{
+          snapshot=studioList(services);
+          if(!group){
+            panel=input?.closest('.messages-stickers-panel');
+            verifiedBefore=studioCleanupBaseline(services,snapshot,input,panel);
+          }
+          return snapshot;
+        },
+        addGif:(data,context)=>{
+          const check=studioList(services);
+          if(snapshot.ids.length!==check.ids.length || snapshot.ids.some((id,i)=>check.ids[i]!==id))throw Error('LIST');
+          if(group)panel=input?.closest('.messages-stickers-panel');
+          if(!panel?.isConnected || input.closest('.messages-stickers-panel')!==panel)throw Error('PICKER');
+          // A recheck can only revoke cleanup. Later sync cannot turn an
+          // uncertain pre-upload snapshot into permission to remove anything.
+          verifiedBefore=verifiedBefore && studioCleanupBaseline(services,snapshot,input,panel);
+          issued=addNativeFavorite(data,context,input,()=>{studioNeedsReview='add';issued=true;});
+          return issued;
+        },
+        afterFavorites:async(before,context)=>{
+          const after=await waitStudioDelta(services,before,context,bytes,media);
+          const old=new Set(before);
+          const changed=after.ids.filter(id=>!old.has(id));
+          if(changed.length===1 && studioSupported(changed[0]))reviewId=changed[0];
+          else verifiedBefore=false;
+          return after;
+        },
+        readOriginal:(id,context)=>media.get(id)||studioReadOriginal(services,id,context),
+        applyAvatar,onStage:stage
+      },{timeoutMs:40000});
+      const result=await receipt.start({confirmed:true,account,original:bytes});
+      if(result.status==='applied'){
+        studioNeedsReview='';
+        // A group points at the sticker itself, so there is no independent
+        // copy to prove safe removal. An existing favorite never gets here.
+        if(group)return {status:'applied',cleanup:'linked'};
+        if(!verifiedBefore)return {status:'applied',cleanup:'skipped'};
+        let cleanup='skipped';
+        try{
+          stage('cleanup');
+          cleanup=await cleanupStudioSticker({services,id:result.id,avatarId,bytes,snapshot,issued,verifiedBefore,input,panel,ctx:ctx(),
+            verifyTarget:async scope=>{
+              const p=await fetchStudioProfile(client,account,scope);
+              return p.avatar===avatarId && p.name===profile.name;
+            }});
+        }catch(_){cleanup='unconfirmed';}
+        return {status:'applied',cleanup};
+      }
+      // A different file is never silently substituted. Only a separate
+      // trusted action may open the one new favorite for a fresh preview.
+      const review=result.reason==='not-found' && reviewId && accountValid() &&
+        media.has(reviewId) && detectAnimationFromBytes(media.get(reviewId)).animated ?
+        Object.freeze({id:reviewId,account,target:group?{id:group.id,drawer:group.drawer,profile}:null}) : null;
+      return {status:result.status,reason:result.reason,addAttempted:issued,applyAttempted:updating,review};
+    }catch(_){
+      return {status:'stop',reason:'unconfirmed',addAttempted:issued,applyAttempted:updating};
+    }finally{
+      media.clear();restorePicker();clearTimeout(timer);deadline=0;
+    }
+  }
+  const acknowledge=()=>{if(accountValid() && !consumed)studioNeedsReview='';};
+  return {prepare,readArtwork,availability,submit,close,acknowledge};
+}
+// Keep the editor separate from the gallery layout so it also works before
+// the user has ever opened the quick picker.
+function openAvatarStudio(cardName='',favoriteId='',review=null,groupMode=false,intent=null){
+  if(!navigator.userActivation?.isActive || !host.isConnected || busy() || scanning ||
+     root.querySelector('dialog[open]') || quickView || document.querySelector('#spga-avatar-workshop'))return;
+  if(favoriteId && !studioSupported(favoriteId))return;
+  const group=groupMode?bindStudioGroup():null;
+  if(groupMode && (!group || (intent && (intent.groupId!==group.id || intent.groupName!==group.name)) || (review && (!review.target || review.target.id!==group.id ||
+      review.target.drawer!==group.drawer || !studioSameProfile(review.target.profile,group.profile))))){
+    notifyAction(ui('无法确认原群或编辑权限。请重新打开目标群设置。','Could not verify group or permissions. Reopen group settings.'),'error');
+    return;
+  }
+  if(review?.target && !group)return;
+  if(review){
+    try{
+      if(review.id!==favoriteId || assertWorkspaceAccount()!==review.account ||
+         !studioHas(favoritesSyncServices,review.id))throw Error('CONTEXT');
+    }catch(_){
+      notifyAction(ui('账号或收藏已变化，请重新选择。','Account or favorites changed. Choose again.'),'error');return;
+    }
+  }else if(favoriteId && (selection().length!==1 || selection()[0]?.gifId!==favoriteId))return;
+  if(intent && (!['file','current','sticker'].includes(intent.kind) ||
+    (intent.kind==='sticker' && !studioSupported(intent.id))))return;
+  if(!favoriteId && !cardName && !group && !intent)return;
+  const current={};
+  studioView=current;
+  const release=(interrupted=false,cancelled=false)=>{
+    if(studioView!==current)return;
+    studioView=null;
+    count();
+    if(host.dataset.open==='true')syncFavorites();
+    if(intent && cancelled && !interrupted && host.isConnected)window.dispatchEvent(new Event('spga:collections-back'));
+    if(interrupted && studioNeedsReview)notifyAction(ui('已停止后续操作。上次请求可能已经生效，请先核对头像和收藏。','Stopped further actions. Check your avatar and Favorites before trying again.'),'error');
+  };
+  try{
+    const session=makeStudioSession({favoriteId,cardName,group,stickerId:intent?.id,isCurrent:()=>studioView===current && current.ui?.active()===true,onInvalid:()=>current.ui?.invalidate()});
+    current.ui=createStudioDialog({session,fromFavorite:!!favoriteId,group:!!group,locale:language.locale,onClose:release,
+      reviewing:!!review,onReview:item=>openAvatarStudio('',item.id,item,!!group)});
+    count();
+    current.ui.start(intent?.kind);
+  }catch(_){current.ui?.close();release();}
+}
+host.__openStudio=(name,groupMode=false,intent=null)=>openAvatarStudio(name,'',null,groupMode,intent);
+$('#avatarSelected').onclick=event=>{
+  if(!event.isTrusted || busy() || scanning)return;
+  const selected=selection();
+  if(selected.length===1 && studioSupported(selected[0].gifId))openAvatarStudio('',selected[0].gifId);
+};
+
   syncChrome();
   render();
-  if (entry === 'quick') void openQuickPicker();
+  if (workshop) openAvatarStudio(studioProfile, '', null, entry === 'group-workshop', studioIntent);
+  else if (entry === 'quick') void openQuickPicker();
   else void ensureWorkspaceReady();
   window.dispatchEvent(new CustomEvent('spga:layout-change'));
   return { sourceCount: source.length, uniqueCount: items.length, existingCount: items.filter(item => item.existing).length };
@@ -9108,7 +13108,7 @@ function planHelperSplit(viewportWidth, kind, preferredWidth, nativeAvailable = 
 }
 
 /* Mount beside the native sticker control only while a conversation has a composer. */
-function installQuickPickerToolbar(onOpen, getLocale) {
+function installQuickPickerToolbar(onOpen, getLocale, greeting) {
   const toolbarSelector = ':scope > .toolbar > .toolbar-left';
   const buttonId = 'spga-quick-toggle';
   const button = document.createElement('button');
@@ -9167,7 +13167,7 @@ function installQuickPickerToolbar(onOpen, getLocale) {
     if (kind === 'home') {
       const icon = mascot.cloneNode(false);
       icon.style.flex = 'none';
-      tip.append(icon);
+      tip.append(festiveBadge(icon));
     }
     tip.append(document.createTextNode(kind === 'home' ? homeCopy() : title()));
     tip.style.cssText = 'position:fixed;z-index:2147483645;pointer-events:none;padding:6px 10px;border-radius:7px;background:#24364d;color:white;font:13px/1.4 system-ui,sans-serif;box-shadow:0 3px 12px #17203322;' + position;
@@ -9207,7 +13207,12 @@ function installQuickPickerToolbar(onOpen, getLocale) {
     if (checkCopies()) return;
     const composers = [...document.querySelectorAll('.messages-message-editor')];
     const toolbars = composers.map(editor => editor.querySelector(toolbarSelector)).filter(Boolean);
-    const home = !homeHintSeen || tip?.dataset.hint === 'home' ? document.querySelector(homeSelector) : null;
+    const home = !homeHintSeen || tip?.dataset.hint === 'home' || greeting?.pending()
+      ? document.querySelector(homeSelector) : null;
+    // Reuse the existing mount and visibility checks, even before the first chat.
+    // Resume the short toolbar hint only when the card has been dismissed.
+    const celebrating = greeting?.offer(onScreen(home) ? home : null);
+    if (celebrating) { clearHomeTimer(); removeTip(); }
     const sizeTargets = home ? [...toolbars, home] : toolbars;
     for (const item of observed) if (!sizeTargets.includes(item)) { sizeObserver?.unobserve(item); observed.delete(item); }
     for (const item of sizeTargets) if (!observed.has(item)) { sizeObserver?.observe(item); observed.add(item); }
@@ -9216,7 +13221,7 @@ function installQuickPickerToolbar(onOpen, getLocale) {
     if (!toolbar || !toolbar.getClientRects().length) {
       if (button.isConnected) button.remove();
       if (tip?.dataset.hint === 'toolbar') removeTip();
-      updateHomeTip(home);
+      if (!celebrating) updateHomeTip(home);
       return;
     }
     clearHomeTimer();
@@ -9226,7 +13231,7 @@ function installQuickPickerToolbar(onOpen, getLocale) {
       if (native) native.after(button);
       else toolbar.prepend(button);
     }
-    if (tipShown || document.hidden || !onScreen(button)) return;
+    if (celebrating || tipShown || document.hidden || !onScreen(button)) return;
     const rect = button.getBoundingClientRect();
     tipShown = true;
     const left = Math.max(4, Math.min(innerWidth - 108, rect.left)), top = Math.max(4, rect.top - 35);
@@ -9241,6 +13246,17 @@ function installQuickPickerToolbar(onOpen, getLocale) {
   });
   updateLocale();
   window.addEventListener('spga:locale-change', updateLocale);
+  if (greeting) {
+    const ready = event => {
+      if (event.type === 'fullscreenchange' || event.target?.matches?.(homeSelector)) schedule();
+    };
+    const readyEvents = ['fullscreenchange', 'transitionend', 'animationend'];
+    for (const event of readyEvents) document.addEventListener(event, ready);
+    window.addEventListener('spga:greeting-closed', () => {
+      for (const event of readyEvents) document.removeEventListener(event, ready);
+      schedule();
+    }, {once:true});
+  }
   window.addEventListener('resize', schedule);
   document.addEventListener('visibilitychange', schedule);
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && tip) removeTip(); });
@@ -9614,6 +13630,624 @@ function installPersonalSettingsBridge() {
   });
 }
 
+  function installStudioProfile(activate) {
+// The host calls refresh(panel) on profile, account and layout changes, and
+// dispose() on close. No page-wide observer or implicit account detection.
+const marker = 'data-spga-avatar-studio';
+
+function only(parent, selector) {
+  const matches = parent?.querySelectorAll(selector);
+  return matches?.length === 1 ? matches[0] : null;
+}
+
+function findSlot(panel, isOwnProfile) {
+  if (!panel?.isConnected || !panel.matches('.seatalk-profile-panel-container')) return null;
+  // Require an affirmative synchronous answer. Unknown, stale and async
+  // answers are never permission to mount.
+  try { if (isOwnProfile(panel) !== true) return null; }
+  catch { return null; }
+  const top = only(panel, ':scope > .seatalk-profile-panel-top-container');
+  if (!only(top, ':scope > .seatalk-profile-panel-avatar label > input[type="file"]')) return null;
+  return only(top, ':scope > .seatalk-profile-panel-top-left-container > .seatalk-profile-panel-icons');
+}
+
+function buttonWidth(slot, button) {
+  const view = slot.ownerDocument.defaultView;
+  const style = view.getComputedStyle(slot);
+  const px = value => parseFloat(value) || 0;
+  const gap = Math.max(12, px(style.columnGap));
+  let free = slot.clientWidth - px(style.paddingLeft) - px(style.paddingRight);
+  for (const child of slot.children) {
+    if (child === button) continue;
+    const width = child.getBoundingClientRect().width;
+    if (!width) continue;
+    const s = view.getComputedStyle(child);
+    free -= width + gap + px(s.marginLeft) + px(s.marginRight);
+  }
+  return free >= 80 ? 80 : free >= 24 ? 24 : 0;
+}
+
+function createAvatarStudioMount({ isOwnProfile, onOpen } = {}) {
+  if (typeof isOwnProfile !== 'function' || typeof onOpen !== 'function') {
+    throw new TypeError('isOwnProfile and onOpen are required');
+  }
+  let button = null;
+
+  function dispose() {
+    if (!button) return;
+    button.removeEventListener('click', open);
+    button.remove();
+    button = null;
+  }
+
+  function open(event) {
+    const current = event.currentTarget;
+    if (!event.isTrusted || current !== button) return;
+    event.stopPropagation();
+    const panel = current.closest('.seatalk-profile-panel-container');
+    const slot = findSlot(panel, isOwnProfile);
+    if (!slot || slot !== current.parentElement || !buttonWidth(slot, current)) return dispose();
+    onOpen();
+  }
+
+  function refresh(panel) {
+    const slot = findSlot(panel, isOwnProfile);
+    if (button?.parentElement !== slot) dispose();
+    if (!slot || Array.from(slot.querySelectorAll('[' + marker + ']')).some(el => el !== button)) {
+      dispose();
+      return 'hidden';
+    }
+    const width = buttonWidth(slot, button);
+    if (!width) {
+      dispose();
+      return 'hidden';
+    }
+    if (!button) {
+      button = slot.ownerDocument.createElement('button');
+      button.type = 'button';
+      button.setAttribute(marker, '');
+      button.setAttribute('aria-label', '头像工坊');
+      button.title = '头像工坊 · 本机制作';
+      button.style.cssText = 'box-sizing:border-box;flex:none;height:24px;padding:0;margin:0;border:0;' +
+        'border-radius:6px;background:#e7f2ff;color:#145bb3;font:500 13px/24px sans-serif;' +
+        'text-align:center;white-space:nowrap;cursor:pointer';
+      button.addEventListener('click', open);
+    }
+    button.style.width = width + 'px';
+    button.textContent = width === 80 ? '✦ 工坊' : '✦';
+    if (button.parentElement !== slot) slot.prepend(button);
+    return width === 80 ? 'full' : 'compact';
+  }
+
+  return { refresh, dispose };
+}
+
+// This adapter lives in the userscript sandbox. Only a click on the personal
+// badge enables the observer. It never changes the native Edit label or input.
+function watchOwnProfile(activate) {
+  const card = '.seatalk-profile-panel-container';
+  const badgeSelector = '.seatalk-popover-wrapped-children .avatar-box img.avatar-badge';
+  let source, current, observer, resize, opening, scheduled, expiry;
+  const visible = node => {
+    if (!node?.isConnected || !node.getClientRects().length) return false;
+    if (node.checkVisibility && !node.checkVisibility({opacityProperty:true,visibilityProperty:true})) return false;
+    const r=node.getBoundingClientRect();
+    return r.bottom>0 && r.right>0 && r.top<innerHeight && r.left<innerWidth;
+  };
+  function ownBadge() {
+    const badges=[...document.querySelectorAll(badgeSelector)].filter(node=>{
+      if (!visible(node) || node.closest('.messages-message-editor,.messages-message-item,.seatalk-profile-panel-container')) return false;
+      const r=node.getBoundingClientRect();
+      return r.width>=32 && r.width<=96 && r.height>=32 && r.height<=96 && r.top<innerHeight*.35 && r.left<innerWidth*.35;
+    });
+    return badges.length===1 ? badges[0] : null;
+  }
+  const profileName = panel => panel?.querySelector('.seatalk-profile-panel-name')?.textContent?.trim() || '';
+  function own(panel) {
+    if(!source || !visible(panel) || source!==ownBadge() || !profileName(panel)) return false;
+    const input=panel.querySelector('.seatalk-profile-panel-avatar label > input[type=file]');
+    const types=(input?.getAttribute('accept')||'').toLowerCase().split(',').map(s=>s.trim());
+    return !!input && !input.disabled && !input.multiple && types.includes('.png') &&
+      (types.includes('.jpg')||types.includes('.jpeg')) && !types.includes('.gif');
+  }
+  const mount=createAvatarStudioMount({
+    isOwnProfile:own,
+    onOpen:()=>{
+      if (!current || !own(current)) return;
+      const name=profileName(current);
+      if (state.requestPending || state.scanInProgress || avatarCheck.active || groupUI.pending ||
+          groupUI.dialog || personalDialog || document.getElementById('st-quick-stickers')) return;
+      activate();
+      openCollectionsWorkspace('workshop',name);
+    }
+  });
+  function disconnect() {
+    if(scheduled)cancelAnimationFrame(scheduled);
+    scheduled=0;
+    clearTimeout(expiry);observer?.disconnect();resize?.disconnect();mount.dispose();
+    window.removeEventListener('resize',schedule);
+    source=current=observer=resize=null;
+  }
+  function update(){
+    scheduled=0;
+    if(!source || source!==ownBadge())return disconnect();
+    const cards=[...document.querySelectorAll(card)].filter(visible);
+    if(cards.length!==1 || !own(cards[0])){
+      if(current || cards.length>1)return disconnect();
+      if(performance.now()-opening<700) schedule();
+      return;
+    }
+    if(current && current!==cards[0])return disconnect();
+    if(!current){
+      current=cards[0];clearTimeout(expiry);
+      if(typeof ResizeObserver==='function'){
+        resize=new ResizeObserver(schedule);
+        resize.observe(current);
+        const slot=current.querySelector('.seatalk-profile-panel-icons');
+        if(slot)resize.observe(slot);
+      }
+    }
+    const layout=mount.refresh(current);
+    const button=current.querySelector('[data-spga-avatar-studio]');
+    if(button && state.locale==='en'){
+      button.title='Avatar workshop · Made locally';
+      button.setAttribute('aria-label','Avatar workshop');
+      button.textContent=layout==='full'?'✦ Studio':'✦';
+    }
+  }
+  function schedule(){if(!scheduled && source)scheduled=requestAnimationFrame(update)}
+  function watchClick(event){
+    if(!event.isTrusted)return;
+    if(current?.contains(event.target))return;
+    const clicked=event.target?.closest?.('.seatalk-popover-wrapped-children');
+    if(source)disconnect();
+    if(!clicked)return;
+    const badge=ownBadge();
+    if(!badge || !clicked.contains(badge))return;
+    source=badge;opening=performance.now();
+    observer=new MutationObserver(changes=>{
+      if(current && !current.isConnected)return disconnect();
+      if(changes.some(change=>{
+        if(change.target?.closest?.('[data-spga-avatar-studio]'))return false;
+        if(current && (current===change.target || current.contains(change.target)))return true;
+        return [...change.addedNodes,...change.removedNodes].some(n=>n.nodeType===1 && (n.matches(card)||n.querySelector(card)));
+      }))schedule();
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+    expiry=setTimeout(disconnect,3500);
+    window.addEventListener('resize',schedule);schedule();
+  }
+  document.addEventListener('click',watchClick,true);
+  window.addEventListener('spga:locale-change',schedule);
+  window.addEventListener('spga:legacy-conflict',()=>{
+    disconnect();
+    document.removeEventListener('click',watchClick,true);
+    window.removeEventListener('spga:locale-change',schedule);
+    window.removeEventListener('pagehide',disconnect);
+  },{once:true});
+  window.addEventListener('pagehide',disconnect);
+}
+
+function studioGroupControls(){
+  const area='.contact-chat-setting-drawer.ant-drawer-open:not(.hide)';
+  const selector=area+' .chat-setting-group-wrapper .chat-setting-group-normal > .chat-setting-name-wrapper';
+  const rows=[...document.querySelectorAll(selector)].filter(row=>{
+    if(!row.isConnected || !row.getClientRects().length ||
+       row.closest('[hidden],[inert],[aria-hidden="true"]') ||
+       (row.checkVisibility && !row.checkVisibility({visibilityProperty:true})))return false;
+    const box=row.getBoundingClientRect();
+    return box.width>0 && box.height>0 && box.right>0 && box.bottom>0 &&
+      box.top<innerHeight && box.left<innerWidth;
+  });
+  if(rows.length!==1)return null;
+  const row=rows[0],drawer=row.closest(area);
+  const only=(scope,query)=>{
+    const nodes=scope?.querySelectorAll(query);
+    return nodes?.length===1?nodes[0]:null;
+  };
+  const upload=only(row,':scope > .avatar-upload');
+  const overlay=only(upload,'.avatar-overlay'),input=only(upload,'input[type=file]');
+  const nameNode=only(row,'.chat-setting-name .username');
+  const avatarElement=only(row,':scope > .common-avatar');
+  const blocked='.ant-upload-disabled,[aria-disabled=true],[aria-hidden=true],[inert]';
+  if(!overlay || overlay!==only(row,'.avatar-overlay') || !input || input.multiple ||
+     input.matches(':disabled,[webkitdirectory],[directory]') || overlay.closest(blocked) ||
+     input.closest(blocked) || upload.closest('[hidden]') || !avatarElement || !nameNode?.textContent?.trim())return null;
+  return {row,drawer,upload,overlay,input,avatarElement,nameNode};
+}
+
+
+// The editable overlay itself appears only on hover. Keep the workshop
+// beside the name row, outside the native file label and the rename target.
+function watchGroupStudio(activate){
+  const marker='data-spga-group-studio';
+  let button,frame,stopped=false;
+  const find=()=>studioGroupControls()?.row||null;
+  const remove=()=>{button?.remove();button=null;};
+  function update(){
+    frame=0;
+    if(stopped)return;
+    const row=find();
+    if(!row)return remove();
+    if(button?.previousElementSibling!==row)remove();
+    if(!button){
+      if(row.nextElementSibling?.hasAttribute(marker))return;
+      button=document.createElement('button');
+      button.type='button';button.setAttribute(marker,'');button.setAttribute('aria-haspopup','dialog');
+      button.style.cssText='box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;min-height:28px;max-width:calc(100% - 52px);margin:0 0 0 52px;padding:3px 10px;border:1px solid #a6cff7;border-radius:7px;cursor:pointer;background:#e7f2ff;color:#145bb3;font:500 13px/20px -apple-system,system-ui,sans-serif';
+      button.addEventListener('click',e=>{
+        if(!e.isTrusted || e.currentTarget!==button || e.detail>1)return;
+        e.preventDefault();e.stopPropagation();
+        // React may replace a row in place, leaving our sibling button
+        // mounted. Bind only when clicked and never reuse the old row.
+        const current=find();
+        if(!current || button.previousElementSibling!==current)return remove();
+        if(state.requestPending || state.scanInProgress || avatarCheck.active || groupUI.pending || groupUI.dialog ||
+           personalDialog || document.querySelector('#st-quick-stickers,#spga-avatar-workshop'))return;
+        activate();
+        openCollectionsWorkspace('group-workshop');
+      });
+      row.after(button);
+    }
+    const label=state.locale==='en'?'Group avatar workshop':'群头像工坊';
+    if(button.title!==label){button.title=label;button.setAttribute('aria-label',label);}
+    const text=state.locale==='en'?'✦ Avatar workshop':'✦ 头像工坊';
+    if(button.textContent!==text)button.textContent=text;
+  }
+  const schedule=()=>{if(!stopped && !frame)frame=requestAnimationFrame(update);};
+  const watch='.contact-chat-setting-drawer,.chat-setting-group-normal,.chat-setting-name-wrapper,.avatar-upload,.avatar-overlay,.chat-setting-name,.username';
+  const observer=new MutationObserver(records=>{
+    if(records.some(record=>{
+      if(record.type==='attributes')return record.target.matches('.contact-chat-setting-drawer,.chat-setting-group-normal,.chat-setting-name-wrapper,.avatar-upload,.avatar-overlay,.avatar-upload *');
+      if(record.target.nodeType===1 && record.target.closest('.chat-setting-name-wrapper'))return true;
+      return [...record.addedNodes,...record.removedNodes].some(n=>n.nodeType===1 &&
+        (n===button || n.matches(watch) || n.querySelector(watch)));
+    }))schedule();
+  });
+  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','disabled','aria-disabled','hidden','aria-hidden','inert','multiple','type']});
+  const finished=e=>{if(e.target?.closest?.('.contact-chat-setting-drawer'))schedule();};
+  // A drawer can restore its previous scroll position before the name
+  // becomes visible. Avoid polling or scheduling work for chat scrolls.
+  const onScroll=e=>{if(!button && !stopped)finished(e);};
+  document.addEventListener('scroll',onScroll,{capture:true,passive:true});
+  document.addEventListener('transitionend',finished,true);
+  window.addEventListener('spga:locale-change',schedule);
+  window.addEventListener('resize',schedule);
+  window.addEventListener('pageshow',schedule);
+  const stop=()=>{
+    stopped=true;document.removeEventListener('transitionend',finished,true);
+    document.removeEventListener('scroll',onScroll,true);
+    window.removeEventListener('spga:locale-change',schedule);
+    window.removeEventListener('resize',schedule);
+    window.removeEventListener('pageshow',schedule);
+    observer.disconnect();cancelAnimationFrame(frame);remove();
+  };
+  window.addEventListener('spga:legacy-conflict',stop,{once:true});
+  window.addEventListener('pagehide',event=>{if(!event.persisted)stop();});
+  schedule();
+}
+
+    watchOwnProfile(activate);
+    watchGroupStudio(activate);
+  }
+// The Date constructor takes calendar fields in the browser's current time zone.
+// Recompute it after sleep, navigation and time-zone changes. A preference for
+// snow saved before New Year must not silently opt a user in after New Year.
+function holidayTimeLeft() {
+  return new Date(2027, 0, 1).getTime() - Date.now();
+}
+function holidayAppearance(saved, inSeason) {
+  if (saved === 'off' || saved === 'still') return saved;
+  return inSeason || saved === 'snow-after-2026' ? 'snow' : 'off';
+}
+
+// A decorative, inert layer. No changes to native layout or chat contents.
+function installHolidayScene({getMode,saveMode,container='#root .home-main-window',onMode}){
+  const html=document.documentElement;
+  const choices=['snow','still','off'];
+  let saved,active,observer,pending=0,stopped=false,clock=0;
+  try{saved=getMode?.();}catch(_){}
+  let inSeason=holidayTimeLeft()>0;
+  let mode=holidayAppearance(saved,inSeason);
+  const style=document.createElement('style');
+  style.textContent="html[data-spga-christmas=\"snow\"],html[data-spga-christmas=\"still\"]{--spga-hat:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-18%2096%20114%22%3E%0A%20%20%3Cg%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M10%2010Q19-22%2048-11Q61-9%2076%208L22%2031Q20%2014%2021%208L14%2015Z%22%20fill%3D%22%23e82139%22%20stroke%3D%22%23fff9ed%22%20stroke-width%3D%226%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M10%2010Q19-22%2048-11Q61-9%2076%208L22%2031Q20%2014%2021%208L14%2015Z%22%20fill%3D%22%23ec2336%22%20stroke%3D%22%23582335%22%20stroke-width%3D%222.8%22%2F%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%23be112c%22%20d%3D%22M21%207Q32%200%2038%204Q25%205%2025%2017L22%2023Z%22%2F%3E%0A%20%20%20%20%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23ff9382%22%20stroke-width%3D%223.7%22%20d%3D%22M34-7Q46-9%2056-1%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M15%2025C25%2011%2048-1%2071%201C81%202%2085%2013%2076%2016Q46%2016%2025%2037C18%2043%208%2034%2015%2025Z%22%20fill%3D%22%23fffbee%22%20stroke%3D%22%23492431%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2031Q41%2010%2074%209%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2211%22%20cy%3D%2212%22%20r%3D%229.2%22%20fill%3D%22%23fff8e9%22%20stroke%3D%22%23512b37%22%20stroke-width%3D%222.7%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%228%22%20cy%3D%2210%22%20r%3D%224.3%22%20fill%3D%22white%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E\")}\nhtml[data-spga-christmas]:not([data-spga-christmas=\"off\"]) #spga-quick-toggle{position:relative;overflow:visible}\nhtml[data-spga-christmas]:not([data-spga-christmas=\"off\"]) #spga-quick-toggle::before{content:\"\";display:block;position:absolute;z-index:1;left:6.25%;top:-10.15625%;width:87.5%;height:103.90625%;pointer-events:none;background:var(--spga-hat) center/contain no-repeat}\n#spga-quick-toggle[data-update]::after{z-index:2}\n@media print{#spga-winter{display:none!important}}\n";
+  document.head.append(style);
+  const root=document.createElement('div');
+  root.id='spga-winter';root.inert=true;root.setAttribute('aria-hidden','true');
+  root.style.cssText='position:fixed;inset:0;z-index:750;isolation:isolate;pointer-events:none!important;user-select:none;overflow:hidden;contain:strict';
+  const shade=root.attachShadow({mode:'open'});
+  shade.innerHTML="<style>\n:host,*{pointer-events:none!important;user-select:none!important}\n[hidden],:host([hidden]){display:none!important}\n.cap{position:absolute;filter:drop-shadow(0 1px 1px #0c416429)}\n.field{position:absolute;inset:0;overflow:hidden}\ni{position:absolute;background:#fff;box-shadow:inset 0 -.45px .8px #cdeaff,0 0 1.8px #6997b8bf;top:-14px;border-radius:50%;animation:spga-fall linear infinite}\ni:nth-child(7n+1){box-shadow:none;background:transparent url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%202V14M2.8%205L13.2%2011M2.8%2011L13.2%205M6.1%203.1L8%205L9.9%203.1M6.1%2012.9L8%2011L9.9%2012.9%22%20stroke%3D%22%23719cbd%22%20stroke-opacity%3D%22.73%22%20stroke-width%3D%223.1%22%2F%3E%3Cpath%20d%3D%22M8%202V14M2.8%205L13.2%2011M2.8%2011L13.2%205M6.1%203.1L8%205L9.9%203.1M6.1%2012.9L8%2011L9.9%2012.9%22%20stroke%3D%22white%22%20stroke-width%3D%221.65%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}\n@keyframes spga-fall{\n 0%{transform:translate3d(0,0,0)}\n 24%{transform:translate3d(var(--drift),25vh,0)}\n 52%{transform:translate3d(0,53vh,0)}\n 74%{transform:translate3d(calc(-.55 * var(--drift)),75vh,0)}\n 100%{transform:translate3d(0,calc(100vh + 29px),0)}\n}\n@media (prefers-reduced-motion:reduce){.field{display:none}i{animation:none}}\n@media print{.cap,.field{display:none}}\n</style>\n<div class=\"field\" hidden></div>\n<svg class=\"cap\" viewBox=\"0 0 1024 32\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n<defs><linearGradient id=\"ice\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\"><stop stop-color=\"#fff\"/><stop offset=\".67\" stop-color=\"#fbfdff\"/><stop offset=\"1\" stop-color=\"#cee7f8\"/></linearGradient></defs>\n<path d=\"M1 27Q5 15 24 16Q41 2 75 10Q90 4 106 12Q127 7 147 15Q158 20 188 17Q211 12 237 16Q252 14 277 19C324 24 329 7 366 12Q390 -3 430 8Q455 6 468 14C504 20 521 11 565 17Q606 24 642 16C670 11 690 16 717 13Q737 4 756 12Q773 12 788 16Q819 19 840 15Q855 7 878 11Q912 -2 939 10C951 14 954 9 969 14C1005 18 1011 12 1023 26Q1017 29 1001 28L976 28Q956 31 940 28L865 28Q852 27 842 29Q831 32 814 28L696 28Q670 26 649 29C625 33 615 26 589 28L505 28Q475 26 450 30Q431 33 410 28L361 28Q324 31 305 28L199 28Q172 25 156 29Q139 32 126 28L53 28Q30 27 16 29Q6 30 1 27Z\" fill=\"url(#ice)\" stroke=\"#aacbe0\" stroke-width=\".75\"/>\n<g fill=\"none\" stroke=\"#daebfb\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M21 20Q37 12 55 13M90 14Q107 16 115 20M359 17Q387 8 404 10M688 20Q715 17 724 20M887 13Q904 7 920 10\"/></g>\n<g fill=\"#fff\" stroke=\"#cfdfed\" stroke-width=\".7\"><circle cx=\"169\" cy=\"12\" r=\"3.2\"/><circle cx=\"178\" cy=\"8\" r=\"1.6\"/><circle cx=\"528\" cy=\"13\" r=\"2.2\"/><circle cx=\"863\" cy=\"7.5\" r=\"2.1\"/><circle cx=\"973\" cy=\"9.5\" r=\"3\"/></g>\n</svg>\n";
+  const cap=shade.querySelector('.cap'),field=shade.querySelector('.field');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let flakes=0;
+  function setCount(count){
+    if(count===flakes)return;
+    flakes=count;
+    const leaves=document.createDocumentFragment();
+    let seed=13067;
+    const next=()=>(seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
+    for(let i=0;i<count;i++){
+      const flake=document.createElement('i');
+      const near=i%7===0;
+      // Distinct six-point crystals on a light editor, with finer flakes behind.
+      const r=near?9.5+next()*3:1.6+next()*2.05;
+      const duration=(near?14:22)+next()*11;
+      const left=100*((i+.45)*.61803398875%1),drift=(i%2?-1:1)*(18+next()*39);
+      flake.style.cssText='left:'+left.toFixed(2)+'%;width:'+r.toFixed(1)+'px;height:'+r.toFixed(1)+'px;opacity:'+
+        (near?.83:.36+next()*.42).toFixed(2)+';--drift:'+drift.toFixed(1)+'px;animation-duration:'+duration.toFixed(2)+'s;animation-delay:-'+
+        (next()*duration).toFixed(2)+'s';
+      leaves.append(flake);
+    }
+    field.replaceChildren(leaves);
+  }
+  const size=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
+  function update(){
+    pending=0;if(stopped)return;
+    const home=mode==='off' ? null : document.querySelector(container);
+    if(active!==home || refreshObservers){
+      active=home;observeFrame(home);
+    }
+    const r=home?.getBoundingClientRect();
+    if(!home || mode==='off' || !r || r.width<250 || r.height<170 || r.bottom<=0 || r.right<=0 || r.top>=innerHeight || r.left>=innerWidth ||
+       (home.checkVisibility && !home.checkVisibility({visibilityProperty:true,opacityProperty:true}))){
+      root.remove();setCount(0);return;
+    }
+    if(!root.isConnected)document.body.append(root);
+    const x=Math.round(r.left),y=Math.round(r.top);
+    const width=Math.round(r.width),height=Math.round(r.height);
+    // Most of the cap sits above the frame. At maximum zoom the top edge
+    // becomes a 5px dusting so it cannot cover any native header action.
+    const capHeight=Math.round(Math.min(30,Math.max(6,y+5),Math.max(15,width*.03)));
+    cap.style.cssText='left:'+x+'px;top:'+Math.max(0,y-capHeight+5)+'px;width:'+width+'px;height:'+capHeight+'px';
+    // This single mask dims interior flakes, leaving the margins lively.
+    const safe='radial-gradient(ellipse '+Math.round(width*.77)+'px '+Math.round(height*.84)+'px at '+
+      Math.round(r.left+width/2)+'px '+Math.round(r.top+height/2)+'px,#0004 0%,#0005 52%,#0009 72%,#000 100%)';
+    field.style.maskImage=safe;field.style.webkitMaskImage=safe;
+    const motion=mode==='snow' && !reduced.matches && !document.hidden && !document.fullscreenElement;
+    root.hidden=!!document.fullscreenElement || document.hidden;
+    setCount(motion?Math.max(26,Math.min(116,Math.round(innerWidth*innerHeight/14700))):0);
+    field.hidden=!motion;
+  }
+  function schedule(){if(!stopped && !pending && (mode!=='off' || refreshObservers))pending=requestAnimationFrame(update);}
+  const publish=()=>{
+    html.dataset.spgaChristmas=mode;
+    onMode?.(mode);
+    window.dispatchEvent(new Event('spga:winter-state'));
+    schedule();
+  };
+  function checkClock(){
+    if(stopped)return;
+    clearTimeout(clock);
+    const left=holidayTimeLeft();
+    // A single bounded timeout avoids the browser's 32-bit delay limit.
+    // A visible tab can also change time zones without being reloaded.
+    if(left>0)clock=setTimeout(checkClock,Math.min(left,3600000));
+    if(inSeason===(left>0))return;
+    inSeason=left>0;
+    mode=holidayAppearance(saved,inSeason);
+    if(mode!=='snow'){setCount(0);field.hidden=true;}
+    if(mode==='off')root.remove();
+    refreshObservers=true;
+    publish();
+  }
+  function select(next){
+    if(stopped || !choices.includes(next))return;
+    checkClock();
+    if(next===mode)return;
+    saved=next==='snow' && !inSeason?'snow-after-2026':next;
+    mode=next;refreshObservers=true;
+    try{saveMode?.(saved);}catch(_){}
+    publish();
+  }
+  function preference(e){
+    if(!e.isTrusted)return;
+    const path=e.composedPath();
+    const button=path.find(n=>n?.matches?.('button[data-spga-winter-mode]'));
+    if(!button || button.disabled || !button.closest('dialog[open] [data-pane=general]:not([hidden])') ||
+       button.getRootNode().host!==document.getElementById('st-favorites-curator'))return;
+    select(button.dataset.spgaWinterMode);
+  }
+  const events=['resize','pageshow','spga:layout-change','scroll'];
+  const docEvents=['visibilitychange','fullscreenchange'];
+  for(const key of events)window.addEventListener(key,schedule,{passive:true});
+  function visibility(){
+    checkClock();
+    // A background tab can suspend requestAnimationFrame before the next
+    // callback. Stop the CSS animation while this event is still executing.
+    if(document.hidden || document.fullscreenElement){
+      root.hidden=true;field.hidden=true;setCount(0);
+    }else schedule();
+  }
+  for(const key of docEvents)document.addEventListener(key,visibility);
+  document.addEventListener('click',preference,true);
+  window.addEventListener('focus',checkClock);
+  window.addEventListener('pageshow',checkClock);
+  function motionChanged(){
+    window.dispatchEvent(new Event('spga:winter-state'));
+    schedule();
+  }
+  reduced.addEventListener('change',motionChanged);
+  window.visualViewport?.addEventListener('resize',schedule);
+  // Once mounted, watch only the window and its ancestors. No mutation
+  // records are allocated for messages, the composer or animated stickers.
+  let refreshObservers=true;
+  function observeFrame(home){
+    refreshObservers=false;observer.disconnect();size?.disconnect();
+    if(mode==='off')return;
+    if(!home){
+      observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','id']});
+      return;
+    }
+    size?.observe(home);if(home.parentElement)size?.observe(home.parentElement);
+    for(let node=home;node;node=node.parentElement){
+      observer.observe(node,{childList:node!==home,attributes:true,
+        attributeFilter:['style','class','hidden','id','data-spga-dock-kind']});
+    }
+  }
+  observer=new MutationObserver(records=>{
+    if(stopped || mode==='off')return;
+    if(active){
+      if(records.some(record=>record.type==='childList'))refreshObservers=true;
+      schedule();return;
+    }
+    // Perform discovery only for nodes that could introduce the frame.
+    for(const record of records){
+      const nodes=record.type==='attributes'?[record.target]:record.addedNodes;
+      for(const node of nodes){
+        if(node.nodeType===1 && (node.matches(container) || node.querySelector(container))){
+          schedule();return;
+        }
+      }
+    }
+  });
+  const dispose=()=>{
+    if(stopped)return;
+    stopped=true;cancelAnimationFrame(pending);clearTimeout(clock);
+    window.removeEventListener('focus',checkClock);
+    window.removeEventListener('pageshow',checkClock);
+    root.remove();style.remove();size?.disconnect();observer.disconnect();
+    reduced.removeEventListener('change',motionChanged);
+    for(const key of events)window.removeEventListener(key,schedule);
+    for(const key of docEvents)document.removeEventListener(key,visibility);
+    window.visualViewport?.removeEventListener('resize',schedule);
+    document.removeEventListener('click',preference,true);
+    window.removeEventListener('spga:legacy-conflict',dispose);
+    window.removeEventListener('pagehide',pageLeaving);
+    delete html.dataset.spgaChristmas;
+  };
+  window.addEventListener('spga:legacy-conflict',dispose,{once:true});
+  function pageLeaving(e){if(!e.persisted)dispose();}
+  window.addEventListener('pagehide',pageLeaving);
+  publish();
+  checkClock();
+  return {select,dispose};
+}
+
+// The card owns no account state. It uses a different key than the update
+// hint so an upgrade to a later patch cannot replay this year's greeting.
+function startHolidayEdition(getLocale) {
+  const setting = 'spga:christmas:appearance-v1';
+  installHolidayScene({
+    getMode: () => GM_getValue(setting, ''),
+    saveMode: mode => GM_setValue(setting, mode),
+  });
+  const seen = 'spga:christmas:greeting-2026';
+  if (window.top !== window.self || holidayTimeLeft() <= 0 || GM_getValue(seen, false) !== false) return;
+  const id = 'spga-holiday-greeting';
+  let done = false, waiting = false, host, dialog, releaseLock;
+  function finish() {
+    if (done) return;
+    done = true;
+    window.removeEventListener('spga:winter-state', checkSeason);
+    window.removeEventListener('spga:legacy-conflict', finish);
+    window.removeEventListener('pagehide', onLeave);
+    document.removeEventListener('keydown', onInput, true);
+    document.removeEventListener('pointerdown', onInput, true);
+    if (dialog?.open) dialog.close();
+    host?.remove();
+    host = dialog = null;
+    releaseLock?.();
+    window.dispatchEvent(new Event('spga:greeting-closed'));
+  }
+  function checkSeason() {
+    if (holidayTimeLeft() <= 0) finish();
+  }
+  function onLeave(event) {
+    if (!event.persisted || host) finish();
+  }
+  // Never steal the next keystroke from someone who has begun using the app.
+  function onInput(event) {
+    if (!host && event.isTrusted && event.target?.closest?.('#root .home-main-window')) finish();
+  }
+  function present(home) {
+    if (done) return;
+    if (document.hidden || document.fullscreenElement || !home.isConnected ||
+        !home.getClientRects().length || !home.matches('#root .home-main-window')) {
+      waiting = false;
+      return;
+    }
+    const busy = [...document.querySelectorAll('dialog[open], [aria-modal="true"]')].some(node =>
+      node.getClientRects().length && !node.closest('[hidden],[aria-hidden="true"]') &&
+      (!node.checkVisibility || node.checkVisibility({visibilityProperty:true,opacityProperty:true})));
+    if (busy || holidayTimeLeft() <= 0 || GM_getValue(seen, false) !== false ||
+        document.querySelector('#'+id+', #spga-avatar-workshop, #st-quick-stickers, #spga-install-help')) {
+      finish();
+      return;
+    }
+    host = document.createElement('div');
+    host.id = id;
+    const root = host.attachShadow({mode:'open'});
+    // Static illustration and styles only. No remote images or page strings.
+    root.innerHTML = "<style>\n:host{all:initial;color-scheme:light}\n*{box-sizing:border-box}\ndialog{position:fixed;inset:0;margin:auto;padding:0;border:0;width:min(378px,calc(100vw - 28px));max-width:none;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain;border-radius:25px;text-align:center;background:#fffaf0;color:#153e3c;box-shadow:0 26px 84px #051b3457,0 4px 20px #0d30402b;font:15px/1.55 system-ui,-apple-system,\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\ndialog::backdrop{background:#092f4380;backdrop-filter:blur(3px)}\n.card{position:relative;isolation:isolate;overflow:hidden}\n.scene{position:relative;width:100%;aspect-ratio:378/222;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,#79c9ba 0%,#238180 45%,#0a525c 77%,#093f50 100%)}\n.land,.flurries,.lights{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}\n.seal{position:absolute;left:50%;height:86%;bottom:2.4%;transform:translateX(-50%);transform-origin:50% 93%}\n.seal svg{display:block;height:100%;width:auto;filter:drop-shadow(0 4px 0 #083a3f19)}\n.flurries i{position:absolute;top:-8px;left:50%;width:var(--r);height:var(--r);border-radius:50%;background:#fff;opacity:.84;box-shadow:0 0 4px #effffd80}\n.glint{transform-box:fill-box;transform-origin:center}\nsection{padding:2px 25px 21px;background:#fffaf0}\nh2{margin:0;color:#144840;line-height:1.33;letter-spacing:1px;font-size:31px;font-weight:850;text-wrap:balance}\n:lang(en) h2{font:700 clamp(24px,8.4vw,34px)/1.28 Georgia,\"Times New Roman\",serif;letter-spacing:-1px}\np{color:#48615b;margin:9px auto 17px;max-width:285px;font-size:15px;line-height:1.65;text-wrap:balance}\n:lang(zh) p{max-width:18em}\nh2:lang(zh){text-indent:.46em}\nbutton{cursor:pointer;border:none;font:inherit;display:inline-flex;align-items:center;justify-content:center;user-select:none;color:white;touch-action:manipulation}\nbutton:focus-visible{outline:2px solid #187866;outline-offset:5px}\n.accept{background:#c82f3e;box-shadow:0 3px 0 #961d2d;padding:10px 26px;min-width:178px;gap:8px;border-radius:14px;font-size:16px;font-weight:700}\n.accept:hover{background:#b62031}\n.accept:active{transform:translateY(2px);box-shadow:0 1px 0 #961d2d}\n.close{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;background:#043844bc;border:1px solid #fff9}\n.close:hover{background:#992f3c}\n.close:focus-visible{outline-color:white}\n.signature{font-size:12px;line-height:18px;letter-spacing:.2px;color:#5d7068;margin-top:17px}\n.card:after{display:block;content:\"\";height:8px;background:repeating-linear-gradient(-55deg,#c82f3e 0 9px,#fffaf0 9px 16px,#177262 16px 25px,#fffaf0 25px 32px)}\n@media(prefers-reduced-motion:no-preference){\n  dialog[open]:not(.still){animation:unfold .4s cubic-bezier(.2,.83,.28,1.06) both}\n  dialog:not(.still) .seal{animation:hug .82s .08s cubic-bezier(.2,.9,.35,1) both}\n  dialog:not(.still) .flurries i{animation-name:drift;animation-iteration-count:infinite;animation-timing-function:linear}\n  dialog:not(.still) .glint{animation:twinkle 2.7s ease-in-out infinite alternate}\n  dialog:not(.still) .glint:nth-child(even){animation-delay:-2.4s}\n}\n@keyframes unfold{from{opacity:0;transform:scale(.93) translateY(12px)}to{opacity:1;transform:none}}\n@keyframes hug{0%{transform:translate(-50%,16%) scale(.84) rotate(-6deg)}62%{transform:translate(-50%,-3%) scale(1.03) rotate(3deg)}100%{transform:translateX(-50%)}}\n@keyframes drift{0%{transform:translate(0,0);opacity:0}13%{opacity:.85}55%{transform:translate(13px,122px)}93%{opacity:.75}100%{transform:translate(-4px,230px);opacity:0}}\n@keyframes twinkle{0%{opacity:.43;transform:scale(.7)}55%,100%{opacity:1;transform:scale(1.04)}}\n@media(max-height:465px){.scene{height:clamp(80px,calc(100vh - 224px),153px);aspect-ratio:auto}section{padding-bottom:12px}p{font-size:14px;margin:4px auto 10px}.signature{margin-top:10px}h2,:lang(en) h2{font-size:24px}}\n@media(max-width:330px){section{padding-inline:16px}h2{font-size:26px}p{font-size:14px}}\n@media(forced-colors:active){button{border:1px solid ButtonText}}\n</style>\n<dialog aria-labelledby=\"wish\" aria-describedby=\"note\">\n  <div class=\"card\">\n    <div class=\"scene\" aria-hidden=\"true\">\n      <svg class=\"land\" viewBox=\"0 0 378 222\" preserveAspectRatio=\"none\" fill=\"none\">\n        <defs>\n          <g id=\"fir\">\n            <path d=\"M0 0L-19 34L-12 33L-28 57L-19 56L-38 86Q-11 94 0 89Q19 95 38 86L20 56L28 57L12 33L19 34Z\" fill=\"#14645e\"/>\n            <path d=\"M0 0L-20 34Q-11 39 -5 32Q3 40 10 33Q16 37 21 34Z M-14 39L-29 57Q-17 65 -8 55Q0 66 12 55Q22 64 29 57L15 38Q4 52 -14 39 M-22 62L-39 86Q-29 96 -15 86Q-1 98 9 86Q19 94 25 87Q33 93 39 86L22 62Q16 73 5 68Q-5 77 -22 62\" fill=\"#e1f6ef\"/>\n            <path d=\"M-13 24L0 1L4 10L-3 20L-3 16Z\" fill=\"white\"/>\n          </g>\n          <path id=\"star\" d=\"M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10\" fill=\"#ffe99a\"/>\n        </defs>\n        <path d=\"M0 137L42 99L79 139L111 103L155 151L212 128L271 92L305 132L341 105L378 130V222H0Z\" fill=\"#80c5bb\" opacity=\".55\"/>\n        <path d=\"M0 145Q45 130 105 166Q202 198 288 150Q330 133 378 139V222H0Z\" fill=\"#daece2\"/>\n        <g opacity=\".72\"><use href=\"#fir\" transform=\"translate(79 106) scale(.71)\"/><use href=\"#fir\" transform=\"translate(283 116) scale(.6)\"/></g>\n        <use href=\"#fir\" transform=\"translate(31 68) scale(1.27)\"/><use href=\"#fir\" transform=\"translate(350 81) scale(1.1)\"/>\n        <use href=\"#fir\" transform=\"translate(74 135) scale(.58)\"/><use href=\"#fir\" transform=\"translate(309 112) scale(.86)\"/>\n        <path d=\"M-10 162Q41 168 79 184Q167 209 260 183Q321 151 398 163V226H-10Z\" fill=\"#cce8e2\"/>\n        <path d=\"M-10 172Q61 169 124 191Q217 208 285 179Q340 160 389 170V226H-10Z\" fill=\"#fffaf0\"/>\n        <ellipse cx=\"189\" cy=\"210\" rx=\"73\" ry=\"7\" fill=\"#e5e5cd\"/>\n        <g fill=\"#e0fbf6\"><circle cx=\"18\" cy=\"28\" r=\"1.7\"/><circle cx=\"124\" cy=\"25\" r=\"2.1\"/><circle cx=\"59\" cy=\"73\" r=\"1.7\"/><circle cx=\"198\" cy=\"19\" r=\"1.4\"/><circle cx=\"288\" cy=\"40\" r=\"1.7\"/><circle cx=\"160\" cy=\"55\" r=\"1.6\"/><circle cx=\"265\" cy=\"100\" r=\"1.5\"/><circle cx=\"335\" cy=\"57\" r=\"1.6\"/><circle cx=\"95\" cy=\"111\" r=\"2\"/></g>\n        <path d=\"M-1 3Q72 66 151-5M220-6Q286 47 378 4\" stroke=\"#0c464b\" stroke-width=\"2\"/>\n        <g fill=\"#ffdf8f\" stroke=\"#f7ae58\" stroke-width=\".7\">\n          <ellipse cx=\"18\" cy=\"21\" rx=\"3.2\" ry=\"5\"/><ellipse cx=\"66\" cy=\"36\" rx=\"3.7\" ry=\"5.5\"/><ellipse cx=\"115\" cy=\"24\" rx=\"3.4\" ry=\"5\"/>\n          <ellipse cx=\"249\" cy=\"14\" rx=\"3.3\" ry=\"5\"/><ellipse cx=\"296\" cy=\"23\" rx=\"3.8\" ry=\"5.6\"/>\n          <g fill=\"#ff8377\" stroke=\"#ff9e88\"><ellipse cx=\"41\" cy=\"31\" rx=\"3.5\" ry=\"5\"/><ellipse cx=\"92\" cy=\"33\" rx=\"3.4\" ry=\"5\"/><ellipse cx=\"271\" cy=\"21\" rx=\"3.3\" ry=\"5\"/><ellipse cx=\"319\" cy=\"23\" rx=\"3.4\" ry=\"5\"/></g>\n        </g>\n      </svg>\n      <div class=\"flurries\"></div>\n      <div class=\"seal\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 850\" width=\"1200\" height=\"1275\" fill=\"none\" stroke=\"#422a2a\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <defs>\n    <radialGradient id=\"fur\" cx=\".43\" cy=\".28\" r=\".79\"><stop stop-color=\"#fffef5\"/><stop offset=\".73\" stop-color=\"#fff5df\"/><stop offset=\"1\" stop-color=\"#edcfb8\"/></radialGradient>\n    <linearGradient id=\"cap\" x2=\".9\" y2=\".6\"><stop stop-color=\"#ff6553\"/><stop offset=\".7\" stop-color=\"#e83b32\"/><stop offset=\"1\" stop-color=\"#a5152d\"/></linearGradient>\n    <linearGradient id=\"scarf\" x2=\".84\" y2=\".6\"><stop stop-color=\"#85d9ad\"/><stop offset=\".68\" stop-color=\"#40b692\"/><stop offset=\"1\" stop-color=\"#179078\"/></linearGradient>\n    <linearGradient id=\"gold\" x1=\".2\" y1=\"0\" x2=\".65\" y2=\"1\"><stop stop-color=\"#fff1a9\"/><stop offset=\".45\" stop-color=\"#ffcf53\"/><stop offset=\"1\" stop-color=\"#f99736\"/></linearGradient>\n    <g id=\"eye\">\n      <ellipse cy=\"0\" rx=\"23\" ry=\"30\" fill=\"#352126\" stroke=\"none\"/>\n      <ellipse cx=\"2\" cy=\"15\" rx=\"14\" ry=\"9\" fill=\"#7a4336\" stroke=\"none\"/>\n      <circle cx=\"-7\" cy=\"-10\" r=\"8.5\" fill=\"white\" stroke=\"none\"/><circle cx=\"9\" cy=\"5\" r=\"4\" fill=\"#fff6cd\" stroke=\"none\"/>\n    </g>\n    <g id=\"sparkle\" fill=\"#ffe39c\" stroke=\"none\"><path d=\"M0-25Q3-3 19 0Q3 3 0 25Q-3 3-19 0Q-3-3 0-25Z\"/></g>\n  </defs>\n  <path d=\"M222 760C166 676 222 544 278 481L535 471C589 499 661 635 592 760C543 853 278 853 222 760Z\" fill=\"url(#fur)\"/>\n  <path d=\"M553 553Q642 578 690 680L607 706L540 590Z\" fill=\"#329c80\"/>\n  <path d=\"M565 588Q618 634 638 682M597 593Q641 637 664 677\" stroke=\"#7ee0b1\" stroke-width=\"10\"/>\n  <path d=\"M619 703l4 17m18-23 6 18m16-25 7 18m14-24 8 15\" stroke=\"#fff2cd\" stroke-width=\"11\"/>\n  <path d=\"M214 453C143 503 206 593 353 604C514 616 646 552 592 461Z\" fill=\"url(#scarf)\"/>\n  <path d=\"M238 479C179 550 294 590 391 582C495 578 561 543 575 513\" stroke=\"#b6f1ce\" stroke-width=\"11\"/>\n  <path d=\"M249 520l-10 24m51-9-8 25m48-16-2 23m46-21 1 24m43-26 4 21m42-29 5 22m35-33 7 21m31-32 7 16\" stroke-width=\"8\" stroke=\"#197766\"/>\n  <g transform=\"rotate(-6 400 374)\">\n    <path d=\"M159 395C151 247 233 149 397 146C553 144 635 244 641 384C661 505 527 553 402 555C248 558 136 496 159 395Z\" fill=\"url(#fur)\"/>\n    <path d=\"M176 369Q178 253 290 218Q281 281 186 312M625 392Q632 306 592 250Q542 269 625 392\" stroke=\"none\" fill=\"#f3d7bd\" opacity=\".6\"/>\n    <ellipse cx=\"257\" cy=\"417\" rx=\"48\" ry=\"29\" fill=\"#ffa38e\" opacity=\".82\" stroke=\"none\"/>\n    <ellipse cx=\"542\" cy=\"417\" rx=\"48\" ry=\"29\" fill=\"#ffa38e\" opacity=\".82\" stroke=\"none\"/>\n    <path d=\"M230 421l8-11m9 14 9-13m267 12 9-13m8 14 9-13\" stroke=\"#ffdfc2\" stroke-width=\"5\"/>\n    <use href=\"#eye\" x=\"310\" y=\"376\"/><use href=\"#eye\" x=\"490\" y=\"376\"/>\n    <path d=\"M293 322q13-10 30-7m152 0q13-3 26 7\" stroke=\"#714839\" stroke-width=\"7\"/>\n    <ellipse cx=\"400\" cy=\"428\" rx=\"75\" ry=\"56\" fill=\"#fffef6\" stroke=\"none\"/>\n    <path d=\"M362 417Q398 408 438 417C429 499 374 498 362 417Z\" fill=\"#612739\" stroke-width=\"7\"/>\n    <path d=\"M374 452Q401 429 427 451C412 490 389 490 374 452Z\" fill=\"#ff9685\" stroke-width=\"5\"/>\n    <path d=\"M335 408Q360 435 400 399Q436 432 465 408\" fill=\"#fffef6\" stroke-width=\"8\"/>\n    <path d=\"M384 388C385 374 416 374 417 387C417 398 403 404 400 404C395 404 383 397 384 388Z\" stroke=\"none\" fill=\"#382527\"/>\n    <path d=\"M194 412l-64-12m65 38-73 9m85 13-50 26m447-74 63-12m-62 38 72 9m-83 13 50 26\" stroke-width=\"7\"/>\n    <path d=\"M173 290C182 169 262 64 391 64C544 64 661 146 652 238Q617 272 566 201L601 285Z\" fill=\"url(#cap)\"/>\n    <path d=\"M529 159Q562 164 584 221L596 253L516 225Q510 180 529 159Z\" stroke=\"none\" fill=\"#a71d28\"/>\n    <path d=\"M530 154Q584 162 603 233\" stroke-width=\"8\"/>\n    <path d=\"M257 174Q303 103 402 105M238 203l4-9\" stroke=\"#ff9580\" stroke-width=\"13\"/>\n    <path d=\"M280 191l13 11 11-14m36-31 13 11 11-14m59-14 13 12 11-13m33 28 9 12 13-10\" stroke-width=\"8\" stroke=\"#ffe1b2\" opacity=\".85\"/>\n    <path d=\"M138 264C126 232 173 213 211 210C230 186 274 180 302 187C331 163 382 168 405 175C446 160 487 169 506 182C556 177 576 194 582 203C641 199 670 252 645 278C657 321 611 340 578 319C521 325 492 298 489 299C457 310 428 302 406 295C376 309 334 304 314 299C282 319 247 310 232 313C184 349 120 321 138 264Z\" fill=\"url(#fur)\"/>\n    <path d=\"M166 263q0-18 27-22m64-10 10-3m133-20q23-11 48-5m144 27q16 0 24 17\" stroke=\"#fff\" stroke-width=\"13\"/>\n    <path d=\"M645 194C677 176 710 197 709 222C741 241 719 278 698 282C690 313 640 308 631 289C597 292 582 241 607 226C600 200 631 186 645 194Z\" fill=\"url(#fur)\"/>\n    <path d=\"M630 220q14-13 24-10\" stroke=\"#fff\" stroke-width=\"10\"/>\n    <g transform=\"translate(524 242) rotate(10)\">\n      <path fill=\"#379471\" d=\"M-7-2Q-15-46 25-43Q33-13 4 4M4 1Q40-29 52 2Q38 26 3 12Z\" stroke-width=\"6\"/>\n      <circle cx=\"-11\" cy=\"8\" r=\"15\" fill=\"#ee443c\" stroke-width=\"6\"/><circle cx=\"14\" cy=\"20\" r=\"14\" fill=\"#df3634\" stroke-width=\"6\"/>\n    </g>\n  </g>\n  <path d=\"M374 572Q400 522 426 572L450 613L502 622Q553 628 514 667L477 702L483 752Q488 797 449 776L400 753L351 776Q312 797 317 752L323 702L286 667Q247 628 298 622L350 613Z\" fill=\"url(#gold)\" stroke-width=\"8\"/>\n  <path d=\"M297 647l66-14 29-51\" stroke=\"#fff5c9\" stroke-width=\"12\"/>\n  <path d=\"M371 669v10m58-10v10m-37 3q8 11 16 0\" stroke-width=\"7\"/>\n  <path d=\"M193 586C117 703 275 781 329 697C347 658 290 607 238 632\" fill=\"url(#fur)\"/>\n  <path d=\"M605 586C688 708 526 775 477 697C450 656 524 605 560 630\" fill=\"url(#fur)\"/>\n  <path d=\"M286 687l9-10m-43-6 10-11m251 27-9-10m45-6-11-11\" stroke=\"#b98269\" stroke-width=\"6\"/>\n  <path d=\"M232 731Q197 723 175 754C157 779 191 818 237 823C293 830 324 800 290 759Q271 736 232 731Z\" fill=\"url(#fur)\"/>\n  <path d=\"M568 731Q603 723 625 754C643 779 609 818 563 823C507 830 476 800 510 759Q529 736 568 731Z\" fill=\"url(#fur)\"/>\n  <path d=\"M213 748l-8 11m38-5-5 12m350-18 8 11m-38-5 5 12\" stroke=\"#be8367\" stroke-width=\"6\"/>\n  <use href=\"#sparkle\" x=\"151\" y=\"569\"/><use href=\"#sparkle\" x=\"653\" y=\"436\"/>\n</svg></div>\n      <svg class=\"lights\" viewBox=\"0 0 378 222\" preserveAspectRatio=\"none\">\n        <use href=\"#star\" class=\"glint\" x=\"86\" y=\"75\"/><use href=\"#star\" class=\"glint\" x=\"293\" y=\"64\"/>\n        <use href=\"#star\" class=\"glint\" x=\"118\" y=\"150\"/><use href=\"#star\" class=\"glint\" x=\"262\" y=\"137\"/>\n        <use href=\"#star\" class=\"glint\" x=\"31\" y=\"65\"/><use href=\"#star\" class=\"glint\" x=\"350\" y=\"78\"/>\n      </svg>\n    </div>\n    <section>\n      <h2 id=\"wish\"></h2><p id=\"note\"></p>\n      <button type=\"button\" class=\"accept\" autofocus><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"8\" width=\"18\" height=\"5\" rx=\"1.4\"/><path d=\"M5 13v8h14v-8M12 8v13M12 8C3 9 4 2 7 2q3 0 5 6C21 9 20 2 17 2q-3 0-5 6\"/></svg><span></span></button>\n      <div class=\"signature\"></div>\n    </section>\n    <button type=\"button\" class=\"close\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 5L15 15M15 5L5 15\"/></svg></button>\n  </div>\n</dialog>\n";
+    dialog = root.querySelector('dialog');
+    const en = getLocale() === 'en';
+    dialog.lang = en ? 'en' : 'zh-CN';
+    if (document.documentElement.dataset.spgaChristmas !== 'snow') dialog.classList.add('still');
+    const accept = root.querySelector('.accept'), close = root.querySelector('.close');
+    root.querySelector('h2').textContent = en ? 'Merry Christmas!' : '圣诞快乐！';
+    root.querySelector('p').textContent = en
+      ? 'A little star for you. May your chats be full of good news.'
+      : '送你一颗小星星，愿你总能收到好消息。';
+    root.querySelector('.signature').textContent =
+      (en ? 'SeaTalk Sticker Helper' : 'SeaTalk 表情助手') + '  ·  v' + SCRIPT_VERSION;
+    accept.querySelector('span').textContent = en ? 'Thank you!' : '收下祝福';
+    close.setAttribute('aria-label', en ? 'Close' : '关闭');
+    const sky = root.querySelector('.flurries');
+    for (let i = 0; i < 26; i++) {
+      const flake = document.createElement('i');
+      flake.style.cssText = 'left:' + ((i * 37 + 7) % 100) + '%;--r:' + (2 + i % 4) +
+        'px;animation-duration:' + (3.7 + (i % 8) * .51) + 's;animation-delay:-' + (.29 * i) + 's';
+      sky.append(flake);
+    }
+    const dismiss = event => {
+      event.stopPropagation();
+      event.preventDefault();
+      finish();
+    };
+    for (const button of [accept, close]) button.addEventListener('click', dismiss);
+    dialog.addEventListener('cancel', dismiss);
+    dialog.addEventListener('close', finish);
+    dialog.addEventListener('click', event => {
+      event.stopPropagation();
+      if (event.target === dialog) dismiss(event);
+    });
+    dialog.addEventListener('keydown', event => {
+      event.stopPropagation();
+      if (event.key === 'Escape') dismiss(event);
+    });
+    document.body.append(host);
+    dialog.showModal();
+    accept.focus({preventScroll:true});
+    // Count an actual display, not just script startup or a hidden login tab.
+    if (dialog.open && host.isConnected) {
+      try { GM_setValue(seen, true); } catch (_) { /* Once in this document. */ }
+    }
+  }
+  function offer(home) {
+    if (done) return false;
+    if (host && (!host.isConnected || (!home && !document.hidden))) finish();
+    if (done || waiting || !home || document.hidden || document.fullscreenElement) return !done && waiting;
+    waiting = true;
+    try {
+      // Hold the lock until dismissal. A second tab must not queue a second card.
+      if (navigator.locks?.request) {
+        void navigator.locks.request(seen, {ifAvailable:true}, lock => {
+          if (!lock) return finish();
+          present(home);
+          if (host && !done) return new Promise(resolve => { releaseLock = resolve; });
+        }).catch(finish);
+      } else present(home);
+    } catch (_) { finish(); }
+    return !done && waiting;
+  }
+  window.addEventListener('spga:winter-state', checkSeason);
+  window.addEventListener('spga:legacy-conflict', finish);
+  window.addEventListener('pagehide', onLeave);
+  document.addEventListener('keydown', onInput, true);
+  document.addEventListener('pointerdown', onInput, true);
+  return {offer, pending: () => !done};
+}
+
   function setHelperLocale(locale) {
     if (locale !== "zh" && locale !== "en") return;
     state.locale = locale;
@@ -9663,17 +14297,25 @@ function installPersonalSettingsBridge() {
       window.removeEventListener('spga:collections-back',openAvatarPanel);
     });
     let activated = false;
-    installQuickPickerToolbar(() => {
+    const activateHelper = () => {
       if (!activated) {
         installPersonalSettingsBridge();
         startHelperLayout();
         bindPanelEvents();
         activated = true;
       }
+    };
+    installStudioProfile(activateHelper);
+    let greeting;
+    try {
+      greeting = startHolidayEdition(() => state.locale);
+    } catch (_) { /* The optional theme never blocks the toolbar. */ }
+    installQuickPickerToolbar(() => {
+      activateHelper();
       openCollectionsWorkspace('quick');
       startVersionNotice();
       showUpdateNoticeIfNeeded();
-    }, () => state.locale);
+    }, () => state.locale, greeting);
   }
 
   // 仅供本地自动测试读取纯解析函数。正常安装时没有这个标记，不会暴露任何接口。

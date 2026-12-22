@@ -1,5 +1,5 @@
 /* Integrated favorites window. Signed URLs and all workspace state stay in page memory. */
-function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'manage') {
+function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'manage', studioProfile = '', studioIntent = null) {
   /* STICKER_ICONS */
   const helperStyle = /* HELPER_STYLE */;
   /* FAVORITES_I18N */
@@ -13,7 +13,14 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
   /* FAVORITES_ACCOUNT_MODULE */
   const existing = document.getElementById('st-favorites-curator');
   if (existing && existing.dataset.helperVersion !== helperVersion) return {conflict:true};
-  if (existing) { existing.__setLocale?.(initialLocale); if (entry === 'quick') existing.__openQuick?.(); else existing.__open?.(); return { reopened: true }; }
+  const workshop = entry === 'workshop' || entry === 'group-workshop';
+  if (existing) {
+    existing.__setLocale?.(initialLocale);
+    if (workshop) existing.__openStudio?.(studioProfile, entry === 'group-workshop', studioIntent);
+    else if (entry === 'quick') existing.__openQuick?.();
+    else existing.__open?.();
+    return { reopened: true };
+  }
   const pickerSelector = '.sealabs-stickers-panel .sealabs-sticker, .sealabs-stickers-panel .sticker-wrapper';
   function readSource(element, requireActions = true) {
     let fiber = element?.[Object.keys(element).find(key => key.startsWith('__reactFiber$') || key.startsWith('__reactInternalInstance$'))];
@@ -76,8 +83,8 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
   const size = 48, activeRequests = new Set();
   const host = document.createElement('section'); host.id = 'st-favorites-curator';
   host.dataset.helperVersion=helperVersion;
-  host.dataset.open = host.dataset.managed = String(entry !== 'quick');
-  if (entry === 'quick') host.style.display = 'none';
+  host.dataset.open = host.dataset.managed = String(entry !== 'quick' && !workshop);
+  if (entry === 'quick' || workshop) host.style.display = 'none';
   host.dataset.locale = language.locale; host.lang = language.locale;
   host.setAttribute('aria-label', tr('SeaTalk 表情助手 · 我的表情'));
   const miniId = 'st-favorites-minimized';
@@ -195,6 +202,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
           <button id="clear" data-icon="clear" data-icon-only>清空选择</button>
         </div>
         <button id="previewSelected" data-icon="zoom" data-icon-only>放大预览</button>
+        <button id="avatarSelected" data-icon="avatar" aria-label="设为我的头像" title="设为我的头像" hidden>设为头像</button>
         <button id="editSelected" data-icon="edit" aria-label="编辑表情">编辑</button>
         <button id="organizeSelected" data-icon="organize">批量整理</button>
         <button id="shareOpen" data-icon="share" aria-label="生成分享口令">分享</button>
@@ -215,7 +223,7 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     <div class="dialog-actions"><button data-close="organizeDialog">取消</button><button id="organizeApply" class="primary" disabled>保存整理</button></div></dialog>
   <dialog id="guideDialog" aria-labelledby="guideTitle"><div class="dialog-header"><h2 id="guideTitle">我的表情使用指南</h2><button data-close="guideDialog" aria-label="关闭使用指南">×</button></div><div class="dialog-body guide"><p>整理、搜索和分享你的 SeaTalk 收藏表情。</p>
     <details><summary>开始前</summary><p>点击聊天输入框工具栏的「表情快选」。点击表情可直接发送，点「我的表情」可整理收藏。若收藏尚未载入，先在 SeaTalk 原生表情面板打开一次爱心收藏。</p></details>
-    <details><summary>GIF 头像</summary><p>选择「我的头像」或「当前群头像」，从聊天获取 GIF 或挑选示例。更换群头像时保持目标群设置打开。核对图片和目标后再确认。</p></details>
+    <details><summary>头像工坊</summary><p>选择「我的头像」或「当前群头像」。用「当前头像」给原动图加框或加特效，也可以本地选图、从聊天获取或挑选示例。更换群头像时保持群设置打开，核对预览与群名后再确认。</p></details>
     <details><summary>从聊天收藏</summary><p>打开「表情快选 → 从聊天收藏」，拖过消息选表情。点工具栏的「预览」核对，可选分组或加关键字，再确认收藏。按 Esc 退出。</p></details>
     <details><summary>收藏同步</summary><p>助手打开时，每 1.5 秒读取 SeaTalk 当前账号的收藏状态，自动同步新增和移除；也可点击「同步收藏」。原生表情面板关闭后仍可同步。这只更新右侧列表，保留备注、筛选和仍在收藏中的勾选，不会刷新网页或重新请求服务器。发送、添加、删除、识别或弹窗打开期间暂停同步，结束后恢复。操作结果不确定时，仍需刷新网页核对服务器保存结果。</p></details>
     <details><summary>分组与批量整理</summary><p>管理页搜索当前分组。聊天工具栏的「表情快选」默认搜索全部收藏，切换分组后只搜索该组。两处都可以点最左侧的「全部」跨组搜索。</p><p>多选后点「批量整理」，可改名、选分组或追加搜索关键字。重复的关键字会合并。留空可保留原值，覆盖已有名称前会显示数量。</p></details>
@@ -283,7 +291,8 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
   const filtered = () => items.filter(matches);
   const effectiveAnimation = item => item.metadata?.animationOverride && item.metadata.animationOverride !== 'auto' ? item.metadata.animationOverride : ['animated','static'].includes(item.animation) ? item.animation : 'unknown';
   const detectionText = item => ({animated:tr('动图'),static:tr('静态图'),unknown:tr('未检测'),failed:tr('识别失败')})[item.animation];
-  const busy = () => captureActive || deleting || importingBusy || sendingBusy || sendPreparing || metadataSaving;
+  let studioView = null;
+  const busy = () => !!studioView || captureActive || deleting || importingBusy || sendingBusy || sendPreparing || metadataSaving;
   const selectionOutside = () => selection().filter(item => !matches(item)).length;
   function updateSummary() {
     const list = activeItems(), classified = list.filter(item => ['animated', 'static'].includes(effectiveAnimation(item))).length;
@@ -303,6 +312,8 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     $('#editSelected').hidden = $('#previewSelected').hidden = selected.length !== 1;
     $('#editSelected').disabled = locked || !personalReady;
     $('#previewSelected').disabled = locked;
+    $('#avatarSelected').hidden = selected.length !== 1 || !studioSupported(selected[0]?.gifId);
+    $('#avatarSelected').disabled = locked || scanning || workspaceAccountState !== 'ready';
     $('#organizeSelected').disabled = locked || !personalReady || !selected.length;
     $('#toolsToggle').disabled = locked;
     for (const chip of $('#activeFilters').children) chip.disabled = locked;
@@ -682,9 +693,11 @@ function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'man
     });
     return workspaceReady;
   }
+  /* AVATAR_WORKSHOP */
   syncChrome();
   render();
-  if (entry === 'quick') void openQuickPicker();
+  if (workshop) openAvatarStudio(studioProfile, '', null, entry === 'group-workshop', studioIntent);
+  else if (entry === 'quick') void openQuickPicker();
   else void ensureWorkspaceReady();
   window.dispatchEvent(new CustomEvent('spga:layout-change'));
   return { sourceCount: source.length, uniqueCount: items.length, existingCount: items.filter(item => item.existing).length };

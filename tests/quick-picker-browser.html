@@ -144,7 +144,7 @@
       return button.title===label && button.getAttribute('aria-label')===label && button.querySelector('svg[aria-hidden="true"]') && !button.textContent.trim();
     };
     check(labeledIcon('#close',text('关闭','Close')) && root.querySelector('#manage').title===text('管理表情','Manage stickers'), 'close and manage actions are localized');
-    check(root.querySelector('[data-view=quick][aria-current=page]') && root.querySelector('#backAvatar').textContent===text('GIF 头像','GIF avatars'), 'quick navigation exposes avatars in both languages');
+    check(root.querySelector('[data-view=quick][aria-current=page]') && root.querySelector('#backAvatar').textContent===text('头像工坊','Avatars'), 'quick navigation exposes avatars in both languages');
     check(root.querySelector('#collect').textContent.trim()===text('从聊天收藏','Collect from chat'), 'chat collection keeps its visible label');
     check(root.querySelector('input').getAttribute('aria-label')===text('搜索全部收藏','Search all favorites'), 'search announces its scope');
     const sort=root.querySelector('#sort'), firstIcon=sort.innerHTML;

@@ -52,7 +52,7 @@
   const profile=(root,active)=>{
     const buttons=[...root.querySelectorAll('.st-tabs button')];
     check(buttons.map(x=>x.dataset.view).join(',')==='quick,manage,avatar', active+' navigation order');
-    check(buttons.map(x=>x.textContent).join('|')===ui('快选|我的表情|GIF 头像','Quick|My stickers|GIF avatars'),active+' localized labels');
+    check(buttons.map(x=>x.textContent).join('|')===ui('快选|我的表情|头像工坊','Quick|My stickers|Avatars'),active+' localized labels');
     check(root.querySelector('.st-tabs [aria-current]')===nav(root,active),active+' current view');
     check(buttons.every(x=>x.scrollWidth<=x.clientWidth+1),active+' tabs fit');
     check(root.querySelector('.st-seal') && root.querySelector('.st-topbar').scrollWidth<=root.querySelector('.st-topbar').clientWidth+1,active+' top bar fits');

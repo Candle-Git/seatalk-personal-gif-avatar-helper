@@ -25,7 +25,7 @@
   <g transform="translate(566 22)">
     <rect x="0" y="0" width="450" height="206" rx="19" fill="#fff"/>
     <g transform="translate(19 11) scale(0.4479166666666667)"><use xlink:href="#seal"/></g><text x="74" y="43" fill="#142844" font-size="24" font-weight="600" text-anchor="start">SeaTalk 表情助手</text><path d="M404 24l16 16m0-16-16 16" stroke="#506785" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="62" y="103" fill="#1557b7" font-size="23" font-weight="650" text-anchor="middle">快选</text><text x="206" y="103" fill="#58708a" font-size="23" font-weight="600" text-anchor="middle">我的表情</text><text x="366" y="103" fill="#58708a" font-size="23" font-weight="600" text-anchor="middle">GIF 头像</text>
+    <text x="62" y="103" fill="#1557b7" font-size="23" font-weight="650" text-anchor="middle">快选</text><text x="206" y="103" fill="#58708a" font-size="23" font-weight="600" text-anchor="middle">我的表情</text><text x="366" y="103" fill="#58708a" font-size="23" font-weight="600" text-anchor="middle">头像工坊</text>
     <path d="M0 122H450" stroke="#dce5ef" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="21" y="119" width="82" height="5" rx="2.5" fill="#1557b7"/>
     <rect x="18" y="140" width="414" height="49" rx="12" fill="#f0f5fa"/><path d="M38 162a9 9 0 1 0 18 0a9 9 0 1 0-18 0M54 169l8 8" stroke="#58708a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="173" fill="#58708a" font-size="22" font-weight="500" text-anchor="start">搜索全部收藏</text>
   </g>

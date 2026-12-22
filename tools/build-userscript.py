@@ -4,11 +4,12 @@ import subprocess
 import sys
 import argparse
 import base64
-import tempfile
+import json
+from urllib.parse import quote
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description='Build the SeaTalk Sticker Helper release from reviewed local sources.')
-parser.add_argument('--version', default='5.4.1')
+parser.add_argument('--version', default='5.5.0')
 parser.add_argument('--output', default='SeaTalk-Personal-GIF-Avatar-Helper.user.js')
 args = parser.parse_args()
 version = args.version
@@ -41,9 +42,51 @@ replacements = {
 for old, new in replacements.items():
     assert old in source, old
     source = source.replace(old, new)
+# Use only named build inputs. The workshop runs in the private workspace closure.
+# Both modes reuse the same upload checks, local renderer and original avatar code.
+def module(name):
+    return (root / 'tools' / name).read_text()
+
+def section(code, first, last):
+    assert code.count(first) == 1, first
+    start = code.index(first)
+    return code[start:code.index(last, start+1)]
+
+def embed(code, slot, content):
+    assert code.count(slot) == 1, slot
+    return code.replace(slot, content)
+
+def studio(name):
+    return module('studio/' + name).replace('export function ', 'function ')
+
+detector = section(source, '  function readUint32(bytes', '  function getSafeAnimationCheckUrl(')
+# Count the whole local GIF before accepting it. Chat previews just need two frames.
+detector = detector.replace('        if (frameCount >= 2) {\n          return frameCount;\n        }', '', 1)
+group_match = section(source, '    function groupAvatarMatches(editor, gifId) {', '    function refreshGroupContext() {')
+dialog = embed(studio('dialog.js'), '/*EDITOR*/', studio('editor.js'))
+dialog = embed(dialog, '/*STUDIO_CSS*/', studio('dialog.css'))
+workshop = '\n'.join([
+    'const localStudio={};', studio('renderer.js'), studio('encoder.js'), detector,
+    studio('gif-source.js'), studio('gif-timeline.js'),
+    studio('still.js'), dialog, studio('receipt.js'), module('avatar-resource-discovery.js'),
+    module('avatar-resource-updater.js'), studio('native.js'), studio('picker.js'),
+    studio('cleanup.js'), group_match, studio('group.js'), studio('session.js'),
+])
+launchers = '\n'.join([
+    '  function installStudioProfile(activate) {', studio('mount.js'), studio('profile.js'),
+    section(studio('group.js'), 'function studioGroupControls(){', '// React may reuse'),
+    studio('group-mount.js'), '    watchOwnProfile(activate);', '    watchGroupStudio(activate);', '  }',
+])
+hat = 'data:image/svg+xml,' + quote(module('holiday/hat.svg').strip(), safe='!~*()')
+style = embed(module('holiday/winter.css'), '%%HAT%%', hat)
+scene = embed(module('holiday/winter.js'), '"%%WINTER_STYLE%%"', json.dumps(style))
+scene = embed(scene, '"%%SNOW_SCENE%%"', json.dumps(module('holiday/snow.html')))
+card = embed(module('holiday/greeting.html'), '%%SEAL%%', module('holiday/winter-seal.svg').strip())
+greeting = embed(module('holiday/greeting.js'), '"%%GREETING_CARD%%"', json.dumps(card, ensure_ascii=False))
+
 start = source.index('function launchFavoritesGallery(')
 end = source.index('\n  function init()', start)
-workspace = (root / 'tools/favorites-workspace.js').read_text()
+workspace = embed(module('favorites-workspace.js'), '  /* AVATAR_WORKSHOP */', workshop)
 # Both module badges use the same build version as the userscript metadata.
 workspace = workspace.replace('/* HELPER_BUILD_VERSION */ "dev"', __import__('json').dumps(version))
 controls = (root / 'tools/sticker-icons.js').read_text() + '\n' + (root / 'tools/helper-navigation.js').read_text()
@@ -80,9 +123,7 @@ toolbar = toolbar.replace('__QUICK_PICKER_SEAL__', seal)
 source = source[:start] + workspace + '\n' + installer + '\n' + toolbar + source[end:]
 source = source.replace('  function init() {', (root / 'tools/personal-settings-core.js').read_text() + '\n' + (root / 'tools/personal-settings-bridge.js').read_text().replace('  /* FAVORITES_ACCOUNT_MODULE */', account_module) + '\n  function init() {', 1)
 source = source.replace('  function activateHelperPanel(panel) {', '  function activateHelperPanel(panel) {\n    installPersonalSettingsBridge();\n    startHelperLayout();', 1)
-source = source.replace(
-    '${JSON.stringify(LOCAL_GIF_PRESETS.map(({ label, gifId }) => ({ label, gifId })))});',
-    '${JSON.stringify(LOCAL_GIF_PRESETS.map(({ label, gifId }) => ({ label, gifId })))}, ${JSON.stringify(state.locale)}, ${JSON.stringify(entry)});')
+source = embed(source, '  function init() {', '\n'.join([launchers, scene, greeting, '  function init() {']))
 locale_block = '          state.locale = locale;\n          saveState();\n          renderPanel();'
 assert source.count(locale_block) == 1
 source = source.replace(locale_block, '          setHelperLocale(locale);')
@@ -144,12 +185,12 @@ for line in source.splitlines(keepends=True):
 source = ''.join(product_lines)
 import re
 release_copy = {
-    'updateTitle': ['更清爽的表情助手', 'A simpler Sticker Helper'],
-    'updateSubtitle': ['三个页面的设置都在右上角。', 'Settings are at the top right of every view.'],
-    'updateHighlightOne': ['更大的快选窗口，分组标签始终对齐', 'Browse a larger picker with aligned group tabs'],
-    'updateHighlightTwo': ['单选可编辑，多选可批量整理', 'Edit one sticker or organize several together'],
-    'updateHighlightThree': ['设置中可备份数据、查看版本和诊断', 'Backups, updates and diagnostics live in Settings'],
-    'updateHighlightFour': ['头像预览成功后才能确认更换', 'Confirm avatar changes only after the preview loads'],
+    'updateTitle': ['圣诞特别版 · 头像工坊', 'Christmas edition · Avatar workshop'],
+    'updateSubtitle': ['点小海豹 → 头像工坊，选择个人或群。', 'Open Avatars from the seal and choose your profile or a group.'],
+    'updateHighlightOne': ['用当前头像、本地图片或聊天表情制作头像', 'Start from your current avatar, a local image or a sticker'],
+    'updateHighlightTwo': ['GIF 加框也会动，照片只加框可存 PNG', 'A framed GIF keeps moving. Photos with just a frame stay PNGs.'],
+    'updateHighlightThree': ['更换前核对小图预览和目标名称', 'Check the small preview and the name before applying'],
+    'updateHighlightFour': ['设置里可以关闭飘雪和圣诞装饰', 'Change the snowfall and decorations in Settings'],
 }
 for key, values in release_copy.items():
     pattern = re.compile(r'(^      ' + key + r': )"[^\n]*",', re.M)
@@ -157,6 +198,8 @@ for key, values in release_copy.items():
     assert len(matches) == 2, key
     for match, value in reversed(list(zip(matches, values))):
         source = source[:match.start()] + match.group(1) + __import__('json').dumps(value, ensure_ascii=False) + ',' + source[match.end():]
+assert source.count('new URL("/refresh/"') == 1
+assert source.count('token: services.session.fileServerToken') == 1
 output.write_text(source)
 print(output)
 

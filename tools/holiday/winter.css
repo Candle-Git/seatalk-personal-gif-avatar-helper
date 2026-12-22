@@ -1,0 +1,5 @@
+html[data-spga-christmas="snow"],html[data-spga-christmas="still"]{--spga-hat:url("%%HAT%%")}
+html[data-spga-christmas]:not([data-spga-christmas="off"]) #spga-quick-toggle{position:relative;overflow:visible}
+html[data-spga-christmas]:not([data-spga-christmas="off"]) #spga-quick-toggle::before{content:"";display:block;position:absolute;z-index:1;left:6.25%;top:-10.15625%;width:87.5%;height:103.90625%;pointer-events:none;background:var(--spga-hat) center/contain no-repeat}
+#spga-quick-toggle[data-update]::after{z-index:2}
+@media print{#spga-winter{display:none!important}}

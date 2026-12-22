@@ -1,5 +1,5 @@
 /* Mount beside the native sticker control only while a conversation has a composer. */
-function installQuickPickerToolbar(onOpen, getLocale) {
+function installQuickPickerToolbar(onOpen, getLocale, greeting) {
   const toolbarSelector = ':scope > .toolbar > .toolbar-left';
   const buttonId = 'spga-quick-toggle';
   const button = document.createElement('button');
@@ -58,7 +58,7 @@ function installQuickPickerToolbar(onOpen, getLocale) {
     if (kind === 'home') {
       const icon = mascot.cloneNode(false);
       icon.style.flex = 'none';
-      tip.append(icon);
+      tip.append(festiveBadge(icon));
     }
     tip.append(document.createTextNode(kind === 'home' ? homeCopy() : title()));
     tip.style.cssText = 'position:fixed;z-index:2147483645;pointer-events:none;padding:6px 10px;border-radius:7px;background:#24364d;color:white;font:13px/1.4 system-ui,sans-serif;box-shadow:0 3px 12px #17203322;' + position;
@@ -98,7 +98,12 @@ function installQuickPickerToolbar(onOpen, getLocale) {
     if (checkCopies()) return;
     const composers = [...document.querySelectorAll('.messages-message-editor')];
     const toolbars = composers.map(editor => editor.querySelector(toolbarSelector)).filter(Boolean);
-    const home = !homeHintSeen || tip?.dataset.hint === 'home' ? document.querySelector(homeSelector) : null;
+    const home = !homeHintSeen || tip?.dataset.hint === 'home' || greeting?.pending()
+      ? document.querySelector(homeSelector) : null;
+    // Reuse the existing mount and visibility checks, even before the first chat.
+    // Resume the short toolbar hint only when the card has been dismissed.
+    const celebrating = greeting?.offer(onScreen(home) ? home : null);
+    if (celebrating) { clearHomeTimer(); removeTip(); }
     const sizeTargets = home ? [...toolbars, home] : toolbars;
     for (const item of observed) if (!sizeTargets.includes(item)) { sizeObserver?.unobserve(item); observed.delete(item); }
     for (const item of sizeTargets) if (!observed.has(item)) { sizeObserver?.observe(item); observed.add(item); }
@@ -107,7 +112,7 @@ function installQuickPickerToolbar(onOpen, getLocale) {
     if (!toolbar || !toolbar.getClientRects().length) {
       if (button.isConnected) button.remove();
       if (tip?.dataset.hint === 'toolbar') removeTip();
-      updateHomeTip(home);
+      if (!celebrating) updateHomeTip(home);
       return;
     }
     clearHomeTimer();
@@ -117,7 +122,7 @@ function installQuickPickerToolbar(onOpen, getLocale) {
       if (native) native.after(button);
       else toolbar.prepend(button);
     }
-    if (tipShown || document.hidden || !onScreen(button)) return;
+    if (celebrating || tipShown || document.hidden || !onScreen(button)) return;
     const rect = button.getBoundingClientRect();
     tipShown = true;
     const left = Math.max(4, Math.min(innerWidth - 108, rect.left)), top = Math.max(4, rect.top - 35);
@@ -132,6 +137,17 @@ function installQuickPickerToolbar(onOpen, getLocale) {
   });
   updateLocale();
   window.addEventListener('spga:locale-change', updateLocale);
+  if (greeting) {
+    const ready = event => {
+      if (event.type === 'fullscreenchange' || event.target?.matches?.(homeSelector)) schedule();
+    };
+    const readyEvents = ['fullscreenchange', 'transitionend', 'animationend'];
+    for (const event of readyEvents) document.addEventListener(event, ready);
+    window.addEventListener('spga:greeting-closed', () => {
+      for (const event of readyEvents) document.removeEventListener(event, ready);
+      schedule();
+    }, {once:true});
+  }
   window.addEventListener('resize', schedule);
   document.addEventListener('visibilitychange', schedule);
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && tip) removeTip(); });

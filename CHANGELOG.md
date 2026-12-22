@@ -1,5 +1,16 @@
 # 更新日志 / Changelog
 
+## 5.5.0 - 2026-12-22
+
+- 圣诞特别版新增一次性祝福、小海豹圣诞帽、窗沿积雪和可关闭的飘雪。浏览器当地时间 2027 年 1 月 1 日零时起，网页默认关闭飘雪和装饰。
+- 从「小海豹 → 头像工坊」更换个人或群头像。可用当前头像、本地图片、聊天表情或随机示例。资料卡和群设置里的快捷入口打开同一编辑器。
+- GIF 头像可叠加边框和动效，保留原动画和播放节奏。静态照片只加边框生成 PNG。也可在「我的表情」直接使用或先编辑已收藏的 GIF，原收藏会保留。
+- The Christmas edition adds a one-time greeting, a Santa hat for the seal, a snowy window edge and optional snowfall. Decorations and snowfall switch off by default at the start of January 1, 2027 in your browser’s local time.
+- Click the seal and open Avatars for your profile or a group. Start with your current picture, a local file, a chat sticker or a sample. Shortcuts on your profile card and in group settings open the same editor.
+- Add frames and effects to GIF avatars while keeping the original motion and timing. A still photo with just a frame produces a PNG. Use or edit a GIF in My stickers without losing the original favorite.
+
+[发布说明 / Release notes](docs/release-notes-5.5.0.md)
+
 ## 5.4.1 - 2026-12-17
 
 - 统一设置入口，扩大快选，修复分组对齐。精简分页和选择操作，支持查看版本与忽略更新。

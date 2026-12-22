@@ -1,0 +1,87 @@
+<style>
+:host{all:initial;color-scheme:light}
+*{box-sizing:border-box}
+dialog{position:fixed;inset:0;margin:auto;padding:0;border:0;width:min(378px,calc(100vw - 28px));max-width:none;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain;border-radius:25px;text-align:center;background:#fffaf0;color:#153e3c;box-shadow:0 26px 84px #051b3457,0 4px 20px #0d30402b;font:15px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+dialog::backdrop{background:#092f4380;backdrop-filter:blur(3px)}
+.card{position:relative;isolation:isolate;overflow:hidden}
+.scene{position:relative;width:100%;aspect-ratio:378/222;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,#79c9ba 0%,#238180 45%,#0a525c 77%,#093f50 100%)}
+.land,.flurries,.lights{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.seal{position:absolute;left:50%;height:86%;bottom:2.4%;transform:translateX(-50%);transform-origin:50% 93%}
+.seal svg{display:block;height:100%;width:auto;filter:drop-shadow(0 4px 0 #083a3f19)}
+.flurries i{position:absolute;top:-8px;left:50%;width:var(--r);height:var(--r);border-radius:50%;background:#fff;opacity:.84;box-shadow:0 0 4px #effffd80}
+.glint{transform-box:fill-box;transform-origin:center}
+section{padding:2px 25px 21px;background:#fffaf0}
+h2{margin:0;color:#144840;line-height:1.33;letter-spacing:1px;font-size:31px;font-weight:850;text-wrap:balance}
+:lang(en) h2{font:700 clamp(24px,8.4vw,34px)/1.28 Georgia,"Times New Roman",serif;letter-spacing:-1px}
+p{color:#48615b;margin:9px auto 17px;max-width:285px;font-size:15px;line-height:1.65;text-wrap:balance}
+:lang(zh) p{max-width:18em}
+h2:lang(zh){text-indent:.46em}
+button{cursor:pointer;border:none;font:inherit;display:inline-flex;align-items:center;justify-content:center;user-select:none;color:white;touch-action:manipulation}
+button:focus-visible{outline:2px solid #187866;outline-offset:5px}
+.accept{background:#c82f3e;box-shadow:0 3px 0 #961d2d;padding:10px 26px;min-width:178px;gap:8px;border-radius:14px;font-size:16px;font-weight:700}
+.accept:hover{background:#b62031}
+.accept:active{transform:translateY(2px);box-shadow:0 1px 0 #961d2d}
+.close{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;background:#043844bc;border:1px solid #fff9}
+.close:hover{background:#992f3c}
+.close:focus-visible{outline-color:white}
+.signature{font-size:12px;line-height:18px;letter-spacing:.2px;color:#5d7068;margin-top:17px}
+.card:after{display:block;content:"";height:8px;background:repeating-linear-gradient(-55deg,#c82f3e 0 9px,#fffaf0 9px 16px,#177262 16px 25px,#fffaf0 25px 32px)}
+@media(prefers-reduced-motion:no-preference){
+  dialog[open]:not(.still){animation:unfold .4s cubic-bezier(.2,.83,.28,1.06) both}
+  dialog:not(.still) .seal{animation:hug .82s .08s cubic-bezier(.2,.9,.35,1) both}
+  dialog:not(.still) .flurries i{animation-name:drift;animation-iteration-count:infinite;animation-timing-function:linear}
+  dialog:not(.still) .glint{animation:twinkle 2.7s ease-in-out infinite alternate}
+  dialog:not(.still) .glint:nth-child(even){animation-delay:-2.4s}
+}
+@keyframes unfold{from{opacity:0;transform:scale(.93) translateY(12px)}to{opacity:1;transform:none}}
+@keyframes hug{0%{transform:translate(-50%,16%) scale(.84) rotate(-6deg)}62%{transform:translate(-50%,-3%) scale(1.03) rotate(3deg)}100%{transform:translateX(-50%)}}
+@keyframes drift{0%{transform:translate(0,0);opacity:0}13%{opacity:.85}55%{transform:translate(13px,122px)}93%{opacity:.75}100%{transform:translate(-4px,230px);opacity:0}}
+@keyframes twinkle{0%{opacity:.43;transform:scale(.7)}55%,100%{opacity:1;transform:scale(1.04)}}
+@media(max-height:465px){.scene{height:clamp(80px,calc(100vh - 224px),153px);aspect-ratio:auto}section{padding-bottom:12px}p{font-size:14px;margin:4px auto 10px}.signature{margin-top:10px}h2,:lang(en) h2{font-size:24px}}
+@media(max-width:330px){section{padding-inline:16px}h2{font-size:26px}p{font-size:14px}}
+@media(forced-colors:active){button{border:1px solid ButtonText}}
+</style>
+<dialog aria-labelledby="wish" aria-describedby="note">
+  <div class="card">
+    <div class="scene" aria-hidden="true">
+      <svg class="land" viewBox="0 0 378 222" preserveAspectRatio="none" fill="none">
+        <defs>
+          <g id="fir">
+            <path d="M0 0L-19 34L-12 33L-28 57L-19 56L-38 86Q-11 94 0 89Q19 95 38 86L20 56L28 57L12 33L19 34Z" fill="#14645e"/>
+            <path d="M0 0L-20 34Q-11 39 -5 32Q3 40 10 33Q16 37 21 34Z M-14 39L-29 57Q-17 65 -8 55Q0 66 12 55Q22 64 29 57L15 38Q4 52 -14 39 M-22 62L-39 86Q-29 96 -15 86Q-1 98 9 86Q19 94 25 87Q33 93 39 86L22 62Q16 73 5 68Q-5 77 -22 62" fill="#e1f6ef"/>
+            <path d="M-13 24L0 1L4 10L-3 20L-3 16Z" fill="white"/>
+          </g>
+          <path id="star" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" fill="#ffe99a"/>
+        </defs>
+        <path d="M0 137L42 99L79 139L111 103L155 151L212 128L271 92L305 132L341 105L378 130V222H0Z" fill="#80c5bb" opacity=".55"/>
+        <path d="M0 145Q45 130 105 166Q202 198 288 150Q330 133 378 139V222H0Z" fill="#daece2"/>
+        <g opacity=".72"><use href="#fir" transform="translate(79 106) scale(.71)"/><use href="#fir" transform="translate(283 116) scale(.6)"/></g>
+        <use href="#fir" transform="translate(31 68) scale(1.27)"/><use href="#fir" transform="translate(350 81) scale(1.1)"/>
+        <use href="#fir" transform="translate(74 135) scale(.58)"/><use href="#fir" transform="translate(309 112) scale(.86)"/>
+        <path d="M-10 162Q41 168 79 184Q167 209 260 183Q321 151 398 163V226H-10Z" fill="#cce8e2"/>
+        <path d="M-10 172Q61 169 124 191Q217 208 285 179Q340 160 389 170V226H-10Z" fill="#fffaf0"/>
+        <ellipse cx="189" cy="210" rx="73" ry="7" fill="#e5e5cd"/>
+        <g fill="#e0fbf6"><circle cx="18" cy="28" r="1.7"/><circle cx="124" cy="25" r="2.1"/><circle cx="59" cy="73" r="1.7"/><circle cx="198" cy="19" r="1.4"/><circle cx="288" cy="40" r="1.7"/><circle cx="160" cy="55" r="1.6"/><circle cx="265" cy="100" r="1.5"/><circle cx="335" cy="57" r="1.6"/><circle cx="95" cy="111" r="2"/></g>
+        <path d="M-1 3Q72 66 151-5M220-6Q286 47 378 4" stroke="#0c464b" stroke-width="2"/>
+        <g fill="#ffdf8f" stroke="#f7ae58" stroke-width=".7">
+          <ellipse cx="18" cy="21" rx="3.2" ry="5"/><ellipse cx="66" cy="36" rx="3.7" ry="5.5"/><ellipse cx="115" cy="24" rx="3.4" ry="5"/>
+          <ellipse cx="249" cy="14" rx="3.3" ry="5"/><ellipse cx="296" cy="23" rx="3.8" ry="5.6"/>
+          <g fill="#ff8377" stroke="#ff9e88"><ellipse cx="41" cy="31" rx="3.5" ry="5"/><ellipse cx="92" cy="33" rx="3.4" ry="5"/><ellipse cx="271" cy="21" rx="3.3" ry="5"/><ellipse cx="319" cy="23" rx="3.4" ry="5"/></g>
+        </g>
+      </svg>
+      <div class="flurries"></div>
+      <div class="seal">%%SEAL%%</div>
+      <svg class="lights" viewBox="0 0 378 222" preserveAspectRatio="none">
+        <use href="#star" class="glint" x="86" y="75"/><use href="#star" class="glint" x="293" y="64"/>
+        <use href="#star" class="glint" x="118" y="150"/><use href="#star" class="glint" x="262" y="137"/>
+        <use href="#star" class="glint" x="31" y="65"/><use href="#star" class="glint" x="350" y="78"/>
+      </svg>
+    </div>
+    <section>
+      <h2 id="wish"></h2><p id="note"></p>
+      <button type="button" class="accept" autofocus><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="5" rx="1.4"/><path d="M5 13v8h14v-8M12 8v13M12 8C3 9 4 2 7 2q3 0 5 6C21 9 20 2 17 2q-3 0-5 6"/></svg><span></span></button>
+      <div class="signature"></div>
+    </section>
+    <button type="button" class="close"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5L15 15M15 5L5 15"/></svg></button>
+  </div>
+</dialog>
