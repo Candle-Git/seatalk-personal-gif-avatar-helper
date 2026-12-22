@@ -18,7 +18,7 @@ async function validate(file) {
 }
 function snapshot(scene,side,t) {
   const canvas=art.canvas(side);
-  scene(canvas.getContext('2d',{alpha:false}),t);
+  scene(canvas.getContext('2d'),t);
   return canvas;
 }
 const check=signal=>{if(signal.aborted)throw signal.reason||new DOMException('Cancelled','AbortError');};
@@ -63,7 +63,7 @@ async function makePng(s,signal,progress) {
   if(!blob||blob.type!=='image/png'||!blob.size||blob.size>=MAX_BYTES)throw Error('PNG 生成失败，请更换图片后重试。');
   return {blob,side};
 }
-const ctx=canvas.getContext('2d',{alpha:false});
+const ctx=canvas.getContext('2d');
 const thumb=all('.mini canvas');
 function releaseDraft(){
   if(draft){
@@ -88,7 +88,7 @@ function redraw(){
   const unchanged=original && ['current','sticker'].includes(draft.origin);
   const reuse=original && motion && (unchanged || fromFavorite || draft.direct);
   note.textContent=details();
-  button.textContent=still?t('去裁剪','Crop in SeaTalk'):action;
+  button.textContent=action;
   for(const x of all('[data-border]'))x.setAttribute('aria-pressed',String(x.dataset.border===border));
   for(const x of all('[data-fx]'))x.setAttribute('aria-pressed',String(x.dataset.fx===effect));
   $('#zoom').min=draft.source.hasTransparency && !motion?'50':'100';$('#zoom').value=draft.zoom;
@@ -109,7 +109,8 @@ function redraw(){
         scene(ctx,step.phase,step.index);
       }else scene(ctx,(now%PERIOD)/PERIOD);
       for(const c of thumb){
-        const mini=c.getContext('2d',{alpha:false});
+        const mini=c.getContext('2d');
+        if(still)mini.clearRect(0,0,c.width,c.height);
         mini.imageSmoothingQuality='high';mini.drawImage(canvas,0,0,c.width,c.height);
       }
     }
@@ -151,9 +152,21 @@ function pickFile(){
   try{input.value='';input.click();}
   catch(_){show();notify(t('请点「本地选图」选择照片。','Choose an image from your device.'),'warn');}
 }
+function currentSourceWarning(error,received){
+  if(error?.message==='GROUP_MOSAIC')return t(
+    '群头像是多张图片的拼图。请点「本地选图」选择一张原图。',
+    'This group avatar is a collage. Choose a single image from your device.');
+  if(error?.message==='NO_ORIGINAL')return t(
+    '暂时无法核对群头像。请等头像加载后重试，或点「本地选图」。',
+    'Could not verify the group avatar. Wait for it to load and try again, or choose a file.');
+  if(received)return t(
+    '无法解析头像。请在「本地选图」中选择静态 JPG、PNG、WebP 或动态 GIF。',
+    'Could not open this avatar. Choose a still JPG, PNG, WebP or an animated GIF.');
+  return t('头像原图读取失败。请重试，或点「本地选图」。',
+    'Could not load the original avatar. Try again or choose a file.');
+}
 async function loadSource(origin,value){
   if(!canEdit() || (fromFavorite && origin!=='favorite'))return;
-  const keepPhotoSettings=draft?.origin==='file' && !draft.source.motion;
   cancelWork();releasePreview();releaseDraft();
   const job=renderJob=new AbortController(),k=serial;
   if(prepared)notify();
@@ -201,7 +214,6 @@ async function loadSource(origin,value){
       }
       if(!guard(k)){for(const img of motion.frames)img.width=0;return;}
       draft={source:studioMotionSource(motion),origin,bytes,direct,density:6,zoom:100,x:0,y:0};
-      effect='none';border='plain';
     }else{
       if(origin==='favorite' || origin==='sticker')throw Error('GIF_INVALID');
       const blob=await validate(file);
@@ -214,10 +226,10 @@ async function loadSource(origin,value){
       if(!guard(k))return;
       const source=art.readImage(img);
       draft={source,origin,density:6,zoom:100,x:0,y:0};
-      if(origin==='current' || !keepPhotoSettings){
-        border='plain';effect=origin==='current'?'none':'visible';
-      }
     }
+    // Every new selection starts clean. A previous photo's effect must
+    // never turn a new local still into a GIF or add it to Favorites.
+    effect='none';border='plain';
     sourceChoice(true);
     renderJob=null;
     redraw();
@@ -226,7 +238,7 @@ async function loadSource(origin,value){
     sourceChoice(false);info.textContent='';
     notify(error?.message==='GIF_LIMIT'?
       t('这张 GIF 太大或帧数太多。请用更短、更小的动图。','This GIF is too large or has too many frames. Try a smaller, shorter one.'):
-      origin==='current'?t('无法读取单张头像原图。请点「本地选图」选择原文件。','No single original is available. Choose the file from your device.'):
+      origin==='current'?currentSourceWarning(error,!!value):
       origin==='favorite'?t('无法读取这张动态 GIF，请返回重选。','Could not read an animated GIF. Choose another sticker.'):
       origin==='sticker'?t('无法读取这张表情的 GIF 原图，请重新选择。','Could not load the original GIF. Choose a different sticker.'):
       t('请选择静态 JPG、PNG、WebP 或动态 GIF。','Choose a still JPG, PNG, WebP or an animated GIF.'),'warn');

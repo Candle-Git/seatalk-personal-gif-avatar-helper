@@ -51,6 +51,82 @@ function validStudioStill(bytes){
   return false;
 }
 
+// Use the site's own single-image upload. It resolves with that upload's ID,
+// independent of other uploads on the page. Never probe functions by invoking
+// them, and never take a destination or source URL from the DOM or a file.
+function findStudioPngUploader(values){
+  const matches=values.filter(fn=>{
+    if(typeof fn!=='function')return false;
+    const raw=Function.prototype.toString.call(fn);
+    if(raw.length>850 || !raw.includes('recipient') || !raw.includes('filename'))return false;
+    const s=raw.replace(/\s+/g,'');
+    return /^asyncfunction[$\w]*\([$\w]+\)\{/.test(s) && s.includes('image\\/\\w+') &&
+      /\{filename:[$\w]+\}=awaitnew[$\w]+\(\)\.upload\([$\w]+,\{recipient:0,from:[$\w]+\(null,[$\w]+\([$\w]+\.type\)\),type:0,filename:void0\}\)/.test(s);
+  });
+  return matches.length===1?matches[0]:null;
+}
+
+function studioStillBusy(services){
+  return services.store.getState()?.contact?.updatingUserInfo===true;
+}
+
+function studioStillId(id){
+  return typeof id==='string' && /^[a-zA-Z0-9]{33}b030[12][a-zA-Z0-9]{26}$/.test(id);
+}
+
+// The upload and the profile update are distinct. Before a write, check the
+// exact file returned by this call, the same account, and the same target.
+async function applyStudioStill({services,client,group,profile,bytes,ctx,stage,still,sameProfile}){
+  const check=()=>{
+    requireStudioContext(ctx);
+    if(studioStillBusy(services) || (group && !still.current()))throw Error('CONTEXT');
+  };
+  check();
+  if(!validStudioStill(bytes))throw Error('IMAGE');
+  const upload=services.uploadStudioPng;
+  if(typeof upload!=='function')throw Error('SERVICE');
+  stage('upload');
+  const url=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
+  const release=()=>URL.revokeObjectURL(url);
+  let id;
+  try{
+    check();
+    ctx.signal.addEventListener('abort',release,{once:true});
+    id=await upload(url);
+  }finally{
+    ctx.signal.removeEventListener('abort',release);
+    release();
+  }
+  check();
+  if(!studioStillId(id))throw Error('MEDIA');
+  stage('verifyPng');
+  const image=await studioReadOriginal(services,id,ctx,true);
+  if(!sameStudioBytes(bytes,image))throw Error('MEDIA');
+  check();
+  await sameProfile(ctx);
+  check();
+  if(group)return group.applyStill(id,ctx,stage,still);
+  if(profile.avatar===id)return true;
+  stage('submitting');
+  check();
+  const outcome=await client.updater.updateUserInfo(ctx.account,{avatar:id});
+  requireStudioContext(ctx);
+  const code=outcome?.errorCode??outcome?.ErrorCode;
+  if(outcome===false || outcome?.success===false || outcome?.error ||
+     (code!=null && Number(code)!==0))throw Error('UNCONFIRMED');
+  stage('checking');
+  for(const delay of [0,550,1100,2200]){
+    if(delay)await new Promise(ok=>setTimeout(ok,delay));
+    const next=await fetchStudioProfile(client,ctx.account,ctx);
+    if(next.name!==profile.name)break;
+    if(next.avatar===id)return true;
+    if(next.avatar!==profile.avatar)break;
+  }
+  throw Error('UNCONFIRMED');
+}
+
+// Keep the native input handoff for earlier clients without the independent
+// uploader. Never initiate it as a retry after an upload or profile change.
 // Bind at the trusted click. Hand off to the native editor once. A rebuilt
 // group control can be rebound within the same verified drawer before handoff.
 function bindStudioStill({group,cardName}={}){

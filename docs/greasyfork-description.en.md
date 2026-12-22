@@ -1,10 +1,10 @@
 [简体中文](https://greasyfork.org/zh-CN/scripts/588931) · **English**
 
-# SeaTalk Sticker Helper · v5.5.0 Christmas edition
+# SeaTalk Sticker Helper · v5.5.1 Christmas edition
 
 ![Find, send and organize your favorite stickers in a chat](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/seatalk-sticker-helper-banner.en.png)
 
-**Merry Christmas!** The seal has a Santa hat and a new avatar workshop. Update the existing script and reload [SeaTalk Web](https://seatalkweb.com/) to keep your groups and notes. [First time? Follow the illustrated guide](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md#install-or-update).
+**Merry Christmas!** The seal has a Santa hat. You can now crop, preview and apply a still photo in the workshop. The workshop also recognizes group photos it previously mistook for mosaics. Update the existing script and reload [SeaTalk Web](https://seatalkweb.com/) to keep your groups and notes. [First time? Follow the illustrated guide](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md#install-or-update).
 
 ## Avatar workshop
 
@@ -12,7 +12,7 @@
 
 ![Choose Current avatar and try Candy and Snow on an animated seal. Check the small previews before confirming.](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/workshop.en.png)
 
-- **Use a file.** Click **Choose file** for a still JPG, PNG or WebP, or an animated GIF. This also works if the current picture is unavailable or the group picture is a mosaic of member photos.
+- **Use a file.** Click **Choose file** for a still JPG, PNG or WebP, or an animated GIF. The workshop won’t pick a member’s picture from a group mosaic. For a mosaic or an unavailable original, use **Choose file**.
 - **Use a sticker from a chat.** Click **Get from chat** for animated stickers visible in the conversation, or try **Random GIF**. Click the change button to review the original, or choose **Add effects** in the preview to edit it first. For an attachment, download the original and use **Choose file**.
 - **Use a favorite.** In **My stickers**, select one supported animated GIF and choose **Set as avatar**. Using it as your personal avatar adds no new sticker. You can also edit it first. Both options keep your original favorite.
 
@@ -20,17 +20,18 @@
 
 ### Preview and apply
 
-1. Drag, zoom and check the small square previews. Try **Candy** or **Cookie** frames and **Snow**, **Blizzard**, **Hearts** or **Confetti**. GIF avatars start with no added frame or effect. With **Effect** set to **None**, a GIF keeps its motion and timing. A still photo produces a PNG.
-2. **Just want the file?** Previewing and downloading don’t upload your image. The workshop creates square files under 2 MB. Source GIFs can be rectangular, up to 20 MiB, 4,096 pixels on the longest side and 240 frames, with up to 128 million pixels across all frames.
-3. **Ready to apply?** Wait for the preview and check your name or the full group name before confirming. You can’t resubmit an unchanged current avatar. For a PNG, start from your profile card or group settings and choose **Crop in SeaTalk** to crop and save. If the editor is unavailable, save the PNG and select it with SeaTalk’s **Edit** button.
+1. **Crop or add a frame.** Each time you choose a still image from your computer, **Frame** and **Effect** reset to **None**. Drag and zoom to crop, or add just a **Candy** or **Cookie** frame. The resulting PNG keeps the transparent areas.
+2. **Want a moving photo?** Try **Snow**, **Blizzard**, **Hearts** or **Confetti**. GIF avatars keep their original motion and timing even with **Effect** set to **None**.
+3. **Just want the file?** Click **Save PNG** or **Save GIF**. Previewing and downloading don’t upload your image. The workshop creates square files under 2 MB. For editing, source GIFs can be rectangular, up to 20 MiB, 4,096 pixels on the longest side and 240 frames, with up to 128 million pixels across all frames.
+4. **Ready to apply?** In the workshop, check the preview and your name, then click **Confirm change**. For a group, check the full group name and click **Change group avatar**. You can’t resubmit an unchanged current avatar.
 
-A PNG adds no sticker. The workshop adds a newly made personal GIF to Favorites temporarily. It removes it only after verifying that the avatar has its own copy and the single newly added sticker matches the finished GIF. A group avatar uses the sticker directly, so it stays in Favorites. Group members may receive a notification.
+The workshop uses SeaTalk’s built-in avatar uploader for PNGs. No sticker is added. The workshop adds a newly made personal GIF to Favorites temporarily. It removes it only after verifying that the avatar has its own copy and the single newly added sticker matches the finished GIF. A group GIF avatar uses the sticker directly, so it stays in Favorites. Group members may receive a notification.
 
-If the result is unconfirmed, check your avatar and Favorites before trying again. To check compatibility, open **Settings → About & diagnostics → Avatar diagnostics** in **My avatar** and choose **Check without changing avatar**.
+If the result is unconfirmed, check the actual picture on your profile or in group settings before trying again. For a GIF, check Favorites too. To check compatibility, open **Settings → About & diagnostics → Avatar diagnostics** in **My avatar** and choose **Check without changing avatar**.
 
 ## Christmas decorations
 
-During the holidays, a one-time greeting appears when you first open SeaTalk Web after updating and signing in. You can close it. Click the seal and open **Settings → General → Christmas edition** for **Snowfall**, **Still** and **Off**. Snowfall pauses when Reduce Motion is on.
+During the holidays, a Christmas card appears once when you open SeaTalk Web while signed in. You can dismiss it. If you’ve seen it in this browser, updating won’t show it again. Click the seal and open **Settings → General → Christmas edition** for **Snowfall**, **Still** and **Off**. Snowfall pauses when Reduce Motion is on.
 
 From **January 1, 2027 at 00:00** in your browser’s local time, the greeting no longer appears. Snowfall and decorations are off by default. If you chose **Still** or **Off**, that choice stays in place. You can turn snowfall back on anytime. Your exported avatars stay the same.
 
@@ -66,7 +67,7 @@ If an older copy has no update notice, use the [original listing](https://greasy
 
 **Upgrading from 5.2?** Version 5.5 reads only `STGIF3` codes and version 3 personal backups. Generate fresh codes and export a new backup after upgrading. Previously saved sticker text and private notes remain searchable in the original browser. New backups and codes omit these two fields.
 
-[Full user guide](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md) · [5.5.0 release notes](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.5.0.md)
+[Full user guide](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md) · [5.5.1 release notes](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.5.1.md)
 
 ![Three steps to install the script](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/install-sticker-helper.en.png)
 

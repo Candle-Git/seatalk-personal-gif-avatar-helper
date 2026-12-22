@@ -68,11 +68,7 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
         const current=await fetchStudioProfile(client,account,context);
         if(!studioSameProfile(profile,current)){invalidate();throw Error('PROFILE_CHANGED');}
         id=current.avatar;
-      }else{
-        const icons=JSON.parse(profile.avatar);
-        if(!Array.isArray(icons) || icons.length!==1)throw Error('NO_ORIGINAL');
-        id=icons[0];
-      }
+      }else id=group.original();
     }else if(kind==='sticker' && studioSupported(stickerId))id=stickerId;
     else throw Error('NO_ORIGINAL');
     requireStudioContext(context);
@@ -83,7 +79,13 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
     if(!profile || !accountValid())return 'account';
     if(consumed)return 'done';
     if(studioNeedsReview && !((direct || type==='image/png') && studioNeedsReview==='add'))return 'review';
-    if(type==='image/png')return still?.current()?'ready':'no-editor';
+    if(type==='image/png'){
+      if(favoriteId)return 'no-editor';
+      if(studioStillBusy(services))return 'busy';
+      if(group && !still?.current())return 'no-editor';
+      if(services.uploadStudioPng)return 'ready';
+      return still?.current()?'native':'no-editor';
+    }
     if(type!=='image/gif')return 'no-editor';
     if(!direct && !nativeFavoriteInput())return !manual && nativeFavoritesPlan()?'automatic':'picker';
     try{
@@ -93,7 +95,8 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
     return 'ready';
   }
   async function submit(source,onStage,type='image/gif',edited=false){
-    if(!['ready','automatic'].includes(availability(type,edited)))return {status:'stop',reason:'context-changed'};
+    const route=availability(type,edited);
+    if(!['ready','automatic','native'].includes(route))return {status:'stop',reason:'context-changed'};
     const direct=favoriteId && !edited;
     let input=type==='image/png'||direct?null:nativeFavoriteInput();
     consumed=true;
@@ -113,13 +116,20 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
     const media=new Map();
     try{
       if(type==='image/png'){
-        if(!still || favoriteId || !validStudioStill(bytes))return {status:'stop',reason:'invalid-image'};
+        if(favoriteId || !validStudioStill(bytes))return {status:'stop',reason:'invalid-image'};
         stage('recheck');
         await bounded(()=>sameProfile(ctx()),11000);
-        if(!accountValid() || !still.current())return {status:'stop',reason:'no-editor'};
-        // The site owns cropping, uploading and Save. Never mark this as an
-        // observed avatar update and never fall back to Favorites.
-        return still.handoff(bytes)?{status:'handoff'}:{status:'stop',reason:'no-editor'};
+        if(!accountValid() || studioStillBusy(services))throw Error('CONTEXT');
+        if(route==='native'){
+          // Only if chosen before the click. Never fall back after a write.
+          return still.handoff(bytes)?{status:'handoff'}:{status:'stop',reason:'no-editor'};
+        }
+        const priorReview=studioNeedsReview;
+        const applied=await bounded(()=>applyStudioStill({
+          services,client,group,profile,bytes,ctx:ctx(),stage,still,sameProfile
+        }),42000);
+        if(applied===true)studioNeedsReview=priorReview;
+        return {status:applied===true?'applied':'stop',applyAttempted:updating};
       }
       if(direct){
         deadline=performance.now()+35000;

@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description='Build the SeaTalk Sticker Helper release from reviewed local sources.')
-parser.add_argument('--version', default='5.5.0')
+parser.add_argument('--version', default='5.5.1')
 parser.add_argument('--output', default='SeaTalk-Personal-GIF-Avatar-Helper.user.js')
 args = parser.parse_args()
 version = args.version
@@ -186,11 +186,11 @@ source = ''.join(product_lines)
 import re
 release_copy = {
     'updateTitle': ['圣诞特别版 · 头像工坊', 'Christmas edition · Avatar workshop'],
-    'updateSubtitle': ['点小海豹 → 头像工坊，选择个人或群。', 'Open Avatars from the seal and choose your profile or a group.'],
-    'updateHighlightOne': ['用当前头像、本地图片或聊天表情制作头像', 'Start from your current avatar, a local image or a sticker'],
-    'updateHighlightTwo': ['GIF 加框也会动，照片只加框可存 PNG', 'A framed GIF keeps moving. Photos with just a frame stay PNGs.'],
-    'updateHighlightThree': ['更换前核对小图预览和目标名称', 'Check the small preview and the name before applying'],
-    'updateHighlightFour': ['设置里可以关闭飘雪和圣诞装饰', 'Change the snowfall and decorations in Settings'],
+    'updateSubtitle': ['点小海豹 → 头像工坊 → 本地选图。', 'Click the seal, then Avatars → Choose file.'],
+    'updateHighlightOne': ['照片默认无框、无特效，裁好就能确认更换', 'Photos start plain. Crop and confirm in the workshop.'],
+    'updateHighlightTwo': ['只加边框仍是 PNG，不会加入收藏', 'A frame alone keeps photos as PNGs, out of Favorites.'],
+    'updateHighlightThree': ['修复部分群头像无法读取原图的问题', 'Fixed an issue loading some group avatars.'],
+    'updateHighlightFour': ['给当前 GIF 加雪花，原动画照常播放', 'Add snow to your GIF and keep the original motion.'],
 }
 for key, values in release_copy.items():
     pattern = re.compile(r'(^      ' + key + r': )"[^\n]*",', re.M)

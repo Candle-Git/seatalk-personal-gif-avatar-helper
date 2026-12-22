@@ -41,3 +41,123 @@ test('accepts only the static canvas format, including multiple IDAT chunks and 
   const padded=n=>png(header(),chunk('eXIf',Buffer.alloc(n-one.length-12)),body,end);
   assert.equal(valid(padded(1999999)),true);assert.equal(valid(padded(2000000)),false);
 });
+
+const key=(n,kind='b0302')=>'a'.repeat(33)+kind+String(n).padStart(26,'0');
+const good=png(header(),body,end);
+const discovery=vm.runInNewContext(source+'\nfindStudioPngUploader');
+test('resolve only a unique image-only uploader, without executing a candidate or reading custom getters',()=>{
+  let calls=0;
+  async function photo(input){
+    calls++;
+    if(!/image\/\w+/.test(input.type))return;
+    const {filename:result}=await new Images().upload(input,{
+      recipient:0,from:origin(null,format(input.type)),type:0,filename:void 0
+    });
+    return result;
+  }
+  const decoy=()=>{};
+  Object.defineProperty(decoy,'length',{get(){assert.fail('length getter');}});
+  decoy.toString=()=>assert.fail('custom toString');
+  const text=Function.prototype.toString.call(photo);
+  const another=code=>vm.runInNewContext('('+code+')');
+  const other=[null,decoy,{},another(text.replace('recipient:0','recipient:1')),
+    another(text.replace('origin(null','origin(user')),another(text.replace('image','other')),
+    another(text.replace('type:0','type:2')),another(text.replace('filename:void 0','filename:name'))];
+  assert.equal(discovery(other),null);
+  assert.equal(discovery([...other,photo]),photo);
+  assert.equal(discovery([photo,another(text)]),null);
+  assert.equal(calls,0);
+});
+
+function fixture(options={}){
+  const calls=[],stages=[],controller=new AbortController();
+  const ctx={account:17,signal:controller.signal,active:()=>!controller.signal.aborted};
+  const profile={avatar:options.same?key(2):key(1),name:'Example'};
+  let current={...profile},open=true,permitted=true,blob=null;
+  const services={
+    store:{getState:()=>({contact:{updatingUserInfo:!!options.busy}})},
+    async uploadStudioPng(url){
+      assert.equal(url,'blob:local-only');
+      assert.equal(blob.type,'image/png');
+      assert.deepEqual(Buffer.from(await blob.arrayBuffer()),good);
+      calls.push('upload');
+      if(options.upload==='cancel')controller.abort();
+      if(options.upload==='revoke')permitted=false;
+      if(options.upload==='error')throw Error('offline');
+      return options.id??key(2);
+    }
+  };
+  const client={updater:{async updateUserInfo(account,patch){
+    assert.equal(this,client.updater);assert.equal(account,17);
+    assert.deepEqual(Object.keys(patch),['avatar']);assert.equal(patch.avatar,key(2));
+    calls.push('write');
+    if(options.write==='error')return {errorCode:41};
+    if(options.write==='cancel')controller.abort();
+    current.avatar=options.write==='other'?key(3):patch.avatar;
+  }}};
+  const group=options.group?{applyStill(id,scope){
+    assert.equal(id,key(2));assert.equal(scope,ctx);calls.push('group');return true;
+  }}:null;
+  const env={Uint8Array,Blob,
+    URL:{createObjectURL(data){blob=data;return 'blob:local-only';},revokeObjectURL(){blob=null;}},
+    requireStudioContext(context){if(!context.active() || context.signal.aborted)throw Error('CONTEXT');},
+    studioReadOriginal:async(api,id,scope,allowStill)=>{
+      calls.push('verify');assert.equal(api,services);assert.equal(scope,ctx);assert.equal(allowStill,true);
+      assert.equal(id,key(2));
+      if(options.verify==='cancel')controller.abort();
+      if(options.verify==='changed')open=false;
+      return options.verify==='mismatch'?good.subarray(1):good;
+    },
+    fetchStudioProfile:async()=>{calls.push('read');return current;},
+    sameStudioBytes:(a,b)=>Buffer.from(a).equals(b)
+  };
+  const apply=vm.runInNewContext(source+'\napplyStudioStill',env);
+  return {calls,stages,released:()=>blob===null,submit:()=>apply({
+    services,client,group,profile,bytes:options.bytes??good,ctx,
+    stage:value=>stages.push(value),still:{current:()=>permitted},
+    sameProfile:async()=>{calls.push('target');if(!open)throw Error('PROFILE_CHANGED');}
+  })};
+}
+
+test('a plain PNG is verified before the avatar-only write and same-account readback',async()=>{
+  const f=fixture();
+  assert.equal(await f.submit(),true);
+  assert.deepEqual(f.calls,['upload','verify','target','write','read']);
+  assert.deepEqual(f.stages,['upload','verifyPng','submitting','checking']);
+  assert.ok(f.released());
+});
+
+test('a verified PNG is applied only to the bound group, and an identical profile needs no update',async()=>{
+  const g=fixture({group:true}),p=fixture({same:true});
+  assert.equal(await g.submit(),true);
+  assert.deepEqual(g.calls,['upload','verify','target','group']);
+  assert.equal(await p.submit(),true);
+  assert.deepEqual(p.calls,['upload','verify','target']);
+});
+
+test('invalid PNG, unverified resource, target change or interrupted upload cannot update either avatar',async()=>{
+  for(const group of [false,true]){
+    for(const options of [
+      {bytes:new Uint8Array(12)},{busy:true},{upload:'error'},{upload:'cancel'},
+      {id:''},{id:key(3,'b0702')},{id:key(3,'b0305')},{id:key(2)+'_80'},
+      {id:'https://example.invalid/'},{verify:'cancel'},{verify:'mismatch'},{verify:'changed'},
+      ...(group?[{upload:'revoke'}]:[])
+    ]){
+      const f=fixture({...options,group});
+      await assert.rejects(f.submit());
+      assert.ok(!f.calls.includes('write')&&!f.calls.includes('group'));
+      assert.ok(f.released());
+      if(options.bytes||options.busy)assert.deepEqual(f.calls,[]);
+      if('id' in options)assert.deepEqual(f.calls,['upload']);
+    }
+  }
+});
+
+test('a rejected or unconfirmed PNG update has no retry or fallback',async()=>{
+  for(const write of ['error','cancel','other']){
+    const f=fixture({write});await assert.rejects(f.submit(),/UNCONFIRMED|CONTEXT/);
+    assert.equal(f.calls.filter(x=>x==='upload').length,1);
+    assert.equal(f.calls.filter(x=>x==='write').length,1);
+    assert.ok(f.released());
+  }
+});
