@@ -25,7 +25,7 @@
     ctx.imageSmoothingQuality='high';
     ctx.drawImage(img,0,0,layer.width,layer.height);
     const data=ctx.getImageData(0,0,layer.width,layer.height).data;
-    // Ignore the invisible padding around pre-transparent artwork when centering the artwork.
+    // Keep the visible bounds for effects composited onto the GIF backdrop.
     let x1=layer.width,y1=layer.height,x2=-1,y2=-1,empty=0;
     for(let y=0,i=3;y<layer.height;y++){
       for(let x=0;x<layer.width;x++,i+=4){
@@ -38,15 +38,21 @@
     return { layer, sample, hasTransparency, bounds:hasTransparency ? [x1,y1,x2-x1+1,y2-y1+1] : [0,0,layer.width,layer.height] };
   }
   const trimSize=s=>s.border==='cookie'?63:s.border==='candy'?52:0;
+  const isPng=s=>!s.source.motion && s.fx==='none';
+  // A PNG's transparent margins are part of the original composition.
+  const sourceBounds=s=>isPng(s) ? [0,0,s.source.layer.width,s.source.layer.height] : s.source.bounds;
   function geometry(s) {
-    const [, , w,h]=s.source.bounds;
+    const [, , w,h]=sourceBounds(s);
     const trim=trimSize(s);
-    if(s.source.motion){
+    const padded=isPng(s) && s.source.hasTransparency;
+    if(s.source.motion || padded){
       // Fit the complete animation inside the trim. A single pan and zoom
-      // applies to every frame, even when the visible subject moves.
+      // applies to every frame. Transparent stamps also fit in full, and
+      // can be positioned freely rather than filling the entire crop.
       const frame=800-2*trim,size=frame*s.zoom/100,longest=Math.max(w,h);
       const width=size*(w/longest),height=size*(h/longest);
-      const maxX=Math.max(0,(width-frame)/2),maxY=Math.max(0,(height-frame)/2);
+      const maxX=padded?width*.42:Math.max(0,(width-frame)/2);
+      const maxY=padded?height*.42:Math.max(0,(height-frame)/2);
       return {frame,width,height,x:clamp(s.x,-maxX,maxX),y:clamp(s.y,-maxY,maxY),anchor:0,maxX,maxY};
     }
     // Fit the whole square crop inside the decorative trim. Switching frames
@@ -106,8 +112,8 @@
       // The encoder expects opaque pixels. Clear the entire logical screen
       // before drawing so transparent frames never show the previous pose.
       c.fillStyle='#f5f8fc';c.fillRect(0,0,800,800);
-    }else if(s.source.hasTransparency)backdrop(c,'#135d47');
-    c.drawImage(layer,...s.source.bounds,400+x-width/2,400+geo.anchor+y-height/2,width,height);
+    }else if(s.source.hasTransparency && !isPng(s))backdrop(c,'#135d47');
+    c.drawImage(layer,...sourceBounds(s),400+x-width/2,400+geo.anchor+y-height/2,width,height);
     c.restore();
   }
   // All motion is periodic. Keep the central face area clear even when a
@@ -351,7 +357,8 @@
   }
   function scene(s,side){
     const still=canvas(side);
-    const c=still.getContext('2d',{alpha:false});
+    const png=isPng(s);
+    const c=still.getContext('2d',{alpha:png});
     const frames=s.source.motion?.frames;
     let current=-1;
     function paint(index){
@@ -364,6 +371,7 @@
     if(!frames)paint(0);
     return (target,phase,index=0)=>{
       if(frames && current!==index)paint(index);
+      if(png)target.clearRect(0,0,side,side);
       target.drawImage(still,0,0);
       foreground(target,phase,s);
     };

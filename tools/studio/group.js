@@ -90,15 +90,43 @@ function studioGroupEditor(){
   const group=studioGroupProps(controls.overlay,controls.nameNode.textContent);
   return group && {...controls,...group};
 }
+// The settings panel can render one full-size GIF while info.icons also
+// contains a second image. Never choose by array position or fetch a DOM URL.
+function studioGroupOriginal({icons,avatarElement}){
+  if(!icons.length)throw Error('NO_ORIGINAL');
+  const images=avatarElement.querySelectorAll('img');
+  if(images.length>1)throw Error('GROUP_MOSAIC');
+  if(!images.length && icons.length===1)return icons[0];
+  const image=images[0];
+  if(!image || image.parentElement!==avatarElement || avatarElement.childElementCount!==1 ||
+     !image.complete || !image.naturalWidth || !image.naturalHeight ||
+     (image.checkVisibility && !image.checkVisibility({visibilityProperty:true,opacityProperty:true})))throw Error('NO_ORIGINAL');
+  const box=avatarElement.getBoundingClientRect(),rect=image.getBoundingClientRect();
+  if(box.width<=0 || box.height<=0 ||
+     ['top','left','right','bottom'].some(side=>Math.abs(rect[side]-box[side])>1))throw Error('NO_ORIGINAL');
+  const resource=src=>{
+    let url;
+    try{url=new URL(src);}catch(_){return '';}
+    if(url.origin!=='https://f.haiserve.com' || url.username || url.password || url.hash)return '';
+    return /^\/download\/([A-Za-z0-9]{64})(?:_[1-9]\d{0,4})?$/.exec(url.pathname)?.[1] || '';
+  };
+  const id=resource(image.currentSrc||image.src);
+  if(!id || !icons.includes(id) || (image.src && resource(image.src)!==id))throw Error('NO_ORIGINAL');
+  return id;
+}
 function bindStudioGroup(){
   let live=studioGroupEditor();
   if(!live)return null;
   const {id,name,profile,drawer}=live;
-  let invalid=false,submitted='',closed=false,monitor;
+  let invalid=false,submitted='',originalId='',closed=false,monitor;
   function read(){
     if(invalid || closed)return null;
     let next;
-    try{next=studioGroupEditor();}catch(_){}
+    try{
+      next=studioGroupEditor();
+      // Changing the displayed image need not change the array of IDs.
+      if(next && originalId && !submitted && studioGroupOriginal(next)!==originalId)next=null;
+    }catch(_){next=null;}
     // Replacing React nodes inside the same drawer is normal. A different
     // group with the same name, a different drawer, or a revoked edit is not.
     // After dispatch only observe the result, never issue another write.
@@ -107,6 +135,12 @@ function bindStudioGroup(){
       invalid=true;return null;
     }
     live=next;return live;
+  }
+  function original(){
+    const editor=read();
+    if(!editor)throw Error('GROUP');
+    originalId=studioGroupOriginal(editor);
+    return originalId;
   }
   function listen(stop){
     monitor?.disconnect();
@@ -130,21 +164,37 @@ function bindStudioGroup(){
       if(!read())stop();
     });
     monitor.observe(drawer,{subtree:true,childList:true,characterData:true,attributes:true,attributeOldValue:true,
-      attributeFilter:['class','disabled','aria-disabled','hidden','inert','aria-hidden','multiple','type']});
+      attributeFilter:['class','disabled','aria-disabled','hidden','inert','aria-hidden','multiple','type','src','srcset']});
     if(drawer.parentElement)monitor.observe(drawer.parentElement,{childList:true});
   }
-  async function apply(sticker,ctx,services,stage){
+  function matchesStill(editor,key){
+    // During a repaint, metadata and thumbnails need not settle at once.
+    try{return studioGroupOriginal(editor)===key;}catch(_){return false;}
+  }
+  function applyStill(key,ctx,stage,still){
+    if(!studioStillId(key))throw Error('IMAGE');
+    return commit(key,ctx,stage,()=>still.current(),matchesStill,true);
+  }
+  function apply(sticker,ctx,services,stage){
+    if(!studioSupported(sticker))throw Error('GROUP');
+    return commit(sticker,ctx,stage,()=>studioHas(services,sticker),groupAvatarMatches,false);
+  }
+  async function commit(key,ctx,stage,allowed,matches,allowSame){
     requireStudioContext(ctx);
-    if(submitted || !studioSupported(sticker) || !studioHas(services,sticker))throw Error('GROUP');
+    if(submitted || !allowed())throw Error('GROUP');
     const editor=read();
-    if(!editor || !studioSameProfile(editor.profile,profile) || groupAvatarMatches(editor,sticker))throw Error('GROUP');
+    if(!editor || !studioSameProfile(editor.profile,profile))throw Error('GROUP');
+    if(matches(editor,key)){
+      if(allowSame)return true;
+      throw Error('GROUP');
+    }
     stage('submitting');
     requireStudioContext(ctx);
     const current=read();
-    if(!current || !studioSameProfile(current.profile,profile) || !studioHas(services,sticker))throw Error('GROUP');
+    if(!current || !studioSameProfile(current.profile,profile) || !allowed())throw Error('GROUP');
     // The action may throw after sending. Latch before calling it.
-    submitted=sticker;
-    const outcome=await current.actions.actionChangeGroupInfo({gid:id,info:{i:[sticker]}});
+    submitted=key;
+    const outcome=await current.actions.actionChangeGroupInfo({gid:id,info:{i:[key]}});
     requireStudioContext(ctx);
     const code=outcome?.errorCode??outcome?.ErrorCode;
     if(outcome===false || outcome?.success===false || outcome?.error || (code!=null && Number(code)!==0))throw Error('UNCONFIRMED');
@@ -153,12 +203,12 @@ function bindStudioGroup(){
       requireStudioContext(ctx);
       const observed=read();
       if(!observed)throw Error('GROUP');
-      if(groupAvatarMatches(observed,sticker))return true;
+      if(matches(observed,key))return true;
       await new Promise(ok=>setTimeout(ok,240));
     }
     throw Error('UNCONFIRMED');
   }
-  return Object.freeze({id,name,profile,drawer,listen,apply,
+  return Object.freeze({id,name,profile,drawer,listen,apply,original,applyStill,
     get row(){return live.row;},get overlay(){return live.overlay;},
     current:()=>!!read(),close:()=>{closed=true;monitor?.disconnect();}});
 }

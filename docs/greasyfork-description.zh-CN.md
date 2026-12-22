@@ -1,10 +1,10 @@
 **简体中文** · [English](https://greasyfork.org/en/scripts/588931)
 
-# SeaTalk 表情助手 · v5.5.0 圣诞特别版
+# SeaTalk 表情助手 · v5.5.1 圣诞特别版
 
 ![从聊天里查找、发送和整理收藏表情](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/seatalk-sticker-helper-banner.zh.png)
 
-**圣诞快乐！** 小海豹戴上了圣诞帽，还带来了头像工坊。更新原脚本后刷新 [SeaTalk Web](https://seatalkweb.com/)，原有分组和备注会保留。[第一次安装？跟着图解操作](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md#安装和更新)。
+**圣诞快乐！** 小海豹戴上了圣诞帽。这次更新可以直接在头像工坊裁剪、预览并更换普通照片，也修复了部分单张群头像被误认成多人拼图的问题。更新原脚本后刷新 [SeaTalk Web](https://seatalkweb.com/)，原有分组和备注会保留。[第一次安装？跟着图解操作](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md#安装和更新)。
 
 ## 头像工坊
 
@@ -12,7 +12,7 @@
 
 ![用「当前头像」给小海豹的 GIF 加圣诞糖边框和大雪花，核对小图预览后再确认](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/workshop.zh.png)
 
-- **换一张图**　点 **本地选图**，选择静态 JPG、PNG、WebP 或动态 GIF。读不到原头像，或群头像是多人拼图时，也可以在这里选原文件。
+- **换一张图**　点 **本地选图**，选择静态 JPG、PNG、WebP 或动态 GIF。工坊不会从多人拼图中挑选某位成员的照片。遇到拼图或读不到原头像时，也请在这里选图。
 - **用聊天里的表情**　点 **从聊天获取**，选择聊天中可见的动态表情，或试试 **随机示例**。可直接点更换按钮查看确认框，也可点预览里的 **加特效** 先编辑。图片附件请先下载原图，再用「本地选图」。
 - **用已收藏的表情**　在「我的表情」单选一张受支持的动态 GIF，点 **设为头像**。直接确认更换个人头像不会新增收藏。也可以先加边框或特效，原收藏会保留。
 
@@ -20,17 +20,18 @@
 
 ### 预览和更换
 
-1. 拖动、缩放，看方形小图。试试 **圣诞糖**、**糖霜饼干** 边框和大雪花、特大雪花、飘心或彩纸特效。GIF 默认无框、无特效。特效选 **无** 时，GIF 仍保留原动画和节奏，静态照片则生成 PNG。
-2. **只想保存文件？** 预览和下载不会上传图片。工坊生成的方形成品小于 2 MB。原始 GIF 可以是长方形，最多 20 MiB、长边不超过 4096 像素、最多 240 帧，所有帧合计不超过 1.28 亿像素。
-3. **想更换头像？** 等预览加载后，核对姓名或完整群名再确认。当前头像未修改时不能重复提交。要用静态 PNG，从资料卡或群设置进入，点 **去裁剪**，在 SeaTalk 中保存。若原编辑入口未打开，先保存 PNG，再用 SeaTalk 的「编辑」选取文件。
+1. **裁剪或加边框。** 每次本地选取或重选静态图片，边框默认 **无框**，特效默认 **无**。拖动、缩放就能裁剪，也可只加 **圣诞糖** 或 **糖霜饼干** 边框。静态 PNG 成品会保留透明区域。
+2. **想让照片动起来？** 选大雪花、特大雪花、飘心或彩纸。原图是 GIF 时，即使特效选 **无**，也会保留原动画和播放节奏。
+3. **只想保存文件？** 点 **保存 PNG** 或 **保存 GIF**。预览和下载不会上传图片。工坊生成的方形成品小于 2 MB。用于编辑的 GIF 可以是长方形，最多 20 MiB、长边不超过 4096 像素、最多 240 帧，所有帧合计不超过 1.28 亿像素。
+4. **想更换头像？** 在工坊核对预览和姓名，点 **确认更换**。换群头像时核对完整群名，点 **更换群头像**。当前头像未修改时不能重复提交。
 
-静态 PNG 不加入收藏。工坊新做的个人 GIF 会临时加入收藏。只有确认头像已独立保存，且本次唯一新增的表情与成品一致时，工坊才自动移除它。群头像直接使用关联表情，因此会保留收藏。群成员可能收到通知。
+静态 PNG 使用 SeaTalk 自带的头像上传功能，不加入收藏。工坊新做的个人 GIF 会临时加入收藏。只有确认头像已独立保存，且本次唯一新增的表情与成品一致时，工坊才自动移除它。群 GIF 头像直接使用关联表情，因此会保留收藏。群成员可能收到通知。
 
-若结果未确认，请先检查头像和收藏。要检查兼容性，请在「我的头像」打开「设置 → 关于与诊断 → 头像诊断」，选择「只检查，不更换头像」。
+若结果未确认，请先到个人资料或群设置查看实际头像。用 GIF 时也请检查收藏，避免重复提交。要检查兼容性，请在「我的头像」打开「设置 → 关于与诊断 → 头像诊断」，选择「只检查，不更换头像」。
 
 ## 圣诞装饰
 
-节日期间，更新后首次打开已登录的 SeaTalk 网页版，会看到一次可以关闭的圣诞祝福。点 **小海豹 → 设置 → 通用 → 圣诞特别版**，可选「全屏飘雪」「仅装饰」「关闭装饰」。系统开启「减少动态效果」时暂停飘雪。
+节日期间，首次打开已登录的 SeaTalk 网页版，会看到一张可以关闭的圣诞贺卡。在此浏览器看过后，更新也不会再弹出。点 **小海豹 → 设置 → 通用 → 圣诞特别版**，可选「全屏飘雪」「仅装饰」「关闭装饰」。系统开启「减少动态效果」时暂停飘雪。
 
 从浏览器当地时间 **2027 年 1 月 1 日 00:00** 起，祝福不再弹出，飘雪和装饰默认关闭。已选「仅装饰」或「关闭装饰」的设置会保留。可随时手动开启飘雪，已制作的头像不受影响。
 
@@ -66,7 +67,7 @@
 
 **从 5.2 升级**　5.5 只读取 `STGIF3` 口令和第 3 版个人备份。升级后请重新生成口令和备份。旧的「表情文字」和「私人说明」仍可在原浏览器搜索，新备份和口令均省略这两项。
 
-[完整使用说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md) · [5.5.0 发布说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.5.0.md)
+[完整使用说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md) · [5.5.1 发布说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.5.1.md)
 
 ![安装脚本的三个步骤](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/install-sticker-helper.zh.png)
 

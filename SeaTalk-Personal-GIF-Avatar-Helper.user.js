@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         SeaTalk 表情助手
-// @name:zh-CN   SeaTalk 表情助手 · v5.5.0
-// @name:en      SeaTalk Sticker Helper · v5.5.0
+// @name:zh-CN   SeaTalk 表情助手 · v5.5.1
+// @name:en      SeaTalk Sticker Helper · v5.5.1
 // @namespace    https://seatalkweb.com/
-// @version      5.5.0
+// @version      5.5.1
 // @description  快选发送、分组整理和分享表情，用头像工坊为自己或群组制作方形头像和循环 GIF。
 // @description:en Send, organize and share stickers. Create square photos or looping GIF avatars for your profile or a group you can edit.
 // @author       Yixin.Zhong × Codex
@@ -38,7 +38,7 @@
   const UPDATE_MODAL_ID = "seatalk-personal-gif-avatar-update-modal";
   const EASTER_EGG_LAYER_ID = "seatalk-personal-gif-avatar-easter-egg";
   // 界面显示已安装的脚本版本，更新提示单独记录已读状态。
-  const SCRIPT_VERSION = "5.5.0";
+  const SCRIPT_VERSION = "5.5.1";
   const UPDATE_NOTICE_VERSION = SCRIPT_VERSION;
 
   // 动图验证只读取 SeaTalk 图片域名中的候选文件，不会上传、保存或打印带签名参数的地址。
@@ -190,11 +190,11 @@
       updateBadge: "NEW",
       updateVersion: "版本 {version}",
       updateTitle: "圣诞特别版 · 头像工坊",
-      updateSubtitle: "点小海豹 → 头像工坊，选择个人或群。",
-      updateHighlightOne: "用当前头像、本地图片或聊天表情制作头像",
-      updateHighlightTwo: "GIF 加框也会动，照片只加框可存 PNG",
-      updateHighlightThree: "更换前核对小图预览和目标名称",
-      updateHighlightFour: "设置里可以关闭飘雪和圣诞装饰",
+      updateSubtitle: "点小海豹 → 头像工坊 → 本地选图。",
+      updateHighlightOne: "照片默认无框、无特效，裁好就能确认更换",
+      updateHighlightTwo: "只加边框仍是 PNG，不会加入收藏",
+      updateHighlightThree: "修复部分群头像无法读取原图的问题",
+      updateHighlightFour: "给当前 GIF 加雪花，原动画照常播放",
       updateClose: "知道了，去试试！",
       toggleLabel: "语言",
       helperToggle: "SeaTalk 表情助手",
@@ -260,11 +260,11 @@
       updateBadge: "NEW",
       updateVersion: "Version {version}",
       updateTitle: "Christmas edition · Avatar workshop",
-      updateSubtitle: "Open Avatars from the seal and choose your profile or a group.",
-      updateHighlightOne: "Start from your current avatar, a local image or a sticker",
-      updateHighlightTwo: "A framed GIF keeps moving. Photos with just a frame stay PNGs.",
-      updateHighlightThree: "Check the small preview and the name before applying",
-      updateHighlightFour: "Change the snowfall and decorations in Settings",
+      updateSubtitle: "Click the seal, then Avatars → Choose file.",
+      updateHighlightOne: "Photos start plain. Crop and confirm in the workshop.",
+      updateHighlightTwo: "A frame alone keeps photos as PNGs, out of Favorites.",
+      updateHighlightThree: "Fixed an issue loading some group avatars.",
+      updateHighlightFour: "Add snow to your GIF and keep the original motion.",
       updateClose: "Got it — let me try!",
       toggleLabel: "Language",
       helperToggle: "SeaTalk Sticker Helper",
@@ -5799,7 +5799,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
 
   const language = createFavoritesLocalizer(initialLocale);
   const { ui, tr } = language;
-  const helperVersion = "5.5.0";
+  const helperVersion = "5.5.1";
 /* Metadata only. This module never stores preview URLs, credentials or account identifiers in exports. */
 function validMetadataId(id) { return typeof id === 'string' && /^[a-zA-Z0-9]{64}$/.test(id) && ['b0701','b0702','b0705'].includes(id.slice(33,38)); }
 function metadataText(value, max, multiline = false) {
@@ -8829,7 +8829,8 @@ function getFavoritesSession(namespace) {
     const session = getFavoritesSession(accountModule);
     const senders = values.filter(value => matches(value, ['customSticker','MESSAGE_CUSTOM_STICKER','senderId','recipientId','sendMessage']));
     const sendSticker = typeof actions.actionSendStickerMessage === 'function' ? payload => actions.actionSendStickerMessage(payload) : senders.length === 1 ? senders[0] : null;
-    return { actions, store, fileUrl, session, sendSticker, tag: tags.MESSAGE_CUSTOM_STICKER,
+    const uploadStudioPng = typeof findStudioPngUploader==='function' ? findStudioPngUploader(values) : null;
+    return { actions, store, fileUrl, session, sendSticker, uploadStudioPng, tag: tags.MESSAGE_CUSTOM_STICKER,
       accountId: () => {
         try { return getFavoritesSession(accountModule).userId; }
         catch (_) { return 0; }
@@ -9177,7 +9178,7 @@ const localStudio={};
     ctx.imageSmoothingQuality='high';
     ctx.drawImage(img,0,0,layer.width,layer.height);
     const data=ctx.getImageData(0,0,layer.width,layer.height).data;
-    // Ignore the invisible padding around pre-transparent artwork when centering the artwork.
+    // Keep the visible bounds for effects composited onto the GIF backdrop.
     let x1=layer.width,y1=layer.height,x2=-1,y2=-1,empty=0;
     for(let y=0,i=3;y<layer.height;y++){
       for(let x=0;x<layer.width;x++,i+=4){
@@ -9190,15 +9191,21 @@ const localStudio={};
     return { layer, sample, hasTransparency, bounds:hasTransparency ? [x1,y1,x2-x1+1,y2-y1+1] : [0,0,layer.width,layer.height] };
   }
   const trimSize=s=>s.border==='cookie'?63:s.border==='candy'?52:0;
+  const isPng=s=>!s.source.motion && s.fx==='none';
+  // A PNG's transparent margins are part of the original composition.
+  const sourceBounds=s=>isPng(s) ? [0,0,s.source.layer.width,s.source.layer.height] : s.source.bounds;
   function geometry(s) {
-    const [, , w,h]=s.source.bounds;
+    const [, , w,h]=sourceBounds(s);
     const trim=trimSize(s);
-    if(s.source.motion){
+    const padded=isPng(s) && s.source.hasTransparency;
+    if(s.source.motion || padded){
       // Fit the complete animation inside the trim. A single pan and zoom
-      // applies to every frame, even when the visible subject moves.
+      // applies to every frame. Transparent stamps also fit in full, and
+      // can be positioned freely rather than filling the entire crop.
       const frame=800-2*trim,size=frame*s.zoom/100,longest=Math.max(w,h);
       const width=size*(w/longest),height=size*(h/longest);
-      const maxX=Math.max(0,(width-frame)/2),maxY=Math.max(0,(height-frame)/2);
+      const maxX=padded?width*.42:Math.max(0,(width-frame)/2);
+      const maxY=padded?height*.42:Math.max(0,(height-frame)/2);
       return {frame,width,height,x:clamp(s.x,-maxX,maxX),y:clamp(s.y,-maxY,maxY),anchor:0,maxX,maxY};
     }
     // Fit the whole square crop inside the decorative trim. Switching frames
@@ -9258,8 +9265,8 @@ const localStudio={};
       // The encoder expects opaque pixels. Clear the entire logical screen
       // before drawing so transparent frames never show the previous pose.
       c.fillStyle='#f5f8fc';c.fillRect(0,0,800,800);
-    }else if(s.source.hasTransparency)backdrop(c,'#135d47');
-    c.drawImage(layer,...s.source.bounds,400+x-width/2,400+geo.anchor+y-height/2,width,height);
+    }else if(s.source.hasTransparency && !isPng(s))backdrop(c,'#135d47');
+    c.drawImage(layer,...sourceBounds(s),400+x-width/2,400+geo.anchor+y-height/2,width,height);
     c.restore();
   }
   // All motion is periodic. Keep the central face area clear even when a
@@ -9503,7 +9510,8 @@ const localStudio={};
   }
   function scene(s,side){
     const still=canvas(side);
-    const c=still.getContext('2d',{alpha:false});
+    const png=isPng(s);
+    const c=still.getContext('2d',{alpha:png});
     const frames=s.source.motion?.frames;
     let current=-1;
     function paint(index){
@@ -9516,6 +9524,7 @@ const localStudio={};
     if(!frames)paint(0);
     return (target,phase,index=0)=>{
       if(frames && current!==index)paint(index);
+      if(png)target.clearRect(0,0,side,side);
       target.drawImage(still,0,0);
       foreground(target,phase,s);
     };
@@ -10938,6 +10947,82 @@ function validStudioStill(bytes){
   return false;
 }
 
+// Use the site's own single-image upload. It resolves with that upload's ID,
+// independent of other uploads on the page. Never probe functions by invoking
+// them, and never take a destination or source URL from the DOM or a file.
+function findStudioPngUploader(values){
+  const matches=values.filter(fn=>{
+    if(typeof fn!=='function')return false;
+    const raw=Function.prototype.toString.call(fn);
+    if(raw.length>850 || !raw.includes('recipient') || !raw.includes('filename'))return false;
+    const s=raw.replace(/\s+/g,'');
+    return /^asyncfunction[$\w]*\([$\w]+\)\{/.test(s) && s.includes('image\\/\\w+') &&
+      /\{filename:[$\w]+\}=awaitnew[$\w]+\(\)\.upload\([$\w]+,\{recipient:0,from:[$\w]+\(null,[$\w]+\([$\w]+\.type\)\),type:0,filename:void0\}\)/.test(s);
+  });
+  return matches.length===1?matches[0]:null;
+}
+
+function studioStillBusy(services){
+  return services.store.getState()?.contact?.updatingUserInfo===true;
+}
+
+function studioStillId(id){
+  return typeof id==='string' && /^[a-zA-Z0-9]{33}b030[12][a-zA-Z0-9]{26}$/.test(id);
+}
+
+// The upload and the profile update are distinct. Before a write, check the
+// exact file returned by this call, the same account, and the same target.
+async function applyStudioStill({services,client,group,profile,bytes,ctx,stage,still,sameProfile}){
+  const check=()=>{
+    requireStudioContext(ctx);
+    if(studioStillBusy(services) || (group && !still.current()))throw Error('CONTEXT');
+  };
+  check();
+  if(!validStudioStill(bytes))throw Error('IMAGE');
+  const upload=services.uploadStudioPng;
+  if(typeof upload!=='function')throw Error('SERVICE');
+  stage('upload');
+  const url=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
+  const release=()=>URL.revokeObjectURL(url);
+  let id;
+  try{
+    check();
+    ctx.signal.addEventListener('abort',release,{once:true});
+    id=await upload(url);
+  }finally{
+    ctx.signal.removeEventListener('abort',release);
+    release();
+  }
+  check();
+  if(!studioStillId(id))throw Error('MEDIA');
+  stage('verifyPng');
+  const image=await studioReadOriginal(services,id,ctx,true);
+  if(!sameStudioBytes(bytes,image))throw Error('MEDIA');
+  check();
+  await sameProfile(ctx);
+  check();
+  if(group)return group.applyStill(id,ctx,stage,still);
+  if(profile.avatar===id)return true;
+  stage('submitting');
+  check();
+  const outcome=await client.updater.updateUserInfo(ctx.account,{avatar:id});
+  requireStudioContext(ctx);
+  const code=outcome?.errorCode??outcome?.ErrorCode;
+  if(outcome===false || outcome?.success===false || outcome?.error ||
+     (code!=null && Number(code)!==0))throw Error('UNCONFIRMED');
+  stage('checking');
+  for(const delay of [0,550,1100,2200]){
+    if(delay)await new Promise(ok=>setTimeout(ok,delay));
+    const next=await fetchStudioProfile(client,ctx.account,ctx);
+    if(next.name!==profile.name)break;
+    if(next.avatar===id)return true;
+    if(next.avatar!==profile.avatar)break;
+  }
+  throw Error('UNCONFIRMED');
+}
+
+// Keep the native input handoff for earlier clients without the independent
+// uploader. Never initiate it as a retry after an upload or profile change.
 // Bind at the trusted click. Hand off to the native editor once. A rebuilt
 // group control can be rebound within the same verified drawer before handoff.
 function bindStudioStill({group,cardName}={}){
@@ -11241,7 +11326,7 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
        bytes[bytes.length-1]!==0x3b || (!direct && (w!==h || bytes.length>=2000000)))throw Error('IMAGE');
   };
   let serial=0,delay,renderJob,raf,watcher,parked=false,returnTimer,deadline,disposed=false,terminal=false;
-  let draft,preview,prepared=false,preparing,submitting=false,drag,effect='visible',border='plain',readyMode='';
+  let draft,preview,prepared=false,preparing,submitting=false,drag,effect='none',border='plain',readyMode='';
   const canEdit=()=>!disposed && !terminal && !reviewing && !submitting;
   const sources=$('#sources'),current=$('#current'),choose=$('#again'),footer=$('footer');
   const sourceChoice=hasImage=>{
@@ -11258,8 +11343,8 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
   const details=()=>{
     if(preview?.unchanged)return !draft?.source.motion?t('选个边框或特效试试。','Choose a frame or effect to try it on.'):t('选个边框或特效，原动画会保留。','Pick a frame or effect. The original motion stays.');
     if(preview?.type==='image/png' || (!preview && draft?.fx==='none' && !draft.source.motion))return group?
-      t('静态 PNG，不加入收藏。请在 SeaTalk 中核对群名并保存。','Static PNG. Check the group and save in SeaTalk. No sticker is added.'):
-      t('静态 PNG，不加入收藏。在 SeaTalk 中裁剪并保存。','Static PNG. Crop and save in SeaTalk. No sticker is added.');
+      t('PNG 不加入收藏。群成员可能收到通知。','No sticker added. Members may be notified.'):
+      t('直接使用这张 PNG，不加入收藏。','Applies this PNG without adding a sticker.');
     if(group){
       return reviewing?
         t('动图与原文件不同。确认后群成员可见，表情会保留。','Different GIF. Visible to group members after confirmation. The sticker stays in Favorites.'):
@@ -11328,14 +11413,24 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
     if(parked && !['ready','account','missing'].includes(ready))return;
     if(readyMode===ready && !parked)return;
     readyMode=ready;
-    button.disabled=true;button.textContent=preview.type==='image/png'?t('去裁剪','Crop in SeaTalk'):action;note.textContent=details();
+    button.disabled=true;button.textContent=action;note.textContent=details();
     if(ready==='account')return invalidate();
     if(ready==='review'){
       note.textContent=t('上次结果未确认。请先核对头像和收藏，避免重复提交。','Check your avatar and Favorites for the previous attempt first.');
       button.textContent=t('我已核对','Reviewed');button.disabled=false;return;
     }
+    if(ready==='busy'){
+      note.textContent=t('SeaTalk 正在更新资料，请稍候。','SeaTalk is updating your profile. Please wait.');
+      return;
+    }
+    if(ready==='native'){
+      note.textContent=group?t('将 PNG 交给 SeaTalk，群成员可能收到通知。','Send the PNG to SeaTalk. Members may be notified.'):
+        t('在 SeaTalk 中完成裁剪并保存，不加入收藏。','Finish cropping and save in SeaTalk. No sticker is added.');
+      button.textContent=group?action:t('去裁剪','Crop in SeaTalk');button.disabled=false;
+      return;
+    }
     if(ready==='no-editor'){
-      note.textContent=t('请先保存 PNG，再到 SeaTalk 的「编辑」里选择这张图。','Save the PNG, then choose it from Edit in SeaTalk.');
+      note.textContent=t('暂时无法核对上传入口。可先保存 PNG，未上传。','Upload unavailable. You can still save the PNG. Nothing was uploaded.');
       return;
     }
     if(ready==='missing'){
@@ -11449,7 +11544,7 @@ async function validate(file) {
 }
 function snapshot(scene,side,t) {
   const canvas=art.canvas(side);
-  scene(canvas.getContext('2d',{alpha:false}),t);
+  scene(canvas.getContext('2d'),t);
   return canvas;
 }
 const check=signal=>{if(signal.aborted)throw signal.reason||new DOMException('Cancelled','AbortError');};
@@ -11494,7 +11589,7 @@ async function makePng(s,signal,progress) {
   if(!blob||blob.type!=='image/png'||!blob.size||blob.size>=MAX_BYTES)throw Error('PNG 生成失败，请更换图片后重试。');
   return {blob,side};
 }
-const ctx=canvas.getContext('2d',{alpha:false});
+const ctx=canvas.getContext('2d');
 const thumb=all('.mini canvas');
 function releaseDraft(){
   if(draft){
@@ -11519,7 +11614,7 @@ function redraw(){
   const unchanged=original && ['current','sticker'].includes(draft.origin);
   const reuse=original && motion && (unchanged || fromFavorite || draft.direct);
   note.textContent=details();
-  button.textContent=still?t('去裁剪','Crop in SeaTalk'):action;
+  button.textContent=action;
   for(const x of all('[data-border]'))x.setAttribute('aria-pressed',String(x.dataset.border===border));
   for(const x of all('[data-fx]'))x.setAttribute('aria-pressed',String(x.dataset.fx===effect));
   $('#zoom').min=draft.source.hasTransparency && !motion?'50':'100';$('#zoom').value=draft.zoom;
@@ -11540,7 +11635,8 @@ function redraw(){
         scene(ctx,step.phase,step.index);
       }else scene(ctx,(now%PERIOD)/PERIOD);
       for(const c of thumb){
-        const mini=c.getContext('2d',{alpha:false});
+        const mini=c.getContext('2d');
+        if(still)mini.clearRect(0,0,c.width,c.height);
         mini.imageSmoothingQuality='high';mini.drawImage(canvas,0,0,c.width,c.height);
       }
     }
@@ -11582,9 +11678,21 @@ function pickFile(){
   try{input.value='';input.click();}
   catch(_){show();notify(t('请点「本地选图」选择照片。','Choose an image from your device.'),'warn');}
 }
+function currentSourceWarning(error,received){
+  if(error?.message==='GROUP_MOSAIC')return t(
+    '群头像是多张图片的拼图。请点「本地选图」选择一张原图。',
+    'This group avatar is a collage. Choose a single image from your device.');
+  if(error?.message==='NO_ORIGINAL')return t(
+    '暂时无法核对群头像。请等头像加载后重试，或点「本地选图」。',
+    'Could not verify the group avatar. Wait for it to load and try again, or choose a file.');
+  if(received)return t(
+    '无法解析头像。请在「本地选图」中选择静态 JPG、PNG、WebP 或动态 GIF。',
+    'Could not open this avatar. Choose a still JPG, PNG, WebP or an animated GIF.');
+  return t('头像原图读取失败。请重试，或点「本地选图」。',
+    'Could not load the original avatar. Try again or choose a file.');
+}
 async function loadSource(origin,value){
   if(!canEdit() || (fromFavorite && origin!=='favorite'))return;
-  const keepPhotoSettings=draft?.origin==='file' && !draft.source.motion;
   cancelWork();releasePreview();releaseDraft();
   const job=renderJob=new AbortController(),k=serial;
   if(prepared)notify();
@@ -11632,7 +11740,6 @@ async function loadSource(origin,value){
       }
       if(!guard(k)){for(const img of motion.frames)img.width=0;return;}
       draft={source:studioMotionSource(motion),origin,bytes,direct,density:6,zoom:100,x:0,y:0};
-      effect='none';border='plain';
     }else{
       if(origin==='favorite' || origin==='sticker')throw Error('GIF_INVALID');
       const blob=await validate(file);
@@ -11645,10 +11752,10 @@ async function loadSource(origin,value){
       if(!guard(k))return;
       const source=art.readImage(img);
       draft={source,origin,density:6,zoom:100,x:0,y:0};
-      if(origin==='current' || !keepPhotoSettings){
-        border='plain';effect=origin==='current'?'none':'visible';
-      }
     }
+    // Every new selection starts clean. A previous photo's effect must
+    // never turn a new local still into a GIF or add it to Favorites.
+    effect='none';border='plain';
     sourceChoice(true);
     renderJob=null;
     redraw();
@@ -11657,7 +11764,7 @@ async function loadSource(origin,value){
     sourceChoice(false);info.textContent='';
     notify(error?.message==='GIF_LIMIT'?
       t('这张 GIF 太大或帧数太多。请用更短、更小的动图。','This GIF is too large or has too many frames. Try a smaller, shorter one.'):
-      origin==='current'?t('无法读取单张头像原图。请点「本地选图」选择原文件。','No single original is available. Choose the file from your device.'):
+      origin==='current'?currentSourceWarning(error,!!value):
       origin==='favorite'?t('无法读取这张动态 GIF，请返回重选。','Could not read an animated GIF. Choose another sticker.'):
       origin==='sticker'?t('无法读取这张表情的 GIF 原图，请重新选择。','Could not load the original GIF. Choose a different sticker.'):
       t('请选择静态 JPG、PNG、WebP 或动态 GIF。','Choose a still JPG, PNG, WebP or an animated GIF.'),'warn');
@@ -11735,7 +11842,7 @@ frame.onkeydown=e=>{
       deadline=setTimeout(()=>{if(!disposed && !terminal)sync();},650);return;
     }
     if(state==='picker')return park();
-    if(!['ready','automatic'].includes(state) || state!==readyMode)return sync();
+    if(!['ready','automatic','native'].includes(state) || state!==readyMode)return sync();
     submitting=true;button.disabled=true;button.textContent=t('处理中…','Working…');
     frame.removeAttribute('tabindex');drag=null;
     $('#editing').hidden=sources.hidden=true;
@@ -11745,6 +11852,7 @@ frame.onkeydown=e=>{
       validate:t('检查动图…','Checking animation…'),snapshot:t('核对账号和收藏…','Checking account and favorites…'),
       add:t('正在加入收藏…','Adding to Favorites…'),wait:t('等待收藏同步…','Waiting for Favorites…'),
       verify:t('正在核对原图…','Verifying the GIF…'),recheck:t('正在核对头像…','Checking your profile…'),
+      upload:t('正在上传 PNG…','Uploading PNG…'),verifyPng:t('正在核对上传的图片…','Verifying the uploaded PNG…'),
       apply:t('正在准备头像…','Preparing avatar…'),submitting:t('正在更换头像…','Updating avatar…'),
       checking:t('核对更换结果…','Checking the result…'),
       cleanup:t('头像已更换，正在移除临时表情…','Avatar updated. Removing the temporary sticker…')
@@ -11765,7 +11873,14 @@ frame.onkeydown=e=>{
     submitting=false;terminal=true;clearInterval(watcher);session.close();note.textContent='';
     button.textContent=t('完成','Done');button.disabled=false;
     if(mode==='image/png'){
-      notify(t('未能确认原编辑入口。请保存 PNG，在 SeaTalk 中手动选择。','Could not confirm the editor. Save the PNG and choose it in SeaTalk.'),'warn');
+      if(outcome.status==='applied'){
+        notify(!outcome.applyAttempted?t('当前头像已是这张图，无需再次更换。','This picture is already in use.'):
+          group?t('群头像已更换。','Group avatar updated.'):t('个人头像已更换。','Avatar updated.'),'ok');
+        deadline=setTimeout(close,2100);
+      }else if(outcome.applyAttempted){
+        notify(group?t('更换结果未确认。请核对群头像，没有自动重试。','Update unconfirmed. Check the group avatar. No automatic retry.'):
+          t('更换结果未确认。请核对个人头像，没有自动重试。','Update unconfirmed. Check your avatar. No automatic retry.'),'warn');
+      }else notify(t('未能核对图片或目标，未提交头像更换。可先保存 PNG。','Could not verify the image or target. No change submitted. You can still save the PNG.'),'warn');
       return;
     }
     if(outcome.status==='applied'){
@@ -12676,15 +12791,43 @@ function studioGroupEditor(){
   const group=studioGroupProps(controls.overlay,controls.nameNode.textContent);
   return group && {...controls,...group};
 }
+// The settings panel can render one full-size GIF while info.icons also
+// contains a second image. Never choose by array position or fetch a DOM URL.
+function studioGroupOriginal({icons,avatarElement}){
+  if(!icons.length)throw Error('NO_ORIGINAL');
+  const images=avatarElement.querySelectorAll('img');
+  if(images.length>1)throw Error('GROUP_MOSAIC');
+  if(!images.length && icons.length===1)return icons[0];
+  const image=images[0];
+  if(!image || image.parentElement!==avatarElement || avatarElement.childElementCount!==1 ||
+     !image.complete || !image.naturalWidth || !image.naturalHeight ||
+     (image.checkVisibility && !image.checkVisibility({visibilityProperty:true,opacityProperty:true})))throw Error('NO_ORIGINAL');
+  const box=avatarElement.getBoundingClientRect(),rect=image.getBoundingClientRect();
+  if(box.width<=0 || box.height<=0 ||
+     ['top','left','right','bottom'].some(side=>Math.abs(rect[side]-box[side])>1))throw Error('NO_ORIGINAL');
+  const resource=src=>{
+    let url;
+    try{url=new URL(src);}catch(_){return '';}
+    if(url.origin!=='https://f.haiserve.com' || url.username || url.password || url.hash)return '';
+    return /^\/download\/([A-Za-z0-9]{64})(?:_[1-9]\d{0,4})?$/.exec(url.pathname)?.[1] || '';
+  };
+  const id=resource(image.currentSrc||image.src);
+  if(!id || !icons.includes(id) || (image.src && resource(image.src)!==id))throw Error('NO_ORIGINAL');
+  return id;
+}
 function bindStudioGroup(){
   let live=studioGroupEditor();
   if(!live)return null;
   const {id,name,profile,drawer}=live;
-  let invalid=false,submitted='',closed=false,monitor;
+  let invalid=false,submitted='',originalId='',closed=false,monitor;
   function read(){
     if(invalid || closed)return null;
     let next;
-    try{next=studioGroupEditor();}catch(_){}
+    try{
+      next=studioGroupEditor();
+      // Changing the displayed image need not change the array of IDs.
+      if(next && originalId && !submitted && studioGroupOriginal(next)!==originalId)next=null;
+    }catch(_){next=null;}
     // Replacing React nodes inside the same drawer is normal. A different
     // group with the same name, a different drawer, or a revoked edit is not.
     // After dispatch only observe the result, never issue another write.
@@ -12693,6 +12836,12 @@ function bindStudioGroup(){
       invalid=true;return null;
     }
     live=next;return live;
+  }
+  function original(){
+    const editor=read();
+    if(!editor)throw Error('GROUP');
+    originalId=studioGroupOriginal(editor);
+    return originalId;
   }
   function listen(stop){
     monitor?.disconnect();
@@ -12716,21 +12865,37 @@ function bindStudioGroup(){
       if(!read())stop();
     });
     monitor.observe(drawer,{subtree:true,childList:true,characterData:true,attributes:true,attributeOldValue:true,
-      attributeFilter:['class','disabled','aria-disabled','hidden','inert','aria-hidden','multiple','type']});
+      attributeFilter:['class','disabled','aria-disabled','hidden','inert','aria-hidden','multiple','type','src','srcset']});
     if(drawer.parentElement)monitor.observe(drawer.parentElement,{childList:true});
   }
-  async function apply(sticker,ctx,services,stage){
+  function matchesStill(editor,key){
+    // During a repaint, metadata and thumbnails need not settle at once.
+    try{return studioGroupOriginal(editor)===key;}catch(_){return false;}
+  }
+  function applyStill(key,ctx,stage,still){
+    if(!studioStillId(key))throw Error('IMAGE');
+    return commit(key,ctx,stage,()=>still.current(),matchesStill,true);
+  }
+  function apply(sticker,ctx,services,stage){
+    if(!studioSupported(sticker))throw Error('GROUP');
+    return commit(sticker,ctx,stage,()=>studioHas(services,sticker),groupAvatarMatches,false);
+  }
+  async function commit(key,ctx,stage,allowed,matches,allowSame){
     requireStudioContext(ctx);
-    if(submitted || !studioSupported(sticker) || !studioHas(services,sticker))throw Error('GROUP');
+    if(submitted || !allowed())throw Error('GROUP');
     const editor=read();
-    if(!editor || !studioSameProfile(editor.profile,profile) || groupAvatarMatches(editor,sticker))throw Error('GROUP');
+    if(!editor || !studioSameProfile(editor.profile,profile))throw Error('GROUP');
+    if(matches(editor,key)){
+      if(allowSame)return true;
+      throw Error('GROUP');
+    }
     stage('submitting');
     requireStudioContext(ctx);
     const current=read();
-    if(!current || !studioSameProfile(current.profile,profile) || !studioHas(services,sticker))throw Error('GROUP');
+    if(!current || !studioSameProfile(current.profile,profile) || !allowed())throw Error('GROUP');
     // The action may throw after sending. Latch before calling it.
-    submitted=sticker;
-    const outcome=await current.actions.actionChangeGroupInfo({gid:id,info:{i:[sticker]}});
+    submitted=key;
+    const outcome=await current.actions.actionChangeGroupInfo({gid:id,info:{i:[key]}});
     requireStudioContext(ctx);
     const code=outcome?.errorCode??outcome?.ErrorCode;
     if(outcome===false || outcome?.success===false || outcome?.error || (code!=null && Number(code)!==0))throw Error('UNCONFIRMED');
@@ -12739,12 +12904,12 @@ function bindStudioGroup(){
       requireStudioContext(ctx);
       const observed=read();
       if(!observed)throw Error('GROUP');
-      if(groupAvatarMatches(observed,sticker))return true;
+      if(matches(observed,key))return true;
       await new Promise(ok=>setTimeout(ok,240));
     }
     throw Error('UNCONFIRMED');
   }
-  return Object.freeze({id,name,profile,drawer,listen,apply,
+  return Object.freeze({id,name,profile,drawer,listen,apply,original,applyStill,
     get row(){return live.row;},get overlay(){return live.overlay;},
     current:()=>!!read(),close:()=>{closed=true;monitor?.disconnect();}});
 }
@@ -12819,11 +12984,7 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
         const current=await fetchStudioProfile(client,account,context);
         if(!studioSameProfile(profile,current)){invalidate();throw Error('PROFILE_CHANGED');}
         id=current.avatar;
-      }else{
-        const icons=JSON.parse(profile.avatar);
-        if(!Array.isArray(icons) || icons.length!==1)throw Error('NO_ORIGINAL');
-        id=icons[0];
-      }
+      }else id=group.original();
     }else if(kind==='sticker' && studioSupported(stickerId))id=stickerId;
     else throw Error('NO_ORIGINAL');
     requireStudioContext(context);
@@ -12834,7 +12995,13 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
     if(!profile || !accountValid())return 'account';
     if(consumed)return 'done';
     if(studioNeedsReview && !((direct || type==='image/png') && studioNeedsReview==='add'))return 'review';
-    if(type==='image/png')return still?.current()?'ready':'no-editor';
+    if(type==='image/png'){
+      if(favoriteId)return 'no-editor';
+      if(studioStillBusy(services))return 'busy';
+      if(group && !still?.current())return 'no-editor';
+      if(services.uploadStudioPng)return 'ready';
+      return still?.current()?'native':'no-editor';
+    }
     if(type!=='image/gif')return 'no-editor';
     if(!direct && !nativeFavoriteInput())return !manual && nativeFavoritesPlan()?'automatic':'picker';
     try{
@@ -12844,7 +13011,8 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
     return 'ready';
   }
   async function submit(source,onStage,type='image/gif',edited=false){
-    if(!['ready','automatic'].includes(availability(type,edited)))return {status:'stop',reason:'context-changed'};
+    const route=availability(type,edited);
+    if(!['ready','automatic','native'].includes(route))return {status:'stop',reason:'context-changed'};
     const direct=favoriteId && !edited;
     let input=type==='image/png'||direct?null:nativeFavoriteInput();
     consumed=true;
@@ -12864,13 +13032,20 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
     const media=new Map();
     try{
       if(type==='image/png'){
-        if(!still || favoriteId || !validStudioStill(bytes))return {status:'stop',reason:'invalid-image'};
+        if(favoriteId || !validStudioStill(bytes))return {status:'stop',reason:'invalid-image'};
         stage('recheck');
         await bounded(()=>sameProfile(ctx()),11000);
-        if(!accountValid() || !still.current())return {status:'stop',reason:'no-editor'};
-        // The site owns cropping, uploading and Save. Never mark this as an
-        // observed avatar update and never fall back to Favorites.
-        return still.handoff(bytes)?{status:'handoff'}:{status:'stop',reason:'no-editor'};
+        if(!accountValid() || studioStillBusy(services))throw Error('CONTEXT');
+        if(route==='native'){
+          // Only if chosen before the click. Never fall back after a write.
+          return still.handoff(bytes)?{status:'handoff'}:{status:'stop',reason:'no-editor'};
+        }
+        const priorReview=studioNeedsReview;
+        const applied=await bounded(()=>applyStudioStill({
+          services,client,group,profile,bytes,ctx:ctx(),stage,still,sameProfile
+        }),42000);
+        if(applied===true)studioNeedsReview=priorReview;
+        return {status:applied===true?'applied':'stop',applyAttempted:updating};
       }
       if(direct){
         deadline=performance.now()+35000;

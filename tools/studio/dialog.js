@@ -76,7 +76,7 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
        bytes[bytes.length-1]!==0x3b || (!direct && (w!==h || bytes.length>=2000000)))throw Error('IMAGE');
   };
   let serial=0,delay,renderJob,raf,watcher,parked=false,returnTimer,deadline,disposed=false,terminal=false;
-  let draft,preview,prepared=false,preparing,submitting=false,drag,effect='visible',border='plain',readyMode='';
+  let draft,preview,prepared=false,preparing,submitting=false,drag,effect='none',border='plain',readyMode='';
   const canEdit=()=>!disposed && !terminal && !reviewing && !submitting;
   const sources=$('#sources'),current=$('#current'),choose=$('#again'),footer=$('footer');
   const sourceChoice=hasImage=>{
@@ -93,8 +93,8 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
   const details=()=>{
     if(preview?.unchanged)return !draft?.source.motion?t('选个边框或特效试试。','Choose a frame or effect to try it on.'):t('选个边框或特效，原动画会保留。','Pick a frame or effect. The original motion stays.');
     if(preview?.type==='image/png' || (!preview && draft?.fx==='none' && !draft.source.motion))return group?
-      t('静态 PNG，不加入收藏。请在 SeaTalk 中核对群名并保存。','Static PNG. Check the group and save in SeaTalk. No sticker is added.'):
-      t('静态 PNG，不加入收藏。在 SeaTalk 中裁剪并保存。','Static PNG. Crop and save in SeaTalk. No sticker is added.');
+      t('PNG 不加入收藏。群成员可能收到通知。','No sticker added. Members may be notified.'):
+      t('直接使用这张 PNG，不加入收藏。','Applies this PNG without adding a sticker.');
     if(group){
       return reviewing?
         t('动图与原文件不同。确认后群成员可见，表情会保留。','Different GIF. Visible to group members after confirmation. The sticker stays in Favorites.'):
@@ -163,14 +163,24 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
     if(parked && !['ready','account','missing'].includes(ready))return;
     if(readyMode===ready && !parked)return;
     readyMode=ready;
-    button.disabled=true;button.textContent=preview.type==='image/png'?t('去裁剪','Crop in SeaTalk'):action;note.textContent=details();
+    button.disabled=true;button.textContent=action;note.textContent=details();
     if(ready==='account')return invalidate();
     if(ready==='review'){
       note.textContent=t('上次结果未确认。请先核对头像和收藏，避免重复提交。','Check your avatar and Favorites for the previous attempt first.');
       button.textContent=t('我已核对','Reviewed');button.disabled=false;return;
     }
+    if(ready==='busy'){
+      note.textContent=t('SeaTalk 正在更新资料，请稍候。','SeaTalk is updating your profile. Please wait.');
+      return;
+    }
+    if(ready==='native'){
+      note.textContent=group?t('将 PNG 交给 SeaTalk，群成员可能收到通知。','Send the PNG to SeaTalk. Members may be notified.'):
+        t('在 SeaTalk 中完成裁剪并保存，不加入收藏。','Finish cropping and save in SeaTalk. No sticker is added.');
+      button.textContent=group?action:t('去裁剪','Crop in SeaTalk');button.disabled=false;
+      return;
+    }
     if(ready==='no-editor'){
-      note.textContent=t('请先保存 PNG，再到 SeaTalk 的「编辑」里选择这张图。','Save the PNG, then choose it from Edit in SeaTalk.');
+      note.textContent=t('暂时无法核对上传入口。可先保存 PNG，未上传。','Upload unavailable. You can still save the PNG. Nothing was uploaded.');
       return;
     }
     if(ready==='missing'){
@@ -282,7 +292,7 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
       deadline=setTimeout(()=>{if(!disposed && !terminal)sync();},650);return;
     }
     if(state==='picker')return park();
-    if(!['ready','automatic'].includes(state) || state!==readyMode)return sync();
+    if(!['ready','automatic','native'].includes(state) || state!==readyMode)return sync();
     submitting=true;button.disabled=true;button.textContent=t('处理中…','Working…');
     frame.removeAttribute('tabindex');drag=null;
     $('#editing').hidden=sources.hidden=true;
@@ -292,6 +302,7 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
       validate:t('检查动图…','Checking animation…'),snapshot:t('核对账号和收藏…','Checking account and favorites…'),
       add:t('正在加入收藏…','Adding to Favorites…'),wait:t('等待收藏同步…','Waiting for Favorites…'),
       verify:t('正在核对原图…','Verifying the GIF…'),recheck:t('正在核对头像…','Checking your profile…'),
+      upload:t('正在上传 PNG…','Uploading PNG…'),verifyPng:t('正在核对上传的图片…','Verifying the uploaded PNG…'),
       apply:t('正在准备头像…','Preparing avatar…'),submitting:t('正在更换头像…','Updating avatar…'),
       checking:t('核对更换结果…','Checking the result…'),
       cleanup:t('头像已更换，正在移除临时表情…','Avatar updated. Removing the temporary sticker…')
@@ -312,7 +323,14 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
     submitting=false;terminal=true;clearInterval(watcher);session.close();note.textContent='';
     button.textContent=t('完成','Done');button.disabled=false;
     if(mode==='image/png'){
-      notify(t('未能确认原编辑入口。请保存 PNG，在 SeaTalk 中手动选择。','Could not confirm the editor. Save the PNG and choose it in SeaTalk.'),'warn');
+      if(outcome.status==='applied'){
+        notify(!outcome.applyAttempted?t('当前头像已是这张图，无需再次更换。','This picture is already in use.'):
+          group?t('群头像已更换。','Group avatar updated.'):t('个人头像已更换。','Avatar updated.'),'ok');
+        deadline=setTimeout(close,2100);
+      }else if(outcome.applyAttempted){
+        notify(group?t('更换结果未确认。请核对群头像，没有自动重试。','Update unconfirmed. Check the group avatar. No automatic retry.'):
+          t('更换结果未确认。请核对个人头像，没有自动重试。','Update unconfirmed. Check your avatar. No automatic retry.'),'warn');
+      }else notify(t('未能核对图片或目标，未提交头像更换。可先保存 PNG。','Could not verify the image or target. No change submitted. You can still save the PNG.'),'warn');
       return;
     }
     if(outcome.status==='applied'){

@@ -109,7 +109,8 @@
     const session = getFavoritesSession(accountModule);
     const senders = values.filter(value => matches(value, ['customSticker','MESSAGE_CUSTOM_STICKER','senderId','recipientId','sendMessage']));
     const sendSticker = typeof actions.actionSendStickerMessage === 'function' ? payload => actions.actionSendStickerMessage(payload) : senders.length === 1 ? senders[0] : null;
-    return { actions, store, fileUrl, session, sendSticker, tag: tags.MESSAGE_CUSTOM_STICKER,
+    const uploadStudioPng = typeof findStudioPngUploader==='function' ? findStudioPngUploader(values) : null;
+    return { actions, store, fileUrl, session, sendSticker, uploadStudioPng, tag: tags.MESSAGE_CUSTOM_STICKER,
       accountId: () => {
         try { return getFavoritesSession(accountModule).userId; }
         catch (_) { return 0; }

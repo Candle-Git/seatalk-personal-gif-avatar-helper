@@ -1,5 +1,16 @@
 # 更新日志 / Changelog
 
+## 5.5.1 - 2026-12-22
+
+- 静态图片每次从本地选取时都默认无框、无特效。可以直接裁剪或只加边框，PNG 成品保留透明区域。
+- 在头像工坊核对预览和姓名或群名后，可直接更换个人或群头像。静态 PNG 使用 SeaTalk 自带的头像上传功能，不加入收藏。
+- 修复了部分单张群头像被误认成多人拼图的问题。遇到真正的多人拼图时，请用「本地选图」。
+- Choosing a still image from your computer resets Frame and Effect to None. Crop it or add just a frame. The resulting PNG preserves transparency.
+- Check the preview and your name or the group name, then apply the picture in the workshop. PNGs use SeaTalk’s built-in avatar uploader and add no sticker to Favorites.
+- Fixed a bug that misidentified some single-image group avatars as mosaics. For an actual mosaic, use Choose file.
+
+[发布说明 / Release notes](docs/release-notes-5.5.1.md)
+
 ## 5.5.0 - 2026-12-22
 
 - 圣诞特别版新增一次性祝福、小海豹圣诞帽、窗沿积雪和可关闭的飘雪。浏览器当地时间 2027 年 1 月 1 日零时起，网页默认关闭飘雪和装饰。
