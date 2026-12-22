@@ -7,7 +7,7 @@ function helperNavigation(current, locale) {
   for (const [view, icon, zh, english] of [
     ['quick', 'send', '快选', 'Quick'],
     ['manage', 'grid', '我的表情', 'My stickers'],
-    ['avatar', 'avatar', 'GIF 头像', 'GIF avatars'],
+    ['avatar', 'avatar', '头像工坊', 'Avatars'],
   ]) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -24,6 +24,16 @@ function helperNavigation(current, locale) {
   }
   return nav;
 }
+function festiveBadge(image){
+  const wrap=document.createElement('span');
+  wrap.style.cssText='display:block;position:relative;flex:none;width:28px;height:28px;pointer-events:none';
+  image.style.cssText='display:block;object-fit:contain;width:100%;height:100%;pointer-events:none';
+  const hat=document.createElement('span');
+  hat.setAttribute('aria-hidden','true');
+  hat.style.cssText='position:absolute;inset:-18.75% 0 0;pointer-events:none;background:var(--spga-hat,none) center/contain no-repeat';
+  wrap.append(image,hat);
+  return wrap;
+}
 function addHelperSeal(bar) {
   const src = document.querySelector('#spga-quick-toggle img')?.getAttribute('src');
   if (!src?.startsWith('data:image/png;base64,')) return;
@@ -31,8 +41,9 @@ function addHelperSeal(bar) {
   seal.src = src;
   seal.alt = '';
   seal.draggable = false;
-  seal.className = 'st-seal';
-  bar.prepend(seal);
+  const decorated = festiveBadge(seal);
+  decorated.className = 'st-seal';
+  bar.prepend(decorated);
 }
 
 // Same controls and status in both shadow roots and the standalone avatar window.

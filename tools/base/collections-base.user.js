@@ -3,8 +3,8 @@
 // @name:en      SeaTalk Sticker Helper
 // @namespace    https://seatalkweb.com/
 // @version      4.1.0-beta.1
-// @description  快选发送、分组整理和分享收藏表情，预览并确认更换个人或群 GIF 头像。
-// @description:en Send, organize and share stickers. Preview and confirm a GIF avatar for yourself or an editable group.
+// @description  快选发送、分组整理和分享表情，用头像工坊为自己或群组制作方形头像和循环 GIF。
+// @description:en Send, organize and share stickers. Create square photos or looping GIF avatars for your profile or a group you can edit.
 // @author       Yixin.Zhong × Codex
 // @match        https://seatalkweb.com/*
 // @match        https://*.seatalkweb.com/*
@@ -3153,6 +3153,24 @@
       );
     }
     const picker = createElement("section", { className: "spga-picker" });
+    const sources = createElement('div', {className:'spga-art-sources',attributes:{
+      role:'group', 'aria-label':groupText('图片来源','Image source')
+    }});
+    const studioAction = (kind,icon,zh,en,tipZh,tipEn) => {
+      const button=createButton('', 'studio-'+kind);
+      const label=groupText(zh,en);
+      button.title=groupText(tipZh,tipEn);
+      button.setAttribute('aria-haspopup','dialog');
+      button.disabled=busy || (groupUI.mode==='group' && !groupUI.context);
+      button.innerHTML=stickerIcon(icon);
+      button.append(createElement('strong',{textContent:label}));
+      if(kind!=='sticker' && !state.selected)button.append(createElement('small',{textContent:button.title}));
+      return button;
+    };
+    sources.append(
+      studioAction('current','avatar','当前头像','Current avatar','给原来的动图加特效','Keep the original motion'),
+      studioAction('file','photo','本地选图','Choose file','JPG · PNG · WebP · GIF','JPG · PNG · WebP · GIF')
+    );
     const actions = createElement("div", { className: "spga-picker-actions" });
     const samples = createLocalPresetView();
     samples.hidden=!state.examplesOpen;
@@ -3171,7 +3189,13 @@
       if(state.examplesOpen) samples.querySelector('select').focus({preventScroll:true});
     };
     actions.append(scanButton, randomButton, more);
-    picker.append(createSelectedView(), actions);
+    picker.append(sources,actions);
+    if(state.selected){
+      const selected=createSelectedView();
+      selected.querySelector('.spga-selected-copy').append(
+        studioAction('sticker','effects','加特效','Add effects','保留原动画，添加边框或特效','Keep the motion and add a frame or effect'));
+      picker.append(selected);
+    }
     body.append(createTargetSelector(), picker, samples);
 
     if (state.recentCandidates.length) {
@@ -3202,6 +3226,7 @@
       applyButton.disabled = !state.selected || !groupUI.context || !!groupUI.pending || state.requestPending;
     } else if (groupUI.pending) applyButton.disabled = true;
     if (avatarCheck.active || state.scanInProgress) applyButton.disabled = true;
+    applyButton.hidden=!state.selected;
     footer.append(status, applyButton);
     if (!workspace) footer.append(createCreditRow());
 
@@ -3928,6 +3953,20 @@
       if (!state.avatarPanelReady) return;
       if ((state.scanInProgress || state.requestPending || groupUI.pending || avatarCheck.active || groupUI.dialog || personalDialog) &&
           ["random-apply", "scan-recent", "choose-recent", "enable"].includes(action)) return;
+      if (['studio-current','studio-file','studio-sticker'].includes(action)) {
+        if (!event.isTrusted || event.detail>1 || !panel.classList.contains('spga-open') || !panel.contains(target) ||
+            target.disabled || state.scanInProgress || state.requestPending || state.enabled || avatarCheck.active ||
+            groupUI.dialog || groupUI.pending || personalDialog || document.getElementById('spga-avatar-workshop')) return;
+        const isGroup=groupUI.mode==='group', kind=action.slice(7);
+        if (isGroup && !groupUI.context) return;
+        if (kind==='sticker' && (!isCustomGifStickerId(state.selected?.gifId) ||
+            !avatarAccountMatches(document.getElementById('st-favorites-curator')))) return discardAvatarChoice();
+        openCollectionsWorkspace(isGroup?'group-workshop':'workshop','', {
+          kind, groupId:isGroup?groupUI.context.id:null, groupName:isGroup?groupUI.context.name:'',
+          id:kind==='sticker'?state.selected.gifId:''
+        });
+        return;
+      }
       if (action === "random-apply") {
         if (groupUI.pending || state.enabled || state.requestPending || !LOCAL_GIF_PRESETS.length) {
           return;
@@ -4080,7 +4119,7 @@
     for (const tab of panel.querySelectorAll('[role="tab"]')) {
       tab.disabled = Boolean(avatarCheck.active || state.requestPending || groupUI.pending);
     }
-    for (const control of panel.querySelectorAll('.st-tabs button:not([aria-current]),[data-action="scan-recent"],[data-action="random-apply"],[data-action="choose-recent"],[data-role="local-select"]')) {
+    for (const control of panel.querySelectorAll('.st-tabs button:not([aria-current]),[data-action^="studio-"],[data-action="scan-recent"],[data-action="random-apply"],[data-action="choose-recent"],[data-role="local-select"]')) {
       control.disabled = Boolean(avatarCheck.active || state.requestPending || groupUI.pending || state.scanInProgress || state.enabled);
     }
     if (groupUI.mode === "personal") setStatus(buildStatusText());
@@ -4248,7 +4287,7 @@
         // The page's Function gives import() and native hooks the page realm.
         // No DOM script insertion, CSP rewriting, or remote code evaluation.
         const start = unsafeWindow.Function(
-          `"use strict"; (${pageHook.toString()})(${JSON.stringify(HOOK_EVENTS)});`
+          `"use strict"; ${resourceUrl.toString()}\n${registerAvatarResource.toString()}\n(${pageHook.toString()})(${JSON.stringify(HOOK_EVENTS)});`
         );
         start();
       }
@@ -4716,12 +4755,17 @@
 
 
   // Collections are run in the page realm, where SeaTalk owns its React state.
-  function openCollectionsWorkspace(entry = 'manage') {
+  function openCollectionsWorkspace(entry = 'manage', studioProfile = '', studioIntent = null) {
     const hint = document.getElementById('spga-collections-hint');
     try {
       if (typeof unsafeWindow === "undefined" || typeof unsafeWindow.Function !== "function") throw new Error('page-context');
-      const result = unsafeWindow.Function(`return (${launchFavoritesGallery.toString()})(${JSON.stringify(LOCAL_GIF_PRESETS.map(({ label, gifId }) => ({ label, gifId })))});`)();
+      const presets = LOCAL_GIF_PRESETS.map(({ label, gifId }) => ({ label, gifId }));
+      const result = unsafeWindow.Function("presets", "locale", "entry", "studioProfile", "intent",
+        `"use strict"; ${resourceUrl.toString()}\n${registerAvatarResource.toString()}
+        return (${launchFavoritesGallery.toString()})(JSON.parse(presets), locale, entry, studioProfile, JSON.parse(intent));`
+      )(JSON.stringify(presets), state.locale, entry, studioProfile, JSON.stringify(studioIntent));
       if (result?.conflict) { offerInstallHelp(true); return; }
+      if (studioIntent && !document.getElementById('spga-avatar-workshop')) return;
       document.getElementById(PANEL_ID)?.classList.remove('spga-open');
       if (hint) hint.textContent = '';
     } catch (_) {
@@ -4983,17 +5027,25 @@ function launchFavoritesGallery(presets = []) {
       window.removeEventListener('spga:collections-back',openAvatarPanel);
     });
     let activated = false;
-    installQuickPickerToolbar(() => {
+    const activateHelper = () => {
       if (!activated) {
         installPersonalSettingsBridge();
         startHelperLayout();
         bindPanelEvents();
         activated = true;
       }
+    };
+    installStudioProfile(activateHelper);
+    let greeting;
+    try {
+      greeting = startHolidayEdition(() => state.locale);
+    } catch (_) { /* The optional theme never blocks the toolbar. */ }
+    installQuickPickerToolbar(() => {
+      activateHelper();
       openCollectionsWorkspace('quick');
       startVersionNotice();
       showUpdateNoticeIfNeeded();
-    }, () => state.locale);
+    }, () => state.locale, greeting);
   }
 
   // 仅供本地自动测试读取纯解析函数。正常安装时没有这个标记，不会暴露任何接口。

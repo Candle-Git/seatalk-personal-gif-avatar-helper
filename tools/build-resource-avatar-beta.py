@@ -114,24 +114,10 @@ source = source[:start] + r'''        const services = await discoverAvatarResou
           accountId: () => services.session.loggedIn === true ? services.session.userId : 0,
           profile,
           report: code => report({ type: "stage", code }),
-          register: async gifId => {
-            const origin = resourceUrl(services.fileUrl, gifId).origin;
-            const url = new URL("/refresh/", origin);
-            url.searchParams.set("trace_id", Array.from(crypto.getRandomValues(new Uint32Array(2)),
-              value => value.toString(16).padStart(8, "0")).join(""));
-            const response = await fetch(url.href, {
-              method: "POST", mode: "cors", cache: "no-cache", credentials: "omit",
-              headers: { "Content-Type": "application/x-www-form-urlencoded", fid: gifId },
-              body: new URLSearchParams({ userid: String(services.session.userId),
-                token: services.session.fileServerToken, app: "11", from: "3" }).toString(),
-              signal: AbortSignal.timeout(12000),
-            });
-            const data = await response.json();
-            return { httpStatus: response.status, errorCode: data.ErrorCode ?? null, fileName: data.FileName };
-          },
+          register: gifId => registerAvatarResource(services, gifId),
           sameContent: async (originalId, avatarId) => {
             const read = async id => {
-              const response = await fetch(resourceUrl(services.fileUrl, id).href, { signal: AbortSignal.timeout(8000) });
+              const response = await fetch(resourceUrl(services.fileUrl, id).href, { signal: AbortSignal.timeout(8000), redirect: "error", credentials: "omit", referrerPolicy: "no-referrer" });
               if (!response.ok) throw Error("RESOURCE_CONTENT_ERROR");
               const declared = Number(response.headers.get("Content-Length"));
               if (declared > 20 * 1024 * 1024) throw Error("RESOURCE_CONTENT_ERROR");
@@ -170,12 +156,6 @@ source = source[:start] + r'''        const services = await discoverAvatarResou
 ''' + source[end:]
 
 adapter = r'''
-    function resourceUrl(fileUrl, id) {
-      const url = new URL(fileUrl(id));
-      if (url.protocol !== "https:" || url.hostname !== "f.haiserve.com" ||
-          !url.pathname.startsWith("/download/" + id)) throw Error("RESOURCE_SERVICE_MISSING");
-      return url;
-    }
     async function discoverAvatarResourceServices() {
       const candidates = getAvatarModuleCandidates();
       if (!candidates.styles.includes(runtime.esmChunkUrl) || runtime.esmAccountModuleUrl !== candidates.accounts[0]) {
@@ -191,6 +171,9 @@ adapter = r'''
 
 '''
 replace('    async function applyDirectAvatar(operation) {', adapter + '    async function applyDirectAvatar(operation) {')
+registration = (root / 'tools/avatar-resource-register.js').read_text()
+anchor = "  // Collections are run in the page realm"
+replace(anchor, registration + "\n" + anchor)
 output = root / args.output
 output.write_text(source)
 print(output)

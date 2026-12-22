@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; img-src data:; style-src 'unsafe-inline'">
+<title>Seasonal greeting · offline checks</title>
+<style>.home-main-window{height:300px;width:90vw}.toolbar-left{display:flex}</style>
+<div id="root"></div>
+<pre id="result">Waiting…</pre>
+<script>
+  window.unsafeWindow = window;
+  const seen = 'spga:christmas:greeting-2026', setting = 'spga:christmas:appearance-v1';
+  const preferences = new Map([[setting,'snow'],['seatalk-personal-gif-avatar-helper-v1',{locale:'en'}]]);
+  const writes = [];
+  window.GM_getValue = (key, missing) => preferences.has(key) ? preferences.get(key) : missing;
+  window.GM_setValue = (key, value) => { writes.push([key,value]); preferences.set(key,value); };
+  const end = new Date(2027,0,1).getTime();
+  let now = end - 15000;
+  Date.now = () => now;
+</script>
+<script src="../SeaTalk-Personal-GIF-Avatar-Helper.user.js"></script>
+<script>
+(async () => {
+  const result = document.getElementById('result'), checks = [];
+  const check = (ok, label) => { if (!ok) throw Error(label); checks.push(label); };
+  const delay = ms => new Promise(resolve => setTimeout(resolve,ms));
+  const wait = async predicate => {
+    for (let n=0;n<150;n++) { if (predicate()) return true; await delay(20); }
+    return false;
+  };
+  const card = () => document.querySelector('#spga-holiday-greeting')?.shadowRoot;
+  const layer = () => document.querySelector('#spga-winter')?.shadowRoot;
+  const main = document.getElementById('root');
+  const redraw = () => {
+    main.innerHTML = '<div class="home-main-window"><input value="draft"><div class="messages-message-editor"><div class="toolbar"><div class="toolbar-left"><span class="icon-container">☺</span></div></div></div></div>';
+  };
+  try {
+    await delay(80);
+    check(!card() && !writes.length, 'Login never consumes the greeting');
+    Object.defineProperty(document,'hidden',{value:true,configurable:true});
+    redraw();
+    await delay(120);
+    check(!card() && !writes.length, 'A background tab waits');
+    const draft = main.querySelector('input');
+    draft.focus();
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+    check(await wait(() => card()?.querySelector('dialog[open]')), 'The first visible home shows a separate greeting');
+    check(card().querySelector('h2').textContent==='Merry Christmas!', 'The saved language is respected');
+    check(!document.querySelector('[data-hint]'), 'The toolbar tip does not compete with the greeting');
+    check(writes.length===1 && writes[0][0]===seen && writes[0][1]===true, 'Only the holiday flag was written');
+    check(await wait(() => layer()?.querySelector('.cap')), 'December has decorations');
+    card().querySelector('.accept').dispatchEvent(new KeyboardEvent('keydown',{bubbles:true,key:'Escape',cancelable:true}));
+    check(!card() && draft.value==='draft' && document.activeElement===draft, 'Escape restores the original draft and focus');
+    check(await wait(() => document.querySelector('[data-hint="toolbar"]')), 'The normal toolbar tip resumes');
+    redraw();
+    await delay(160);
+    check(!card() && writes.length===1, 'A new chat never repeats the greeting');
+    now=end;
+    window.dispatchEvent(new Event('pageshow'));
+    check(!layer() && document.documentElement.dataset.spgaChristmas==='off', 'A suspended tab stops snow on return at local midnight');
+    check(preferences.get(setting)==='snow' && writes.length===1, 'The cutoff does not rewrite preferences');
+    check(!window.__seatalkPersonalGifAvatarHookInstalled && !document.getElementById('st-favorites-curator'), 'No editor or avatar service started');
+    result.textContent='PASS '+checks.length+'\n'+checks.join('\n');
+  } catch (error) {result.textContent='FAIL '+error.stack+'\n'+checks.join('\n');}
+  document.title=result.textContent.split('\n')[0];
+})();
+</script>

@@ -8,7 +8,20 @@
     $('#personalSettings .dialog-body').scrollTop=0;
   }
   for(const btn of root.querySelectorAll('[data-section]')) btn.onclick=()=>selectSettingsPane(btn.dataset.section);
+  function syncWinterSettings() {
+    const selected = document.documentElement.dataset.spgaChristmas || 'off';
+    for (const button of root.querySelectorAll('[data-spga-winter-mode]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.spgaWinterMode === selected));
+    }
+    $('#winterHint').textContent = selected === 'snow' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      ? ui('已跟随系统减少动态效果，暂停飘雪。', 'Snowfall paused to respect Reduce Motion.')
+      : Date.now() < new Date(2027, 0, 1).getTime()
+        ? ui('元旦零点自动停雪。只影响此浏览器。', 'Snowfall stops at local midnight on Jan 1. Only this browser changes.')
+        : ui('仅影响此浏览器，不改变聊天或头像。', 'Only this browser changes. Chats and avatars are unaffected.');
+  }
+  window.addEventListener('spga:winter-state', syncWinterSettings);
   function syncChrome() {
+    syncWinterSettings();
     paintHelperHeader(chromeBar,language.locale);
     quickView?.updateBar?.();
     const data=document.getElementById('seatalk-personal-gif-avatar-panel')?.dataset || {};
@@ -59,6 +72,7 @@
     else if(host.dataset.open!=='true')document.querySelector('.spga-open .st-settings')?.focus({preventScroll:true});
   });
   window.addEventListener('spga:legacy-conflict',()=>{
+    studioView?.ui?.close();
     if (quickView) closeQuickPicker();
     if(host.dataset.open==='true') hideWorkspace();
   });

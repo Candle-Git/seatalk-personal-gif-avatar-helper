@@ -37,6 +37,8 @@
     #personalSettings .dialog-actions, #personalSettings .dialog-header {flex:none}
     #personalSettings h3 {font-size:14px;margin-top:0}
     #personalSettings p {font-size:13px}
+    #winterSettings{display:inline-flex;max-width:100%;gap:3px;flex-wrap:wrap}
+    #winterSettings button{width:auto;min-width:0;white-space:nowrap;padding:5px 9px}
     .settings-nav{display:flex;gap:3px;background:var(--st-surface);padding:4px;margin:10px 14px 0;border-radius:10px}
     .settings-nav button{flex:1 1 auto;padding:5px;font-size:13px;color:var(--st-muted);border:none;background:transparent;white-space:normal}
     .settings-nav button[aria-pressed=true]{background:#fff;color:var(--st-blue);font-weight:600;box-shadow:0 1px 4px #12293e22}

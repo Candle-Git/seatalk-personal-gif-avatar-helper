@@ -80,7 +80,7 @@
     check(!apply() && quickButton().title==='Quick stickers', 'language change keeps the avatar panel inactive');
     workspace().querySelector('#backAvatar').click();
     check(apply() && panel.classList.contains('spga-open') && workspace().host.dataset.open==='false', 'avatar panel opens directly without overlapping the manager');
-    check(panel.querySelector('[aria-current=page]').textContent==='GIF avatars', 'English navigation stays consistent');
+    check(panel.querySelector('[aria-current=page]').textContent==='Avatars', 'English navigation stays consistent');
     panel.querySelector('[data-view=quick]').click();
     const picker = await waitUntil(()=>document.getElementById('st-quick-stickers')?.shadowRoot);
     check(picker && !panel.classList.contains('spga-open'), 'avatar to quick navigation closes the previous view');

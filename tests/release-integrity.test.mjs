@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 // 它用于防止版本号、横幅链接、中英文说明和隐私边界在发布时漏改。
 const testDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectDirectory = path.resolve(testDirectory, "..");
-const releaseVersion = "5.4.1";
+const releaseVersion = "5.5.0";
 
 function readProjectFile(relativePath) {
   return fs.readFileSync(path.join(projectDirectory, relativePath), "utf8");
@@ -112,6 +112,7 @@ for (const [lang, readme, listing] of [["zh", readmeZh, greasyForkZh], ["en", re
     [`seatalk-sticker-helper-banner.${lang}.png`, [1200, 360]],
     [`install-sticker-helper.${lang}.png`, [1672, 941]],
     [`allow-user-scripts.dark.${lang}.png`, [1600, 900]],
+    [`workshop.${lang}.png`, [1040, 660]],
   ]) {
     const assetPath = "docs/images/" + name;
     publishedPngs.set(assetPath, dimensions);
@@ -143,6 +144,8 @@ for (const [name, content] of [
 ]) {
   assert.doesNotMatch(content, /banner-v\d/i, `${name} 仍引用带版本号的横幅`);
   assert.match(visibleCopy(content), name.includes('中文') ? /GIF 头像/ : /GIF avatars/i);
+  assert.match(visibleCopy(content), name.includes('中文') ? /头像工坊 → 我的头像 → 当前头像/ : /Avatars → My avatar → Current avatar/);
+  assert.match(visibleCopy(content), name.includes('中文') ? /2027 年 1 月 1 日 00:00/ : /January 1, 2027 at 00:00/);
   assert.doesNotMatch(visibleCopy(content), /彩蛋|easter[ -]eggs?|20\s*次|20 clicks/i, name);
 }
 
