@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         SeaTalk 表情助手
-// @name:zh-CN   SeaTalk 表情助手 · v5.6.0
-// @name:en      SeaTalk Sticker Helper · v5.6.0
+// @name:zh-CN   SeaTalk 表情助手 · v5.6.1
+// @name:en      SeaTalk Sticker Helper · v5.6.1
 // @namespace    https://seatalkweb.com/
-// @version      5.6.0
+// @version      5.6.1
 // @description  快选发送、分组整理和分享表情，用头像工坊为自己或群组制作方形头像和循环 GIF。
 // @description:en Send, organize and share stickers. Create square photos or looping GIF avatars for your profile or a group you can edit.
 // @author       Yixin.Zhong × Codex
@@ -38,7 +38,7 @@
   const UPDATE_MODAL_ID = "seatalk-personal-gif-avatar-update-modal";
   const EASTER_EGG_LAYER_ID = "seatalk-personal-gif-avatar-easter-egg";
   // 界面显示已安装的脚本版本，更新提示单独记录已读状态。
-  const SCRIPT_VERSION = "5.6.0";
+  const SCRIPT_VERSION = "5.6.1";
   const UPDATE_NOTICE_VERSION = SCRIPT_VERSION;
 
   // 动图验证只读取 SeaTalk 图片域名中的候选文件，不会上传、保存或打印带签名参数的地址。
@@ -5807,7 +5807,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
 
   const language = createFavoritesLocalizer(initialLocale);
   const { ui, tr } = language;
-  const helperVersion = "5.6.0";
+  const helperVersion = "5.6.1";
 /* Metadata only. This module never stores preview URLs, credentials or account identifiers in exports. */
 function validMetadataId(id) { return typeof id === 'string' && /^[a-zA-Z0-9]{64}$/.test(id) && ['b0701','b0702','b0705'].includes(id.slice(33,38)); }
 function metadataText(value, max, multiline = false) {
@@ -9599,28 +9599,31 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
     paint(c,'#ff80ad','#83214a',5);gleam(c,-3,-5,11,'#fff9e1');
   }
   function pinBox(p){
-    const width=p.size*8,height=width*.58;
-    const swing=p.moving?4:0;
-    const low=Math.max(0,Math.abs(p.angle)-swing)*tau/360;
-    const high=(Math.abs(p.angle)+swing)*tau/360;
-    // The widest pose can be in the middle of the swing. Bound both axes
-    // over the entire interval and include the vertical float.
-    const extent=(w,h)=>{
-      const a=clamp(Math.atan2(h,w),low,high);
-      return (w*Math.cos(a)+h*Math.sin(a))/2;
-    };
-    return {width,height,rx:extent(width,height)+3,ry:extent(height,width)+(p.moving?width*.044:0)+3};
+    const width=p.size*8;
+    return {width,height:width*.58};
   }
   function placePin(p){
-    const size=clamp(p.size,18,80),angle=clamp(p.angle,-40,40);
-    const {rx,ry}=pinBox({size,angle,moving:p.moving});
-    return {...p,size,angle,x:clamp(p.x,rx,800-rx),y:clamp(p.y,ry,800-ry)};
+    // Keep the pivot reachable, but let the square canvas clip the artwork.
+    // Rotating, resizing or enabling motion must never push it away from an edge.
+    const angle=p.angle===360?360:((p.angle%360)+360)%360;
+    return {...p,size:clamp(p.size,18,80),angle,x:clamp(p.x,0,800),y:clamp(p.y,0,800),
+      flipX:!!p.flipX,flipY:!!p.flipY};
+  }
+  function flipPin(p,axis){
+    // Mirror the current pose along the screen axes, even after a quarter turn.
+    const angle=p.angle===0 || p.angle===360?p.angle:360-p.angle;
+    return {...p,angle,[axis]:!p[axis]};
   }
   function drawPin(c,p,t){
     const ink=pin[p.id]?.[3];
     if(!ink)return;
     const swing=p.moving?Math.sin(tau*t*2):0;
-    at(c,p.x,p.y-swing*p.size*.34,p.size*.04,(p.angle+3.5*swing)*tau/360,()=>ink(c,t,p.moving));
+    const sx=p.flipX?-1:1,sy=p.flipY?-1:1;
+    const angle=p.angle%360+3.5*swing*sx*sy;
+    at(c,p.x,p.y-swing*p.size*.34*sy,p.size*.04,angle*tau/360,()=>{
+      c.scale(sx,sy);
+      ink(c,t,p.moving);
+    });
   }
   const drawFrame=(c,id,t)=>border[id]?.[4]?.(c,t);
   const drawEffect=(c,state,t)=>{
@@ -9650,7 +9653,7 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
     });
     c.restore();
   }
-  return {frames,effects,pins,effectIcon,drawFrame,drawEffect,drawPin,pinBox,placePin,trim:id=>border[id]?.[3]||0};
+  return {frames,effects,pins,effectIcon,drawFrame,drawEffect,drawPin,pinBox,placePin,flipPin,trim:id=>border[id]?.[3]||0};
 }
 
 /* The preview, thumbnail and exports share one normalized square scene.
@@ -9918,7 +9921,11 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
     }
     disc(c,0,12,7,'#e62e3a');disc(c,0,31,6,'#16714b');c.restore();
   }
-  function bakedEdge(c){
+  // Cache the biscuit separately from the photo so its icing stays above
+  // moving accessories without repainting the crumbs on every GIF frame.
+  function bakedEdge(side){
+    const rim=canvas(side),c=rim.getContext('2d');
+    c.scale(side/800,side/800);
     squareRim(c,33,69,'#7a3519');
     squareRim(c,32,62,'#cf7631');
     squareRim(c,32,49,'#e6994d');
@@ -9942,6 +9949,7 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
     });
     squareRim(c,4,5,'#90431c');
     squareRim(c,9,3,'#fad085');
+    return rim;
   }
   function cookieTrim(c,t){
     const palette=['#e93844','#168962','#ffc02b','#e8384f','#118965','#fff1c4'];
@@ -9961,34 +9969,50 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
     }
   }
   const decor=createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,berrySprig,sugarCane,cookieTrim,brightSnow,floatingHearts,confetti});
-  function foreground(c,phase,s) {
-    if(s.fx==='none' && !trimSize(s) && !s.pin)return;
-    const t=phase-Math.floor(phase);
+  // Keep the frame on its own transparent surface. A still frame only needs
+  // to be painted once, even over a GIF, falling snow or a floating pin.
+  function frameLayer(s,side){
+    if(!trimSize(s))return null;
+    const layer=canvas(side),c=layer.getContext('2d');
+    const rim=s.border==='cookie'?bakedEdge(side):null;
+    function paint(t){
+      c.clearRect(0,0,side,side);
+      if(rim)c.drawImage(rim,0,0);
+      c.save();c.scale(side/800,side/800);
+      decor.drawFrame(c,s.border,t);
+      c.restore();
+      return layer;
+    }
+    if(s.frameMotion)return paint;
+    paint(.16);
+    return ()=>layer;
+  }
+  function foreground(c,t,s) {
+    if(s.fx==='none' && !s.pin)return;
     c.save();c.scale(c.canvas.width/800,c.canvas.height/800);
     c.save();decor.drawEffect(c,s,t);c.restore();
-    if(s.border!=='plain')decor.drawFrame(c,s.border,s.frameMotion?t:.16);
     if(s.pin)decor.drawPin(c,s.pin,t);
     c.restore();
   }
   function scene(s,side){
     const still=canvas(side);
+    const frame=frameLayer(s,side);
     const png=isPng(s);
     const c=still.getContext('2d',{alpha:png});
     const frames=s.source.motion?.frames;
     let current=-1;
     function paint(index){
       base(c,s,frames?frames[index]:s.source.layer);
-      if(s.border==='cookie'){
-        c.save();c.scale(side/800,side/800);bakedEdge(c);c.restore();
-      }
       current=index;
     }
     if(!frames)paint(0);
     return (target,phase,index=0)=>{
+      const t=phase-Math.floor(phase);
       if(frames && current!==index)paint(index);
       if(png)target.clearRect(0,0,side,side);
       target.drawImage(still,0,0);
-      foreground(target,phase,s);
+      foreground(target,t,s);
+      if(frame)target.drawImage(frame(t),0,0);
     };
   }
   localStudio.AvatarArt=Object.freeze({readImage,geometry,scene,canvas,decor,overlayMoves,isPng});
@@ -11642,6 +11666,8 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
       swatch+'<span>'+name+'</span></button>';
   }).join('');
   const toggle=(id,label)=>'<button type="button" role="switch" aria-checked="false" disabled id="'+id+'">'+label+'<i aria-hidden="true"></i></button>';
+  const turnIcon='<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M17 9a7 7 0 1 0-1 5M17 4v5h-5"/></svg>';
+  const flipIcon='<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v3m0 4v2m0 4v3M7 4 2 15h5zm6 0 5 11h-5z"/></svg>';
   const borders=buttons(art.decor.frames,'border'), effects=buttons(art.decor.effects,'fx'),pins=buttons(art.decor.pins,'pin');
   const sizes=[32,40,45,48];
   const small=sizes.map(n=>'<div><span class="mini" style="width:'+n+'px;height:'+n+'px"><canvas width="'+(n*2)+'" height="'+(n*2)+'"></canvas><img hidden alt=""></span>'+n+' px</div>').join('');
@@ -11750,14 +11776,23 @@ dialog[lang=en] .motion canvas{width:16px;height:16px}
 #reset:hover,#pinReset:hover{background:#e0eefb;color:#0876db}
 #pinPanel{margin-top:7px;border-radius:12px;padding:5px 10px 9px;background:#f0f6fd}
 #pinPanel .row{padding-block:3px}
-.tips span{flex:1;font-size:12px;line-height:16px;color:#0b66ae}
-#pinReset{background:white}
+.pinActions{gap:6px;grid-column:1/-1}
+.pinActions button{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;min-height:29px;border:1px solid #d7e4f2;border-radius:8px;background:white;color:#24496b;white-space:nowrap;font-weight:550}
+.pinActions button:hover{background:#f8fcff;border-color:#84bced}
+.pinActions button[aria-pressed=true]{background:#e2f1ff;color:#0465c1;border-color:#1381ed}
+.pinActions svg,.grip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+#pinFlipY svg{transform:rotate(90deg)}
+#pinTurn{flex:.75}
+#pinReset{background:white;flex:0 0 30px}
 #pinHit{position:absolute;cursor:move;touch-action:none;background:transparent;border-radius:9px;outline:1.5px dashed transparent;user-select:none}
-#pinHandle{display:grid;place-items:center;position:absolute;bottom:0;right:0;transform:translate(25%,25%);width:21px;height:21px;color:white;background:#026ed0;box-shadow:0 1px 4px #143d6e6b;border-radius:50%;border:1.5px solid #fff;cursor:nwse-resize}
-#pinHandle svg{pointer-events:none}
+#pinHit::before{content:"";position:absolute;top:50%;left:50%;width:48px;height:48px;transform:translate(-50%,-50%);border-radius:50%}
+.grip{display:grid;place-items:center;position:absolute;width:22px;height:22px;color:white;background:#026ed0;box-shadow:0 1px 4px #143d6e6b;border-radius:50%;border:1.5px solid #fff}
+.grip svg{width:14px;height:14px}
+#pinHandle,#pinHit[data-drag=resize]{cursor:nwse-resize}
+#pinRotate{cursor:grab}
+#pinHit[data-drag=rotate]{cursor:grabbing}
 #pinHit:is(:focus-visible,:hover,[data-drag]),#frame:hover #pinHit{outline-color:#fff;box-shadow:0 0 0 2px #0965b6ab}
-#pinHit[data-drag=resize]{cursor:nwse-resize}
-@media(hover:hover) and (pointer:fine){#frame:not(:hover) #pinHit:not(:focus-visible,[data-drag]) #pinHandle{opacity:0}}
+@media(hover:hover) and (pointer:fine){#frame:not(:hover) #pinHit:not(:focus-visible,[data-drag]) .grip{opacity:0}}
 #frame:not([tabindex]) #pinHit{display:none}
 dialog[data-target=group] #account{white-space:normal;overflow-wrap:anywhere;color:#0d6270;font-weight:600;max-width:none}
 header>div{min-width:0}
@@ -11814,8 +11849,9 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
   .motion canvas{height:15px;width:15px}
   .row{padding-block:5px 0}
   #pinPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px;padding:4px 8px}
-  #pinPanel .tips{grid-column:1/-1}#pinPanel .row{gap:3px;min-width:0}#pinPanel .row input{width:0;min-width:20px}#pinPanel .row label,#pinPanel .row output{flex:none}
-  #pinPanel .row label{min-width:fit-content}#pinPanel output{width:30px}
+  #pinPanel .row{gap:3px;min-width:0}#pinPanel .row input{width:0;min-width:20px}#pinPanel .row label,#pinPanel .row output{flex:none}
+  #pinPanel .row label{min-width:fit-content}#pinPanel output{width:34px}
+  .pinActions button{font-size:11.5px;gap:2px}
 }
 @media(max-width:420px){
   .borders{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -11847,8 +11883,9 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
         <section class="preview" hidden>
           <div id="frame" role="group" aria-label="${t('方形头像预览','Square avatar preview')}">
             <canvas width="512" height="512"></canvas><img hidden alt="${t('生成效果','Avatar preview')}">
-            <button id="pinHit" type="button" hidden aria-label="${t('移动贴饰，方向键微调，按加减号调整大小','Move accessory with arrows, resize with plus and minus')}">
-              <span id="pinHandle" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h4m-4 0v4m10 6H9m4 0V9M3 3l10 10"/></svg></span>
+            <button id="pinHit" type="button" hidden title="${t('拖动贴饰，超出画面的部分会裁掉','Drag to move. Parts outside the square are cropped.')}" aria-label="${t('移动贴饰，方向键微调，按加减号调整大小','Move accessory with arrows, resize with plus and minus')}">
+              <span id="pinHandle" class="grip" title="${t('拖动缩放','Drag to resize')}" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 3h4m-4 0v4m10 6H9m4 0V9M3 3l10 10"/></svg></span>
+              <span id="pinRotate" class="grip" title="${t('拖动旋转','Drag to rotate')}" aria-hidden="true">${turnIcon}</span>
             </button>
           </div>
           <div class="sizes">${small}</div>
@@ -11860,11 +11897,14 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
             <span id="scale">100%</span><button id="reset" aria-label="${t('重置构图','Reset crop')}" title="${t('重置构图','Reset crop')}">↺</button>
           </div>
           <div id="pinPanel" hidden>
-            <div class="row tips"><span>${t('拖动贴饰，拉右下角缩放','Drag to move. Pull the corner to resize.')}</span>
+            <div class="row pinActions" role="group" aria-label="${t('调整贴饰','Adjust accessory')}">
+              <button type="button" id="pinFlipX" aria-pressed="false" title="${t('左右翻转','Flip horizontally')}" aria-label="${t('左右翻转','Flip horizontally')}">${flipIcon}${t('左右翻转','Flip H')}</button>
+              <button type="button" id="pinFlipY" aria-pressed="false" title="${t('上下翻转','Flip vertically')}" aria-label="${t('上下翻转','Flip vertically')}">${flipIcon}${t('上下翻转','Flip V')}</button>
+              <button type="button" id="pinTurn" title="${t('顺时针旋转 90°','Rotate 90° clockwise')}" aria-label="${t('顺时针旋转 90°','Rotate 90° clockwise')}">${turnIcon}90°</button>
               <button type="button" id="pinReset" title="${t('重置贴饰','Reset accessory')}" aria-label="${t('重置贴饰','Reset accessory')}">↺</button>
             </div>
             <div class="row"><label for="pinSize">${t('大小','Size')}</label><input type="range" id="pinSize" min="18" max="80" step="1"><output for="pinSize" id="pinPercent"></output></div>
-            <div class="row"><label for="pinAngle">${t('角度','Angle')}</label><input type="range" id="pinAngle" min="-40" max="40" step="1"><output for="pinAngle" id="pinDegrees"></output></div>
+            <div class="row"><label for="pinAngle">${t('角度','Angle')}</label><input type="range" id="pinAngle" min="0" max="360" step="1"><output for="pinAngle" id="pinDegrees"></output></div>
           </div>
         </div>
         </div>
@@ -11959,6 +11999,7 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
   function close(){
     if(disposed)return;
     disposed=true;cancelWork();clearInterval(watcher);clearTimeout(returnTimer);clearTimeout(deadline);
+    gripObserver?.disconnect();cancelAnimationFrame(gripRaf);
     session.close();releasePreview();releaseDraft();
     window.removeEventListener('pagehide',close);
     if(dlg.open)dlg.close();layer.remove();onClose(submitting,!terminal);
@@ -12412,6 +12453,8 @@ const move=(x,y)=>{
 // Preview buttons render local pixels only. They never start workers, animate
 // independently, or duplicate decoded GIFs. Cache the gallery between edits.
 const pinHit=$('#pinHit'),pinPanel=$('#pinPanel'),pinMotion=$('#pinMotion'),frameMotion=$('#frameMotion');
+const pinHandle=$('#pinHandle'),pinRotate=$('#pinRotate');
+const flipX=$('#pinFlipX'),flipY=$('#pinFlipY');
 let swatchKey='',swatchTimer;
 function renderBorderChoices(){
   clearTimeout(swatchTimer);
@@ -12452,6 +12495,37 @@ function setTray(name){
   for(const b of all('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===name));
 }
 for(const b of all('[data-tool]'))b.onclick=()=>setTray(b.dataset.tool);
+function positionGrips(){
+  const p=draft?.pin;
+  if(!p || pinHit.hidden || drag?.pin)return;
+  // Prefer opposite corners. If a corner is cropped, keep the controls
+  // inside the preview and leave room in the middle to drag the pin back.
+  const side=frame.clientWidth,box=art.decor.pinBox(p),a=p.angle*Math.PI/180;
+  const corners=[];
+  for(const [u,v] of [[1,1],[-1,-1],[-1,1],[1,-1]]){
+    const dx=u*box.width/2,dy=v*box.height/2;
+    const x=(p.x+dx*Math.cos(a)-dy*Math.sin(a))*side/800;
+    const y=(p.y+dy*Math.cos(a)+dx*Math.sin(a))*side/800;
+    if(Math.min(x,y,side-x,side-y)>=12 && Math.hypot(dx,dy)*side/800>=23)corners.push({u,v,x,y});
+  }
+  const resize=corners[0],rotate=resize && corners.find(q=>Math.hypot(q.x-resize.x,q.y-resize.y)>=26);
+  for(const [grip,q] of [[pinHandle,resize],[pinRotate,rotate]]){
+    grip.hidden=!q;
+    if(!q)continue;
+    grip.style.left=q.u>0?'100%':'0';
+    grip.style.top=q.v>0?'100%':'0';
+    grip.style.transform='translate(-50%,-50%) rotate('+(grip===pinRotate?-p.angle:q.u===q.v?0:90)+'deg)';
+  }
+}
+// Moving the grips may affect layout. Keep those writes out of the
+// ResizeObserver callback when switching between a bare photo and a pin.
+let gripRaf=0;
+const gripObserver=window.ResizeObserver?new ResizeObserver(()=>{
+  if(!gripRaf && draft?.pin)gripRaf=requestAnimationFrame(()=>{
+    gripRaf=0;positionGrips();
+  });
+}):null;
+gripObserver?.observe(frame);
 function syncAdornment(){
   const pin=draft.pin;
   $('[data-tool=borders]').toggleAttribute('data-active',border!=='plain');
@@ -12468,11 +12542,14 @@ function syncAdornment(){
     '%;transform:translate(-50%,-50%) rotate('+pin.angle+'deg)';
   $('#pinSize').value=pin.size;$('#pinAngle').value=pin.angle;
   $('#pinPercent').value=pin.size+'%';$('#pinDegrees').value=pin.angle+'°';
+  flipX.setAttribute('aria-pressed',String(pin.flipX));
+  flipY.setAttribute('aria-pressed',String(pin.flipY));
+  positionGrips();
 }
 function adjustPin(change){
   if(!canEdit() || !draft?.pin)return;
   const next=art.decor.placePin({...draft.pin,...change});
-  if(['x','y','angle','size','moving'].every(key=>next[key]===draft.pin[key]))return;
+  if(['x','y','angle','size','moving','flipX','flipY'].every(key=>next[key]===draft.pin[key]))return;
   draft.pin=next;redraw();
 }
 frameMotion.onclick=()=>{
@@ -12482,6 +12559,9 @@ frameMotion.onclick=()=>{
 pinMotion.onclick=()=>adjustPin({moving:!draft?.pin?.moving});
 $('#pinSize').oninput=e=>adjustPin({size:Number(e.target.value)});
 $('#pinAngle').oninput=e=>adjustPin({angle:Number(e.target.value)});
+flipX.onclick=()=>{if(draft?.pin)adjustPin(art.decor.flipPin(draft.pin,'flipX'));};
+flipY.onclick=()=>{if(draft?.pin)adjustPin(art.decor.flipPin(draft.pin,'flipY'));};
+$('#pinTurn').onclick=()=>{if(draft?.pin)adjustPin({angle:(draft.pin.angle+90)%360});};
 $('#pinReset').onclick=()=>{
   if(draft?.pin)adjustPin(newPin(draft.pin.id,draft.pin.moving));
 };
@@ -12489,6 +12569,7 @@ function choosePin(id){
   if(!canEdit() || !draft || id===(draft.pin?.id||'none'))return;
   draft.pin=id==='none'?null:draft.pin?{...draft.pin,id}:newPin(id);
   drag=null;
+  delete pinHit.dataset.drag;
   redraw();
 }
 for(const b of all('[data-pin]'))b.onclick=()=>choosePin(b.dataset.pin);
@@ -12499,21 +12580,25 @@ function pointerPosition(e){
 frame.onpointerdown=e=>{
   if(e.button!==0 || drag || !canEdit() || !draft)return;
   const pin=draft.pin && pinHit.contains(e.target)?draft.pin:null;
-  const resize=pin && $('#pinHandle').contains(e.target);
+  const mode=pinRotate.contains(e.target)?'rotate':pinHandle.contains(e.target)?'resize':'move';
   const point=pointerPosition(e);
   frame.setPointerCapture(e.pointerId);
-  drag={id:e.pointerId,...point,left:draft.x,top:draft.y,pin,resize};
+  drag={id:e.pointerId,...point,left:draft.x,top:draft.y,pin,mode};
   if(pin){
     e.preventDefault();pinHit.focus({preventScroll:true});
-    pinHit.dataset.drag=resize?'resize':'move';
+    pinHit.dataset.drag=mode;
   }
 };
 frame.onpointermove=e=>{
   if(drag?.id!==e.pointerId)return;
-  const {pin,resize}=drag,point=pointerPosition(e);
+  const {pin,mode}=drag,point=pointerPosition(e);
   const dx=point.x-drag.x,dy=point.y-drag.y;
   if(!pin)return move(drag.left+dx,drag.top+dy);
-  if(resize){
+  if(mode==='rotate'){
+    if(Math.hypot(point.x-pin.x,point.y-pin.y)<8)return;
+    const delta=Math.atan2(point.y-pin.y,point.x-pin.x)-Math.atan2(drag.y-pin.y,drag.x-pin.x);
+    adjustPin({angle:Math.round(pin.angle+delta*180/Math.PI)});
+  }else if(mode==='resize'){
     const delta=Math.hypot(point.x-pin.x,point.y-pin.y)-Math.hypot(drag.x-pin.x,drag.y-pin.y);
     adjustPin({size:Math.round(pin.size+delta/(4*Math.hypot(1,.58)))});
   }else adjustPin({x:pin.x+dx,y:pin.y+dy});
@@ -12521,6 +12606,7 @@ frame.onpointermove=e=>{
 frame.onpointercancel=frame.onlostpointercapture=frame.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return;
   drag=null;delete pinHit.dataset.drag;
+  positionGrips();
   if(draft && canEdit() && !preview && !renderJob)redraw();
 };
 frame.onkeydown=e=>{

@@ -1,14 +1,14 @@
 [简体中文](README.md) · **English**
 
-# SeaTalk Sticker Helper · v5.6.0 Holiday edition
+# SeaTalk Sticker Helper · v5.6.1 Holiday edition
 
-[First-time setup](#install-or-update) · [Update](https://greasyfork.org/en/scripts/588931) · [Avatar workshop](#avatar-workshop) · [Use a sticker](#use-a-sticker-as-a-gif-avatar) · [Quick](#start-in-a-chat) · [Release notes](docs/release-notes-5.6.0.md) · [Report an issue](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
+[First-time setup](#install-or-update) · [Update](https://greasyfork.org/en/scripts/588931) · [Avatar workshop](#avatar-workshop) · [Use a sticker](#use-a-sticker-as-a-gif-avatar) · [Quick](#start-in-a-chat) · [Release notes](docs/release-notes-5.6.1.md) · [Report an issue](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
 
 ![The seal in a mint-green scarf helps you find, send and organize favorite stickers](docs/images/seatalk-sticker-helper-banner.en.svg)
 
 Try a floating Santa hat or ring in the new year with **Gold 2027 + Fireworks + Crown**. The [avatar workshop](#avatar-workshop) now has **11 frames, 7 effects and 3 accessories** for your profile or a group. To hang lights above your chat, open [Holiday decorations](#holiday-decorations).
 
-**Two more fixes in 5.6.0.** An empty Favorites list or older stickers could block a finished GIF. You can now apply it or [check Favorites without losing your draft](#apply-your-avatar-when-ready). After an update, the helper also stops showing outdated cached versions as the current public release.
+**New in 5.6.1.** Drag a Santa hat into a corner. If the tip points the wrong way, click **Flip H**. You can rotate any accessory through 360° or flip it vertically with **Flip V**. **The frame stays on top**, so the lanterns and the 2027 sign stay visible.
 
 ## Install or update
 
@@ -95,7 +95,7 @@ Click the **seal → Avatars → My avatar → Current avatar** to add effects t
 
 1. **Pick a frame.** Preview all 11 frames on your photo. Try Pine lights, Lanterns, Sakura, Paws or Pixel love. To add movement, switch on **Animate frame**.
 2. **Add an effect.** Try Snow, Blizzard, Fireworks, Hearts, Confetti, Petals or Bubbles. Choose **None** to keep just the frame.
-3. **Place an accessory.** Pick a Santa hat, crown or bow. Drag it to move, pull the lower-right corner to resize and use **Angle** to tilt. Toggle **Float** independently. With the accessory focused, use the arrow keys to nudge it, plus or minus to resize, and Delete to remove it.
+3. **Place an accessory.** Drag a Santa hat, crown or bow to any edge or corner. The square crops anything outside it. Drag the handles to resize or rotate, or use **Size** and **Angle** (0–360°). **90°** turns it clockwise. Use **Flip H** or **Flip V** to mirror it and **↺** in the accessory row to reset it. Toggle **Float** separately. With the accessory focused, use the arrow keys to nudge it, plus or minus to resize, and Delete to remove it.
 4. **Check the small previews** at 32, 40, 45 and 48 pixels. **Save PNG** or **Save GIF** downloads the result. Previewing and downloading leave your avatar unchanged and don’t upload the image.
 
 **Which format will I get?** A still photo with static decorations produces a PNG that keeps the transparent areas. Choose **None** under **Effects** and switch off **Animate frame** and **Float**. Adding motion turns the photo into a looping GIF. GIF avatars keep their original motion and timing even with a static frame. The change button stays disabled until you edit your current avatar.

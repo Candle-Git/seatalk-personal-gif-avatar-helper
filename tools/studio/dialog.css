@@ -100,14 +100,23 @@ dialog[lang=en] .motion canvas{width:16px;height:16px}
 #reset:hover,#pinReset:hover{background:#e0eefb;color:#0876db}
 #pinPanel{margin-top:7px;border-radius:12px;padding:5px 10px 9px;background:#f0f6fd}
 #pinPanel .row{padding-block:3px}
-.tips span{flex:1;font-size:12px;line-height:16px;color:#0b66ae}
-#pinReset{background:white}
+.pinActions{gap:6px;grid-column:1/-1}
+.pinActions button{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;min-height:29px;border:1px solid #d7e4f2;border-radius:8px;background:white;color:#24496b;white-space:nowrap;font-weight:550}
+.pinActions button:hover{background:#f8fcff;border-color:#84bced}
+.pinActions button[aria-pressed=true]{background:#e2f1ff;color:#0465c1;border-color:#1381ed}
+.pinActions svg,.grip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+#pinFlipY svg{transform:rotate(90deg)}
+#pinTurn{flex:.75}
+#pinReset{background:white;flex:0 0 30px}
 #pinHit{position:absolute;cursor:move;touch-action:none;background:transparent;border-radius:9px;outline:1.5px dashed transparent;user-select:none}
-#pinHandle{display:grid;place-items:center;position:absolute;bottom:0;right:0;transform:translate(25%,25%);width:21px;height:21px;color:white;background:#026ed0;box-shadow:0 1px 4px #143d6e6b;border-radius:50%;border:1.5px solid #fff;cursor:nwse-resize}
-#pinHandle svg{pointer-events:none}
+#pinHit::before{content:"";position:absolute;top:50%;left:50%;width:48px;height:48px;transform:translate(-50%,-50%);border-radius:50%}
+.grip{display:grid;place-items:center;position:absolute;width:22px;height:22px;color:white;background:#026ed0;box-shadow:0 1px 4px #143d6e6b;border-radius:50%;border:1.5px solid #fff}
+.grip svg{width:14px;height:14px}
+#pinHandle,#pinHit[data-drag=resize]{cursor:nwse-resize}
+#pinRotate{cursor:grab}
+#pinHit[data-drag=rotate]{cursor:grabbing}
 #pinHit:is(:focus-visible,:hover,[data-drag]),#frame:hover #pinHit{outline-color:#fff;box-shadow:0 0 0 2px #0965b6ab}
-#pinHit[data-drag=resize]{cursor:nwse-resize}
-@media(hover:hover) and (pointer:fine){#frame:not(:hover) #pinHit:not(:focus-visible,[data-drag]) #pinHandle{opacity:0}}
+@media(hover:hover) and (pointer:fine){#frame:not(:hover) #pinHit:not(:focus-visible,[data-drag]) .grip{opacity:0}}
 #frame:not([tabindex]) #pinHit{display:none}
 dialog[data-target=group] #account{white-space:normal;overflow-wrap:anywhere;color:#0d6270;font-weight:600;max-width:none}
 header>div{min-width:0}
@@ -164,8 +173,9 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
   .motion canvas{height:15px;width:15px}
   .row{padding-block:5px 0}
   #pinPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px;padding:4px 8px}
-  #pinPanel .tips{grid-column:1/-1}#pinPanel .row{gap:3px;min-width:0}#pinPanel .row input{width:0;min-width:20px}#pinPanel .row label,#pinPanel .row output{flex:none}
-  #pinPanel .row label{min-width:fit-content}#pinPanel output{width:30px}
+  #pinPanel .row{gap:3px;min-width:0}#pinPanel .row input{width:0;min-width:20px}#pinPanel .row label,#pinPanel .row output{flex:none}
+  #pinPanel .row label{min-width:fit-content}#pinPanel output{width:34px}
+  .pinActions button{font-size:11.5px;gap:2px}
 }
 @media(max-width:420px){
   .borders{grid-template-columns:repeat(4,minmax(0,1fr))}

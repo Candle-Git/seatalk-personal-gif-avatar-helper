@@ -118,4 +118,6 @@ test('compare only verified fresh metadata, including an equal release and a loc
   assertState('5.5.1','5.10.0','failed','',true);
   assertState('5.6.0-beta.1','5.5.1','preview');
   assertState('5.6.0-beta.1','5.6.0','newer','5.6.0');
+  assertState('5.6.0','5.6.1','newer','5.6.1');
+  assertState('5.6.1-beta.2','5.6.1','newer','5.6.1');
 });
