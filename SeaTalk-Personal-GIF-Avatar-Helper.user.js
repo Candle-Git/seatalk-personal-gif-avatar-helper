@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         SeaTalk 表情助手
-// @name:zh-CN   SeaTalk 表情助手 · v5.5.1
-// @name:en      SeaTalk Sticker Helper · v5.5.1
+// @name:zh-CN   SeaTalk 表情助手 · v5.6.0
+// @name:en      SeaTalk Sticker Helper · v5.6.0
 // @namespace    https://seatalkweb.com/
-// @version      5.5.1
+// @version      5.6.0
 // @description  快选发送、分组整理和分享表情，用头像工坊为自己或群组制作方形头像和循环 GIF。
 // @description:en Send, organize and share stickers. Create square photos or looping GIF avatars for your profile or a group you can edit.
 // @author       Yixin.Zhong × Codex
@@ -38,7 +38,7 @@
   const UPDATE_MODAL_ID = "seatalk-personal-gif-avatar-update-modal";
   const EASTER_EGG_LAYER_ID = "seatalk-personal-gif-avatar-easter-egg";
   // 界面显示已安装的脚本版本，更新提示单独记录已读状态。
-  const SCRIPT_VERSION = "5.5.1";
+  const SCRIPT_VERSION = "5.6.0";
   const UPDATE_NOTICE_VERSION = SCRIPT_VERSION;
 
   // 动图验证只读取 SeaTalk 图片域名中的候选文件，不会上传、保存或打印带签名参数的地址。
@@ -189,12 +189,12 @@
       reloadSeaTalk: "刷新 SeaTalk",
       updateBadge: "NEW",
       updateVersion: "版本 {version}",
-      updateTitle: "圣诞特别版 · 头像工坊",
-      updateSubtitle: "点小海豹 → 头像工坊 → 本地选图。",
-      updateHighlightOne: "照片默认无框、无特效，裁好就能确认更换",
-      updateHighlightTwo: "只加边框仍是 PNG，不会加入收藏",
-      updateHighlightThree: "修复部分群头像无法读取原图的问题",
-      updateHighlightFour: "给当前 GIF 加雪花，原动画照常播放",
+      updateTitle: "跨年特别版 · 头像工坊",
+      updateSubtitle: "点小海豹 → 头像工坊，用照片或原有 GIF 试试。",
+      updateHighlightOne: "11 款方形边框，点「动态边框」让它动起来",
+      updateHighlightTwo: "拖动圣诞帽、皇冠或蝴蝶结，拉右下角调大小",
+      updateHighlightThree: "试试烟花、花瓣和泡泡，原有 GIF 继续动",
+      updateHighlightFour: "静态照片只加静态装饰，仍可保存为 PNG",
       updateClose: "知道了，去试试！",
       toggleLabel: "语言",
       helperToggle: "SeaTalk 表情助手",
@@ -259,12 +259,12 @@
       reloadSeaTalk: "Refresh SeaTalk",
       updateBadge: "NEW",
       updateVersion: "Version {version}",
-      updateTitle: "Christmas edition · Avatar workshop",
-      updateSubtitle: "Click the seal, then Avatars → Choose file.",
-      updateHighlightOne: "Photos start plain. Crop and confirm in the workshop.",
-      updateHighlightTwo: "A frame alone keeps photos as PNGs, out of Favorites.",
-      updateHighlightThree: "Fixed an issue loading some group avatars.",
-      updateHighlightFour: "Add snow to your GIF and keep the original motion.",
+      updateTitle: "Avatar workshop · Hello 2027",
+      updateSubtitle: "Open Avatars from the seal and try a photo or GIF.",
+      updateHighlightOne: "Choose from 11 frames and animate any of them",
+      updateHighlightTwo: "Drag the hat, crown or bow and pull the corner to resize",
+      updateHighlightThree: "Add fireworks, petals or bubbles. GIFs keep moving.",
+      updateHighlightFour: "Still photos with static decorations stay PNGs",
       updateClose: "Got it — let me try!",
       toggleLabel: "Language",
       helperToggle: "SeaTalk Sticker Helper",
@@ -2802,14 +2802,14 @@ function readCheck() {
 async function refreshRelease() {
   const run = async () => {
     const now = Date.now(), previous = readCheck();
-    if (previous && now - previous.at < UPDATE_PERIOD) return;
+    if (previous && previous.at <= now && now - previous.at < UPDATE_PERIOD) return;
     // Reserve the window before networking. A timeout, crash or another tab must not cause retries.
     const entry = {at:now, version:'', failed:true};
     GM_setValue(UPDATE_CHECK_KEY, entry);
     if (readCheck()?.at !== now) return;
     const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 6000);
     try {
-      const response = await fetch(UPDATE_META, {credentials:'omit', referrerPolicy:'no-referrer',
+      const response = await fetch(UPDATE_META, {cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer',
         redirect:'error', signal:controller.signal});
       if (!response.ok || Number(response.headers.get('content-length')) > 16384) return;
       const version = readReleaseMetadata(await response.text());
@@ -2824,11 +2824,19 @@ function publishVersionState() {
   if (!panel) return;
   try {
     const entry = readCheck();
-    const release = newerStableRelease(entry?.version,SCRIPT_VERSION) ? entry.version : '';
+    // After an upgrade the shared daily entry may still describe the old
+    // installation. A lower response can also come from a lagging mirror.
+    // Neither proves which version is public now. Keep the daily limit.
+    const age = entry ? Date.now()-entry.at : -1;
+    const fresh = age>=0 && age<UPDATE_PERIOD;
+    const version = fresh && !entry.failed && stableVersion(entry.version) ? entry.version : '';
+    const release = newerStableRelease(version,SCRIPT_VERSION) ? version : '';
     panel.dataset.update = release && GM_getValue(UPDATE_SKIP_KEY,'') !== release ? release : '';
-    panel.dataset.checked = !entry ? 'unknown' : entry.failed ? 'failed' : release ? 'newer' : 'current';
+    panel.dataset.checked = release ? 'newer' : version===SCRIPT_VERSION ? 'current' :
+      fresh && entry.failed ? 'failed' : SCRIPT_VERSION.includes('-') ? 'preview' :
+      version ? 'pending' : 'unknown';
     panel.dataset.available = release;
-    panel.dataset.publicVersion = stableVersion(entry?.version) ? entry.version : '';
+    panel.dataset.publicVersion = release || (version===SCRIPT_VERSION ? version : '');
     const anchor=document.getElementById('spga-quick-toggle');
     if (anchor) anchor.toggleAttribute('data-update', Boolean(panel.dataset.update));
     window.dispatchEvent(new Event('spga:version-status'));
@@ -5518,8 +5526,8 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "查看 GitHub 项目": "View GitHub project",
     "设为头像": "Set as avatar",
     "设为我的头像": "Set as my avatar",
-    "圣诞特别版": "Christmas edition",
-    "圣诞装饰": "Christmas decorations",
+    "节日装饰": "Holiday decorations",
+    "元旦彩灯": "New Year lights",
     "全屏飘雪": "Snowfall",
     "仅装饰": "Still",
     "关闭装饰": "Off",
@@ -5799,7 +5807,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
 
   const language = createFavoritesLocalizer(initialLocale);
   const { ui, tr } = language;
-  const helperVersion = "5.5.1";
+  const helperVersion = "5.6.0";
 /* Metadata only. This module never stores preview URLs, credentials or account identifiers in exports. */
 function validMetadataId(id) { return typeof id === 'string' && /^[a-zA-Z0-9]{64}$/.test(id) && ['b0701','b0702','b0705'].includes(id.slice(33,38)); }
 function metadataText(value, max, multiline = false) {
@@ -6601,10 +6609,11 @@ function getFavoritesSession(namespace) {
     <div data-pane="general">
       <section class="settings-section"><h3>语言</h3>
       <div class="workspace-language" role="group" aria-label="语言"><button data-workspace-locale="zh" aria-pressed="false">中文</button><button data-workspace-locale="en" aria-pressed="false">EN</button></div></section>
-      <section class="settings-section"><h3>圣诞特别版</h3>
-        <div id="winterSettings" class="workspace-language" role="group" aria-label="圣诞装饰">
+      <section class="settings-section"><h3>节日装饰</h3>
+        <div id="winterSettings" class="workspace-language" role="group" aria-label="节日装饰">
           <button type="button" data-spga-winter-mode="snow">全屏飘雪</button>
           <button type="button" data-spga-winter-mode="still">仅装饰</button>
+          <button type="button" data-spga-winter-mode="newyear">元旦彩灯</button>
           <button type="button" data-spga-winter-mode="off">关闭装饰</button>
         </div>
         <p id="winterHint"></p>
@@ -6983,7 +6992,9 @@ function getFavoritesSession(namespace) {
     for (const button of root.querySelectorAll('[data-spga-winter-mode]')) {
       button.setAttribute('aria-pressed', String(button.dataset.spgaWinterMode === selected));
     }
-    $('#winterHint').textContent = selected === 'snow' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    $('#winterHint').textContent = selected === 'newyear'
+      ? ui('小海豹戴上皇冠，聊天窗口挂上彩灯。没有飘雪。','A crown for the seal and lights above the chat. No snow.')
+      : selected === 'snow' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
       ? ui('已跟随系统减少动态效果，暂停飘雪。', 'Snowfall paused to respect Reduce Motion.')
       : Date.now() < new Date(2027, 0, 1).getTime()
         ? ui('元旦零点自动停雪。只影响此浏览器。', 'Snowfall stops at local midnight on Jan 1. Only this browser changes.')
@@ -6996,12 +7007,12 @@ function getFavoritesSession(namespace) {
     quickView?.updateBar?.();
     const data=document.getElementById('seatalk-personal-gif-avatar-panel')?.dataset || {};
     const latest = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(data.available) ? data.available : '';
-    const publicVersion=/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(data.publicVersion) ? data.publicVersion : '';
     let status=ui('查看公开版本','View public version');
     if (latest) status=(data.update===latest ? ui('发现新版本','New version') : ui('已忽略','Skipped'))+' v'+latest;
     else if (data.checked==='failed') status=ui('暂时无法检查，可手动查看。','Check unavailable. Open the listing to verify.');
-    else if (data.checked==='current') status=publicVersion && publicVersion!==helperVersion
-      ? ui('公开版','Public release')+' v'+publicVersion : ui('已是最新版本','Up to date');
+    else if (data.checked==='current' && data.publicVersion===helperVersion) status=ui('已是最新版本','Up to date');
+    else if (data.checked==='preview') status=ui('本地预览版','Preview build');
+    else if (data.checked==='pending' || data.checked==='current') status=ui('已安装，等待下次检查','Installed · Next check pending');
     $('#versionStatus').textContent='v'+helperVersion+' · '+status;
     $('#updateListing').classList.toggle('st-available',!!data.update);
     $('#skipVersion').hidden=!latest || data.update!==latest;
@@ -9151,6 +9162,497 @@ function getFavoritesSession(namespace) {
     return workspaceReady;
   }
 const localStudio={};
+// Shapes are authored at 800 x 800. Keep the face clear and make the
+// silhouette readable when the finished avatar is only 32 pixels wide.
+function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,berrySprig,sugarCane,cookieTrim,brightSnow,floatingHearts,confetti}){
+  const tau=TAU;
+  const frames=[
+    ['plain','无框','None',0],
+    ['candy','圣诞糖','Candy',52,sugarCane],
+    ['cookie','糖霜饼干','Cookie',63,cookieTrim],
+    ['pine','松枝彩灯','Pine lights',54,pine],
+    ['gala','流金 2027','Gold 2027',38,gala],
+    ['lantern','红灯笼','Lanterns',39,lanterns],
+    ['aurora','冰雪极光','Aurora',45,aurora],
+    ['sakura','樱花','Sakura',37,blossoms],
+    ['wave','海盐浪花','Waves',46,waves],
+    ['paws','猫爪','Paws',41,paws],
+    ['pixel','像素心','Pixel love',40,arcade],
+    ['daisy','雏菊格纹','Daisies',48,gingham],
+  ];
+  const effects=[
+    ['none','无','None'],
+    ['visible','大雪花','Snow',brightSnow],
+    ['bold','特大雪花','Blizzard',brightSnow],
+    ['fireworks','烟花','Fireworks',fireworks],
+    ['hearts','飘心','Hearts',floatingHearts],
+    ['confetti','彩纸','Confetti',confetti],
+    ['petals','花瓣','Petals',petals],
+    ['bubbles','泡泡','Bubbles',bubbles]
+  ];
+  const pins=[
+    ['none','无','None'],
+    ['hat','圣诞帽','Santa hat',santa],
+    ['crown','小皇冠','Crown',crown],
+    ['bow','蝴蝶结','Bow',bow]
+  ];
+  const index=list=>Object.fromEntries(list.map(row=>[row[0],row]));
+  const border=index(frames),fx=index(effects),pin=index(pins);
+  const phase=(n)=>n-Math.floor(n);
+  const pulse=n=>.5+.5*Math.cos(tau*n);
+  function at(c,x,y,r,a,fn){
+    c.save();c.translate(x,y);c.rotate(a);c.scale(r,r);fn();c.restore();
+  }
+  function paint(c,fill,edge,width){
+    if(fill){c.fillStyle=fill;c.fill();}
+    if(edge){c.lineWidth=width;c.strokeStyle=edge;c.lineJoin='round';c.stroke();}
+  }
+  function line(c,x,y,u,v,w,color){
+    c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineCap='round';paint(c,null,color,w);
+  }
+  function shape(c,d,fill,color,width){
+    c.beginPath();c.moveTo(d[0],d[1]);
+    for(let i=2;i<d.length;i+=2)c.lineTo(d[i],d[i+1]);
+    c.closePath();paint(c,fill,color,width);
+  }
+  function oval(c,x,y,a,b,angle,fill,color,width){
+    c.beginPath();c.ellipse(x,y,a,b,angle,0,tau);paint(c,fill,color,width);
+  }
+  function gradient(c,x,y,x2,y2,colors){
+    const g=c.createLinearGradient(x,y,x2,y2);
+    colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g;
+  }
+  function gleam(c,x,y,r,color='#fffde3',a=0){
+    at(c,x,y,r,a,()=>{
+      c.beginPath();c.moveTo(0,-1);
+      for(let i=0;i<4;i++){
+        const dx=[1,0,-1,0][i],dy=[0,1,0,-1][i];
+        c.quadraticCurveTo((dx+dy)*.13,(dy-dx)*.13,dx,dy);
+      }
+      paint(c,color);
+    });
+  }
+  function corner(c,n,fn){
+    for(let k=0;k<4;k+=n)at(c,400,400,1,k*tau/4,()=>{c.translate(-400,-400);fn(k);});
+  }
+  function pine(c,t){
+    squareRim(c,26,59,'#103e41');squareRim(c,52,9,'#ffe191');
+    const bulbs=['#ff4a53','#ffe462','#6cffff','#ff825f','#fff2ac'];
+    edges(c,k=>{
+      for(let i=0;i<22;i++){
+        const x=39+i*34,tilt=.13*Math.sin(tau*(t+i/11));
+        for(const side of [-1,1]){
+          oval(c,x,26+side*12,30,10,.43*side+tilt,(i+k)%2?'#21805b':'#12644c');
+          line(c,x-14,26+side*5,x+13,26+side*18,3,'#65b877');
+        }
+      }
+      c.beginPath();c.moveTo(0,21);
+      for(let i=0;i<4;i++)c.quadraticCurveTo(100+200*i,65,200+200*i,21);
+      paint(c,null,'#093b2a',6);
+      for(let i=0;i<8;i++){
+        const q=8*k+i,x=i*92+78,y=30+8*Math.sin(tau*i/2+1);
+        const light=pulse(t*2-q/4)**1.45;
+        const ink=bulbs[q%5],r=13+light*10;
+        disc(c,x,y,r+11,ink+'44');disc(c,x,y,r+4,'#0b4536');disc(c,x,y,r+1,ink);
+        disc(c,x-3,y-4,4+7*light,'#fffce1');
+        if(light>.54)gleam(c,x,y,37*(light-.35),'#fff');
+      }
+    });
+    berrySprig(c,75,73,-.78+.06*Math.sin(tau*t*2));
+    berrySprig(c,725,727,2.36+.06*Math.sin(tau*t*2));
+  }
+  // Gold numerals are paths, not a system font. A mirrored shine crosses
+  // the double rule, with an enamel date plaque on the lower edge only.
+  function gala(c,t){
+    const dx=360*Math.sin(tau*t);
+    const gold=gradient(c,dx-130,0,dx+1050,600,['#b37835','#ffde81','#fffbe6','#e59630','#fff1a3','#cd863b','#ffe699']);
+    squareRim(c,19,41,'#202046');squareRim(c,7,10,gold);squareRim(c,29,8,gold);
+    squareRim(c,39,6,'#fff2ba');
+    edges(c,k=>{
+      for(let i=0;i<13;i++){
+        const v=pulse(2*t-i/13-k*.25)**5;
+        gleam(c,100+i*50,19,8+v*18,v>.4?'#fff':'#ffc352');
+      }
+    });
+    for(const [x,y,k] of [[58,56,0],[742,56,1],[53,747,1],[747,747,0]]){
+      const v=pulse(t*2+k*.5);
+      disc(c,x,y,33,'#181b39');gleam(c,x,y,49+v*13,'#ef9b34',.12);
+      gleam(c,x,y,41+v*13,'#ffe474',.12);gleam(c,x,y,19+v*12);
+      gleam(c,x+(x>400?-65:65),y,10+v*13,'#fff4b2');
+    }
+    c.beginPath();c.roundRect(252,700,296,95,34);paint(c,'#1a1c42',gold,10);
+    const two=[-17,-16,-12,-24,10,-24,17,-17,17,-8,-17,16,-17,24,18,24];
+    const zero=[-17,-14,-9,-24,9,-24,17,-14,17,14,9,24,-9,24,-17,14,-17,-14];
+    const seven=[-17,-23,18,-23,-8,24];
+    [two,zero,two,seven].forEach((d,i)=>{
+      const x=311+i*59;c.beginPath();c.moveTo(x+d[0],748+d[1]);
+      for(let j=2;j<d.length;j+=2)c.lineTo(x+d[j],748+d[j+1]);
+      c.lineCap='round';paint(c,null,gold,14);
+    });
+    gleam(c,265,709,11+23*pulse(t*2));gleam(c,531,779,10+19*pulse(t*2+.5));
+  }
+  function lantern(c,x,y,s,angle){
+    at(c,x,y,s,angle,()=>{
+      line(c,0,0,0,20,5,'#ffdf7a');
+      line(c,0,127,0,161,12,'#fec448');
+      for(const dx of [-7,0,7])line(c,dx*.5,148,dx,173-Number(dx===0)*3,6,'#ffcc47');
+      oval(c,0,76,57,54,0,'#ea2732','#84122e',8);
+      oval(c,0,76,43,54,0,'#f8422e','#ffad3d',5);
+      oval(c,0,76,20,54,0,'#ff6844','#ffd066',4);
+      for(const yy of [17,123]){
+        c.beginPath();c.roundRect(-25,yy,50,14,6);paint(c,'#ffe072','#a83125',4);
+      }
+      gleam(c,0,75,19,'#fff3a0');disc(c,-32,54,7,'#fff5c0');
+    });
+  }
+  function lanterns(c,t){
+    squareRim(c,19,42,'#9b1732');squareRim(c,18,28,'#e43033');squareRim(c,37,7,'#ffca56');
+    edges(c,k=>{
+      for(let i=0;i<9;i++){
+        const x=80+80*i,v=pulse(2*t-i/9-k/2);
+        shape(c,[x-15,19,x,6,x+15,19,x,32],v>.72?'#fff2a2':'#ff9e44');
+        line(c,x+29,19,x+50,19,4,'#ffd36a');
+      }
+    });
+    for(const side of [-1,1]){
+      const tilt=side*.05+Math.sin(tau*t*2+side*.85)*.19;
+      lantern(c,400+side*297,9,1.06,tilt);lantern(c,400+side*193,9,.65,tilt*.67);
+      const x=400+side*338;
+      at(c,x,744,1,0,()=>{
+        c.beginPath();c.moveTo(-65,31);c.bezierCurveTo(-74,1,-54,-19,-30,-16);
+        c.bezierCurveTo(-25,-57,40,-58,39,-16);c.bezierCurveTo(88,-18,88,43,58,43);
+        c.lineTo(-55,43);c.closePath();paint(c,'#ffdc78','#b4351d',5);
+        c.beginPath();c.arc(3,-8,19,.45,5.45);paint(c,null,'#f09926',6);
+      });
+    }
+  }
+  function crystal(c,x,y,size,angle){
+    at(c,x,y,size,angle,()=>{
+      for(let i=0;i<6;i++){
+        c.rotate(tau/6);
+        for(const [ink,w] of [['#467cca',.28],['#fff',.16]]){
+          line(c,0,0,0,-.94,w,ink);line(c,-.23,-.73,0,-.49,w,ink);line(c,.23,-.73,0,-.49,w,ink);
+        }
+      }
+      disc(c,0,0,.22,'#aeecff');disc(c,0,0,.11,'#fff');
+    });
+  }
+  function aurora(c,t){
+    const u=330*Math.cos(tau*t),v=330*Math.sin(tau*t);
+    const g=gradient(c,u,v,800+u,800+v,['#96f7fc','#497cf4','#bc7cf6','#74fff1','#387adf','#cc8bff','#76edfc']);
+    squareRim(c,22,49,g);squareRim(c,44,7,'#d6ffff');squareRim(c,5,7,'#ffffff9e');
+    edges(c,k=>{
+      for(let i=0;i<8;i++){
+        const x=103+i*85;
+        gleam(c,x,21,11+19*pulse(2*t+i/8+k/4)**2,'#f4fffe',.15);
+      }
+    });
+    corner(c,2,()=>crystal(c,83,83,63,tau*t/6));
+    corner(c,2,()=>{gleam(c,741,59,53,'#7bbdea');gleam(c,741,59,43,'#fff');});
+  }
+  function flower(c,x,y,r,angle,daisy=false){
+    const pink='#bd4666',edge=daisy?'#457257':pink;
+    at(c,x,y,r,angle,()=>{
+      const count=daisy?8:5;
+      for(let i=0;i<count;i++){
+        c.rotate(tau/count);c.beginPath();
+        if(daisy)c.ellipse(0,-.55,.24,.44,0,0,tau);
+        else{
+          c.moveTo(0,0);c.bezierCurveTo(-.21,-.11,-.61,-.78,-.15,-.97);
+          c.lineTo(0,-.84);c.lineTo(.15,-.97);c.bezierCurveTo(.61,-.78,.21,-.11,0,0);
+        }
+        paint(c,daisy?'#fffef0':'#ffdfeb',edge,.055);
+      }
+      disc(c,0,0,daisy?.4:.35,daisy?'#ad612c':'#ff89a2');disc(c,0,0,.29,'#ffd259');
+      disc(c,-.09,-.08,.095,'#fff5cd');
+    });
+  }
+  function blossoms(c,t){
+    squareRim(c,17,41,'#b54974');squareRim(c,20,34,'#ff99b7');squareRim(c,37,6,'#fff2f0');
+    edges(c,k=>{
+      for(let i=0;i<9;i++){
+        const x=86+i*77,v=pulse(t*2+i/9+k/2);
+        if(i%3)oval(c,x,20,22,8,.25-.6*v,'#ffebed');
+        else flower(c,x,22,23+v*12,tau*t/5);
+      }
+    });
+    corner(c,2,()=>{
+      oval(c,139,59,38,15,-.55,'#7baf75','#fff7d3',5);
+      oval(c,48,126,31,13,.53,'#94c880','#fff7d3',5);
+      flower(c,81,79,69+.9*Math.sin(tau*t),-.12+tau*t/5);
+      flower(c,148,35,35,.1-tau*t/5);
+    });
+    corner(c,2,()=>flower(c,747,54,49,.1-tau*t/5));
+  }
+  function starfish(c,x,y,r,angle){
+    at(c,x,y,r,angle,()=>{
+      c.beginPath();c.moveTo(0,-.94);
+      for(let j=0;j<5;j++){
+        c.bezierCurveTo(.14,-.98,.12,-.51,.23,-.32);
+        c.quadraticCurveTo(.33,-.23,.89,-.29);c.rotate(tau/5);
+      }
+      c.closePath();paint(c,'#ff9142','#9d472d',.13);
+      for(let j=0;j<5;j++){disc(c,0,-.48,.085,'#ffe6a2');c.rotate(tau/5);}
+      disc(c,0,0,.13,'#ffc466');
+    });
+  }
+  function waves(c,t){
+    squareRim(c,22,50,'#1466ae');squareRim(c,29,36,'#26b2ca');
+    edges(c,k=>{
+      c.beginPath();c.moveTo(-1,-1);c.lineTo(801,-1);c.lineTo(715,85);c.lineTo(85,85);c.closePath();c.clip();
+      for(const [y,d,ink] of [[51,12,'#f6fff8'],[42,12,'#8ae6da'],[28,10,'#139dc9'],[14,8,'#2357ad']]){
+        c.beginPath();c.moveTo(-100,0);
+        for(let i=-2;i<=7;i++){
+          const x=(i+t)*800/6;
+          c.lineTo(x,y);c.bezierCurveTo(x+43,y+d*2,x+104,y-d*2,x+800/6,y);
+        }
+        c.lineTo(1000,-1);c.closePath();paint(c,ink);
+      }
+      for(let i=0;i<13;i++){
+        const x=25+i*63;disc(c,x,25+8*Math.cos(tau*(t-i/2)),3+4*pulse(t*2+i/6),'#defcff');
+      }
+    });
+    corner(c,2,()=>starfish(c,69,72,62,.2+.23*Math.sin(tau*2*t)));
+    corner(c,2,()=>{disc(c,748,55,27,'#efffff');disc(c,748,55,18,'#85eaf3');disc(c,741,48,7,'#fff');});
+  }
+  function paw(c,x,y,s,angle,ink){
+    at(c,x,y,s,angle,()=>{
+      c.beginPath();c.moveTo(0,.72);c.bezierCurveTo(-1.25,1.06,-.64,-.18,0,-.18);
+      c.bezierCurveTo(.64,-.18,1.25,1.06,0,.72);paint(c,ink);
+      for(const side of [-1,1]){
+        oval(c,side*.74,-.12,.22,.3,side*.48,ink);
+        oval(c,side*.28,-.61,.23,.31,side*.15,ink);
+      }
+    });
+  }
+  function paws(c,t){
+    squareRim(c,20,45,'#714030');squareRim(c,21,34,'#ffda9b');squareRim(c,43,5,'#fff5dc');
+    edges(c,k=>{
+      for(let i=0;i<7;i++){
+        const f=pulse(t*2-(i+7*k)/7)**3;
+        const x=105+i*98,y=21+(i%2?-3:3);
+        paw(c,x,y,16+9*f,1.4+(i%2?.3:-.3),f>.4?'#c84559':'#ae682f');
+      }
+    });
+    for(const d of [-1,1]){
+      at(c,400+d*338,62,1,d*(.15+.10*Math.sin(tau*t*2)),()=>{
+        disc(c,0,0,62,'#744027');disc(c,0,0,55,'#fffae7');
+        paw(c,0,0,46,d*.42,'#ff7a8b');
+      });
+      at(c,400+d*336,738,1,d*-.4,()=>{
+        disc(c,0,0,51,'#744027');disc(c,0,0,45,'#fff3d6');
+        paw(c,0,0,37,d*.1,'#b76a36');
+      });
+    }
+  }
+  function pixelHeart(c,x,y,s,ink){
+    const d=[-4,-2,-3,-2,-3,-3,-1,-3,-1,-2,1,-2,1,-3,3,-3,3,-2,4,-2,4,1,3,1,3,2,2,2,2,3,1,3,1,4,-1,4,-1,3,-2,3,-2,2,-3,2,-3,1,-4,1];
+    at(c,x,y,s,0,()=>{
+      shape(c,d,ink,'#210e4f',1);
+      c.fillStyle='#fffafa';c.fillRect(-2.65,-1.93,1.33,1.28);
+    });
+  }
+  function arcade(c,t){
+    squareRim(c,19,43,'#29104e');squareRim(c,5,9,'#ae92fe');squareRim(c,39,6,'#04f3ff');
+    edges(c,k=>{
+      for(let i=0;i<14;i++){
+        const pass=pulse(t*2-i/14-k*.5)**5;
+        c.fillStyle=pass>.35?'#ff77df':i%2?'#8060e0':'#c185fe';
+        c.fillRect(62+49*i,13,34,16);
+        if(pass>.65){c.fillStyle='#fff';c.fillRect(62+49*i,13,34,7);}
+      }
+    });
+    corner(c,2,()=>pixelHeart(c,77,69,13+3*pulse(t*3),'#ff5792'));
+    corner(c,2,()=>{
+      c.fillStyle='#301156';c.fillRect(713,20,79,79);
+      c.fillStyle='#5ceffc';c.fillRect(714,48,74,22);c.fillRect(740,23,22,74);
+      c.fillStyle='#fbfdff';c.fillRect(740,48,22,22);
+    });
+  }
+  function gingham(c,t){
+    squareRim(c,24,53,'#40816c');squareRim(c,24,43,'#fdf7cf');squareRim(c,50,6,'#fffae6');
+    edges(c,k=>{
+      c.fillStyle='#4cb98da1';
+      for(let i=0;i<16;i++)c.fillRect(7+i*50,3,25,42);
+      c.fillRect(0,14,800,20);
+      for(let i=0;i<26;i++)line(c,i*30+11,40,i*30+25,40,4,'#fffef3');
+      for(let i=0;i<3;i++){
+        const x=202+198*i;
+        flower(c,x,27,29+5*pulse(i/3+2*t),tau*t/8,true);
+      }
+    });
+    corner(c,1,k=>{
+      const a=.25*Math.sin(tau*2*t+k);
+      oval(c,129,68,38,17,-.55+a,'#368461','#fff7d5',6);
+      flower(c,65,65,62,a,true);
+    });
+  }
+  function fireworks(c,t){
+    for(let i=0;i<7;i++){
+      const p=phase(2*t+i/7),f=(p-.22)/.78,x=[114,633,188,679,105,587,390][i],y=[214,636,642,232,482,125,695][i];
+      const color=['#ffe368','#ff82ad','#75f4ff','#ffc077'][i%4];
+      if(f<0){
+        const d=y+175*(1-p/.22);
+        line(c,x,d,x,d+42,9,'#ffbc58');disc(c,x,d,8,'#fff6ce');continue;
+      }
+      const r=18+104*(1-(1-f)**3),a=f*f*52;
+      at(c,x,y+a,1,i,()=>{
+        c.globalAlpha=clamp((1-f)*2.4,0,1);
+        if(f<.27)gleam(c,0,0,36*(1-f/.27),'#fff7bd');
+        for(let arm=0;arm<12;arm++){
+          c.rotate(tau/12);
+          const q=r*(arm%2?.72:1),len=(1-f)*.37*q;
+          line(c,0,-q+len,0,-q,15,'#70366590');
+          line(c,0,-q+len,0,-q,11,color);disc(c,0,-q,5.8,'#ffffe6');
+        }
+      });
+    }
+  }
+  function petals(c,t,s){
+    for(let i=0;i<17;i++){
+      const f=phase(t+i*.618),y=-99+1000*f;
+      const x=400+(i%2?1:-1)*(234+84*Math.sin(tau*(f+i*.23))+28*Math.cos(tau*2*f));
+      const size=27+9*(i%3);
+      c.globalAlpha=.12+.88*faceWeight(x,y);
+      at(c,x,y,size,(f*2+i)*tau/2,()=>{
+        if(i%5===0)return flower(c,0,0,1.25,tau*f/5);
+        c.scale(.55+.45*pulse(2*f+i*.7),1);
+        c.beginPath();c.moveTo(0,1);c.bezierCurveTo(-.72,.63,-1.05,-.86,-.17,-1);
+        c.lineTo(0,-.72);c.lineTo(.17,-1);c.bezierCurveTo(1.05,-.86,.72,.63,0,1);
+        paint(c,gradient(c,0,-1,0,1,['#fff6f1','#ff94b3','#ff5e97']),'#b233687f',.1);
+      });
+    }
+  }
+  function bubbles(c,t){
+    for(let i=0;i<14;i++){
+      const p=phase(t+i*.618),x=400+(i%2?1:-1)*(234+81*Math.sin(tau*(p+i*.24)));
+      const y=846-p*914,r=(i%3?35:62)*(1-.25*Math.sin(tau*(i+2*p)));
+      const a=clamp(8*Math.min(p,1-p),0,1)*(.15+.85*faceWeight(x,y));
+      c.globalAlpha=a;
+      const g=c.createRadialGradient(x-r*.2,y-r*.28,1,x,y,r);
+      g.addColorStop(0,'#baf7ff13');g.addColorStop(.62,'#a6eeff38');g.addColorStop(.88,'#6ad7f4a9');g.addColorStop(1,'#f9bcff');
+      disc(c,x,y,r,g);paint(c,null,'#36649b99',9);paint(c,null,'#ddffff',6);
+      oval(c,x-r*.37,y-r*.49,r*.26,r*.13,-.59,'#fff');disc(c,x+r*.43,y+r*.51,.12*r,'#ffebfb');
+    }
+  }
+  // One accessory is composed in its own local coordinates. The cuff stays
+  // near the hairline while the fabric and pom-pom move on different arcs.
+  function santa(c,t,moving){
+    const stroke='#682631',flutter=moving?Math.sin(tau*(2*t-.11)):0;
+    const px=72+flutter*8,py=5+Math.cos(tau*2*t)*(moving?7:0);
+    const cap=gradient(c,-54,-48,14,28,['#ff7161','#fa393b','#de1836','#b4142b']);
+    c.beginPath();c.moveTo(-79,26);c.bezierCurveTo(-77,-14,-50,-53,-9,-53);
+    c.bezierCurveTo(41,-56,px+6,py-32,px+5,py);
+    c.quadraticCurveTo(px-16,py+14,42,-9);c.lineTo(60,26);c.closePath();paint(c,cap,stroke,5);
+    c.beginPath();c.moveTo(36,-15);c.quadraticCurveTo(50,-12,56,15);c.lineTo(26,14);c.quadraticCurveTo(32,2,36,-15);
+    paint(c,'#a31129');c.beginPath();c.moveTo(35,-17);c.quadraticCurveTo(46,-11,54,6);paint(c,null,stroke,4);
+    c.beginPath();c.moveTo(-59,-8);c.quadraticCurveTo(-47,-35,-19,-40);c.lineCap='round';paint(c,null,'#ffafa0',6);
+    for(let i=0;i<4;i++){
+      const x=-49+i*20,y=-4-Math.sin(i*1.05)*9;
+      line(c,x-3,y-3,x,y+1,3,'#ffe5b2');line(c,x,y+1,x+4,y-4,3,'#ffe5b2');
+    }
+    const fleece=gradient(c,0,7,0,47,['#fffdf0','#fff6de','#ffd4ba']);
+    c.beginPath();c.moveTo(-87,23);c.quadraticCurveTo(-86,11,-66,11);
+    c.quadraticCurveTo(-54,1,-34,6);c.quadraticCurveTo(-21,-2,-3,4);
+    c.quadraticCurveTo(14,0,27,7);c.quadraticCurveTo(49,4,58,15);
+    c.bezierCurveTo(78,18,70,53,48,45);c.quadraticCurveTo(34,49,17,41);
+    c.quadraticCurveTo(0,45,-15,39);c.quadraticCurveTo(-31,45,-49,42);
+    c.quadraticCurveTo(-65,51,-74,46);c.quadraticCurveTo(-95,45,-87,23);
+    paint(c,fleece,stroke,5);line(c,-75,26,-65,21,6,'#fff');line(c,-27,14,-11,14,5,'#fff');
+    at(c,px,py,1,.2*flutter,()=>{
+      c.beginPath();c.moveTo(0,-16);c.bezierCurveTo(9,-22,17,-11,16,-6);
+      c.quadraticCurveTo(23,6,14,10);c.quadraticCurveTo(8,24,-3,17);
+      c.quadraticCurveTo(-17,20,-17,7);c.quadraticCurveTo(-23,-4,-14,-11);
+      c.quadraticCurveTo(-9,-19,0,-16);paint(c,'#fff8e5',stroke,4);
+      disc(c,-4,-7,5,'#fff');
+    });
+    at(c,30,22,.205,-.27,()=>berrySprig(c,0,0,0));
+  }
+  function crown(c,t,moving){
+    const gold=gradient(c,0,-47,0,44,['#fff5a2','#ffce38','#f98a12','#fff27d']);
+    shape(c,[-79,-23,-39,3,0,-43,39,3,79,-23,64,39,-64,39],gold,'#7b391b',6);
+    for(const [x,y] of [[-79,-23],[0,-43],[79,-23]]){
+      disc(c,x,y,12,'#7b391b');disc(c,x,y,7.5,'#ffdc45');disc(c,x-2,y-3,3,'#fff5cc');
+    }
+    c.beginPath();c.roundRect(-72,26,144,22,9);paint(c,'#ffdd62','#773720',5);
+    line(c,-59,35,54,35,4,'#fff7b9');
+    shape(c,[0,-16,18,3,0,23,-18,3],'#ff3873','#982a45',4);
+    line(c,-4,3,1,-4,4,'#ffcec0');
+    for(const sign of [-1,1]){
+      disc(c,45*sign,10,9,'#8e4e2b');disc(c,45*sign,10,6,'#35d4c3');
+      gleam(c,sign*64,-15,7+(moving?pulse(t*2+sign*.25)*10:5),'#fff');
+    }
+  }
+  function bow(c,t,moving){
+    for(const k of [1,-1]){
+      c.save();c.scale(k,1);c.rotate(moving?.075*Math.sin(tau*t*2):0);
+      shape(c,[4,2,35,-6,64,44,42,40,30,54],'#e23764','#882044',4);
+      c.beginPath();c.moveTo(0,0);c.bezierCurveTo(18,-30,62,-60,75,-38);
+      c.bezierCurveTo(90,-12,90,32,66,32);c.quadraticCurveTo(30,33,0,8);c.closePath();
+      paint(c,gradient(c,0,-41,0,35,['#ff96aa','#ff4479','#d3235c']),'#802248',5);
+      c.beginPath();c.moveTo(15,1);c.quadraticCurveTo(50,-15,58,-6);
+      c.quadraticCurveTo(32,-6,37,13);c.lineTo(15,8);paint(c,'#bb1449');
+      line(c,46,-24,56,-29,6,'#ffdce6');disc(c,66,3,5,'#ffc4dc');
+      c.restore();
+    }
+    c.beginPath();c.roundRect(-19,-17,38,38,13);
+    paint(c,'#ff80ad','#83214a',5);gleam(c,-3,-5,11,'#fff9e1');
+  }
+  function pinBox(p){
+    const width=p.size*8,height=width*.58;
+    const swing=p.moving?4:0;
+    const low=Math.max(0,Math.abs(p.angle)-swing)*tau/360;
+    const high=(Math.abs(p.angle)+swing)*tau/360;
+    // The widest pose can be in the middle of the swing. Bound both axes
+    // over the entire interval and include the vertical float.
+    const extent=(w,h)=>{
+      const a=clamp(Math.atan2(h,w),low,high);
+      return (w*Math.cos(a)+h*Math.sin(a))/2;
+    };
+    return {width,height,rx:extent(width,height)+3,ry:extent(height,width)+(p.moving?width*.044:0)+3};
+  }
+  function placePin(p){
+    const size=clamp(p.size,18,80),angle=clamp(p.angle,-40,40);
+    const {rx,ry}=pinBox({size,angle,moving:p.moving});
+    return {...p,size,angle,x:clamp(p.x,rx,800-rx),y:clamp(p.y,ry,800-ry)};
+  }
+  function drawPin(c,p,t){
+    const ink=pin[p.id]?.[3];
+    if(!ink)return;
+    const swing=p.moving?Math.sin(tau*t*2):0;
+    at(c,p.x,p.y-swing*p.size*.34,p.size*.04,(p.angle+3.5*swing)*tau/360,()=>ink(c,t,p.moving));
+  }
+  const drawFrame=(c,id,t)=>border[id]?.[4]?.(c,t);
+  const drawEffect=(c,state,t)=>{
+    const key=state.fx==='snow'?(state.snowStyle==='bold'?'bold':'visible'):state.fx;
+    fx[key]?.[3]?.(c,t,state);
+  };
+  function effectIcon(c,key){
+    c.save();c.scale(c.canvas.width/112,c.canvas.width/112);
+    if(key==='none'){
+      c.beginPath();c.arc(56,56,40,0,tau);paint(c,null,'#8396ae',7);line(c,28,84,84,28,7,'#8396ae');
+    }else if(key==='visible')crystal(c,56,56,43,0);
+    else if(key==='bold'){crystal(c,38,61,37,.5);crystal(c,82,28,23,.15);crystal(c,84,86,18,.1);}
+    else if(key==='hearts')heart(c,55,59,41,-.18,'#ff527e');
+    else if(key==='petals')flower(c,56,55,51,.14);
+    else if(key==='bubbles'){
+      for(const [x,y,r] of [[39,65,34],[80,26,19],[86,78,14]]){
+        disc(c,x,y,r,'#a6e6ff');paint(c,null,'#4e97cc',5);disc(c,x-.28*r,y-.33*r,.24*r,'#ffffff');
+      }
+    }else if(key==='confetti'){
+      shape(c,[11,99,30,38,74,76],'#ffc646','#e68925',5);line(c,28,60,46,83,10,'#f25464');
+      gleam(c,77,28,25,'#ad60df');line(c,80,52,98,47,11,'#f8437d');line(c,46,29,39,13,9,'#14c5cf');
+    }else if(key==='fireworks')at(c,56,57,1,.18,()=>{
+      for(let i=0;i<10;i++){
+        c.rotate(tau/10);const color=['#f76c32','#f5a50b','#be55c4','#ef4067'][i%4];
+        line(c,0,-14,0,-34,9,color);disc(c,0,-47,5,color);
+      }
+    });
+    c.restore();
+  }
+  return {frames,effects,pins,effectIcon,drawFrame,drawEffect,drawPin,pinBox,placePin,trim:id=>border[id]?.[3]||0};
+}
+
 /* The preview, thumbnail and exports share one normalized square scene.
    Progress is cyclic on [0,1). No duplicate end frame or random jumps. */
 (() => {
@@ -9178,26 +9680,24 @@ const localStudio={};
     ctx.imageSmoothingQuality='high';
     ctx.drawImage(img,0,0,layer.width,layer.height);
     const data=ctx.getImageData(0,0,layer.width,layer.height).data;
-    // Keep the visible bounds for effects composited onto the GIF backdrop.
-    let x1=layer.width,y1=layer.height,x2=-1,y2=-1,empty=0;
-    for(let y=0,i=3;y<layer.height;y++){
-      for(let x=0;x<layer.width;x++,i+=4){
-        if(data[i]<12){empty++;continue;}
-        if(x<x1)x1=x;if(y<y1)y1=y;if(x>x2)x2=x;if(y>y2)y2=y;
-      }
+    // Transparent margins are part of the composition. An animation must
+    // never refit the still behind a pin once the user has placed it.
+    let opaque=0,empty=0;
+    for(let i=3;i<data.length;i+=4){
+      if(data[i]<12)empty++;
+      else opaque++;
     }
-    if(x2<0) throw Error('这张图片是透明的，请换一张带有可见内容的图片。');
-    const hasTransparency=empty>layer.width*layer.height*.004;
-    return { layer, sample, hasTransparency, bounds:hasTransparency ? [x1,y1,x2-x1+1,y2-y1+1] : [0,0,layer.width,layer.height] };
+    if(!opaque)throw Error('这张图片是透明的，请换一张带有可见内容的图片。');
+    return {layer,sample,hasTransparency:empty>layer.width*layer.height*.004,
+      bounds:[0,0,layer.width,layer.height]};
   }
-  const trimSize=s=>s.border==='cookie'?63:s.border==='candy'?52:0;
-  const isPng=s=>!s.source.motion && s.fx==='none';
-  // A PNG's transparent margins are part of the original composition.
-  const sourceBounds=s=>isPng(s) ? [0,0,s.source.layer.width,s.source.layer.height] : s.source.bounds;
+  const trimSize=s=>decor.trim(s.border);
+  const overlayMoves=s=>s.fx!=='none' || !!(s.frameMotion && trimSize(s)) || !!s.pin?.moving;
+  const isPng=s=>!s.source.motion && !overlayMoves(s);
   function geometry(s) {
-    const [, , w,h]=sourceBounds(s);
+    const [, , w,h]=s.source.bounds;
     const trim=trimSize(s);
-    const padded=isPng(s) && s.source.hasTransparency;
+    const padded=!s.source.motion && s.source.hasTransparency;
     if(s.source.motion || padded){
       // Fit the complete animation inside the trim. A single pan and zoom
       // applies to every frame. Transparent stamps also fit in full, and
@@ -9210,63 +9710,28 @@ const localStudio={};
     }
     // Fit the whole square crop inside the decorative trim. Switching frames
     // does not zoom the picture behind the trim or mask its four corners.
-    const frame=s.source.hasTransparency ? 0 : 800-2*trim;
-    // Framed portraits reaching the bottom edge shouldn't float above it.
-    const edge=s.source.hasTransparency && s.source.bounds[1]+h>=s.source.layer.height-2;
-    const scale=(frame ? frame/Math.min(w,h) : (800-2*trim)*(edge ? .96 : .895)/Math.max(w,h))*s.zoom/100;
+    const frame=800-2*trim;
+    const scale=frame/Math.min(w,h)*s.zoom/100;
     const width=w*scale,height=h*scale;
-    const maxX=frame ? Math.max(0,(width-frame)/2) : width*.42;
-    const maxY=frame ? Math.max(0,(height-frame)/2) : height*.42;
-    const anchor=edge?Math.max(0,400-trim-height/2)+1:0;
-    return {frame,width,height,x:clamp(s.x,-maxX,maxX),y:clamp(s.y,-maxY,maxY),anchor,maxX,maxY};
-  }
-  function tint(hex,v) {
-    const ns=hex.slice(1).match(/../g).map(n=>parseInt(n,16));
-    return 'rgb('+ns.map(n=>Math.round(n+(v>0 ? (255-n) : n)*v)).join(',')+')';
+    const maxX=Math.max(0,(width-frame)/2),maxY=Math.max(0,(height-frame)/2);
+    return {frame,width,height,x:clamp(s.x,-maxX,maxX),y:clamp(s.y,-maxY,maxY),anchor:0,maxX,maxY};
   }
   function disc(c,x,y,r,color) {
     c.beginPath(); c.arc(x,y,r,0,TAU);
     if (color) {c.fillStyle=color;c.fill();}
-  }
-  function backdrop(c,hex) {
-    const bg=c.createRadialGradient(346,268,20,414,392,575);
-    bg.addColorStop(0,tint(hex,.23));
-    bg.addColorStop(.67,hex);
-    bg.addColorStop(1,tint(hex,-.4));
-    c.fillStyle=bg;c.fillRect(0,0,800,800);
-    const seed=random(95);
-    for(let i=0;i<68;i++){
-      const x=seed()*800,y=seed()*800;
-      disc(c,x,y,seed()*2.15+1,'#fffbe848');
-    }
-    // Evergreen silhouettes below the subject give depth even in the square crop.
-    for(let i=0;i<13;i++){
-      const x=i*70-24;
-      const h=185+Math.abs(x-400)*.56+seed()*125;
-      c.save();
-      c.translate(x,824);c.scale(h/220,h/220);
-      c.fillStyle= i%2 ? '#041e272b':'#06162222';
-      c.beginPath();
-      c.moveTo(0,-220);
-      for(const k of [1,-1]){
-        const points=[[26,-150],[16,-155],[44,-100],[28,-106],[55,-52],[36,-56],[70,0]];
-        for (const [a,b] of k>0?points:points.reverse()) c.lineTo(a*k,b);
-      }
-      c.closePath();c.fill();c.restore();
-    }
   }
   function base(c,s,layer) {
     const side=c.canvas.width;
     c.save();c.scale(side/800,side/800);
     c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
     const geo=geometry(s);
-    const {frame,width,height,x,y}=geo;
-    if(s.source.motion){
-      // The encoder expects opaque pixels. Clear the entire logical screen
-      // before drawing so transparent frames never show the previous pose.
+    const {width,height,x,y}=geo;
+    if(!isPng(s)){
+      // GIF encoding is opaque. Use the same neutral backing for a photo
+      // and for a decoded animation, including partially transparent pixels.
       c.fillStyle='#f5f8fc';c.fillRect(0,0,800,800);
-    }else if(s.source.hasTransparency && !isPng(s))backdrop(c,'#135d47');
-    c.drawImage(layer,...sourceBounds(s),400+x-width/2,400+geo.anchor+y-height/2,width,height);
+    }
+    c.drawImage(layer,...s.source.bounds,400+x-width/2,400+y-height/2,width,height);
     c.restore();
   }
   // All motion is periodic. Keep the central face area clear even when a
@@ -9495,17 +9960,14 @@ const localStudio={};
       heart(c,x,y,39+8*Math.sin(TAU*(3*t+.1*k)),.32*k,'#ec3046');
     }
   }
+  const decor=createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,berrySprig,sugarCane,cookieTrim,brightSnow,floatingHearts,confetti});
   function foreground(c,phase,s) {
-    if(s.fx==='none' && !trimSize(s))return;
-    const t=s.fx==='none' ? .16 : phase-Math.floor(phase);
+    if(s.fx==='none' && !trimSize(s) && !s.pin)return;
+    const t=phase-Math.floor(phase);
     c.save();c.scale(c.canvas.width/800,c.canvas.height/800);
-    c.save();
-    if(s.fx==='snow')brightSnow(c,t,s);
-    if(s.fx==='hearts')floatingHearts(c,t,s);
-    if(s.fx==='confetti')confetti(c,t,s);
-    c.restore();
-    if(s.border==='candy')sugarCane(c,t);
-    if(s.border==='cookie')cookieTrim(c,t);
+    c.save();decor.drawEffect(c,s,t);c.restore();
+    if(s.border!=='plain')decor.drawFrame(c,s.border,s.frameMotion?t:.16);
+    if(s.pin)decor.drawPin(c,s.pin,t);
     c.restore();
   }
   function scene(s,side){
@@ -9529,7 +9991,7 @@ const localStudio={};
       foreground(target,phase,s);
     };
   }
-  localStudio.AvatarArt=Object.freeze({readImage,geometry,scene,canvas});
+  localStudio.AvatarArt=Object.freeze({readImage,geometry,scene,canvas,decor,overlayMoves,isPng});
 })();
 
 /*
@@ -11171,10 +11633,16 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
   const label=group?(reviewing?t('核对群头像','Review group avatar'):t('群头像工坊','Group avatar workshop')):reviewing?t('核对新收藏','Review new favorite'):t('头像工坊','Avatar workshop');
   const action=group?t('更换群头像','Change group avatar'):t('确认更换','Confirm change');
   const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" width="23" height="23"><path d="M10 4c.7 6 2 7.5 8 8-6 .8-7.2 2.4-8 8-.9-5.7-2.1-7.2-8-8 5.8-.5 7.1-2.1 8-8Z"/><path d="M19 2v6m-3-3h6m-2 12v4m-2-2h4"/></svg>';
-  const buttons=(items,kind)=>items.map(([key,name])=>
-    '<button type="button" data-'+kind+'="'+key+'" aria-pressed="false">'+name+'</button>').join('');
-  const borders=buttons([['plain',t('无框','None')],['candy',t('圣诞糖','Candy')],['cookie',t('糖霜饼干','Cookie')]],'border');
-  const effects=buttons([['none',t('无','None')],['visible',t('大雪花','Snow')],['bold',t('特大雪花','Blizzard')],['hearts',t('飘心','Hearts')],['confetti',t('彩纸','Confetti')]],'fx');
+  const art=localStudio.AvatarArt;
+  const buttons=(items,kind)=>items.map(([key,zh,en])=>{
+    const name=t(zh,en);
+    const swatch=key==='none' && kind==='pin'?'<i class="blank" aria-hidden="true"></i>':
+      '<canvas width="112" height="112" aria-hidden="true"></canvas>';
+    return '<button type="button" data-'+kind+'="'+key+'" aria-pressed="false" title="'+name+'">'+
+      swatch+'<span>'+name+'</span></button>';
+  }).join('');
+  const toggle=(id,label)=>'<button type="button" role="switch" aria-checked="false" disabled id="'+id+'">'+label+'<i aria-hidden="true"></i></button>';
+  const borders=buttons(art.decor.frames,'border'), effects=buttons(art.decor.effects,'fx'),pins=buttons(art.decor.pins,'pin');
   const sizes=[32,40,45,48];
   const small=sizes.map(n=>'<div><span class="mini" style="width:'+n+'px;height:'+n+'px"><canvas width="'+(n*2)+'" height="'+(n*2)+'"></canvas><img hidden alt=""></span>'+n+' px</div>').join('');
   const closeText=t('关闭','Close');
@@ -11208,23 +11676,6 @@ img,canvas{display:block;width:100%;height:100%;object-fit:cover;pointer-events:
 .sizes{display:grid;gap:7px;min-width:102px;justify-items:start}
 .sizes>div{display:grid;grid-template-columns:48px auto;gap:8px;color:#506c89;font-size:12px;justify-items:center}
 .mini{display:block;border-radius:4px;overflow:hidden;position:relative;box-shadow:0 0 0 2px #fff;background:#dceafb}
-.row{gap:9px;font-size:12px;color:#61778c;padding:10px 0 3px}
-#zoom{display:block;flex:1;min-width:60px;height:4px;accent-color:#117bde;cursor:pointer}
-#scale{width:38px;text-align:right;font-variant-numeric:tabular-nums}
-#reset{font-size:18px;line-height:22px;color:#547392;width:24px}
-.controls{gap:10px;margin:9px 0}
-.key{font-size:13px;color:#4d657b;min-width:36px;flex:none}
-.choice{gap:4px;background:#f1f5fa;border-radius:10px;padding:4px;flex:1;min-width:0}
-.choice button{white-space:nowrap;border-radius:7px;padding:6px 3px;font-size:13px;line-height:20px;flex:auto;color:#465f78;font-weight:500;display:flex;align-items:center;justify-content:center;gap:4px}
-.choice button[aria-pressed=true]{background:white;color:#066bcc;box-shadow:0 1px 4px #143c631f;font-weight:650}
-.choice button:not([aria-pressed=true]):hover{background:#e4ecf6}
-.choice [data-border]::before{content:"";width:16px;height:16px;flex:none;box-sizing:border-box;display:block;border-radius:3px;background:#cad9e8;box-shadow:inset 0 0 0 1px #44557420}
-.choice [data-border=plain]::before{background:linear-gradient(-45deg,transparent 45%,#94a5b5 46% 54%,transparent 55%);border:1px solid #9dafc2;box-shadow:none}
-.choice [data-border=candy]::before{background:repeating-linear-gradient(-55deg,#eb1d3d 0 3px,#fff7eb 3px 6px);border:1px solid #e63b44}
-.choice [data-border=cookie]::before{background:radial-gradient(circle at 4px 4px,#7b3d18 1.3px,transparent 1.7px),radial-gradient(circle at 10px 8px,#8c461e 1.4px,transparent 1.8px),radial-gradient(circle at 3px 11px,#7b3d18 1px,transparent 1.5px),#e69c48;border:1px solid #b56029;box-shadow:inset 0 0 0 1.5px #fff2d7}
-dialog[data-target=group] #account{white-space:normal;overflow-wrap:anywhere;color:#0d6270;font-weight:600;max-width:none}
-header>div{min-width:0}
-dialog[lang=en] .motion button{font-size:12px;padding-inline:2px}
 .links{min-height:27px;gap:12px;color:#106fcb;font-size:13px}
 .links button,.links a,.dock button{color:#106fcb;text-decoration:none;white-space:nowrap}
 .links a:hover,.links button:hover{text-decoration:underline}
@@ -11242,10 +11693,6 @@ footer{gap:12px;padding:14px 19px 16px;position:sticky;bottom:0;background:white
 .dock{position:fixed;top:18px;right:18px;z-index:2147483647;width:min(337px,calc(100vw - 36px));padding:13px 15px;border-radius:14px;gap:12px;font-size:13px}
 .dock p{margin:0 0 4px}
 #dockImg{width:44px;height:44px;border-radius:4px}
-@media(max-width:395px){main{padding:0 12px}header,footer{padding:13px}.preview{gap:11px}.sizes{min-width:91px}.sizes>div{gap:4px}.key{min-width:26px}.controls{gap:6px}.choice{gap:2px}.choice button{font-size:12px;padding:6px 1px}.row{gap:6px}.links{gap:8px;flex-wrap:wrap}#info{font-size:11px}#account{max-width:190px}}
-@media(max-width:410px){.motion{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.motion button,dialog[lang=en] .motion button{white-space:normal;line-height:15px;min-height:31px;padding-inline:1px;font-size:11.5px}dialog[lang=en] .motion{display:flex;flex-wrap:wrap}.choice [data-border]::before{width:14px;height:14px}.choice button{gap:3px}#apply{min-width:96px;padding:9px 13px}}
-@media(max-width:350px){.key{min-width:23px;font-size:12px}.motion{display:flex;flex-wrap:wrap}.choice button{font-size:11px;gap:2px}.links{font-size:12px}}
-@media(max-height:570px){.preview{min-height:140px;padding-block:10px}.sizes{gap:3px}#frame{max-width:142px}.controls{margin:6px 0}header,footer{padding-block:9px}}
 #sources{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
 #sources button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;padding:21px 4px;border:1px solid #dbe7f3;border-radius:14px;background:#f6faff;min-width:0;color:#194e79}
 #sources button:not(:disabled):hover{background:#edf6ff;border-color:#91c7ff}
@@ -11267,11 +11714,124 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
  #sources.compact strong,#sources small{font-size:11px}
 }
 @media(max-height:620px){#sources.compact{margin-bottom:7px}#sources.compact button{padding-block:4px}}
+/* The image and controls stay side by side on desktop. The preview column
+   collapses back to the original compact chooser until there is a photo. */
+.traynav,.workbench:not(:has(#editing:not([hidden]))) .adjust{display:none}
+.photo,#editing,.tray{min-width:0}
+.key{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;min-height:22px;font-size:13px;color:#24435f}
+.key strong{font-weight:650}
+.key button{display:flex;gap:7px;align-items:center;font-size:12px;color:#4a647e;min-height:23px}
+.key button i{display:block;width:30px;height:17px;background:#b0bfd1;border-radius:20px;position:relative}
+.key button i::after{content:"";position:absolute;width:13px;height:13px;left:2px;top:2px;border-radius:50%;background:white;box-shadow:0 1px 3px #133b6333}
+.key button[aria-checked=true] i{background:#0876db}
+.key button[aria-checked=true] i::after{left:15px}
+.key button[aria-checked=true]{color:#0465c1}
+.tray+.tray{margin-top:11px}
+.choice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.choice button{border-radius:10px;font-size:12px;color:#39546e;min-width:0;line-height:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid #e0eaf4;background:#f8fbff;padding:6px 1px}
+.choice button>span{min-width:0}
+.choice button[aria-pressed=true]{background:#e8f4ff;color:#0469c8;border-color:#1381ed;box-shadow:inset 0 0 0 .5px #1381ed;font-weight:650}
+.choice button:not([aria-pressed=true]):hover{background:#f0f7ff;border-color:#88beef}
+.borders button,.pins button{flex-direction:column}
+.borders canvas{width:min(54px,85%);height:auto;aspect-ratio:1;border-radius:4px;background:#ddeafb;box-shadow:0 1px 3px #22476b18}
+.motion canvas{width:18px;height:18px}
+.pins canvas,.blank{height:28px;width:28px}
+.blank{position:relative}
+.blank:before{content:"";position:absolute;inset:4px;border-radius:50%;border:1.5px solid #8396ae}
+.blank:after{content:"";position:absolute;left:5px;top:13px;width:18px;height:1.5px;background:#8396ae;transform:rotate(-45deg)}
+.pins button{padding-block:3px}
+dialog[lang=en] .motion button{font-size:11.5px}
+dialog[lang=en] .motion canvas{width:16px;height:16px}
+.row{gap:8px;font-size:12px;color:#526b85;padding:9px 0 3px}
+.row input{display:block;flex:1;min-width:40px;height:18px;accent-color:#117bde;cursor:pointer;margin:0}
+.row label{min-width:33px}
+.row output,#scale{width:37px;text-align:right;font-variant-numeric:tabular-nums}
+#reset,#pinReset{font-size:18px;line-height:24px;width:24px;background:#eff5fa;border-radius:8px;color:#547392}
+#reset:hover,#pinReset:hover{background:#e0eefb;color:#0876db}
+#pinPanel{margin-top:7px;border-radius:12px;padding:5px 10px 9px;background:#f0f6fd}
+#pinPanel .row{padding-block:3px}
+.tips span{flex:1;font-size:12px;line-height:16px;color:#0b66ae}
+#pinReset{background:white}
+#pinHit{position:absolute;cursor:move;touch-action:none;background:transparent;border-radius:9px;outline:1.5px dashed transparent;user-select:none}
+#pinHandle{display:grid;place-items:center;position:absolute;bottom:0;right:0;transform:translate(25%,25%);width:21px;height:21px;color:white;background:#026ed0;box-shadow:0 1px 4px #143d6e6b;border-radius:50%;border:1.5px solid #fff;cursor:nwse-resize}
+#pinHandle svg{pointer-events:none}
+#pinHit:is(:focus-visible,:hover,[data-drag]),#frame:hover #pinHit{outline-color:#fff;box-shadow:0 0 0 2px #0965b6ab}
+#pinHit[data-drag=resize]{cursor:nwse-resize}
+@media(hover:hover) and (pointer:fine){#frame:not(:hover) #pinHit:not(:focus-visible,[data-drag]) #pinHandle{opacity:0}}
+#frame:not([tabindex]) #pinHit{display:none}
+dialog[data-target=group] #account{white-space:normal;overflow-wrap:anywhere;color:#0d6270;font-weight:600;max-width:none}
+header>div{min-width:0}
+dialog:has(#editing:not([hidden])) #account{max-width:none}
+dialog:has(#editing:not([hidden])) .links{margin-top:9px;min-height:30px;border-top:1px solid #e7eef5;padding:9px 0 0}
+dialog:has(#editing:not([hidden])) footer{padding-top:10px;z-index:1}
+dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19px;width:auto}
+@media(min-width:725px){
+  dialog:has(#editing:not([hidden])){width:min(800px,calc(100vw - 32px))}
+  .workbench:has(#editing:not([hidden])){display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1fr);align-items:start;gap:22px}
+  .workbench:has(#editing:not([hidden])) .preview{flex-direction:column;gap:13px;padding:16px 8px 10px}
+  .workbench:has(#editing:not([hidden])) .sizes{width:94%;display:grid;grid-template-columns:repeat(4,1fr);align-items:end;gap:3px}
+  .workbench:has(#editing:not([hidden])) .sizes>div{grid-template-columns:auto;gap:4px;font-size:11px}
+  .workbench:has(#editing:not([hidden])) #frame{width:clamp(206px,min(90%,34vh),274px)}
+  .workbench:has(#editing:not([hidden])) #sources{margin-bottom:10px}
+  .workbench:has(#editing:not([hidden])) .photo:has(#pinPanel:not([hidden])) #frame{width:clamp(176px,28vh,232px)}
+  .workbench:has(#editing:not([hidden])) .photo{position:sticky;top:74px}
+  dialog:has(#editing:not([hidden])) #apply{min-width:144px}
+}
+@media(min-width:725px) and (max-height:720px){
+  .borders canvas{width:44px}.choice{gap:4px}.borders button{padding-block:4px}
+  .tray+.tray{margin-top:6px}
+  .workbench:has(#editing:not([hidden])) .preview{gap:9px;padding:10px 6px 5px}
+  .workbench:has(#editing:not([hidden])) .photo:has(#pinPanel:not([hidden])) #frame{width:175px}
+  .key{margin-bottom:4px}
+}
+@media(max-width:724px){
+  dialog:has(#editing:not([hidden])){width:min(488px,calc(100vw - 18px))}
+  .workbench:has(#editing:not([hidden])) #frame{width:min(51%,24vh,180px)}
+  .workbench:has(#editing:not([hidden])) .preview{min-height:0;gap:12px;padding:11px 7px}
+  .workbench:has(#editing:not([hidden])) .sizes{grid-template-columns:1fr 1fr;align-items:end;gap:8px}
+  .workbench:has(#editing:not([hidden])) .sizes>div{font-size:10.5px;display:flex;flex-direction:column;gap:2px}
+  #editing{margin-top:7px}
+  .traynav{display:grid;grid-template-columns:repeat(3,1fr);background:#eff4fa;border-radius:10px;padding:3px;gap:3px;margin-bottom:6px}
+  .traynav button{padding:5px 0;font-size:12px;line-height:19px;border-radius:8px;color:#456079;font-weight:550}
+  .traynav button[aria-pressed=true]{background:white;color:#066ac9;box-shadow:0 1px 4px #12386421}
+  .traynav button[data-active]::after{content:"";width:5px;height:5px;background:#0876db;display:inline-block;margin-left:4px;vertical-align:middle;border-radius:50%}
+  .workbench:not([data-tray=pins]) :is(.tray:has(.pins),#pinPanel),
+  .workbench:not([data-tray=borders]) .tray:has(.borders),
+  .workbench:not([data-tray=motion]) .tray:has(.motion),
+  .tray .key strong,.tray .key:not(:has(button)){display:none}
+  .tray .key{justify-content:flex-end;margin-bottom:5px}
+  .workbench[data-tray=pins] .photo:has(#pinPanel:not([hidden])) :is(#frame,.sizes){max-height:165px}
+  .workbench[data-tray=pins] .photo:has(#pinPanel:not([hidden])) #frame{max-width:165px}
+  .motion button{padding:10px 0}
+  .pins button{padding-block:7px}
+  .borders{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .choice{gap:4px}
+  .choice button{font-size:11px;padding:4px 0;gap:2px;line-height:14px}
+  .borders canvas{width:min(40px,90%)}
+  .pins canvas,.blank{width:25px;height:25px}
+  .tray+.tray{margin-top:5px}.key{margin-bottom:4px}
+  .motion button,dialog[lang=en] .motion button{min-height:31px;font-size:11px}
+  .motion canvas{height:15px;width:15px}
+  .row{padding-block:5px 0}
+  #pinPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px;padding:4px 8px}
+  #pinPanel .tips{grid-column:1/-1}#pinPanel .row{gap:3px;min-width:0}#pinPanel .row input{width:0;min-width:20px}#pinPanel .row label,#pinPanel .row output{flex:none}
+  #pinPanel .row label{min-width:fit-content}#pinPanel output{width:30px}
+}
+@media(max-width:420px){
+  .borders{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .borders canvas{width:35px}
+  .choice button{font-size:11px}
+  dialog[lang=en] .motion button{flex-direction:column}
+}
+@media(max-width:395px){main{padding:0 12px}header,footer{padding:12px}.preview{gap:11px}.sizes{min-width:91px}.sizes>div{gap:4px}.row{gap:6px}.links{gap:8px;flex-wrap:wrap}#info{font-size:11px}#account{max-width:190px}#apply{min-width:90px;padding:9px 12px}}
+@media(max-width:350px){.motion button{flex-direction:column}#pinPanel{display:block}.links{font-size:12px}}
+@media(max-height:570px){.preview{min-height:130px;padding-block:10px}.sizes{gap:3px}#frame{max-width:142px}header,footer{padding-block:9px}}
 </style>
     <dialog aria-labelledby="heading" aria-describedby="account note" lang="${locale==='en'?'en':'zh-CN'}" data-target="${group?'group':'personal'}">
       <header><span class="mark">${icon}</span><div><h2 id="heading">${label}</h2><span id="account"></span></div>
         <button type="button" class="close" id="close" aria-label="${closeText}">×</button></header>
       <main>
+        <div class="workbench" data-tray="borders"><div class="photo">
         <div id="sources" role="group" aria-label="${t('图片来源','Image source')}">
           <button id="current" type="button" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18a7 6 0 0 1 13 0"/></svg>
@@ -11285,20 +11845,49 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
           </button>
         </div>
         <section class="preview" hidden>
-          <div id="frame" role="img" aria-label="${t('方形头像预览','Square avatar preview')}">
+          <div id="frame" role="group" aria-label="${t('方形头像预览','Square avatar preview')}">
             <canvas width="512" height="512"></canvas><img hidden alt="${t('生成效果','Avatar preview')}">
+            <button id="pinHit" type="button" hidden aria-label="${t('移动贴饰，方向键微调，按加减号调整大小','Move accessory with arrows, resize with plus and minus')}">
+              <span id="pinHandle" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h4m-4 0v4m10 6H9m4 0V9M3 3l10 10"/></svg></span>
+            </button>
           </div>
           <div class="sizes">${small}</div>
         </section>
-        <section id="editing" hidden>
+        <div class="adjust">
           <div class="row">
             <label for="zoom">${t('缩放','Zoom')}</label>
             <input id="zoom" type="range" min="100" max="260" value="100" step="1">
             <span id="scale">100%</span><button id="reset" aria-label="${t('重置构图','Reset crop')}" title="${t('重置构图','Reset crop')}">↺</button>
           </div>
-          <div class="controls"><span class="key">${t('边框','Frame')}</span><div class="choice" role="group" aria-label="${t('边框','Frame')}">${borders}</div></div>
-          <div class="controls"><span class="key">${t('特效','Effect')}</span><div class="choice motion" role="group" aria-label="${t('特效','Effect')}">${effects}</div></div>
+          <div id="pinPanel" hidden>
+            <div class="row tips"><span>${t('拖动贴饰，拉右下角缩放','Drag to move. Pull the corner to resize.')}</span>
+              <button type="button" id="pinReset" title="${t('重置贴饰','Reset accessory')}" aria-label="${t('重置贴饰','Reset accessory')}">↺</button>
+            </div>
+            <div class="row"><label for="pinSize">${t('大小','Size')}</label><input type="range" id="pinSize" min="18" max="80" step="1"><output for="pinSize" id="pinPercent"></output></div>
+            <div class="row"><label for="pinAngle">${t('角度','Angle')}</label><input type="range" id="pinAngle" min="-40" max="40" step="1"><output for="pinAngle" id="pinDegrees"></output></div>
+          </div>
+        </div>
+        </div>
+        <section id="editing" hidden>
+          <div class="traynav" role="group" aria-label="${t('编辑工具','Editing tools')}">
+            <button type="button" aria-pressed="true" data-tool="borders">${t('边框','Frames')}</button>
+            <button type="button" aria-pressed="false" data-tool="motion">${t('特效','Effects')}</button>
+            <button type="button" aria-pressed="false" data-tool="pins">${t('贴饰','Accessories')}</button>
+          </div>
+          <div class="tray">
+            <div class="key"><strong>${t('边框','Frames')}</strong>${toggle('frameMotion',t('动态边框','Animate frame'))}</div>
+            <div class="choice borders" role="group" aria-label="${t('边框','Frames')}">${borders}</div>
+          </div>
+          <div class="tray">
+            <div class="key"><strong>${t('特效','Effects')}</strong></div>
+            <div class="choice motion" role="group" aria-label="${t('特效','Effects')}">${effects}</div>
+          </div>
+          <div class="tray">
+            <div class="key"><strong>${t('贴饰','Accessories')}</strong>${toggle('pinMotion',t('贴饰飘动','Float'))}</div>
+            <div class="choice pins" role="group" aria-label="${t('贴饰','Accessories')}">${pins}</div>
+          </div>
         </section>
+        </div>
         <div class="links">
           <span id="format"></span>
           <a id="save" hidden download="Winter-Avatar.gif">${t('保存 GIF','Save GIF')}</a>
@@ -11309,7 +11898,7 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
       <footer hidden><span id="note"></span><button id="apply" type="button" disabled>${action}</button></footer>
     </dialog>
     <aside class="dock" hidden>
-      <img id="dockImg" alt=""><div><p>${t('作品已保留。打开 ♥ 收藏，滑到顶部看到「＋」后会自动返回。','Draft kept. Scroll to the + in ♥ Favorites to return.')}</p>
+      <img id="dockImg" alt=""><div><p>${t('作品保留 3 分钟。打开 SeaTalk 表情栏的 ♥ 收藏并滑到顶部，核对好后自动返回。','Draft kept for 3 minutes. Open ♥ Favorites in SeaTalk and scroll to the top. The preview will return when ready.')}</p>
       <button id="resume">${t('返回预览','Back to preview')}</button></div>
       <button class="close" id="discard" aria-label="${t('放弃草稿','Discard draft')}">×</button>
     </aside>`;
@@ -11341,8 +11930,8 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
   const guard=k=>k===serial && !disposed && !terminal;
   const notify=(msg='',tone='')=>{status.hidden=!msg;status.textContent=msg;status.dataset.tone=tone;};
   const details=()=>{
-    if(preview?.unchanged)return !draft?.source.motion?t('选个边框或特效试试。','Choose a frame or effect to try it on.'):t('选个边框或特效，原动画会保留。','Pick a frame or effect. The original motion stays.');
-    if(preview?.type==='image/png' || (!preview && draft?.fx==='none' && !draft.source.motion))return group?
+    if(preview?.unchanged)return !draft?.source.motion?t('试试边框、特效或贴饰。','Try a frame, effect or accessory.'):t('选个装饰吧，原动画会保留。','Add a decoration. The original motion stays.');
+    if(preview?.type==='image/png' || (!preview && draft && art.isPng(draft)))return group?
       t('PNG 不加入收藏。群成员可能收到通知。','No sticker added. Members may be notified.'):
       t('直接使用这张 PNG，不加入收藏。','Applies this PNG without adding a sticker.');
     if(group){
@@ -11352,7 +11941,7 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
     }
     if(reviewing)return t('动图与原文件不同，确认后保留此收藏。','Different GIF. This sticker stays in Favorites.');
     if(fromFavorite && !preview?.edited)return t('只更换个人头像，保留原收藏。','Your existing favorite will be kept.');
-    return t('临时加入收藏，核对头像成功后自动移除。不发消息。','Adds a temporary favorite and removes it after verification. No messages.');
+    return t('临时加入收藏，核对成功才移除。不发消息。','Adds to Favorites. Removes the sticker only after verification. No messages.');
   };
   note.textContent=details();
   sourceChoice(false);
@@ -11362,7 +11951,7 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
   }
   function releasePreview(){
     for(const el of [...all('.preview img'),$('#dockImg')]){el.hidden=true;el.removeAttribute('src');}
-    for(const el of all('canvas'))el.hidden=false;
+    for(const el of all('.preview canvas'))el.hidden=false;
     save.hidden=true;save.removeAttribute('href');
     if(preview)URL.revokeObjectURL(preview.url);
     preview=null;readyMode='';button.disabled=true;info.textContent='';$('#format').textContent='';
@@ -11436,8 +12025,13 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
     if(ready==='missing'){
       notify(t('表情已不在收藏中，请重新选择。','This sticker is no longer in Favorites.'),'warn');return;
     }
-    if(ready==='list'){
-      note.textContent=t('无法完整读取收藏，请同步后重新打开。','Sync Favorites and reopen the workshop.');return;
+    if(ready.startsWith('list')){
+      note.textContent=ready==='list-conflict'?
+        t('有一条收藏的标识不一致。可先保存 GIF，再核对收藏。','A favorite has conflicting IDs. Save the GIF and check Favorites.'):
+        ready==='list-duplicate'?t('收藏里有重复记录。可先保存 GIF，再核对收藏。','Duplicate favorites found. Save the GIF and check Favorites.'):
+        ready==='list-row'?t('有收藏暂时无法识别。可先保存 GIF，再核对收藏。','A favorite could not be identified. Save the GIF and check Favorites.'):
+        t('收藏尚未加载。打开 ♥ 收藏后会自动返回，作品会保留。','Favorites not loaded. Open ♥ Favorites to return with your draft.');
+      button.textContent=t('去核对收藏','Check Favorites');button.disabled=false;return;
     }
     if(ready==='picker'){
       note.textContent=t('首次使用需打开一次 ♥ 收藏，作品会保留。','Open ♥ Favorites once. Your draft will be kept.');
@@ -11495,7 +12089,7 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
   async function display(bytes,k,type='image/gif',{direct=false,unchanged=false,edited=false}={}){
     if(!guard(k))return;
     if(type==='image/png'){
-      if(fromFavorite || !draft || draft.source.motion || draft.fx!=='none' || !validStudioStill(bytes))throw Error('IMAGE');
+      if(fromFavorite || !draft || !art.isPng(draft) || !validStudioStill(bytes))throw Error('IMAGE');
     }else if(type==='image/gif')checkImage(bytes,direct || unchanged);
     else throw Error('IMAGE');
     const url=URL.createObjectURL(new Blob([bytes],{type}));
@@ -11509,7 +12103,7 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
       if(!guard(k)){URL.revokeObjectURL(url);return;}
       if(!result.complete || result.naturalWidth!==loaded.naturalWidth || result.naturalHeight!==loaded.naturalHeight)throw Error('IMAGE');
       cancelAnimationFrame(raf);raf=0;
-      for(const el of all('canvas'))el.hidden=true;
+      for(const el of all('.preview canvas'))el.hidden=true;
       for(const img of all('.preview img'))img.hidden=false;
       preview={bytes,url,k,type,edited,unchanged};
       $('#format').textContent=type==='image/png'?'PNG':t('动态 GIF','Animated GIF');
@@ -11526,7 +12120,7 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
   }
   // Preview the same square composition while preparing an exact PNG or GIF.
 // Each edit invalidates the previous preview, including an active Worker.
-const art=localStudio.AvatarArt, MAX_BYTES=2000000, PERIOD=4320;
+const MAX_BYTES=2000000, PERIOD=4320;
 const sleep=()=>new Promise(resolve=>setTimeout(resolve,0));
 async function validate(file) {
   if(!file||file.size>24*1024*1024)throw Error('请选择小于 24 MB 的图片。');
@@ -11597,6 +12191,9 @@ function releaseDraft(){
     for(const layer of source.motion?.frames||[source.layer])layer.width=0;
   }
   draft=drag=null;
+  swatchKey='';clearTimeout(swatchTimer);
+  pinHit.hidden=true;delete pinHit.dataset.drag;
+  for(const thumb of all('.borders canvas'))thumb.width=thumb.width;
 }
 function redraw(){
   if(!canEdit() || !draft)return;
@@ -11609,8 +12206,11 @@ function redraw(){
   const geom=art.geometry(draft);
   draft.x=geom.x;draft.y=geom.y;
   const motion=draft.source.motion;
-  const still=!motion && draft.fx==='none';
-  const original=effect==='none' && border==='plain' && draft.zoom===100 && !draft.x && !draft.y;
+  const still=art.isPng(draft);
+  syncAdornment();
+  if(!swatchKey)renderBorderChoices();
+  else{clearTimeout(swatchTimer);swatchTimer=setTimeout(renderBorderChoices,160);}
+  const original=!draft.pin && effect==='none' && border==='plain' && draft.zoom===100 && !draft.x && !draft.y;
   const unchanged=original && ['current','sticker'].includes(draft.origin);
   const reuse=original && motion && (unchanged || fromFavorite || draft.direct);
   note.textContent=details();
@@ -11621,7 +12221,7 @@ function redraw(){
   $('#scale').textContent=draft.zoom+'%';
   $('#editing').hidden=false;
   frame.tabIndex=0;frame.title=t('拖动或按方向键调整构图','Drag or use arrow keys to frame the photo');
-  const plan=motion?studioMotionPlan(draft.source,draft.fx):null;
+  const plan=motion?studioMotionPlan(draft.source,art.overlayMoves(draft)?'animated':'none'):null;
   const scene=art.scene({...draft},canvas.width);
   let last=-100;
   const start=performance.now();
@@ -11645,6 +12245,7 @@ function redraw(){
   render(start);
   info.textContent=t('正在准备预览…','Preparing preview…');
   progress.value=0;progress.hidden=false;
+  if(drag)return;
   delay=setTimeout(async()=>{
     if(!guard(k))return;
     const job=renderJob=new AbortController();
@@ -11701,7 +12302,7 @@ async function loadSource(origin,value){
   $('#editing').hidden=true;
   frame.removeAttribute('tabindex');frame.removeAttribute('title');
   info.textContent=t('正在读取原图…','Loading original…');
-  for(const c of all('canvas'))c.getContext('2d').clearRect(0,0,c.width,c.height);
+  for(const c of all('.preview canvas'))c.getContext('2d').clearRect(0,0,c.width,c.height);
   let url;
   try{
     if(origin==='current' || origin==='sticker'){
@@ -11755,7 +12356,7 @@ async function loadSource(origin,value){
     }
     // Every new selection starts clean. A previous photo's effect must
     // never turn a new local still into a GIF or add it to Favorites.
-    effect='none';border='plain';
+    effect='none';border='plain';draft.frameMotion=false;draft.pin=null;setTray('borders');
     sourceChoice(true);
     renderJob=null;
     redraw();
@@ -11784,6 +12385,7 @@ for(const x of all('[data-border]'))x.onclick=()=>{
   if(!canEdit() || !draft || border===x.dataset.border)return;
   const old=art.geometry(draft);
   border=x.dataset.border;
+  if(border==='plain')draft.frameMotion=false;
   const next=art.geometry({...draft,border});
   draft.x*=next.width/old.width;draft.y*=next.height/old.height;
   redraw();
@@ -11807,23 +12409,136 @@ const move=(x,y)=>{
   if(draft.x===g.x && draft.y===g.y)return;
   draft.x=g.x;draft.y=g.y;redraw();
 };
+// Preview buttons render local pixels only. They never start workers, animate
+// independently, or duplicate decoded GIFs. Cache the gallery between edits.
+const pinHit=$('#pinHit'),pinPanel=$('#pinPanel'),pinMotion=$('#pinMotion'),frameMotion=$('#frameMotion');
+let swatchKey='',swatchTimer;
+function renderBorderChoices(){
+  clearTimeout(swatchTimer);
+  if(!draft || !canEdit())return;
+  const {source,zoom,x,y}=draft;
+  const thumbKey=[zoom,x,y].join('/');
+  if(swatchKey===thumbKey)return;
+  swatchKey=thumbKey;
+  const old=art.geometry(draft);
+  for(const b of all('[data-border]')){
+    const thumb=b.querySelector('canvas');
+    const s={source,border:b.dataset.border,fx:'none',frameMotion:false,x,y,zoom};
+    const geo=art.geometry(s);
+    s.x*=geo.width/old.width;s.y*=geo.height/old.height;
+    const render=art.scene(s,thumb.width);
+    render(thumb.getContext('2d'),.16,0);
+  }
+}
+function renderTools(){
+  for(const b of all('[data-pin]')){
+    const thumb=b.querySelector('canvas');
+    if(!thumb)continue;
+    const c=thumb.getContext('2d');
+    c.save();c.scale(thumb.width/800,thumb.width/800);
+    art.decor.drawPin(c,{id:b.dataset.pin,size:96,x:400,y:400,angle:0,moving:false},0);c.restore();
+  }
+  for(const b of all('[data-fx]')){
+    const thumb=b.querySelector('canvas');
+    art.decor.effectIcon(thumb.getContext('2d'),b.dataset.fx);
+  }
+}
+renderTools();
+function newPin(id,moving=!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  return art.decor.placePin({id,x:400,y:162,size:id==='hat'?49:41,angle:id==='hat'?-7:0,moving});
+}
+function setTray(name){
+  $('.workbench').dataset.tray=name;
+  for(const b of all('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===name));
+}
+for(const b of all('[data-tool]'))b.onclick=()=>setTray(b.dataset.tool);
+function syncAdornment(){
+  const pin=draft.pin;
+  $('[data-tool=borders]').toggleAttribute('data-active',border!=='plain');
+  $('[data-tool=motion]').toggleAttribute('data-active',effect!=='none');
+  $('[data-tool=pins]').toggleAttribute('data-active',!!pin);
+  pinMotion.disabled=pinPanel.hidden=pinHit.hidden=!pin;
+  frameMotion.disabled=border==='plain';
+  frameMotion.setAttribute('aria-checked',String(!frameMotion.disabled && !!draft.frameMotion));
+  pinMotion.setAttribute('aria-checked',String(!!pin?.moving));
+  for(const b of all('[data-pin]'))b.setAttribute('aria-pressed',String(b.dataset.pin===(pin?.id||'none')));
+  if(!pin)return;
+  const box=art.decor.pinBox(pin);
+  pinHit.style.cssText='left:'+pin.x/8+'%;top:'+pin.y/8+'%;width:'+box.width/8+'%;height:'+box.height/8+
+    '%;transform:translate(-50%,-50%) rotate('+pin.angle+'deg)';
+  $('#pinSize').value=pin.size;$('#pinAngle').value=pin.angle;
+  $('#pinPercent').value=pin.size+'%';$('#pinDegrees').value=pin.angle+'°';
+}
+function adjustPin(change){
+  if(!canEdit() || !draft?.pin)return;
+  const next=art.decor.placePin({...draft.pin,...change});
+  if(['x','y','angle','size','moving'].every(key=>next[key]===draft.pin[key]))return;
+  draft.pin=next;redraw();
+}
+frameMotion.onclick=()=>{
+  if(!canEdit() || !draft || border==='plain')return;
+  draft.frameMotion=!draft.frameMotion;redraw();
+};
+pinMotion.onclick=()=>adjustPin({moving:!draft?.pin?.moving});
+$('#pinSize').oninput=e=>adjustPin({size:Number(e.target.value)});
+$('#pinAngle').oninput=e=>adjustPin({angle:Number(e.target.value)});
+$('#pinReset').onclick=()=>{
+  if(draft?.pin)adjustPin(newPin(draft.pin.id,draft.pin.moving));
+};
+function choosePin(id){
+  if(!canEdit() || !draft || id===(draft.pin?.id||'none'))return;
+  draft.pin=id==='none'?null:draft.pin?{...draft.pin,id}:newPin(id);
+  drag=null;
+  redraw();
+}
+for(const b of all('[data-pin]'))b.onclick=()=>choosePin(b.dataset.pin);
+function pointerPosition(e){
+  const r=frame.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*800/r.width,y:(e.clientY-r.top)*800/r.height};
+}
 frame.onpointerdown=e=>{
   if(e.button!==0 || drag || !canEdit() || !draft)return;
+  const pin=draft.pin && pinHit.contains(e.target)?draft.pin:null;
+  const resize=pin && $('#pinHandle').contains(e.target);
+  const point=pointerPosition(e);
   frame.setPointerCapture(e.pointerId);
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:draft.x,top:draft.y};
+  drag={id:e.pointerId,...point,left:draft.x,top:draft.y,pin,resize};
+  if(pin){
+    e.preventDefault();pinHit.focus({preventScroll:true});
+    pinHit.dataset.drag=resize?'resize':'move';
+  }
 };
 frame.onpointermove=e=>{
   if(drag?.id!==e.pointerId)return;
-  const k=800/frame.getBoundingClientRect().width;
-  move(drag.left+(e.clientX-drag.x)*k,drag.top+(e.clientY-drag.y)*k);
+  const {pin,resize}=drag,point=pointerPosition(e);
+  const dx=point.x-drag.x,dy=point.y-drag.y;
+  if(!pin)return move(drag.left+dx,drag.top+dy);
+  if(resize){
+    const delta=Math.hypot(point.x-pin.x,point.y-pin.y)-Math.hypot(drag.x-pin.x,drag.y-pin.y);
+    adjustPin({size:Math.round(pin.size+delta/(4*Math.hypot(1,.58)))});
+  }else adjustPin({x:pin.x+dx,y:pin.y+dy});
 };
-frame.onpointercancel=frame.onlostpointercapture=frame.onpointerup=e=>{if(drag?.id===e.pointerId)drag=null;};
+frame.onpointercancel=frame.onlostpointercapture=frame.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return;
+  drag=null;delete pinHit.dataset.drag;
+  if(draft && canEdit() && !preview && !renderJob)redraw();
+};
 frame.onkeydown=e=>{
   if(!canEdit() || !draft)return;
   const step=e.shiftKey?16:4;
   const key={ArrowUp:[0,-step],ArrowDown:[0,step],ArrowLeft:[-step,0],ArrowRight:[step,0]}[e.key];
-  if(key){e.preventDefault();e.stopPropagation();move(draft.x+key[0],draft.y+key[1]);}
+  const p=e.target===pinHit?draft.pin:null;
+  if(key){
+    e.preventDefault();e.stopPropagation();
+    if(p)adjustPin({x:p.x+key[0],y:p.y+key[1]});
+    else move(draft.x+key[0],draft.y+key[1]);
+  }else if(p && ['-','=','+','Delete','Backspace'].includes(e.key)){
+    e.preventDefault();e.stopPropagation();
+    if(e.key.length>1){choosePin('none');frame.focus({preventScroll:true});}
+    else adjustPin({size:p.size+(e.key==='-'?-1:1)*(e.shiftKey?5:1)});
+  }
 };
+
 
   let reviewOffer=null;
   async function confirm(event){
@@ -11841,10 +12556,11 @@ frame.onkeydown=e=>{
       session.acknowledge();button.disabled=true;
       deadline=setTimeout(()=>{if(!disposed && !terminal)sync();},650);return;
     }
-    if(state==='picker')return park();
-    if(!['ready','automatic','native'].includes(state) || state!==readyMode)return sync();
+    if(state!==readyMode)return sync();
+    if(state==='picker' || state.startsWith('list'))return park();
+    if(!['ready','automatic','native'].includes(state))return sync();
     submitting=true;button.disabled=true;button.textContent=t('处理中…','Working…');
-    frame.removeAttribute('tabindex');drag=null;
+    frame.removeAttribute('tabindex');drag=null;$('#pinHit').hidden=true;
     $('#editing').hidden=sources.hidden=true;
     const mode=preview.type;
     const labels={
@@ -11867,7 +12583,7 @@ frame.onkeydown=e=>{
     }
     if(outcome.status==='assist'){
       submitting=false;$('#editing').hidden=!draft;sources.hidden=fromFavorite;
-      if(draft)frame.tabIndex=0;
+      if(draft){frame.tabIndex=0;syncAdornment();}
       readyMode='';notify();sync();park();return;
     }
     submitting=false;terminal=true;clearInterval(watcher);session.close();note.textContent='';
@@ -12237,19 +12953,61 @@ function addNativeFavorite(bytes,ctx,expectedInput,onIssue) {
   input.dispatchEvent(new Event('change',{bubbles:true}));
   return true;
 }
+// A collection is an inventory, not a list of upload candidates. Older
+// stickers may have a different file type or only a native preview URL.
+// Keep their stable IDs in the before/after comparison, but never treat a
+// reconstructed or unsupported ID as a new GIF, a source, or a deletion.
+function studioInventoryEntry(row){
+  const bare=value=>typeof value==='string' && /^[a-zA-Z0-9]{32,128}$/.test(value);
+  const raw=[row?.id,row?.url].filter(bare);
+  const eligible=raw.filter(validMetadataId);
+  let preview;
+  if(typeof row?.url==='string' && row.url.startsWith('https://f.haiserve.com/')){
+    try{
+      const url=new URL(row.url);
+      if(url.origin==='https://f.haiserve.com' && !url.username && !url.password && !url.hash){
+        preview=/^\/download\/([a-zA-Z0-9]{32,128})(?:_[a-zA-Z0-9_-]+)?$/.exec(url.pathname)?.[1];
+      }
+    }catch(_){}
+  }
+  // A row may have a local record ID as well as its canonical file ID.
+  // Two distinct canonical IDs in one row are ambiguous, never pick one.
+  const canonical=preview && validMetadataId(preview)?[...eligible,preview]:eligible;
+  const ids=canonical.length?canonical:preview?[...raw,preview]:raw;
+  if(!ids.length)throw Error('LIST_ROW');
+  if(ids.some(id=>id!==ids[0]))throw Error('LIST_CONFLICT');
+  return {id:ids[0],readOnly:!eligible.length};
+}
 function studioList(services) {
-  const {rows,verified}=currentQuickList(services);
+  let {rows,verified}=currentQuickList(services);
+  if(!verified || !rows?.length){
+    // On the first visit there may be a + input but no sticker tile or
+    // grid. Verify the mounted custom tab itself. A cold [] is not proof.
+    const input=nativeFavoriteInput();
+    if(input){
+      try{
+        const source=studioCleanupSource(input,input.closest('.messages-stickers-panel'));
+        if(Array.isArray(source.list)){rows=source.list;verified=true;}
+      }catch(_){}
+    }
+    if(!rows?.length){
+      const stored=services.store.getState()?.messages?.customStickers;
+      if(!Array.isArray(stored) || stored.length)throw Error('LIST');
+    }
+  }
   if(!verified || !Array.isArray(rows))throw Error('LIST');
-  const ids=Array.from(rows,entry=>{
-    const values=[entry?.id,entry?.url].filter(validMetadataId);
-    if(!values.length || values.some(id=>id!==values[0]))throw Error('LIST');
-    return values[0];
+  const readOnly=new Set();
+  const ids=Array.from(rows,row=>{
+    const item=studioInventoryEntry(row);
+    if(item.readOnly)readOnly.add(item.id);
+    return item.id;
   });
-  if(new Set(ids).size!==ids.length)throw Error('LIST');
-  return {ids,complete:true};
+  if(new Set(ids).size!==ids.length)throw Error('LIST_DUPLICATE');
+  return {ids,complete:true,readOnly};
 }
 function studioHas(services,id){
-  return studioList(services).ids.includes(id);
+  const list=studioList(services);
+  return !list.readOnly.has(id) && list.ids.includes(id);
 }
 function studioSupported(id) {
   return validMetadataId(id) && ['b0701','b0705'].includes(id.slice(33,38));
@@ -12262,10 +13020,22 @@ async function waitStudioDelta(services,prior,ctx,original,cache) {
   let last=null,since=0,firstChange=0;
   for(;;){
     requireStudioContext(ctx);
-    const rows=studioList(services);
+    let rows;
+    try{rows=studioList(services);}
+    catch(error){
+      // After the *first* verified add, the + control is briefly busy and
+      // the store can still be empty. Wait for that one upload only. This
+      // is not an empty baseline or permission to repeat the file change.
+      const stored=services.store.getState()?.messages?.customStickers;
+      if(error?.message!=='LIST' || before.size || firstChange || !Array.isArray(stored) ||
+         stored.length || performance.now()-start>15000)throw error;
+      await new Promise(ok=>setTimeout(ok,140));
+      continue;
+    }
     const added=rows.ids.filter(id=>!before.has(id)).sort();
     const key=added.join(' ');
-    if(added.length>6 || rows.ids.length!==before.size+added.length)throw Error('CHANGED');
+    if(added.length>6 || rows.ids.length!==before.size+added.length ||
+       added.some(id=>rows.readOnly.has(id)))throw Error('CHANGED');
     if(key && !firstChange)firstChange=performance.now();
     if(key!==last){last=key;since=performance.now();}
     if(key && performance.now()-since>=420){
@@ -12284,7 +13054,7 @@ async function waitStudioDelta(services,prior,ctx,original,cache) {
       }
       requireStudioContext(ctx);
       const current=studioList(services);
-      const stable=current.ids.length===rows.ids.length &&
+      const stable=current.ids.length===rows.ids.length && !added.some(id=>current.readOnly.has(id)) &&
         current.ids.filter(id=>!before.has(id)).sort().join(' ')===key;
       if(stable && (match || performance.now()-firstChange>=5000))return current;
     }
@@ -13006,8 +13776,12 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
     if(!direct && !nativeFavoriteInput())return !manual && nativeFavoritesPlan()?'automatic':'picker';
     try{
       const list=studioList(services);
-      if(favoriteId && !list.ids.includes(favoriteId))return 'missing';
-    }catch(_){return 'list';}
+      if(favoriteId && (list.readOnly?.has(favoriteId) || !list.ids.includes(favoriteId)))return 'missing';
+    }catch(error){
+      if(error?.message==='LIST_CONFLICT')return 'list-conflict';
+      if(error?.message==='LIST_DUPLICATE')return 'list-duplicate';
+      return error?.message==='LIST_ROW'?'list-row':'list';
+    }
     return 'ready';
   }
   async function submit(source,onStage,type='image/gif',edited=false){
@@ -13078,6 +13852,10 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
           return {status:'assist'};
         }
       }
+      // Auto-opening the picker can reveal its input before its data.
+      // No upload has been issued. Keep this exact draft for a new click.
+      try{studioList(services);}
+      catch(_){manual=true;consumed=false;return {status:'assist'};}
       receipt=createAvatarReceipt({
         accountId:()=>nativeWorkspaceAccountId(services),active:accountValid,
         detect:detectAnimationFromBytes,profile:sameProfile,
@@ -13085,7 +13863,7 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
           snapshot=studioList(services);
           if(!group){
             panel=input?.closest('.messages-stickers-panel');
-            verifiedBefore=studioCleanupBaseline(services,snapshot,input,panel);
+            verifiedBefore=!snapshot.readOnly?.size && studioCleanupBaseline(services,snapshot,input,panel);
           }
           return snapshot;
         },
@@ -13096,7 +13874,7 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
           if(!panel?.isConnected || input.closest('.messages-stickers-panel')!==panel)throw Error('PICKER');
           // A recheck can only revoke cleanup. Later sync cannot turn an
           // uncertain pre-upload snapshot into permission to remove anything.
-          verifiedBefore=verifiedBefore && studioCleanupBaseline(services,snapshot,input,panel);
+          verifiedBefore=verifiedBefore && !check.readOnly?.size && studioCleanupBaseline(services,snapshot,input,panel);
           issued=addNativeFavorite(data,context,input,()=>{studioNeedsReview='add';issued=true;});
           return issued;
         },
@@ -14112,27 +14890,27 @@ function holidayTimeLeft() {
   return new Date(2027, 0, 1).getTime() - Date.now();
 }
 function holidayAppearance(saved, inSeason) {
-  if (saved === 'off' || saved === 'still') return saved;
+  if (saved === 'off' || saved === 'still' || saved === 'newyear') return saved;
   return inSeason || saved === 'snow-after-2026' ? 'snow' : 'off';
 }
 
 // A decorative, inert layer. No changes to native layout or chat contents.
 function installHolidayScene({getMode,saveMode,container='#root .home-main-window',onMode}){
   const html=document.documentElement;
-  const choices=['snow','still','off'];
+  const choices=['snow','still','newyear','off'];
   let saved,active,observer,pending=0,stopped=false,clock=0;
   try{saved=getMode?.();}catch(_){}
   let inSeason=holidayTimeLeft()>0;
   let mode=holidayAppearance(saved,inSeason);
   const style=document.createElement('style');
-  style.textContent="html[data-spga-christmas=\"snow\"],html[data-spga-christmas=\"still\"]{--spga-hat:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-18%2096%20114%22%3E%0A%20%20%3Cg%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M10%2010Q19-22%2048-11Q61-9%2076%208L22%2031Q20%2014%2021%208L14%2015Z%22%20fill%3D%22%23e82139%22%20stroke%3D%22%23fff9ed%22%20stroke-width%3D%226%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M10%2010Q19-22%2048-11Q61-9%2076%208L22%2031Q20%2014%2021%208L14%2015Z%22%20fill%3D%22%23ec2336%22%20stroke%3D%22%23582335%22%20stroke-width%3D%222.8%22%2F%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%23be112c%22%20d%3D%22M21%207Q32%200%2038%204Q25%205%2025%2017L22%2023Z%22%2F%3E%0A%20%20%20%20%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23ff9382%22%20stroke-width%3D%223.7%22%20d%3D%22M34-7Q46-9%2056-1%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M15%2025C25%2011%2048-1%2071%201C81%202%2085%2013%2076%2016Q46%2016%2025%2037C18%2043%208%2034%2015%2025Z%22%20fill%3D%22%23fffbee%22%20stroke%3D%22%23492431%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2031Q41%2010%2074%209%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2211%22%20cy%3D%2212%22%20r%3D%229.2%22%20fill%3D%22%23fff8e9%22%20stroke%3D%22%23512b37%22%20stroke-width%3D%222.7%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%228%22%20cy%3D%2210%22%20r%3D%224.3%22%20fill%3D%22white%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E\")}\nhtml[data-spga-christmas]:not([data-spga-christmas=\"off\"]) #spga-quick-toggle{position:relative;overflow:visible}\nhtml[data-spga-christmas]:not([data-spga-christmas=\"off\"]) #spga-quick-toggle::before{content:\"\";display:block;position:absolute;z-index:1;left:6.25%;top:-10.15625%;width:87.5%;height:103.90625%;pointer-events:none;background:var(--spga-hat) center/contain no-repeat}\n#spga-quick-toggle[data-update]::after{z-index:2}\n@media print{#spga-winter{display:none!important}}\n";
+  style.textContent="html[data-spga-christmas=\"snow\"],html[data-spga-christmas=\"still\"]{--spga-hat:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-18%2096%20114%22%3E%0A%20%20%3Cg%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M10%2010Q19-22%2048-11Q61-9%2076%208L22%2031Q20%2014%2021%208L14%2015Z%22%20fill%3D%22%23e82139%22%20stroke%3D%22%23fff9ed%22%20stroke-width%3D%226%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M10%2010Q19-22%2048-11Q61-9%2076%208L22%2031Q20%2014%2021%208L14%2015Z%22%20fill%3D%22%23ec2336%22%20stroke%3D%22%23582335%22%20stroke-width%3D%222.8%22%2F%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%23be112c%22%20d%3D%22M21%207Q32%200%2038%204Q25%205%2025%2017L22%2023Z%22%2F%3E%0A%20%20%20%20%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23ff9382%22%20stroke-width%3D%223.7%22%20d%3D%22M34-7Q46-9%2056-1%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M15%2025C25%2011%2048-1%2071%201C81%202%2085%2013%2076%2016Q46%2016%2025%2037C18%2043%208%2034%2015%2025Z%22%20fill%3D%22%23fffbee%22%20stroke%3D%22%23492431%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2031Q41%2010%2074%209%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2211%22%20cy%3D%2212%22%20r%3D%229.2%22%20fill%3D%22%23fff8e9%22%20stroke%3D%22%23512b37%22%20stroke-width%3D%222.7%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%228%22%20cy%3D%2210%22%20r%3D%224.3%22%20fill%3D%22white%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E\")}\nhtml[data-spga-christmas]:not([data-spga-christmas=\"off\"]) #spga-quick-toggle{position:relative;overflow:visible}\nhtml[data-spga-christmas]:not([data-spga-christmas=\"off\"]) #spga-quick-toggle::before{content:\"\";display:block;position:absolute;z-index:1;left:6.25%;top:-10.15625%;width:87.5%;height:103.90625%;pointer-events:none;background:var(--spga-hat) center/contain no-repeat}\n#spga-quick-toggle[data-update]::after{z-index:2}\n@media print{#spga-winter{display:none!important}}\nhtml[data-spga-christmas=\"newyear\"]{--spga-hat:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-18%2096%20114%22%3E%0A%20%20%3Cg%20transform%3D%22rotate(-11%2045%2014)%22%20stroke%3D%22%235f3322%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%201L34%2010%2047-10%2059%209%2078-2%2071%2022%2024%2024Z%22%20stroke%3D%22%23fff9df%22%20stroke-width%3D%227%22%20fill%3D%22%23ffdc42%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%201L34%2010%2047-10%2059%209%2078-2%2071%2022%2024%2024Z%22%20fill%3D%22%23ffca33%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%2221%22%20y%3D%2218%22%20width%3D%2254%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%23ffe779%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2217%22%20cy%3D%221%22%20r%3D%224%22%20fill%3D%22%23fff194%22%2F%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%22-10%22%20r%3D%224.6%22%20fill%3D%22%23fff194%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2278%22%20cy%3D%22-2%22%20r%3D%224%22%20fill%3D%22%23fff194%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M47%203L53%209%2047%2015%2041%209Z%22%20stroke%3D%22%23ab2246%22%20stroke-width%3D%221.8%22%20fill%3D%22%23ff5051%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E\")}\n";
   document.head.append(style);
   const root=document.createElement('div');
   root.id='spga-winter';root.inert=true;root.setAttribute('aria-hidden','true');
   root.style.cssText='position:fixed;inset:0;z-index:750;isolation:isolate;pointer-events:none!important;user-select:none;overflow:hidden;contain:strict';
   const shade=root.attachShadow({mode:'open'});
-  shade.innerHTML="<style>\n:host,*{pointer-events:none!important;user-select:none!important}\n[hidden],:host([hidden]){display:none!important}\n.cap{position:absolute;filter:drop-shadow(0 1px 1px #0c416429)}\n.field{position:absolute;inset:0;overflow:hidden}\ni{position:absolute;background:#fff;box-shadow:inset 0 -.45px .8px #cdeaff,0 0 1.8px #6997b8bf;top:-14px;border-radius:50%;animation:spga-fall linear infinite}\ni:nth-child(7n+1){box-shadow:none;background:transparent url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%202V14M2.8%205L13.2%2011M2.8%2011L13.2%205M6.1%203.1L8%205L9.9%203.1M6.1%2012.9L8%2011L9.9%2012.9%22%20stroke%3D%22%23719cbd%22%20stroke-opacity%3D%22.73%22%20stroke-width%3D%223.1%22%2F%3E%3Cpath%20d%3D%22M8%202V14M2.8%205L13.2%2011M2.8%2011L13.2%205M6.1%203.1L8%205L9.9%203.1M6.1%2012.9L8%2011L9.9%2012.9%22%20stroke%3D%22white%22%20stroke-width%3D%221.65%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}\n@keyframes spga-fall{\n 0%{transform:translate3d(0,0,0)}\n 24%{transform:translate3d(var(--drift),25vh,0)}\n 52%{transform:translate3d(0,53vh,0)}\n 74%{transform:translate3d(calc(-.55 * var(--drift)),75vh,0)}\n 100%{transform:translate3d(0,calc(100vh + 29px),0)}\n}\n@media (prefers-reduced-motion:reduce){.field{display:none}i{animation:none}}\n@media print{.cap,.field{display:none}}\n</style>\n<div class=\"field\" hidden></div>\n<svg class=\"cap\" viewBox=\"0 0 1024 32\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n<defs><linearGradient id=\"ice\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\"><stop stop-color=\"#fff\"/><stop offset=\".67\" stop-color=\"#fbfdff\"/><stop offset=\"1\" stop-color=\"#cee7f8\"/></linearGradient></defs>\n<path d=\"M1 27Q5 15 24 16Q41 2 75 10Q90 4 106 12Q127 7 147 15Q158 20 188 17Q211 12 237 16Q252 14 277 19C324 24 329 7 366 12Q390 -3 430 8Q455 6 468 14C504 20 521 11 565 17Q606 24 642 16C670 11 690 16 717 13Q737 4 756 12Q773 12 788 16Q819 19 840 15Q855 7 878 11Q912 -2 939 10C951 14 954 9 969 14C1005 18 1011 12 1023 26Q1017 29 1001 28L976 28Q956 31 940 28L865 28Q852 27 842 29Q831 32 814 28L696 28Q670 26 649 29C625 33 615 26 589 28L505 28Q475 26 450 30Q431 33 410 28L361 28Q324 31 305 28L199 28Q172 25 156 29Q139 32 126 28L53 28Q30 27 16 29Q6 30 1 27Z\" fill=\"url(#ice)\" stroke=\"#aacbe0\" stroke-width=\".75\"/>\n<g fill=\"none\" stroke=\"#daebfb\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M21 20Q37 12 55 13M90 14Q107 16 115 20M359 17Q387 8 404 10M688 20Q715 17 724 20M887 13Q904 7 920 10\"/></g>\n<g fill=\"#fff\" stroke=\"#cfdfed\" stroke-width=\".7\"><circle cx=\"169\" cy=\"12\" r=\"3.2\"/><circle cx=\"178\" cy=\"8\" r=\"1.6\"/><circle cx=\"528\" cy=\"13\" r=\"2.2\"/><circle cx=\"863\" cy=\"7.5\" r=\"2.1\"/><circle cx=\"973\" cy=\"9.5\" r=\"3\"/></g>\n</svg>\n";
-  const cap=shade.querySelector('.cap'),field=shade.querySelector('.field');
+  shade.innerHTML="<style>\n:host,*{pointer-events:none!important;user-select:none!important}\n[hidden],:host([hidden]){display:none!important}\n.cap,.festoon{position:absolute;filter:drop-shadow(0 1px 1px #0c416429)}\n.field{position:absolute;inset:0;overflow:hidden}\ni{position:absolute;background:#fff;box-shadow:inset 0 -.45px .8px #cdeaff,0 0 1.8px #6997b8bf;top:-14px;border-radius:50%;animation:spga-fall linear infinite}\ni:nth-child(7n+1){box-shadow:none;background:transparent url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%202V14M2.8%205L13.2%2011M2.8%2011L13.2%205M6.1%203.1L8%205L9.9%203.1M6.1%2012.9L8%2011L9.9%2012.9%22%20stroke%3D%22%23719cbd%22%20stroke-opacity%3D%22.73%22%20stroke-width%3D%223.1%22%2F%3E%3Cpath%20d%3D%22M8%202V14M2.8%205L13.2%2011M2.8%2011L13.2%205M6.1%203.1L8%205L9.9%203.1M6.1%2012.9L8%2011L9.9%2012.9%22%20stroke%3D%22white%22%20stroke-width%3D%221.65%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}\n@keyframes spga-fall{\n 0%{transform:translate3d(0,0,0)}\n 24%{transform:translate3d(var(--drift),25vh,0)}\n 52%{transform:translate3d(0,53vh,0)}\n 74%{transform:translate3d(calc(-.55 * var(--drift)),75vh,0)}\n 100%{transform:translate3d(0,calc(100vh + 29px),0)}\n}\n@media (prefers-reduced-motion:reduce){.field{display:none}i{animation:none}}\n@media print{.cap,.field{display:none}}\n</style>\n<div class=\"field\" hidden></div>\n<svg class=\"cap\" viewBox=\"0 0 1024 32\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n<defs><linearGradient id=\"ice\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\"><stop stop-color=\"#fff\"/><stop offset=\".67\" stop-color=\"#fbfdff\"/><stop offset=\"1\" stop-color=\"#cee7f8\"/></linearGradient></defs>\n<path d=\"M1 27Q5 15 24 16Q41 2 75 10Q90 4 106 12Q127 7 147 15Q158 20 188 17Q211 12 237 16Q252 14 277 19C324 24 329 7 366 12Q390 -3 430 8Q455 6 468 14C504 20 521 11 565 17Q606 24 642 16C670 11 690 16 717 13Q737 4 756 12Q773 12 788 16Q819 19 840 15Q855 7 878 11Q912 -2 939 10C951 14 954 9 969 14C1005 18 1011 12 1023 26Q1017 29 1001 28L976 28Q956 31 940 28L865 28Q852 27 842 29Q831 32 814 28L696 28Q670 26 649 29C625 33 615 26 589 28L505 28Q475 26 450 30Q431 33 410 28L361 28Q324 31 305 28L199 28Q172 25 156 29Q139 32 126 28L53 28Q30 27 16 29Q6 30 1 27Z\" fill=\"url(#ice)\" stroke=\"#aacbe0\" stroke-width=\".75\"/>\n<g fill=\"none\" stroke=\"#daebfb\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M21 20Q37 12 55 13M90 14Q107 16 115 20M359 17Q387 8 404 10M688 20Q715 17 724 20M887 13Q904 7 920 10\"/></g>\n<g fill=\"#fff\" stroke=\"#cfdfed\" stroke-width=\".7\"><circle cx=\"169\" cy=\"12\" r=\"3.2\"/><circle cx=\"178\" cy=\"8\" r=\"1.6\"/><circle cx=\"528\" cy=\"13\" r=\"2.2\"/><circle cx=\"863\" cy=\"7.5\" r=\"2.1\"/><circle cx=\"973\" cy=\"9.5\" r=\"3\"/></g>\n</svg>\n<svg class=\"festoon\" hidden viewBox=\"0 0 1024 32\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n <defs>\n   <pattern id=\"cord\" width=\"128\" height=\"32\" patternUnits=\"userSpaceOnUse\" viewBox=\"0 0 128 32\">\n     <path d=\"M0 4Q64 46 128 4\" fill=\"none\" stroke=\"#af5b28\" stroke-width=\"2.5\"/>\n     <path d=\"M0 3Q64 45 128 3\" fill=\"none\" stroke=\"#ffde72\" stroke-width=\"1.5\"/>\n     <g stroke=\"#e99032\" stroke-width=\"1\"><circle cx=\"32\" cy=\"20\" r=\"5\" fill=\"#ffdf66\"/>\n       <circle cx=\"96\" cy=\"20\" r=\"5\" fill=\"#ffdf66\"/><circle cx=\"64\" cy=\"25\" r=\"4\" fill=\"#ff4d4f\"/></g>\n     <path d=\"M0 0Q0 4 6 5Q1 6 0 11Q-1 6-6 5Q-1 5 0 0\" fill=\"#ffb632\"/>\n   </pattern>\n </defs>\n <rect width=\"1024\" height=\"32\" fill=\"url(#cord)\"/>\n</svg>\n";
+  const cap=shade.querySelector('.cap'),festoon=shade.querySelector('.festoon'),field=shade.querySelector('.field');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let flakes=0;
   function setCount(count){
@@ -14173,7 +14951,10 @@ function installHolidayScene({getMode,saveMode,container='#root .home-main-windo
     // Most of the cap sits above the frame. At maximum zoom the top edge
     // becomes a 5px dusting so it cannot cover any native header action.
     const capHeight=Math.round(Math.min(30,Math.max(6,y+5),Math.max(15,width*.03)));
-    cap.style.cssText='left:'+x+'px;top:'+Math.max(0,y-capHeight+5)+'px;width:'+width+'px;height:'+capHeight+'px';
+    cap.toggleAttribute('hidden',mode==='newyear');
+    festoon.toggleAttribute('hidden',mode!=='newyear');
+    const rim=mode==='newyear'?festoon:cap;
+    rim.style.cssText='left:'+x+'px;top:'+Math.max(0,y-capHeight+5)+'px;width:'+width+'px;height:'+capHeight+'px';
     // This single mask dims interior flakes, leaving the margins lively.
     const safe='radial-gradient(ellipse '+Math.round(width*.77)+'px '+Math.round(height*.84)+'px at '+
       Math.round(r.left+width/2)+'px '+Math.round(r.top+height/2)+'px,#0004 0%,#0005 52%,#0009 72%,#000 100%)';
@@ -14300,20 +15081,28 @@ function installHolidayScene({getMode,saveMode,container='#root .home-main-windo
 
 // The card owns no account state. It uses a different key than the update
 // hint so an upgrade to a later patch cannot replay this year's greeting.
+function greetingSeason(now=Date.now()){
+  if(now<new Date(2027,0,1).getTime())return 'christmas';
+  return now<new Date(2027,0,4).getTime()?'newyear':'';
+}
 function startHolidayEdition(getLocale) {
   const setting = 'spga:christmas:appearance-v1';
   installHolidayScene({
     getMode: () => GM_getValue(setting, ''),
     saveMode: mode => GM_setValue(setting, mode),
   });
-  const seen = 'spga:christmas:greeting-2026';
-  if (window.top !== window.self || holidayTimeLeft() <= 0 || GM_getValue(seen, false) !== false) return;
+  const season=greetingSeason(),year=season==='newyear';
+  const seen=year?'spga:newyear:greeting-2027':'spga:christmas:greeting-2026';
+  if (!season || window.top !== window.self || GM_getValue(seen, false) !== false) return;
+  const preference=GM_getValue(setting, '');
+  if(year && preference==='off')return;
   const id = 'spga-holiday-greeting';
-  let done = false, waiting = false, host, dialog, releaseLock;
+  let done = false, waiting = false, host, dialog, releaseLock, expiry;
   function finish() {
     if (done) return;
-    done = true;
+    done = true;clearTimeout(expiry);
     window.removeEventListener('spga:winter-state', checkSeason);
+    document.removeEventListener('visibilitychange', checkSeason);
     window.removeEventListener('spga:legacy-conflict', finish);
     window.removeEventListener('pagehide', onLeave);
     document.removeEventListener('keydown', onInput, true);
@@ -14325,7 +15114,11 @@ function startHolidayEdition(getLocale) {
     window.dispatchEvent(new Event('spga:greeting-closed'));
   }
   function checkSeason() {
-    if (holidayTimeLeft() <= 0) finish();
+    if (greetingSeason()!==season)return finish();
+    if(year && !done){
+      clearTimeout(expiry);
+      expiry=setTimeout(checkSeason,Math.min(3600000,Math.max(1,new Date(2027,0,4).getTime()-Date.now())));
+    }
   }
   function onLeave(event) {
     if (!event.persisted || host) finish();
@@ -14344,7 +15137,7 @@ function startHolidayEdition(getLocale) {
     const busy = [...document.querySelectorAll('dialog[open], [aria-modal="true"]')].some(node =>
       node.getClientRects().length && !node.closest('[hidden],[aria-hidden="true"]') &&
       (!node.checkVisibility || node.checkVisibility({visibilityProperty:true,opacityProperty:true})));
-    if (busy || holidayTimeLeft() <= 0 || GM_getValue(seen, false) !== false ||
+    if (busy || greetingSeason()!==season || GM_getValue(seen, false) !== false ||
         document.querySelector('#'+id+', #spga-avatar-workshop, #st-quick-stickers, #spga-install-help')) {
       finish();
       return;
@@ -14353,14 +15146,17 @@ function startHolidayEdition(getLocale) {
     host.id = id;
     const root = host.attachShadow({mode:'open'});
     // Static illustration and styles only. No remote images or page strings.
-    root.innerHTML = "<style>\n:host{all:initial;color-scheme:light}\n*{box-sizing:border-box}\ndialog{position:fixed;inset:0;margin:auto;padding:0;border:0;width:min(378px,calc(100vw - 28px));max-width:none;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain;border-radius:25px;text-align:center;background:#fffaf0;color:#153e3c;box-shadow:0 26px 84px #051b3457,0 4px 20px #0d30402b;font:15px/1.55 system-ui,-apple-system,\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\ndialog::backdrop{background:#092f4380;backdrop-filter:blur(3px)}\n.card{position:relative;isolation:isolate;overflow:hidden}\n.scene{position:relative;width:100%;aspect-ratio:378/222;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,#79c9ba 0%,#238180 45%,#0a525c 77%,#093f50 100%)}\n.land,.flurries,.lights{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}\n.seal{position:absolute;left:50%;height:86%;bottom:2.4%;transform:translateX(-50%);transform-origin:50% 93%}\n.seal svg{display:block;height:100%;width:auto;filter:drop-shadow(0 4px 0 #083a3f19)}\n.flurries i{position:absolute;top:-8px;left:50%;width:var(--r);height:var(--r);border-radius:50%;background:#fff;opacity:.84;box-shadow:0 0 4px #effffd80}\n.glint{transform-box:fill-box;transform-origin:center}\nsection{padding:2px 25px 21px;background:#fffaf0}\nh2{margin:0;color:#144840;line-height:1.33;letter-spacing:1px;font-size:31px;font-weight:850;text-wrap:balance}\n:lang(en) h2{font:700 clamp(24px,8.4vw,34px)/1.28 Georgia,\"Times New Roman\",serif;letter-spacing:-1px}\np{color:#48615b;margin:9px auto 17px;max-width:285px;font-size:15px;line-height:1.65;text-wrap:balance}\n:lang(zh) p{max-width:18em}\nh2:lang(zh){text-indent:.46em}\nbutton{cursor:pointer;border:none;font:inherit;display:inline-flex;align-items:center;justify-content:center;user-select:none;color:white;touch-action:manipulation}\nbutton:focus-visible{outline:2px solid #187866;outline-offset:5px}\n.accept{background:#c82f3e;box-shadow:0 3px 0 #961d2d;padding:10px 26px;min-width:178px;gap:8px;border-radius:14px;font-size:16px;font-weight:700}\n.accept:hover{background:#b62031}\n.accept:active{transform:translateY(2px);box-shadow:0 1px 0 #961d2d}\n.close{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;background:#043844bc;border:1px solid #fff9}\n.close:hover{background:#992f3c}\n.close:focus-visible{outline-color:white}\n.signature{font-size:12px;line-height:18px;letter-spacing:.2px;color:#5d7068;margin-top:17px}\n.card:after{display:block;content:\"\";height:8px;background:repeating-linear-gradient(-55deg,#c82f3e 0 9px,#fffaf0 9px 16px,#177262 16px 25px,#fffaf0 25px 32px)}\n@media(prefers-reduced-motion:no-preference){\n  dialog[open]:not(.still){animation:unfold .4s cubic-bezier(.2,.83,.28,1.06) both}\n  dialog:not(.still) .seal{animation:hug .82s .08s cubic-bezier(.2,.9,.35,1) both}\n  dialog:not(.still) .flurries i{animation-name:drift;animation-iteration-count:infinite;animation-timing-function:linear}\n  dialog:not(.still) .glint{animation:twinkle 2.7s ease-in-out infinite alternate}\n  dialog:not(.still) .glint:nth-child(even){animation-delay:-2.4s}\n}\n@keyframes unfold{from{opacity:0;transform:scale(.93) translateY(12px)}to{opacity:1;transform:none}}\n@keyframes hug{0%{transform:translate(-50%,16%) scale(.84) rotate(-6deg)}62%{transform:translate(-50%,-3%) scale(1.03) rotate(3deg)}100%{transform:translateX(-50%)}}\n@keyframes drift{0%{transform:translate(0,0);opacity:0}13%{opacity:.85}55%{transform:translate(13px,122px)}93%{opacity:.75}100%{transform:translate(-4px,230px);opacity:0}}\n@keyframes twinkle{0%{opacity:.43;transform:scale(.7)}55%,100%{opacity:1;transform:scale(1.04)}}\n@media(max-height:465px){.scene{height:clamp(80px,calc(100vh - 224px),153px);aspect-ratio:auto}section{padding-bottom:12px}p{font-size:14px;margin:4px auto 10px}.signature{margin-top:10px}h2,:lang(en) h2{font-size:24px}}\n@media(max-width:330px){section{padding-inline:16px}h2{font-size:26px}p{font-size:14px}}\n@media(forced-colors:active){button{border:1px solid ButtonText}}\n</style>\n<dialog aria-labelledby=\"wish\" aria-describedby=\"note\">\n  <div class=\"card\">\n    <div class=\"scene\" aria-hidden=\"true\">\n      <svg class=\"land\" viewBox=\"0 0 378 222\" preserveAspectRatio=\"none\" fill=\"none\">\n        <defs>\n          <g id=\"fir\">\n            <path d=\"M0 0L-19 34L-12 33L-28 57L-19 56L-38 86Q-11 94 0 89Q19 95 38 86L20 56L28 57L12 33L19 34Z\" fill=\"#14645e\"/>\n            <path d=\"M0 0L-20 34Q-11 39 -5 32Q3 40 10 33Q16 37 21 34Z M-14 39L-29 57Q-17 65 -8 55Q0 66 12 55Q22 64 29 57L15 38Q4 52 -14 39 M-22 62L-39 86Q-29 96 -15 86Q-1 98 9 86Q19 94 25 87Q33 93 39 86L22 62Q16 73 5 68Q-5 77 -22 62\" fill=\"#e1f6ef\"/>\n            <path d=\"M-13 24L0 1L4 10L-3 20L-3 16Z\" fill=\"white\"/>\n          </g>\n          <path id=\"star\" d=\"M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10\" fill=\"#ffe99a\"/>\n        </defs>\n        <path d=\"M0 137L42 99L79 139L111 103L155 151L212 128L271 92L305 132L341 105L378 130V222H0Z\" fill=\"#80c5bb\" opacity=\".55\"/>\n        <path d=\"M0 145Q45 130 105 166Q202 198 288 150Q330 133 378 139V222H0Z\" fill=\"#daece2\"/>\n        <g opacity=\".72\"><use href=\"#fir\" transform=\"translate(79 106) scale(.71)\"/><use href=\"#fir\" transform=\"translate(283 116) scale(.6)\"/></g>\n        <use href=\"#fir\" transform=\"translate(31 68) scale(1.27)\"/><use href=\"#fir\" transform=\"translate(350 81) scale(1.1)\"/>\n        <use href=\"#fir\" transform=\"translate(74 135) scale(.58)\"/><use href=\"#fir\" transform=\"translate(309 112) scale(.86)\"/>\n        <path d=\"M-10 162Q41 168 79 184Q167 209 260 183Q321 151 398 163V226H-10Z\" fill=\"#cce8e2\"/>\n        <path d=\"M-10 172Q61 169 124 191Q217 208 285 179Q340 160 389 170V226H-10Z\" fill=\"#fffaf0\"/>\n        <ellipse cx=\"189\" cy=\"210\" rx=\"73\" ry=\"7\" fill=\"#e5e5cd\"/>\n        <g fill=\"#e0fbf6\"><circle cx=\"18\" cy=\"28\" r=\"1.7\"/><circle cx=\"124\" cy=\"25\" r=\"2.1\"/><circle cx=\"59\" cy=\"73\" r=\"1.7\"/><circle cx=\"198\" cy=\"19\" r=\"1.4\"/><circle cx=\"288\" cy=\"40\" r=\"1.7\"/><circle cx=\"160\" cy=\"55\" r=\"1.6\"/><circle cx=\"265\" cy=\"100\" r=\"1.5\"/><circle cx=\"335\" cy=\"57\" r=\"1.6\"/><circle cx=\"95\" cy=\"111\" r=\"2\"/></g>\n        <path d=\"M-1 3Q72 66 151-5M220-6Q286 47 378 4\" stroke=\"#0c464b\" stroke-width=\"2\"/>\n        <g fill=\"#ffdf8f\" stroke=\"#f7ae58\" stroke-width=\".7\">\n          <ellipse cx=\"18\" cy=\"21\" rx=\"3.2\" ry=\"5\"/><ellipse cx=\"66\" cy=\"36\" rx=\"3.7\" ry=\"5.5\"/><ellipse cx=\"115\" cy=\"24\" rx=\"3.4\" ry=\"5\"/>\n          <ellipse cx=\"249\" cy=\"14\" rx=\"3.3\" ry=\"5\"/><ellipse cx=\"296\" cy=\"23\" rx=\"3.8\" ry=\"5.6\"/>\n          <g fill=\"#ff8377\" stroke=\"#ff9e88\"><ellipse cx=\"41\" cy=\"31\" rx=\"3.5\" ry=\"5\"/><ellipse cx=\"92\" cy=\"33\" rx=\"3.4\" ry=\"5\"/><ellipse cx=\"271\" cy=\"21\" rx=\"3.3\" ry=\"5\"/><ellipse cx=\"319\" cy=\"23\" rx=\"3.4\" ry=\"5\"/></g>\n        </g>\n      </svg>\n      <div class=\"flurries\"></div>\n      <div class=\"seal\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 850\" width=\"1200\" height=\"1275\" fill=\"none\" stroke=\"#422a2a\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <defs>\n    <radialGradient id=\"fur\" cx=\".43\" cy=\".28\" r=\".79\"><stop stop-color=\"#fffef5\"/><stop offset=\".73\" stop-color=\"#fff5df\"/><stop offset=\"1\" stop-color=\"#edcfb8\"/></radialGradient>\n    <linearGradient id=\"cap\" x2=\".9\" y2=\".6\"><stop stop-color=\"#ff6553\"/><stop offset=\".7\" stop-color=\"#e83b32\"/><stop offset=\"1\" stop-color=\"#a5152d\"/></linearGradient>\n    <linearGradient id=\"scarf\" x2=\".84\" y2=\".6\"><stop stop-color=\"#85d9ad\"/><stop offset=\".68\" stop-color=\"#40b692\"/><stop offset=\"1\" stop-color=\"#179078\"/></linearGradient>\n    <linearGradient id=\"gold\" x1=\".2\" y1=\"0\" x2=\".65\" y2=\"1\"><stop stop-color=\"#fff1a9\"/><stop offset=\".45\" stop-color=\"#ffcf53\"/><stop offset=\"1\" stop-color=\"#f99736\"/></linearGradient>\n    <g id=\"eye\">\n      <ellipse cy=\"0\" rx=\"23\" ry=\"30\" fill=\"#352126\" stroke=\"none\"/>\n      <ellipse cx=\"2\" cy=\"15\" rx=\"14\" ry=\"9\" fill=\"#7a4336\" stroke=\"none\"/>\n      <circle cx=\"-7\" cy=\"-10\" r=\"8.5\" fill=\"white\" stroke=\"none\"/><circle cx=\"9\" cy=\"5\" r=\"4\" fill=\"#fff6cd\" stroke=\"none\"/>\n    </g>\n    <g id=\"sparkle\" fill=\"#ffe39c\" stroke=\"none\"><path d=\"M0-25Q3-3 19 0Q3 3 0 25Q-3 3-19 0Q-3-3 0-25Z\"/></g>\n  </defs>\n  <path d=\"M222 760C166 676 222 544 278 481L535 471C589 499 661 635 592 760C543 853 278 853 222 760Z\" fill=\"url(#fur)\"/>\n  <path d=\"M553 553Q642 578 690 680L607 706L540 590Z\" fill=\"#329c80\"/>\n  <path d=\"M565 588Q618 634 638 682M597 593Q641 637 664 677\" stroke=\"#7ee0b1\" stroke-width=\"10\"/>\n  <path d=\"M619 703l4 17m18-23 6 18m16-25 7 18m14-24 8 15\" stroke=\"#fff2cd\" stroke-width=\"11\"/>\n  <path d=\"M214 453C143 503 206 593 353 604C514 616 646 552 592 461Z\" fill=\"url(#scarf)\"/>\n  <path d=\"M238 479C179 550 294 590 391 582C495 578 561 543 575 513\" stroke=\"#b6f1ce\" stroke-width=\"11\"/>\n  <path d=\"M249 520l-10 24m51-9-8 25m48-16-2 23m46-21 1 24m43-26 4 21m42-29 5 22m35-33 7 21m31-32 7 16\" stroke-width=\"8\" stroke=\"#197766\"/>\n  <g transform=\"rotate(-6 400 374)\">\n    <path d=\"M159 395C151 247 233 149 397 146C553 144 635 244 641 384C661 505 527 553 402 555C248 558 136 496 159 395Z\" fill=\"url(#fur)\"/>\n    <path d=\"M176 369Q178 253 290 218Q281 281 186 312M625 392Q632 306 592 250Q542 269 625 392\" stroke=\"none\" fill=\"#f3d7bd\" opacity=\".6\"/>\n    <ellipse cx=\"257\" cy=\"417\" rx=\"48\" ry=\"29\" fill=\"#ffa38e\" opacity=\".82\" stroke=\"none\"/>\n    <ellipse cx=\"542\" cy=\"417\" rx=\"48\" ry=\"29\" fill=\"#ffa38e\" opacity=\".82\" stroke=\"none\"/>\n    <path d=\"M230 421l8-11m9 14 9-13m267 12 9-13m8 14 9-13\" stroke=\"#ffdfc2\" stroke-width=\"5\"/>\n    <use href=\"#eye\" x=\"310\" y=\"376\"/><use href=\"#eye\" x=\"490\" y=\"376\"/>\n    <path d=\"M293 322q13-10 30-7m152 0q13-3 26 7\" stroke=\"#714839\" stroke-width=\"7\"/>\n    <ellipse cx=\"400\" cy=\"428\" rx=\"75\" ry=\"56\" fill=\"#fffef6\" stroke=\"none\"/>\n    <path d=\"M362 417Q398 408 438 417C429 499 374 498 362 417Z\" fill=\"#612739\" stroke-width=\"7\"/>\n    <path d=\"M374 452Q401 429 427 451C412 490 389 490 374 452Z\" fill=\"#ff9685\" stroke-width=\"5\"/>\n    <path d=\"M335 408Q360 435 400 399Q436 432 465 408\" fill=\"#fffef6\" stroke-width=\"8\"/>\n    <path d=\"M384 388C385 374 416 374 417 387C417 398 403 404 400 404C395 404 383 397 384 388Z\" stroke=\"none\" fill=\"#382527\"/>\n    <path d=\"M194 412l-64-12m65 38-73 9m85 13-50 26m447-74 63-12m-62 38 72 9m-83 13 50 26\" stroke-width=\"7\"/>\n    <path d=\"M173 290C182 169 262 64 391 64C544 64 661 146 652 238Q617 272 566 201L601 285Z\" fill=\"url(#cap)\"/>\n    <path d=\"M529 159Q562 164 584 221L596 253L516 225Q510 180 529 159Z\" stroke=\"none\" fill=\"#a71d28\"/>\n    <path d=\"M530 154Q584 162 603 233\" stroke-width=\"8\"/>\n    <path d=\"M257 174Q303 103 402 105M238 203l4-9\" stroke=\"#ff9580\" stroke-width=\"13\"/>\n    <path d=\"M280 191l13 11 11-14m36-31 13 11 11-14m59-14 13 12 11-13m33 28 9 12 13-10\" stroke-width=\"8\" stroke=\"#ffe1b2\" opacity=\".85\"/>\n    <path d=\"M138 264C126 232 173 213 211 210C230 186 274 180 302 187C331 163 382 168 405 175C446 160 487 169 506 182C556 177 576 194 582 203C641 199 670 252 645 278C657 321 611 340 578 319C521 325 492 298 489 299C457 310 428 302 406 295C376 309 334 304 314 299C282 319 247 310 232 313C184 349 120 321 138 264Z\" fill=\"url(#fur)\"/>\n    <path d=\"M166 263q0-18 27-22m64-10 10-3m133-20q23-11 48-5m144 27q16 0 24 17\" stroke=\"#fff\" stroke-width=\"13\"/>\n    <path d=\"M645 194C677 176 710 197 709 222C741 241 719 278 698 282C690 313 640 308 631 289C597 292 582 241 607 226C600 200 631 186 645 194Z\" fill=\"url(#fur)\"/>\n    <path d=\"M630 220q14-13 24-10\" stroke=\"#fff\" stroke-width=\"10\"/>\n    <g transform=\"translate(524 242) rotate(10)\">\n      <path fill=\"#379471\" d=\"M-7-2Q-15-46 25-43Q33-13 4 4M4 1Q40-29 52 2Q38 26 3 12Z\" stroke-width=\"6\"/>\n      <circle cx=\"-11\" cy=\"8\" r=\"15\" fill=\"#ee443c\" stroke-width=\"6\"/><circle cx=\"14\" cy=\"20\" r=\"14\" fill=\"#df3634\" stroke-width=\"6\"/>\n    </g>\n  </g>\n  <path d=\"M374 572Q400 522 426 572L450 613L502 622Q553 628 514 667L477 702L483 752Q488 797 449 776L400 753L351 776Q312 797 317 752L323 702L286 667Q247 628 298 622L350 613Z\" fill=\"url(#gold)\" stroke-width=\"8\"/>\n  <path d=\"M297 647l66-14 29-51\" stroke=\"#fff5c9\" stroke-width=\"12\"/>\n  <path d=\"M371 669v10m58-10v10m-37 3q8 11 16 0\" stroke-width=\"7\"/>\n  <path d=\"M193 586C117 703 275 781 329 697C347 658 290 607 238 632\" fill=\"url(#fur)\"/>\n  <path d=\"M605 586C688 708 526 775 477 697C450 656 524 605 560 630\" fill=\"url(#fur)\"/>\n  <path d=\"M286 687l9-10m-43-6 10-11m251 27-9-10m45-6-11-11\" stroke=\"#b98269\" stroke-width=\"6\"/>\n  <path d=\"M232 731Q197 723 175 754C157 779 191 818 237 823C293 830 324 800 290 759Q271 736 232 731Z\" fill=\"url(#fur)\"/>\n  <path d=\"M568 731Q603 723 625 754C643 779 609 818 563 823C507 830 476 800 510 759Q529 736 568 731Z\" fill=\"url(#fur)\"/>\n  <path d=\"M213 748l-8 11m38-5-5 12m350-18 8 11m-38-5 5 12\" stroke=\"#be8367\" stroke-width=\"6\"/>\n  <use href=\"#sparkle\" x=\"151\" y=\"569\"/><use href=\"#sparkle\" x=\"653\" y=\"436\"/>\n</svg></div>\n      <svg class=\"lights\" viewBox=\"0 0 378 222\" preserveAspectRatio=\"none\">\n        <use href=\"#star\" class=\"glint\" x=\"86\" y=\"75\"/><use href=\"#star\" class=\"glint\" x=\"293\" y=\"64\"/>\n        <use href=\"#star\" class=\"glint\" x=\"118\" y=\"150\"/><use href=\"#star\" class=\"glint\" x=\"262\" y=\"137\"/>\n        <use href=\"#star\" class=\"glint\" x=\"31\" y=\"65\"/><use href=\"#star\" class=\"glint\" x=\"350\" y=\"78\"/>\n      </svg>\n    </div>\n    <section>\n      <h2 id=\"wish\"></h2><p id=\"note\"></p>\n      <button type=\"button\" class=\"accept\" autofocus><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"8\" width=\"18\" height=\"5\" rx=\"1.4\"/><path d=\"M5 13v8h14v-8M12 8v13M12 8C3 9 4 2 7 2q3 0 5 6C21 9 20 2 17 2q-3 0-5 6\"/></svg><span></span></button>\n      <div class=\"signature\"></div>\n    </section>\n    <button type=\"button\" class=\"close\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 5L15 15M15 5L5 15\"/></svg></button>\n  </div>\n</dialog>\n";
+    root.innerHTML = "<style>\n:host{all:initial;color-scheme:light}\n*{box-sizing:border-box}\ndialog{position:fixed;inset:0;margin:auto;padding:0;border:0;width:min(378px,calc(100vw - 28px));max-width:none;max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain;border-radius:25px;text-align:center;background:#fffaf0;color:#153e3c;box-shadow:0 26px 84px #051b3457,0 4px 20px #0d30402b;font:15px/1.55 system-ui,-apple-system,\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\ndialog::backdrop{background:#092f4380;backdrop-filter:blur(3px)}\n.card{position:relative;isolation:isolate;overflow:hidden}\n.scene{position:relative;width:100%;aspect-ratio:378/222;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,#79c9ba 0%,#238180 45%,#0a525c 77%,#093f50 100%)}\n.land,.flurries,.lights{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}\n.seal{position:absolute;left:50%;height:86%;bottom:2.4%;transform:translateX(-50%);transform-origin:50% 93%}\n.seal svg{display:block;height:100%;width:auto;filter:drop-shadow(0 4px 0 #083a3f19)}\n.flurries i{position:absolute;top:-8px;left:50%;width:var(--r);height:var(--r);border-radius:50%;background:#fff;opacity:.84;box-shadow:0 0 4px #effffd80}\n.glint{transform-box:fill-box;transform-origin:center}\nsection{padding:2px 25px 21px;background:#fffaf0}\nh2{margin:0;color:#144840;line-height:1.33;letter-spacing:1px;font-size:31px;font-weight:850;text-wrap:balance}\n:lang(en) h2{font:700 clamp(24px,8.4vw,34px)/1.28 Georgia,\"Times New Roman\",serif;letter-spacing:-1px}\np{color:#48615b;margin:9px auto 17px;max-width:285px;font-size:15px;line-height:1.65;text-wrap:balance}\n:lang(zh) p{max-width:18em}\nh2:lang(zh){text-indent:.46em}\nbutton{cursor:pointer;border:none;font:inherit;display:inline-flex;align-items:center;justify-content:center;user-select:none;color:white;touch-action:manipulation}\nbutton:focus-visible{outline:2px solid #187866;outline-offset:5px}\n.accept{background:#c82f3e;box-shadow:0 3px 0 #961d2d;padding:10px 26px;min-width:178px;gap:8px;border-radius:14px;font-size:16px;font-weight:700}\n.accept:hover{background:#b62031}\n.accept:active{transform:translateY(2px);box-shadow:0 1px 0 #961d2d}\n.close{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;background:#043844bc;border:1px solid #fff9}\n.close:hover{background:#992f3c}\n.close:focus-visible{outline-color:white}\n.signature{font-size:12px;line-height:18px;letter-spacing:.2px;color:#5d7068;margin-top:17px}\n.card:after{display:block;content:\"\";height:8px;background:repeating-linear-gradient(-55deg,#c82f3e 0 9px,#fffaf0 9px 16px,#177262 16px 25px,#fffaf0 25px 32px)}\n@media(prefers-reduced-motion:no-preference){\n  dialog[open]:not(.still){animation:unfold .4s cubic-bezier(.2,.83,.28,1.06) both}\n  dialog:not(.still) .seal{animation:hug .82s .08s cubic-bezier(.2,.9,.35,1) both}\n  dialog:not(.still) .flurries i{animation-name:drift;animation-iteration-count:infinite;animation-timing-function:linear}\n  dialog:not(.still) .glint{animation:twinkle 2.7s ease-in-out infinite alternate}\n  dialog:not(.still) .glint:nth-child(even){animation-delay:-2.4s}\n}\n@keyframes unfold{from{opacity:0;transform:scale(.93) translateY(12px)}to{opacity:1;transform:none}}\n@keyframes hug{0%{transform:translate(-50%,16%) scale(.84) rotate(-6deg)}62%{transform:translate(-50%,-3%) scale(1.03) rotate(3deg)}100%{transform:translateX(-50%)}}\n@keyframes drift{0%{transform:translate(0,0);opacity:0}13%{opacity:.85}55%{transform:translate(13px,122px)}93%{opacity:.75}100%{transform:translate(-4px,230px);opacity:0}}\n@keyframes twinkle{0%{opacity:.43;transform:scale(.7)}55%,100%{opacity:1;transform:scale(1.04)}}\n@media(max-height:465px){.scene{height:clamp(80px,calc(100vh - 224px),153px);aspect-ratio:auto}section{padding-bottom:12px}p{font-size:14px;margin:4px auto 10px}.signature{margin-top:10px}h2,:lang(en) h2{font-size:24px}}\n@media(max-width:330px){section{padding-inline:16px}h2{font-size:26px}p{font-size:14px}}\n@media(forced-colors:active){button{border:1px solid ButtonText}}\n.new-sky{position:absolute;inset:0;display:none;width:100%;height:100%}\n.newyear .land{opacity:0}\n.newyear .new-sky,.newyear .regalia{display:block}\n.newyear .santa{display:none}\n.newyear .scene{background:radial-gradient(ellipse at 55% 86%,#ff9b77 0%,#a05693 27%,#4b3e95 53%,#191a50 89%)}\n.newyear .flurries i{background:#ffdc76;box-shadow:none;height:calc(var(--r) * 1.9);border-radius:1px}\n.newyear .flurries i:nth-child(3n){background:#ff788b}\n.newyear .flurries i:nth-child(3n+1){background:#75ece5}\n.newyear .burst{transform-origin:center;transform-box:fill-box}\n.newyear .seal{height:91%}\n.newyear .close{background:#171853a1}\n.newyear h2{color:#2e295c}\n.newyear:lang(zh) p{white-space:pre-line;text-wrap:wrap}\n.newyear p,.newyear .signature{color:#61567e}\n.newyear .card:after{background:repeating-linear-gradient(-55deg,#2e2a6a 0 11px,#ffdd86 11px 15px,#c93451 15px 26px,#ffdd86 26px 30px)}\n@media(prefers-reduced-motion:no-preference){\n  .newyear:not(.still) .burst{animation:burst 2.8s ease-out infinite}\n  .newyear:not(.still) .late{animation-delay:-1.3s}\n  .newyear:not(.still) .last{animation-delay:-2s}\n}\n@keyframes burst{0%{transform:scale(.12);opacity:0}12%{opacity:1}48%{transform:scale(.94);opacity:.98}84%,100%{transform:scale(1.13) translateY(8px);opacity:0}}\n</style>\n<dialog aria-labelledby=\"wish\" aria-describedby=\"note\">\n  <div class=\"card\">\n    <div class=\"scene\" aria-hidden=\"true\">\n      <svg class=\"land\" viewBox=\"0 0 378 222\" preserveAspectRatio=\"none\" fill=\"none\">\n        <defs>\n          <g id=\"fir\">\n            <path d=\"M0 0L-19 34L-12 33L-28 57L-19 56L-38 86Q-11 94 0 89Q19 95 38 86L20 56L28 57L12 33L19 34Z\" fill=\"#14645e\"/>\n            <path d=\"M0 0L-20 34Q-11 39 -5 32Q3 40 10 33Q16 37 21 34Z M-14 39L-29 57Q-17 65 -8 55Q0 66 12 55Q22 64 29 57L15 38Q4 52 -14 39 M-22 62L-39 86Q-29 96 -15 86Q-1 98 9 86Q19 94 25 87Q33 93 39 86L22 62Q16 73 5 68Q-5 77 -22 62\" fill=\"#e1f6ef\"/>\n            <path d=\"M-13 24L0 1L4 10L-3 20L-3 16Z\" fill=\"white\"/>\n          </g>\n          <path id=\"star\" d=\"M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10\" fill=\"#ffe99a\"/>\n        </defs>\n        <path d=\"M0 137L42 99L79 139L111 103L155 151L212 128L271 92L305 132L341 105L378 130V222H0Z\" fill=\"#80c5bb\" opacity=\".55\"/>\n        <path d=\"M0 145Q45 130 105 166Q202 198 288 150Q330 133 378 139V222H0Z\" fill=\"#daece2\"/>\n        <g opacity=\".72\"><use href=\"#fir\" transform=\"translate(79 106) scale(.71)\"/><use href=\"#fir\" transform=\"translate(283 116) scale(.6)\"/></g>\n        <use href=\"#fir\" transform=\"translate(31 68) scale(1.27)\"/><use href=\"#fir\" transform=\"translate(350 81) scale(1.1)\"/>\n        <use href=\"#fir\" transform=\"translate(74 135) scale(.58)\"/><use href=\"#fir\" transform=\"translate(309 112) scale(.86)\"/>\n        <path d=\"M-10 162Q41 168 79 184Q167 209 260 183Q321 151 398 163V226H-10Z\" fill=\"#cce8e2\"/>\n        <path d=\"M-10 172Q61 169 124 191Q217 208 285 179Q340 160 389 170V226H-10Z\" fill=\"#fffaf0\"/>\n        <ellipse cx=\"189\" cy=\"210\" rx=\"73\" ry=\"7\" fill=\"#e5e5cd\"/>\n        <g fill=\"#e0fbf6\"><circle cx=\"18\" cy=\"28\" r=\"1.7\"/><circle cx=\"124\" cy=\"25\" r=\"2.1\"/><circle cx=\"59\" cy=\"73\" r=\"1.7\"/><circle cx=\"198\" cy=\"19\" r=\"1.4\"/><circle cx=\"288\" cy=\"40\" r=\"1.7\"/><circle cx=\"160\" cy=\"55\" r=\"1.6\"/><circle cx=\"265\" cy=\"100\" r=\"1.5\"/><circle cx=\"335\" cy=\"57\" r=\"1.6\"/><circle cx=\"95\" cy=\"111\" r=\"2\"/></g>\n        <path d=\"M-1 3Q72 66 151-5M220-6Q286 47 378 4\" stroke=\"#0c464b\" stroke-width=\"2\"/>\n        <g fill=\"#ffdf8f\" stroke=\"#f7ae58\" stroke-width=\".7\">\n          <ellipse cx=\"18\" cy=\"21\" rx=\"3.2\" ry=\"5\"/><ellipse cx=\"66\" cy=\"36\" rx=\"3.7\" ry=\"5.5\"/><ellipse cx=\"115\" cy=\"24\" rx=\"3.4\" ry=\"5\"/>\n          <ellipse cx=\"249\" cy=\"14\" rx=\"3.3\" ry=\"5\"/><ellipse cx=\"296\" cy=\"23\" rx=\"3.8\" ry=\"5.6\"/>\n          <g fill=\"#ff8377\" stroke=\"#ff9e88\"><ellipse cx=\"41\" cy=\"31\" rx=\"3.5\" ry=\"5\"/><ellipse cx=\"92\" cy=\"33\" rx=\"3.4\" ry=\"5\"/><ellipse cx=\"271\" cy=\"21\" rx=\"3.3\" ry=\"5\"/><ellipse cx=\"319\" cy=\"23\" rx=\"3.4\" ry=\"5\"/></g>\n        </g>\n      </svg>\n      <svg class=\"new-sky\" viewBox=\"0 0 378 222\" preserveAspectRatio=\"none\" fill=\"none\" aria-hidden=\"true\">\n        <defs>\n          <g id=\"burst\" stroke-linecap=\"round\">\n            <path stroke=\"#ffda77\" stroke-width=\"2.9\" d=\"M0 -9V-38M0 9V38M9 0H38M-9 0H-38M6 6L27 27M-6 6L-27 27M6-6L27-27M-6-6L-27-27\"/>\n            <path stroke=\"#ffa078\" stroke-width=\"3\" d=\"M6-15L12-29M15-6L29-12M15 6L29 12M6 15L12 29M-6 15L-12 29M-15 6L-29 12M-15-6L-29-12M-6-15L-12-29\"/>\n            <circle r=\"44\" stroke=\"#fff0a8\" stroke-dasharray=\".2 17.08\" stroke-width=\"3.3\"/>\n          </g>\n        </defs>\n        <path d=\"M0 146L45 128L80 138L135 124L193 161L280 148L349 116L378 132V222H0Z\" fill=\"#464379\"/>\n        <path d=\"M0 177V145H20V119H42V163H56V138H78V155H91V134H110V163H149V190H198V170H256V136H268V113L278 99L288 113V152H307V126H326V141H344V102H371V136H378V221H0\" fill=\"#28275e\"/>\n        <path stroke=\"#ffd984\" stroke-width=\"3\" stroke-dasharray=\"4 4\" d=\"M24 126H40M24 134H40M24 142H40M58 147H74M58 155H74M269 121H288M269 129H288M269 137H288M310 135H325M349 110H368M349 118H368M349 126H368M349 134H368\"/>\n        <g transform=\"translate(64 71)\"><use class=\"burst\" href=\"#burst\"/></g>\n        <g transform=\"translate(293 58) scale(.78)\"><use class=\"burst late\" href=\"#burst\"/></g>\n        <g transform=\"translate(338 96) scale(.5)\"><use class=\"burst last\" href=\"#burst\"/></g>\n        <path d=\"M-5 162Q189 204 383 162V223H-5Z\" fill=\"#e9a655\"/>\n        <path d=\"M-5 167Q189 209 383 167V223H-5Z\" fill=\"#fffaf0\"/>\n        <ellipse cx=\"189\" cy=\"209\" rx=\"77\" ry=\"6\" fill=\"#f0e1cc\"/>\n      </svg>\n      <div class=\"flurries\"></div>\n      <div class=\"seal\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 850\" width=\"1200\" height=\"1275\" fill=\"none\" stroke=\"#422a2a\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <defs>\n    <radialGradient id=\"fur\" cx=\".43\" cy=\".28\" r=\".79\"><stop stop-color=\"#fffef5\"/><stop offset=\".73\" stop-color=\"#fff5df\"/><stop offset=\"1\" stop-color=\"#edcfb8\"/></radialGradient>\n    <linearGradient id=\"cap\" x2=\".9\" y2=\".6\"><stop stop-color=\"#ff6553\"/><stop offset=\".7\" stop-color=\"#e83b32\"/><stop offset=\"1\" stop-color=\"#a5152d\"/></linearGradient>\n    <linearGradient id=\"scarf\" x2=\".84\" y2=\".6\"><stop stop-color=\"#85d9ad\"/><stop offset=\".68\" stop-color=\"#40b692\"/><stop offset=\"1\" stop-color=\"#179078\"/></linearGradient>\n    <linearGradient id=\"gold\" x1=\".2\" y1=\"0\" x2=\".65\" y2=\"1\"><stop stop-color=\"#fff1a9\"/><stop offset=\".45\" stop-color=\"#ffcf53\"/><stop offset=\"1\" stop-color=\"#f99736\"/></linearGradient>\n    <g id=\"eye\">\n      <ellipse cy=\"0\" rx=\"23\" ry=\"30\" fill=\"#352126\" stroke=\"none\"/>\n      <ellipse cx=\"2\" cy=\"15\" rx=\"14\" ry=\"9\" fill=\"#7a4336\" stroke=\"none\"/>\n      <circle cx=\"-7\" cy=\"-10\" r=\"8.5\" fill=\"white\" stroke=\"none\"/><circle cx=\"9\" cy=\"5\" r=\"4\" fill=\"#fff6cd\" stroke=\"none\"/>\n    </g>\n    <g id=\"sparkle\" fill=\"#ffe39c\" stroke=\"none\"><path d=\"M0-25Q3-3 19 0Q3 3 0 25Q-3 3-19 0Q-3-3 0-25Z\"/></g>\n  </defs>\n  <path d=\"M222 760C166 676 222 544 278 481L535 471C589 499 661 635 592 760C543 853 278 853 222 760Z\" fill=\"url(#fur)\"/>\n  <path d=\"M553 553Q642 578 690 680L607 706L540 590Z\" fill=\"#329c80\"/>\n  <path d=\"M565 588Q618 634 638 682M597 593Q641 637 664 677\" stroke=\"#7ee0b1\" stroke-width=\"10\"/>\n  <path d=\"M619 703l4 17m18-23 6 18m16-25 7 18m14-24 8 15\" stroke=\"#fff2cd\" stroke-width=\"11\"/>\n  <path d=\"M214 453C143 503 206 593 353 604C514 616 646 552 592 461Z\" fill=\"url(#scarf)\"/>\n  <path d=\"M238 479C179 550 294 590 391 582C495 578 561 543 575 513\" stroke=\"#b6f1ce\" stroke-width=\"11\"/>\n  <path d=\"M249 520l-10 24m51-9-8 25m48-16-2 23m46-21 1 24m43-26 4 21m42-29 5 22m35-33 7 21m31-32 7 16\" stroke-width=\"8\" stroke=\"#197766\"/>\n  <g transform=\"rotate(-6 400 374)\">\n    <path d=\"M159 395C151 247 233 149 397 146C553 144 635 244 641 384C661 505 527 553 402 555C248 558 136 496 159 395Z\" fill=\"url(#fur)\"/>\n    <path d=\"M176 369Q178 253 290 218Q281 281 186 312M625 392Q632 306 592 250Q542 269 625 392\" stroke=\"none\" fill=\"#f3d7bd\" opacity=\".6\"/>\n    <ellipse cx=\"257\" cy=\"417\" rx=\"48\" ry=\"29\" fill=\"#ffa38e\" opacity=\".82\" stroke=\"none\"/>\n    <ellipse cx=\"542\" cy=\"417\" rx=\"48\" ry=\"29\" fill=\"#ffa38e\" opacity=\".82\" stroke=\"none\"/>\n    <path d=\"M230 421l8-11m9 14 9-13m267 12 9-13m8 14 9-13\" stroke=\"#ffdfc2\" stroke-width=\"5\"/>\n    <use href=\"#eye\" x=\"310\" y=\"376\"/><use href=\"#eye\" x=\"490\" y=\"376\"/>\n    <path d=\"M293 322q13-10 30-7m152 0q13-3 26 7\" stroke=\"#714839\" stroke-width=\"7\"/>\n    <ellipse cx=\"400\" cy=\"428\" rx=\"75\" ry=\"56\" fill=\"#fffef6\" stroke=\"none\"/>\n    <path d=\"M362 417Q398 408 438 417C429 499 374 498 362 417Z\" fill=\"#612739\" stroke-width=\"7\"/>\n    <path d=\"M374 452Q401 429 427 451C412 490 389 490 374 452Z\" fill=\"#ff9685\" stroke-width=\"5\"/>\n    <path d=\"M335 408Q360 435 400 399Q436 432 465 408\" fill=\"#fffef6\" stroke-width=\"8\"/>\n    <path d=\"M384 388C385 374 416 374 417 387C417 398 403 404 400 404C395 404 383 397 384 388Z\" stroke=\"none\" fill=\"#382527\"/>\n    <path d=\"M194 412l-64-12m65 38-73 9m85 13-50 26m447-74 63-12m-62 38 72 9m-83 13 50 26\" stroke-width=\"7\"/>\n    <g class=\"santa\">\n    <path d=\"M173 290C182 169 262 64 391 64C544 64 661 146 652 238Q617 272 566 201L601 285Z\" fill=\"url(#cap)\"/>\n    <path d=\"M529 159Q562 164 584 221L596 253L516 225Q510 180 529 159Z\" stroke=\"none\" fill=\"#a71d28\"/>\n    <path d=\"M530 154Q584 162 603 233\" stroke-width=\"8\"/>\n    <path d=\"M257 174Q303 103 402 105M238 203l4-9\" stroke=\"#ff9580\" stroke-width=\"13\"/>\n    <path d=\"M280 191l13 11 11-14m36-31 13 11 11-14m59-14 13 12 11-13m33 28 9 12 13-10\" stroke-width=\"8\" stroke=\"#ffe1b2\" opacity=\".85\"/>\n    <path d=\"M138 264C126 232 173 213 211 210C230 186 274 180 302 187C331 163 382 168 405 175C446 160 487 169 506 182C556 177 576 194 582 203C641 199 670 252 645 278C657 321 611 340 578 319C521 325 492 298 489 299C457 310 428 302 406 295C376 309 334 304 314 299C282 319 247 310 232 313C184 349 120 321 138 264Z\" fill=\"url(#fur)\"/>\n    <path d=\"M166 263q0-18 27-22m64-10 10-3m133-20q23-11 48-5m144 27q16 0 24 17\" stroke=\"#fff\" stroke-width=\"13\"/>\n    <path d=\"M645 194C677 176 710 197 709 222C741 241 719 278 698 282C690 313 640 308 631 289C597 292 582 241 607 226C600 200 631 186 645 194Z\" fill=\"url(#fur)\"/>\n    <path d=\"M630 220q14-13 24-10\" stroke=\"#fff\" stroke-width=\"10\"/>\n    <g transform=\"translate(524 242) rotate(10)\">\n      <path fill=\"#379471\" d=\"M-7-2Q-15-46 25-43Q33-13 4 4M4 1Q40-29 52 2Q38 26 3 12Z\" stroke-width=\"6\"/>\n      <circle cx=\"-11\" cy=\"8\" r=\"15\" fill=\"#ee443c\" stroke-width=\"6\"/><circle cx=\"14\" cy=\"20\" r=\"14\" fill=\"#df3634\" stroke-width=\"6\"/>\n    </g>\n    </g>\n    <g class=\"regalia\" display=\"none\" transform=\"translate(392 156) rotate(-5)\">\n      <path d=\"M-156-28L-77 12 0-102 77 12 156-28 124 76Q0 43-124 76Z\" fill=\"url(#gold)\" stroke-width=\"12\"/>\n      <path d=\"M-124 57Q0 22 124 57\" stroke=\"#fff1a7\" stroke-width=\"12\"/>\n      <circle cx=\"-156\" cy=\"-30\" r=\"21\" fill=\"url(#gold)\"/><circle cy=\"-100\" r=\"22\" fill=\"url(#gold)\"/><circle cx=\"156\" cy=\"-30\" r=\"21\" fill=\"url(#gold)\"/>\n      <path d=\"M0-51L34-9 0 31-34-9Z\" fill=\"#fc5060\" stroke=\"#9b2636\"/>\n      <path d=\"M-10-13L1-26\" stroke=\"#ffcfcb\" stroke-width=\"9\"/>\n      <circle cx=\"-89\" cy=\"24\" r=\"12\" fill=\"#5ee0bd\" stroke-width=\"7\"/><circle cx=\"89\" cy=\"24\" r=\"12\" fill=\"#5ee0bd\" stroke-width=\"7\"/>\n      <path d=\"M-116 85Q-3 50 116 85\" stroke-width=\"36\" stroke=\"#402527\"/>\n      <path d=\"M-116 85Q-3 50 116 85\" stroke-width=\"18\" stroke=\"#ffce52\"/>\n    </g>\n  </g>\n  <path d=\"M374 572Q400 522 426 572L450 613L502 622Q553 628 514 667L477 702L483 752Q488 797 449 776L400 753L351 776Q312 797 317 752L323 702L286 667Q247 628 298 622L350 613Z\" fill=\"url(#gold)\" stroke-width=\"8\"/>\n  <path d=\"M297 647l66-14 29-51\" stroke=\"#fff5c9\" stroke-width=\"12\"/>\n  <path d=\"M371 669v10m58-10v10m-37 3q8 11 16 0\" stroke-width=\"7\"/>\n  <path d=\"M193 586C117 703 275 781 329 697C347 658 290 607 238 632\" fill=\"url(#fur)\"/>\n  <path d=\"M605 586C688 708 526 775 477 697C450 656 524 605 560 630\" fill=\"url(#fur)\"/>\n  <path d=\"M286 687l9-10m-43-6 10-11m251 27-9-10m45-6-11-11\" stroke=\"#b98269\" stroke-width=\"6\"/>\n  <path d=\"M232 731Q197 723 175 754C157 779 191 818 237 823C293 830 324 800 290 759Q271 736 232 731Z\" fill=\"url(#fur)\"/>\n  <path d=\"M568 731Q603 723 625 754C643 779 609 818 563 823C507 830 476 800 510 759Q529 736 568 731Z\" fill=\"url(#fur)\"/>\n  <path d=\"M213 748l-8 11m38-5-5 12m350-18 8 11m-38-5 5 12\" stroke=\"#be8367\" stroke-width=\"6\"/>\n  <use href=\"#sparkle\" x=\"151\" y=\"569\"/><use href=\"#sparkle\" x=\"653\" y=\"436\"/>\n</svg></div>\n      <svg class=\"lights\" viewBox=\"0 0 378 222\" preserveAspectRatio=\"none\">\n        <use href=\"#star\" class=\"glint\" x=\"86\" y=\"75\"/><use href=\"#star\" class=\"glint\" x=\"293\" y=\"64\"/>\n        <use href=\"#star\" class=\"glint\" x=\"118\" y=\"150\"/><use href=\"#star\" class=\"glint\" x=\"262\" y=\"137\"/>\n        <use href=\"#star\" class=\"glint\" x=\"31\" y=\"65\"/><use href=\"#star\" class=\"glint\" x=\"350\" y=\"78\"/>\n      </svg>\n    </div>\n    <section>\n      <h2 id=\"wish\"></h2><p id=\"note\"></p>\n      <button type=\"button\" class=\"accept\" autofocus><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"8\" width=\"18\" height=\"5\" rx=\"1.4\"/><path d=\"M5 13v8h14v-8M12 8v13M12 8C3 9 4 2 7 2q3 0 5 6C21 9 20 2 17 2q-3 0-5 6\"/></svg><span></span></button>\n      <div class=\"signature\"></div>\n    </section>\n    <button type=\"button\" class=\"close\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 5L15 15M15 5L5 15\"/></svg></button>\n  </div>\n</dialog>\n";
     dialog = root.querySelector('dialog');
     const en = getLocale() === 'en';
     dialog.lang = en ? 'en' : 'zh-CN';
-    if (document.documentElement.dataset.spgaChristmas !== 'snow') dialog.classList.add('still');
+    if(year)dialog.classList.add('newyear');
+    if (year ? preference==='still' : document.documentElement.dataset.spgaChristmas !== 'snow') dialog.classList.add('still');
     const accept = root.querySelector('.accept'), close = root.querySelector('.close');
-    root.querySelector('h2').textContent = en ? 'Merry Christmas!' : '圣诞快乐！';
-    root.querySelector('p').textContent = en
+    root.querySelector('h2').textContent = year ? (en?'Happy 2027!':'2027，新年快乐！') : en ? 'Merry Christmas!' : '圣诞快乐！';
+    root.querySelector('p').textContent = year
+      ? (en?'May your days be bright and your group chats quiet.':'愿新的一年，好消息多一点，\n工作群安静一点。')
+      : en
       ? 'A little star for you. May your chats be full of good news.'
       : '送你一颗小星星，愿你总能收到好消息。';
     root.querySelector('.signature').textContent =
@@ -14416,6 +15212,8 @@ function startHolidayEdition(getLocale) {
     return !done && waiting;
   }
   window.addEventListener('spga:winter-state', checkSeason);
+  document.addEventListener('visibilitychange', checkSeason);
+  if(year)checkSeason();
   window.addEventListener('spga:legacy-conflict', finish);
   window.addEventListener('pagehide', onLeave);
   document.addEventListener('keydown', onInput, true);

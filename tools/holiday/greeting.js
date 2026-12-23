@@ -1,19 +1,27 @@
 // The card owns no account state. It uses a different key than the update
 // hint so an upgrade to a later patch cannot replay this year's greeting.
+function greetingSeason(now=Date.now()){
+  if(now<new Date(2027,0,1).getTime())return 'christmas';
+  return now<new Date(2027,0,4).getTime()?'newyear':'';
+}
 function startHolidayEdition(getLocale) {
   const setting = 'spga:christmas:appearance-v1';
   installHolidayScene({
     getMode: () => GM_getValue(setting, ''),
     saveMode: mode => GM_setValue(setting, mode),
   });
-  const seen = 'spga:christmas:greeting-2026';
-  if (window.top !== window.self || holidayTimeLeft() <= 0 || GM_getValue(seen, false) !== false) return;
+  const season=greetingSeason(),year=season==='newyear';
+  const seen=year?'spga:newyear:greeting-2027':'spga:christmas:greeting-2026';
+  if (!season || window.top !== window.self || GM_getValue(seen, false) !== false) return;
+  const preference=GM_getValue(setting, '');
+  if(year && preference==='off')return;
   const id = 'spga-holiday-greeting';
-  let done = false, waiting = false, host, dialog, releaseLock;
+  let done = false, waiting = false, host, dialog, releaseLock, expiry;
   function finish() {
     if (done) return;
-    done = true;
+    done = true;clearTimeout(expiry);
     window.removeEventListener('spga:winter-state', checkSeason);
+    document.removeEventListener('visibilitychange', checkSeason);
     window.removeEventListener('spga:legacy-conflict', finish);
     window.removeEventListener('pagehide', onLeave);
     document.removeEventListener('keydown', onInput, true);
@@ -25,7 +33,11 @@ function startHolidayEdition(getLocale) {
     window.dispatchEvent(new Event('spga:greeting-closed'));
   }
   function checkSeason() {
-    if (holidayTimeLeft() <= 0) finish();
+    if (greetingSeason()!==season)return finish();
+    if(year && !done){
+      clearTimeout(expiry);
+      expiry=setTimeout(checkSeason,Math.min(3600000,Math.max(1,new Date(2027,0,4).getTime()-Date.now())));
+    }
   }
   function onLeave(event) {
     if (!event.persisted || host) finish();
@@ -44,7 +56,7 @@ function startHolidayEdition(getLocale) {
     const busy = [...document.querySelectorAll('dialog[open], [aria-modal="true"]')].some(node =>
       node.getClientRects().length && !node.closest('[hidden],[aria-hidden="true"]') &&
       (!node.checkVisibility || node.checkVisibility({visibilityProperty:true,opacityProperty:true})));
-    if (busy || holidayTimeLeft() <= 0 || GM_getValue(seen, false) !== false ||
+    if (busy || greetingSeason()!==season || GM_getValue(seen, false) !== false ||
         document.querySelector('#'+id+', #spga-avatar-workshop, #st-quick-stickers, #spga-install-help')) {
       finish();
       return;
@@ -57,10 +69,13 @@ function startHolidayEdition(getLocale) {
     dialog = root.querySelector('dialog');
     const en = getLocale() === 'en';
     dialog.lang = en ? 'en' : 'zh-CN';
-    if (document.documentElement.dataset.spgaChristmas !== 'snow') dialog.classList.add('still');
+    if(year)dialog.classList.add('newyear');
+    if (year ? preference==='still' : document.documentElement.dataset.spgaChristmas !== 'snow') dialog.classList.add('still');
     const accept = root.querySelector('.accept'), close = root.querySelector('.close');
-    root.querySelector('h2').textContent = en ? 'Merry Christmas!' : '圣诞快乐！';
-    root.querySelector('p').textContent = en
+    root.querySelector('h2').textContent = year ? (en?'Happy 2027!':'2027，新年快乐！') : en ? 'Merry Christmas!' : '圣诞快乐！';
+    root.querySelector('p').textContent = year
+      ? (en?'May your days be bright and your group chats quiet.':'愿新的一年，好消息多一点，\n工作群安静一点。')
+      : en
       ? 'A little star for you. May your chats be full of good news.'
       : '送你一颗小星星，愿你总能收到好消息。';
     root.querySelector('.signature').textContent =
@@ -116,6 +131,8 @@ function startHolidayEdition(getLocale) {
     return !done && waiting;
   }
   window.addEventListener('spga:winter-state', checkSeason);
+  document.addEventListener('visibilitychange', checkSeason);
+  if(year)checkSeason();
   window.addEventListener('spga:legacy-conflict', finish);
   window.addEventListener('pagehide', onLeave);
   document.addEventListener('keydown', onInput, true);

@@ -1,14 +1,14 @@
 [简体中文](README.md) · **English**
 
-# SeaTalk Sticker Helper · v5.5.1 Christmas edition
+# SeaTalk Sticker Helper · v5.6.0 Holiday edition
 
-[First-time setup](#install-or-update) · [Update](https://greasyfork.org/en/scripts/588931) · [Avatar workshop](#avatar-workshop) · [Use a sticker](#use-a-sticker-as-a-gif-avatar) · [Quick](#start-in-a-chat) · [Release notes](docs/release-notes-5.5.1.md) · [Report an issue](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
+[First-time setup](#install-or-update) · [Update](https://greasyfork.org/en/scripts/588931) · [Avatar workshop](#avatar-workshop) · [Use a sticker](#use-a-sticker-as-a-gif-avatar) · [Quick](#start-in-a-chat) · [Release notes](docs/release-notes-5.6.0.md) · [Report an issue](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/issues)
 
 ![The seal in a mint-green scarf helps you find, send and organize favorite stickers](docs/images/seatalk-sticker-helper-banner.en.svg)
 
-**Merry Christmas!** The seal has a Santa hat. Open the [avatar workshop](#avatar-workshop) to add falling snow to your current GIF or a cookie frame to your group picture. You can also [turn off the snowfall](#christmas-decorations) on SeaTalk Web.
+Try a floating Santa hat or ring in the new year with **Gold 2027 + Fireworks + Crown**. The [avatar workshop](#avatar-workshop) now has **11 frames, 7 effects and 3 accessories** for your profile or a group. To hang lights above your chat, open [Holiday decorations](#holiday-decorations).
 
-**New in 5.5.1** – Crop, preview and apply a still photo in the workshop. The workshop also recognizes group photos it previously mistook for mosaics.
+**Two more fixes in 5.6.0.** An empty Favorites list or older stickers could block a finished GIF. You can now apply it or [check Favorites without losing your draft](#apply-your-avatar-when-ready). After an update, the helper also stops showing outdated cached versions as the current public release.
 
 ## Install or update
 
@@ -73,9 +73,9 @@ You need two things the first time. **Tampermonkey** lets the browser run script
 
 ## Avatar workshop
 
-**Want snow on your current GIF?** Click the **seal → Avatars → My avatar → Current avatar**. Once the original starts playing, choose **Effect → Snow**. Your animation keeps moving under the snow. Check your name and the preview before clicking **Confirm change**.
+Click the **seal → Avatars → My avatar → Current avatar** to add effects to GIF avatars and keep their original motion. You can also click **Choose file** to start with a photo.
 
-![Choose Current avatar and try Candy and Snow on an animated seal. Check the small previews before confirming.](docs/images/workshop.en.png)
+![Choose Current avatar, try Gold 2027, Fireworks and Crown and check the small previews before confirming.](docs/images/workshop.en.png)
 
 **Changing a group picture?** Open a group you can edit. Click **…** at the top right and keep group settings open. Choose **seal → Avatars → Group avatar** and check the full group name. Members can see the change and may receive a notification.
 
@@ -91,13 +91,14 @@ You need two things the first time. **Tampermonkey** lets the browser run script
 
 ### Try a frame or an effect
 
-**Just want to crop a photo?** Each time you use **Choose file** to select a still image, **Frame** and **Effect** reset to **None**. Adjust the crop and apply it directly, or pick a frame and leave **Effect** set to **None**. The resulting PNG keeps the image’s transparent areas.
+**Just want to crop a photo?** Each time you choose a local photo the decorations reset. Drag the image or press the arrow keys to position it. Use **Zoom** to resize the image or **↺** to reset the crop. You can apply the photo as soon as the crop looks right.
 
-1. Drag the image in the square preview or use the arrow keys to reposition it. Adjust **Zoom** or click **↺** to reset the crop.
-2. Try a **Candy** or **Cookie** frame. Choose **Snow**, **Blizzard**, **Hearts** or **Confetti** to make the photo move.
-3. Check the small previews at 32, 40, 45 and 48 pixels. **Save PNG** or **Save GIF** downloads the result. Previewing and downloading leave your avatar unchanged and don’t upload the image.
+1. **Pick a frame.** Preview all 11 frames on your photo. Try Pine lights, Lanterns, Sakura, Paws or Pixel love. To add movement, switch on **Animate frame**.
+2. **Add an effect.** Try Snow, Blizzard, Fireworks, Hearts, Confetti, Petals or Bubbles. Choose **None** to keep just the frame.
+3. **Place an accessory.** Pick a Santa hat, crown or bow. Drag it to move, pull the lower-right corner to resize and use **Angle** to tilt. Toggle **Float** independently. With the accessory focused, use the arrow keys to nudge it, plus or minus to resize, and Delete to remove it.
+4. **Check the small previews** at 32, 40, 45 and 48 pixels. **Save PNG** or **Save GIF** downloads the result. Previewing and downloading leave your avatar unchanged and don’t upload the image.
 
-**Does “None” stop the animation?** GIF avatars keep their original motion and timing, even with just a frame. Add a moving effect to turn a still photo into a looping GIF. The change button stays disabled until you edit your current avatar.
+**Which format will I get?** A still photo with static decorations produces a PNG that keeps the transparent areas. Choose **None** under **Effects** and switch off **Animate frame** and **Float**. Adding motion turns the photo into a looping GIF. GIF avatars keep their original motion and timing even with a static frame. The change button stays disabled until you edit your current avatar.
 
 The workshop creates square files under 2 MB. For editing, source GIFs can be up to 20 MiB, 4,096 pixels on the longest side and 240 frames, with a total of up to 128 million pixels across all frames. If you reach a limit, try a shorter GIF or a lower resolution.
 
@@ -112,7 +113,7 @@ The workshop creates square files under 2 MB. For editing, source GIFs can be up
 **The workshop sends no messages.** Here’s what to do if you see a prompt.
 
 - **Seeing “Crop in SeaTalk” for your profile picture?** Click it to finish cropping and save in SeaTalk. If uploading is unavailable, choose **Save PNG** to keep the file on your computer.
-- **Show how** – Click this button to minimize the workshop. Click the smiley above the message box, choose **♥ Favorites** and scroll to the **+** at the top. The preview reopens automatically. The workshop keeps your draft for up to three minutes.
+- **GIF ready but asked to check Favorites?** Click **Save GIF** to keep a copy. Choose **Check Favorites** or **Show how**. Open SeaTalk’s smiley above the message box, select **♥ Favorites** and scroll to the **+** at the top. The workshop keeps your draft for **3 minutes**. Once it verifies the list, the preview reopens and waits for you to confirm. If you see duplicate or conflicting entries, keep the file and try again when the list loads correctly.
 - **Review sticker** – The saved GIF differs from the original file. Review it again before deciding whether to apply it.
 - **Update unconfirmed** – Check the actual picture on your profile or in group settings before trying again. For a GIF, check Favorites too.
 
@@ -168,13 +169,13 @@ Click the **seal** beside the chat input to switch between **Quick**, **My stick
 
 **Quick starts on All. The manager starts on Ungrouped.** Search applies to the selected group. Choose **All** on the far left to search every group.
 
-## Christmas decorations
+## Holiday decorations
 
-During the holidays, a Christmas card appears once when you open SeaTalk Web while signed in. You can dismiss it. If you’ve already seen the card in this browser, updating won’t show it again. Look for the seal’s Santa hat and a dusting of snow along the top of the chat window.
+Click the seal and open **Settings → General → Holiday decorations**. Choose **Snowfall**, **Still**, **New Year lights** or **Off**. New Year lights give the seal a crown and hang lights above the chat. These decorations appear only in this browser and leave your avatar unchanged.
 
-Click the seal and open **Settings → General → Christmas edition** to switch between **Snowfall**, **Still** and **Off**. Snowfall pauses when your system’s Reduce Motion setting is on. These choices affect only this browser and leave your exported avatars unchanged.
-
-From **January 1, 2027 at 00:00** in your browser’s local time, the greeting no longer appears. Snowfall and decorations are off by default. If you chose **Still** or **Off**, that choice stays in place. You can turn snowfall back on whenever you like.
+- Each browser shows the Christmas card at most once. Snowfall pauses when your system’s Reduce Motion setting is on.
+- Snowfall stops by default on **January 1, 2027 at 00:00** in your browser’s local time. **Still**, **New Year lights** and **Off** stay as selected. You can turn snowfall back on anytime.
+- Open SeaTalk Web while signed in from January 1 through 3 to see a New Year card. It appears at most once per browser and stays hidden if you selected **Off**.
 
 ## Versions and settings
 
@@ -198,6 +199,6 @@ After you open the helper, it checks the public Greasy Fork version at most once
 
 ## Older backups
 
-Tampermonkey stores settings for each account in this browser. Version 5.5 reads only `STGIF3` share codes and version 3 personal backups (`schema: 3`). Restore a 5.2 backup in 5.2 before updating in place. Generate fresh codes after upgrading, and export a new backup before moving to another computer.
+Tampermonkey stores settings for each account in this browser. Version 5.6 reads only `STGIF3` share codes and version 3 personal backups (`schema: 3`). Restore a 5.2 backup in 5.2 before updating in place. Generate fresh codes after upgrading, and export a new backup before moving to another computer.
 
 Previously saved sticker text and private notes remain searchable in the original browser. New backups and share codes omit those two fields. Keep your 5.2 backup if you need an archive.

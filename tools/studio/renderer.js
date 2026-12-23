@@ -25,26 +25,24 @@
     ctx.imageSmoothingQuality='high';
     ctx.drawImage(img,0,0,layer.width,layer.height);
     const data=ctx.getImageData(0,0,layer.width,layer.height).data;
-    // Keep the visible bounds for effects composited onto the GIF backdrop.
-    let x1=layer.width,y1=layer.height,x2=-1,y2=-1,empty=0;
-    for(let y=0,i=3;y<layer.height;y++){
-      for(let x=0;x<layer.width;x++,i+=4){
-        if(data[i]<12){empty++;continue;}
-        if(x<x1)x1=x;if(y<y1)y1=y;if(x>x2)x2=x;if(y>y2)y2=y;
-      }
+    // Transparent margins are part of the composition. An animation must
+    // never refit the still behind a pin once the user has placed it.
+    let opaque=0,empty=0;
+    for(let i=3;i<data.length;i+=4){
+      if(data[i]<12)empty++;
+      else opaque++;
     }
-    if(x2<0) throw Error('这张图片是透明的，请换一张带有可见内容的图片。');
-    const hasTransparency=empty>layer.width*layer.height*.004;
-    return { layer, sample, hasTransparency, bounds:hasTransparency ? [x1,y1,x2-x1+1,y2-y1+1] : [0,0,layer.width,layer.height] };
+    if(!opaque)throw Error('这张图片是透明的，请换一张带有可见内容的图片。');
+    return {layer,sample,hasTransparency:empty>layer.width*layer.height*.004,
+      bounds:[0,0,layer.width,layer.height]};
   }
-  const trimSize=s=>s.border==='cookie'?63:s.border==='candy'?52:0;
-  const isPng=s=>!s.source.motion && s.fx==='none';
-  // A PNG's transparent margins are part of the original composition.
-  const sourceBounds=s=>isPng(s) ? [0,0,s.source.layer.width,s.source.layer.height] : s.source.bounds;
+  const trimSize=s=>decor.trim(s.border);
+  const overlayMoves=s=>s.fx!=='none' || !!(s.frameMotion && trimSize(s)) || !!s.pin?.moving;
+  const isPng=s=>!s.source.motion && !overlayMoves(s);
   function geometry(s) {
-    const [, , w,h]=sourceBounds(s);
+    const [, , w,h]=s.source.bounds;
     const trim=trimSize(s);
-    const padded=isPng(s) && s.source.hasTransparency;
+    const padded=!s.source.motion && s.source.hasTransparency;
     if(s.source.motion || padded){
       // Fit the complete animation inside the trim. A single pan and zoom
       // applies to every frame. Transparent stamps also fit in full, and
@@ -57,63 +55,28 @@
     }
     // Fit the whole square crop inside the decorative trim. Switching frames
     // does not zoom the picture behind the trim or mask its four corners.
-    const frame=s.source.hasTransparency ? 0 : 800-2*trim;
-    // Framed portraits reaching the bottom edge shouldn't float above it.
-    const edge=s.source.hasTransparency && s.source.bounds[1]+h>=s.source.layer.height-2;
-    const scale=(frame ? frame/Math.min(w,h) : (800-2*trim)*(edge ? .96 : .895)/Math.max(w,h))*s.zoom/100;
+    const frame=800-2*trim;
+    const scale=frame/Math.min(w,h)*s.zoom/100;
     const width=w*scale,height=h*scale;
-    const maxX=frame ? Math.max(0,(width-frame)/2) : width*.42;
-    const maxY=frame ? Math.max(0,(height-frame)/2) : height*.42;
-    const anchor=edge?Math.max(0,400-trim-height/2)+1:0;
-    return {frame,width,height,x:clamp(s.x,-maxX,maxX),y:clamp(s.y,-maxY,maxY),anchor,maxX,maxY};
-  }
-  function tint(hex,v) {
-    const ns=hex.slice(1).match(/../g).map(n=>parseInt(n,16));
-    return 'rgb('+ns.map(n=>Math.round(n+(v>0 ? (255-n) : n)*v)).join(',')+')';
+    const maxX=Math.max(0,(width-frame)/2),maxY=Math.max(0,(height-frame)/2);
+    return {frame,width,height,x:clamp(s.x,-maxX,maxX),y:clamp(s.y,-maxY,maxY),anchor:0,maxX,maxY};
   }
   function disc(c,x,y,r,color) {
     c.beginPath(); c.arc(x,y,r,0,TAU);
     if (color) {c.fillStyle=color;c.fill();}
-  }
-  function backdrop(c,hex) {
-    const bg=c.createRadialGradient(346,268,20,414,392,575);
-    bg.addColorStop(0,tint(hex,.23));
-    bg.addColorStop(.67,hex);
-    bg.addColorStop(1,tint(hex,-.4));
-    c.fillStyle=bg;c.fillRect(0,0,800,800);
-    const seed=random(95);
-    for(let i=0;i<68;i++){
-      const x=seed()*800,y=seed()*800;
-      disc(c,x,y,seed()*2.15+1,'#fffbe848');
-    }
-    // Evergreen silhouettes below the subject give depth even in the square crop.
-    for(let i=0;i<13;i++){
-      const x=i*70-24;
-      const h=185+Math.abs(x-400)*.56+seed()*125;
-      c.save();
-      c.translate(x,824);c.scale(h/220,h/220);
-      c.fillStyle= i%2 ? '#041e272b':'#06162222';
-      c.beginPath();
-      c.moveTo(0,-220);
-      for(const k of [1,-1]){
-        const points=[[26,-150],[16,-155],[44,-100],[28,-106],[55,-52],[36,-56],[70,0]];
-        for (const [a,b] of k>0?points:points.reverse()) c.lineTo(a*k,b);
-      }
-      c.closePath();c.fill();c.restore();
-    }
   }
   function base(c,s,layer) {
     const side=c.canvas.width;
     c.save();c.scale(side/800,side/800);
     c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
     const geo=geometry(s);
-    const {frame,width,height,x,y}=geo;
-    if(s.source.motion){
-      // The encoder expects opaque pixels. Clear the entire logical screen
-      // before drawing so transparent frames never show the previous pose.
+    const {width,height,x,y}=geo;
+    if(!isPng(s)){
+      // GIF encoding is opaque. Use the same neutral backing for a photo
+      // and for a decoded animation, including partially transparent pixels.
       c.fillStyle='#f5f8fc';c.fillRect(0,0,800,800);
-    }else if(s.source.hasTransparency && !isPng(s))backdrop(c,'#135d47');
-    c.drawImage(layer,...sourceBounds(s),400+x-width/2,400+geo.anchor+y-height/2,width,height);
+    }
+    c.drawImage(layer,...s.source.bounds,400+x-width/2,400+y-height/2,width,height);
     c.restore();
   }
   // All motion is periodic. Keep the central face area clear even when a
@@ -342,17 +305,14 @@
       heart(c,x,y,39+8*Math.sin(TAU*(3*t+.1*k)),.32*k,'#ec3046');
     }
   }
+  const decor=createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,berrySprig,sugarCane,cookieTrim,brightSnow,floatingHearts,confetti});
   function foreground(c,phase,s) {
-    if(s.fx==='none' && !trimSize(s))return;
-    const t=s.fx==='none' ? .16 : phase-Math.floor(phase);
+    if(s.fx==='none' && !trimSize(s) && !s.pin)return;
+    const t=phase-Math.floor(phase);
     c.save();c.scale(c.canvas.width/800,c.canvas.height/800);
-    c.save();
-    if(s.fx==='snow')brightSnow(c,t,s);
-    if(s.fx==='hearts')floatingHearts(c,t,s);
-    if(s.fx==='confetti')confetti(c,t,s);
-    c.restore();
-    if(s.border==='candy')sugarCane(c,t);
-    if(s.border==='cookie')cookieTrim(c,t);
+    c.save();decor.drawEffect(c,s,t);c.restore();
+    if(s.border!=='plain')decor.drawFrame(c,s.border,s.frameMotion?t:.16);
+    if(s.pin)decor.drawPin(c,s.pin,t);
     c.restore();
   }
   function scene(s,side){
@@ -376,5 +336,5 @@
       foreground(target,phase,s);
     };
   }
-  localStudio.AvatarArt=Object.freeze({readImage,geometry,scene,canvas});
+  localStudio.AvatarArt=Object.freeze({readImage,geometry,scene,canvas,decor,overlayMoves,isPng});
 })();

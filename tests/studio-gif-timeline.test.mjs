@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import vm from 'node:vm';
 
 const read=name=>fs.readFileSync(new URL('../tools/studio/'+name+'.js',import.meta.url),'utf8');
-const {source,plan,art}=vm.runInNewContext(read('gif-timeline')+'\n'+read('renderer')+
+const {source,plan,art}=vm.runInNewContext(read('gif-timeline')+'\n'+read('ornaments')+'\n'+read('renderer')+
   '\n({source:studioMotionSource,plan:studioMotionPlan,art:localStudio.AvatarArt})',{localStudio:{}});
 const fixture=(delays,width=120,height=120)=>({
   width,height,frames:delays.map(()=>({width,height})),delays,

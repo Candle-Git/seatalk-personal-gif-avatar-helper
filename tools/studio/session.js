@@ -90,8 +90,12 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
     if(!direct && !nativeFavoriteInput())return !manual && nativeFavoritesPlan()?'automatic':'picker';
     try{
       const list=studioList(services);
-      if(favoriteId && !list.ids.includes(favoriteId))return 'missing';
-    }catch(_){return 'list';}
+      if(favoriteId && (list.readOnly?.has(favoriteId) || !list.ids.includes(favoriteId)))return 'missing';
+    }catch(error){
+      if(error?.message==='LIST_CONFLICT')return 'list-conflict';
+      if(error?.message==='LIST_DUPLICATE')return 'list-duplicate';
+      return error?.message==='LIST_ROW'?'list-row':'list';
+    }
     return 'ready';
   }
   async function submit(source,onStage,type='image/gif',edited=false){
@@ -162,6 +166,10 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
           return {status:'assist'};
         }
       }
+      // Auto-opening the picker can reveal its input before its data.
+      // No upload has been issued. Keep this exact draft for a new click.
+      try{studioList(services);}
+      catch(_){manual=true;consumed=false;return {status:'assist'};}
       receipt=createAvatarReceipt({
         accountId:()=>nativeWorkspaceAccountId(services),active:accountValid,
         detect:detectAnimationFromBytes,profile:sameProfile,
@@ -169,7 +177,7 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
           snapshot=studioList(services);
           if(!group){
             panel=input?.closest('.messages-stickers-panel');
-            verifiedBefore=studioCleanupBaseline(services,snapshot,input,panel);
+            verifiedBefore=!snapshot.readOnly?.size && studioCleanupBaseline(services,snapshot,input,panel);
           }
           return snapshot;
         },
@@ -180,7 +188,7 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
           if(!panel?.isConnected || input.closest('.messages-stickers-panel')!==panel)throw Error('PICKER');
           // A recheck can only revoke cleanup. Later sync cannot turn an
           // uncertain pre-upload snapshot into permission to remove anything.
-          verifiedBefore=verifiedBefore && studioCleanupBaseline(services,snapshot,input,panel);
+          verifiedBefore=verifiedBefore && !check.readOnly?.size && studioCleanupBaseline(services,snapshot,input,panel);
           issued=addNativeFavorite(data,context,input,()=>{studioNeedsReview='add';issued=true;});
           return issued;
         },

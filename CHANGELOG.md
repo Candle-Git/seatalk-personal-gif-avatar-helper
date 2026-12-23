@@ -1,5 +1,16 @@
 # 更新日志 / Changelog
 
+## 5.6.0 - 2026-12-23
+
+- 头像工坊现有 11 款边框、7 种动效和 3 款可拖动、缩放及旋转的贴饰。边框动画和贴饰飘动可以分别开关。
+- 修复部分空收藏和旧格式表情阻塞 GIF 更换的问题。需要核对收藏时保留草稿 3 分钟，核对后仍需确认。
+- 新增可选的元旦彩灯和一次性元旦贺卡。修复更新后将过时缓存显示为公开版本的问题。
+- The avatar workshop now has 11 frames, 7 effects and 3 movable, resizable and rotatable accessories. Animate frames and accessories independently.
+- Fixed some empty Favorites lists and older stickers blocking GIF updates. The workshop keeps your draft for 3 minutes while you check Favorites and waits for confirmation when you return.
+- Added optional New Year lights and a one-time New Year card. Fixed outdated cached versions appearing as the public release after an update.
+
+[发布说明 / Release notes](docs/release-notes-5.6.0.md)
+
 ## 5.5.1 - 2026-12-22
 
 - 静态图片每次从本地选取时都默认无框、无特效。可以直接裁剪或只加边框，PNG 成品保留透明区域。

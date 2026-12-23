@@ -13,7 +13,9 @@
     for (const button of root.querySelectorAll('[data-spga-winter-mode]')) {
       button.setAttribute('aria-pressed', String(button.dataset.spgaWinterMode === selected));
     }
-    $('#winterHint').textContent = selected === 'snow' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    $('#winterHint').textContent = selected === 'newyear'
+      ? ui('小海豹戴上皇冠，聊天窗口挂上彩灯。没有飘雪。','A crown for the seal and lights above the chat. No snow.')
+      : selected === 'snow' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
       ? ui('已跟随系统减少动态效果，暂停飘雪。', 'Snowfall paused to respect Reduce Motion.')
       : Date.now() < new Date(2027, 0, 1).getTime()
         ? ui('元旦零点自动停雪。只影响此浏览器。', 'Snowfall stops at local midnight on Jan 1. Only this browser changes.')
@@ -26,12 +28,12 @@
     quickView?.updateBar?.();
     const data=document.getElementById('seatalk-personal-gif-avatar-panel')?.dataset || {};
     const latest = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(data.available) ? data.available : '';
-    const publicVersion=/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(data.publicVersion) ? data.publicVersion : '';
     let status=ui('查看公开版本','View public version');
     if (latest) status=(data.update===latest ? ui('发现新版本','New version') : ui('已忽略','Skipped'))+' v'+latest;
     else if (data.checked==='failed') status=ui('暂时无法检查，可手动查看。','Check unavailable. Open the listing to verify.');
-    else if (data.checked==='current') status=publicVersion && publicVersion!==helperVersion
-      ? ui('公开版','Public release')+' v'+publicVersion : ui('已是最新版本','Up to date');
+    else if (data.checked==='current' && data.publicVersion===helperVersion) status=ui('已是最新版本','Up to date');
+    else if (data.checked==='preview') status=ui('本地预览版','Preview build');
+    else if (data.checked==='pending' || data.checked==='current') status=ui('已安装，等待下次检查','Installed · Next check pending');
     $('#versionStatus').textContent='v'+helperVersion+' · '+status;
     $('#updateListing').classList.toggle('st-available',!!data.update);
     $('#skipVersion').hidden=!latest || data.update!==latest;

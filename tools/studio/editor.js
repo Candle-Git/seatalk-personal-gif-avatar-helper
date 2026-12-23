@@ -1,6 +1,6 @@
 // Preview the same square composition while preparing an exact PNG or GIF.
 // Each edit invalidates the previous preview, including an active Worker.
-const art=localStudio.AvatarArt, MAX_BYTES=2000000, PERIOD=4320;
+const MAX_BYTES=2000000, PERIOD=4320;
 const sleep=()=>new Promise(resolve=>setTimeout(resolve,0));
 async function validate(file) {
   if(!file||file.size>24*1024*1024)throw Error('请选择小于 24 MB 的图片。');
@@ -71,6 +71,9 @@ function releaseDraft(){
     for(const layer of source.motion?.frames||[source.layer])layer.width=0;
   }
   draft=drag=null;
+  swatchKey='';clearTimeout(swatchTimer);
+  pinHit.hidden=true;delete pinHit.dataset.drag;
+  for(const thumb of all('.borders canvas'))thumb.width=thumb.width;
 }
 function redraw(){
   if(!canEdit() || !draft)return;
@@ -83,8 +86,11 @@ function redraw(){
   const geom=art.geometry(draft);
   draft.x=geom.x;draft.y=geom.y;
   const motion=draft.source.motion;
-  const still=!motion && draft.fx==='none';
-  const original=effect==='none' && border==='plain' && draft.zoom===100 && !draft.x && !draft.y;
+  const still=art.isPng(draft);
+  syncAdornment();
+  if(!swatchKey)renderBorderChoices();
+  else{clearTimeout(swatchTimer);swatchTimer=setTimeout(renderBorderChoices,160);}
+  const original=!draft.pin && effect==='none' && border==='plain' && draft.zoom===100 && !draft.x && !draft.y;
   const unchanged=original && ['current','sticker'].includes(draft.origin);
   const reuse=original && motion && (unchanged || fromFavorite || draft.direct);
   note.textContent=details();
@@ -95,7 +101,7 @@ function redraw(){
   $('#scale').textContent=draft.zoom+'%';
   $('#editing').hidden=false;
   frame.tabIndex=0;frame.title=t('拖动或按方向键调整构图','Drag or use arrow keys to frame the photo');
-  const plan=motion?studioMotionPlan(draft.source,draft.fx):null;
+  const plan=motion?studioMotionPlan(draft.source,art.overlayMoves(draft)?'animated':'none'):null;
   const scene=art.scene({...draft},canvas.width);
   let last=-100;
   const start=performance.now();
@@ -119,6 +125,7 @@ function redraw(){
   render(start);
   info.textContent=t('正在准备预览…','Preparing preview…');
   progress.value=0;progress.hidden=false;
+  if(drag)return;
   delay=setTimeout(async()=>{
     if(!guard(k))return;
     const job=renderJob=new AbortController();
@@ -175,7 +182,7 @@ async function loadSource(origin,value){
   $('#editing').hidden=true;
   frame.removeAttribute('tabindex');frame.removeAttribute('title');
   info.textContent=t('正在读取原图…','Loading original…');
-  for(const c of all('canvas'))c.getContext('2d').clearRect(0,0,c.width,c.height);
+  for(const c of all('.preview canvas'))c.getContext('2d').clearRect(0,0,c.width,c.height);
   let url;
   try{
     if(origin==='current' || origin==='sticker'){
@@ -229,7 +236,7 @@ async function loadSource(origin,value){
     }
     // Every new selection starts clean. A previous photo's effect must
     // never turn a new local still into a GIF or add it to Favorites.
-    effect='none';border='plain';
+    effect='none';border='plain';draft.frameMotion=false;draft.pin=null;setTray('borders');
     sourceChoice(true);
     renderJob=null;
     redraw();
@@ -258,6 +265,7 @@ for(const x of all('[data-border]'))x.onclick=()=>{
   if(!canEdit() || !draft || border===x.dataset.border)return;
   const old=art.geometry(draft);
   border=x.dataset.border;
+  if(border==='plain')draft.frameMotion=false;
   const next=art.geometry({...draft,border});
   draft.x*=next.width/old.width;draft.y*=next.height/old.height;
   redraw();
@@ -281,20 +289,4 @@ const move=(x,y)=>{
   if(draft.x===g.x && draft.y===g.y)return;
   draft.x=g.x;draft.y=g.y;redraw();
 };
-frame.onpointerdown=e=>{
-  if(e.button!==0 || drag || !canEdit() || !draft)return;
-  frame.setPointerCapture(e.pointerId);
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:draft.x,top:draft.y};
-};
-frame.onpointermove=e=>{
-  if(drag?.id!==e.pointerId)return;
-  const k=800/frame.getBoundingClientRect().width;
-  move(drag.left+(e.clientX-drag.x)*k,drag.top+(e.clientY-drag.y)*k);
-};
-frame.onpointercancel=frame.onlostpointercapture=frame.onpointerup=e=>{if(drag?.id===e.pointerId)drag=null;};
-frame.onkeydown=e=>{
-  if(!canEdit() || !draft)return;
-  const step=e.shiftKey?16:4;
-  const key={ArrowUp:[0,-step],ArrowDown:[0,step],ArrowLeft:[-step,0],ArrowRight:[step,0]}[e.key];
-  if(key){e.preventDefault();e.stopPropagation();move(draft.x+key[0],draft.y+key[1]);}
-};
+/*DECORATION_CONTROLS*/
