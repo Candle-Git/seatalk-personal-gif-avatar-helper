@@ -1,12 +1,24 @@
 // The quick picker may serve a nonempty store while the mounted tab is a
 // commit ahead. Never infer ownership from that single snapshot: a delayed
 // sync of an existing favorite can look just like a successful upload.
-function studioCleanupIds(rows){
+// Old formats are only inventory markers. Count each one in every view,
+// but an inferred ID (including one parsed from a URL) cannot be removed.
+function studioCleanupPrior(snapshot){
+  if(snapshot?.complete!==true || !Array.isArray(snapshot.ids))throw Error('LIST');
+  const prior=new Set(snapshot.ids);
+  if(prior.size!==snapshot.ids.length)throw Error('LIST');
+  for(const id of prior){
+    if(!validMetadataId(id) && !(snapshot.readOnly?.has(id) &&
+       typeof id==='string' && /^[a-zA-Z0-9]{32,128}$/.test(id)))throw Error('LIST');
+  }
+  return prior;
+}
+function studioCleanupIds(rows,temporaryId){
   if(!Array.isArray(rows))throw Error('LIST');
   return Array.from(rows,row=>{
-    const keys=[row?.id,row?.url].filter(validMetadataId);
-    if(!keys.length || keys.some(key=>key!==keys[0]))throw Error('LIST');
-    return keys[0];
+    const {id,readOnly}=studioInventoryEntry(row);
+    if(temporaryId===id && readOnly)throw Error('READ_ONLY');
+    return id;
   });
 }
 function studioCleanupSource(input,panel){
@@ -22,10 +34,8 @@ function studioCleanupSource(input,panel){
 function studioCleanupBaseline(services,snapshot,input,panel){
   try{
     if(!panel?.isConnected || !input || nativeFavoriteInput()!==input ||
-       input.closest('.messages-stickers-panel')!==panel || snapshot?.complete!==true ||
-       !Array.isArray(snapshot.ids))return false;
-    const before=new Set(snapshot.ids);
-    if(before.size!==snapshot.ids.length || ![...before].every(validMetadataId))return false;
+       input.closest('.messages-stickers-panel')!==panel)return false;
+    const before=studioCleanupPrior(snapshot);
     const matches=rows=>{
       const ids=studioCleanupIds(rows);
       return ids.length===before.size && new Set(ids).size===before.size && ids.every(id=>before.has(id));
@@ -38,8 +48,8 @@ function studioCleanupBaseline(services,snapshot,input,panel){
 // Consume it at most once, including when a native operation times out.
 const studioCleanupReceipts=new WeakSet();
 async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,verifiedBefore,input,panel,ctx,verifyTarget}={}){
-  let sent=false,stop,timer,unsubscribe;
-  const unknown=()=>sent?'unconfirmed':'skipped';
+  let sent=false,returned=false,stop,timer,unsubscribe;
+  const unknown=()=>returned?'returned':sent?'unconfirmed':'skipped';
   try{
     if(issued!==true || verifiedBefore!==true || !studioSupported(id) || typeof avatarId!=='string' ||
        !/^[A-Za-z0-9]{64}$/.test(avatarId) || avatarId===id ||
@@ -47,8 +57,8 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
        !(bytes instanceof Uint8Array) || !bytes.length || bytes.length>=2000000 ||
        !input || !panel || typeof verifyTarget!=='function' ||
        snapshot?.complete!==true || !Array.isArray(snapshot.ids) || studioCleanupReceipts.has(snapshot))return 'skipped';
-    const prior=new Set(snapshot.ids);
-    if(prior.has(id) || prior.size!==snapshot.ids.length || ![...prior].every(validMetadataId))return 'skipped';
+    const prior=studioCleanupPrior(snapshot);
+    if(prior.has(id) || snapshot.readOnly?.has(id))return 'skipped';
     studioCleanupReceipts.add(snapshot);
     const expected=Uint8Array.from(bytes),account=ctx.account;
     if(!Number.isSafeInteger(account) || account<=0 || ctx.signal.aborted)return 'skipped';
@@ -68,7 +78,7 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
          [...prior].some(key=>!seen.has(key)))throw Error('CHANGED');
       return present;
     };
-    const fromRows=rows=>presence(studioCleanupIds(rows));
+    const fromRows=rows=>presence(studioCleanupIds(rows,id));
     const stored=()=>fromRows(services.store.getState().messages.customStickers);
     function observe(){
       check();
@@ -84,6 +94,7 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
       if(present!==stored())return null;
       if(present || prior.size){
         const list=studioList(services);
+        if(list.readOnly?.has(id))throw Error('READ_ONLY');
         if(list.complete!==true || presence(list.ids)!==present)return null;
       }
       check();
@@ -106,31 +117,51 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
     async function run(){
       const first=observe();
       if(!first)return 'skipped';
-      if(!first.present)return await intact() && observe()?.present===false?'absent':'skipped';
-      if(typeof first.actions?.actionRemoveCustomStickers!=='function')return 'skipped';
-      // Invalidate even transient departures while asynchronous reads run.
+      if(first.present && typeof first.actions?.actionRemoveCustomStickers!=='function')return 'skipped';
+      // The store can optimistically drop the sticker and restore it before
+      // the next paint. Latch that rollback, even between two observations.
+      let gone=!first.present;
       unsubscribe=services.store.subscribe(()=>{
-        try{if(!active() || (!sent && !stored()))stop.abort();}catch(_){stop.abort();}
+        try{
+          if(!active())return stop.abort();
+          const present=stored();
+          if(!sent && first.present){
+            if(!present)stop.abort();
+          }else if(!present)gone=true;
+          else if(gone){returned=true;stop.abort();}
+        }catch(_){stop.abort();}
       });
-      if(!await intact(true))return 'skipped';
-      const current=observe();
-      if(!current?.present || typeof current.actions?.actionRemoveCustomStickers!=='function')return 'skipped';
-      check();
-      sent=true;
-      const result=await current.actions.actionRemoveCustomStickers([id]);
-      check();
-      const code=result?.errorCode??result?.ErrorCode;
-      if(result===false || result?.success===false || result?.error || (code!=null && Number(code)!==0))return 'unconfirmed';
-      // Observe only. The store and mounted React view may commit on
-      // different ticks. Neither a resolved dispatch nor an empty fallback
-      // proves removal. Check the independent avatar again after disappearance.
-      for(let i=0;i<32;i++){
+      if(first.present){
+        if(!await intact(true))return 'skipped';
+        const current=observe();
+        if(!current?.present || typeof current.actions?.actionRemoveCustomStickers!=='function')return 'skipped';
+        check();
+        sent=true;
+        const result=await current.actions.actionRemoveCustomStickers([id]);
+        check();
+        const code=result?.errorCode??result?.ErrorCode;
+        if(result===false || result?.success===false || result?.error || (code!=null && Number(code)!==0))return 'unconfirmed';
+      }
+      // Allow 4.8 s for both views to catch up, then require another 2.1 s
+      // of continuous absence. Only read after the one native dispatch.
+      const maxWait=32,steadyTicks=14;
+      let absent=0;
+      for(let i=0;i<maxWait+steadyTicks;i++){
         await new Promise(ok=>setTimeout(ok,150));
         check();
-        if(observe()?.present===false){
-          if(!await intact())return 'unconfirmed';
-          return observe()?.present===false?'removed':'unconfirmed';
+        const state=observe();
+        if(state?.present!==false){
+          if(gone && state?.present)return 'returned';
+          if(absent || i+1>=maxWait)return 'unconfirmed';
+          continue;
         }
+        gone=true;
+        if(++absent<=steadyTicks)continue;
+        if(!await intact())return unknown();
+        const last=observe();
+        if(last?.present)return 'returned';
+        if(last?.present!==false)return unknown();
+        return sent?'removed':'absent';
       }
       return 'unconfirmed';
     }
@@ -145,4 +176,43 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
     stop?.abort();
     try{unsubscribe?.();}catch(_){}
   }
+}
+
+// A late sync can restore a sticker after the workshop closes. Keep only the
+// last verified account and file ID in memory, never a retry or a file copy.
+let stopStudioWatch=null;
+function watchStudioRemoval(services,account,id){
+  stopStudioWatch?.();
+  const duration=30000,until=performance.now()+duration;
+  let unsubscribe,timer;
+  function stop(){
+    if(stopStudioWatch!==stop)return;
+    stopStudioWatch=null;
+    clearTimeout(timer);
+    window.removeEventListener('pagehide',stop);
+    try{unsubscribe?.();}catch(_){}
+  }
+  function inspect(){
+    if(stopStudioWatch!==stop)return;
+    try{
+      if(performance.now()>=until || !host.isConnected || favoritesSyncServices!==services ||
+         workspaceAccountState!=='ready' || nativeWorkspaceAccountId(services)!==account ||
+         assertWorkspaceAccount()!==account)return stop();
+      const rows=services.store.getState()?.messages?.customStickers;
+      if(!Array.isArray(rows))return stop();
+      if(!rows.some(row=>(row?.id===id || typeof row?.url==='string' && row.url.includes(id)) &&
+          studioInventoryEntry(row).id===id))return;
+      stop();
+      if(!studioView?.ui?.reportReturn())notifyAction(ui(
+        '刚才的头像表情又出现在收藏中。助手不会再次移除，请核对收藏。',
+        'The avatar sticker reappeared in Favorites. Check your list. The helper won’t remove it again.'),'info');
+    }catch(_){stop();}
+  }
+  stopStudioWatch=stop;
+  try{
+    window.addEventListener('pagehide',stop,{once:true});
+    timer=setTimeout(stop,duration);
+    unsubscribe=services.store.subscribe(inspect);
+    if(stopStudioWatch!==stop)unsubscribe?.();
+  }catch(_){stop();}
 }

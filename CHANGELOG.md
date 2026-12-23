@@ -1,5 +1,14 @@
 # 更新日志 / Changelog
 
+## 5.6.2 - 2026-12-23
+
+- 修复部分旧格式收藏导致工坊跳过个人 GIF 头像临时表情清理的问题。原有收藏和群头像关联表情仍会保留。
+- 工坊会等待收藏列表稳定，再确认移除结果。临时表情在随后 30 秒内重新出现时，工坊会在当前页面提醒一次，不会重复删除。
+- Fixed older favorites causing the workshop to skip temporary sticker cleanup after a personal GIF avatar change. Existing favorites and stickers linked to group avatars stay in place.
+- The workshop waits for Favorites to settle before confirming removal. If the sticker reappears on the same page within the next 30 seconds, the workshop alerts you once and leaves it alone.
+
+[发布说明 / Release notes](docs/release-notes-5.6.2.md)
+
 ## 5.6.1 - 2026-12-23
 
 - 圣诞帽、小皇冠和蝴蝶结可以拖到四边和四角，支持 0–360° 旋转、顺时针转 90°、左右翻转、上下翻转和重置。

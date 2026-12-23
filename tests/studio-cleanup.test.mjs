@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const read=name=>fs.readFileSync(new URL('../tools/studio/'+name,import.meta.url),'utf8');
-const cleanup=read('cleanup.js');
+const native=read('native.js');
+const inventory=native.slice(native.indexOf('function studioInventoryEntry('),native.indexOf('function studioList('));
+const cleanup=inventory+'\n'+read('cleanup.js');
 const key=(n,type='b0705')=>String(n).repeat(33)+type+'0'.repeat(26);
 const old=key(1,'b0702'),added=key(2),other=key(3),avatar=key(4,'b0305');
 const media=()=>Uint8Array.from([71,73,70,56,57,97,1,0,1,0,0,0,0,8,9,59]);
@@ -42,7 +44,7 @@ function fixture(){
   const validMetadataId=id=>typeof id==='string' && /^[a-z0-9]{64}$/i.test(id) &&
     ['b0701','b0702','b0705'].includes(id.slice(33,38));
   const env={
-    Uint8Array,AbortSignal,AbortController,performance,
+    Uint8Array,AbortSignal,AbortController,performance,URL,
     setTimeout(cb,ms){
       if(ms>1000){f.expire=cb;return setTimeout(cb,2000);}
       f.polls++;f.onPoll?.();queueMicrotask(cb);
@@ -90,6 +92,7 @@ test('old or ambiguous IDs, invalid registration, incomplete lists and missing a
     f=>f.params.issued=1,f=>delete f.params.verifiedBefore,f=>f.params.verifiedBefore=1,f=>f.params.id=old,f=>f.params.avatarId=added,
     f=>f.params.avatarId=key(3,'b0301'),f=>f.params.avatarId=avatar+'_small',
     f=>f.params.snapshot.ids.push(added),f=>f.params.snapshot.ids.push(old),
+    f=>f.params.snapshot.readOnly=new Set([added]),
     f=>f.params.snapshot.complete=false,f=>f.params.snapshot.ids=Array(1),
     f=>f.params.snapshot=null,f=>f.params.bytes=new Uint8Array(0),
     f=>f.params.verifyTarget=null,f=>f.params.input=null,f=>f.panel.isConnected=false,
@@ -148,7 +151,94 @@ test('one store commit can precede the native view without a second dispatch',as
   const f=fixture();
   f.remove=()=>{f.store=rows(old);f.notify();};
   f.onPoll=()=>{if(f.polls===3)f.view=rows(old);};
-  assert.equal(await f.start(),'removed');assert.equal(f.polls,3);assert.deepEqual(f.writes,[[added]]);
+  assert.equal(await f.start(),'removed');assert.equal(f.polls,3+14);assert.deepEqual(f.writes,[[added]]);
+});
+
+const preview=id=>({url:'https://f.haiserve.com/download/'+id+'_96?variant=small'});
+function mixedFavorites(){
+  const f=fixture(),legacy=key(6,'b0703'),short='987a'.repeat(8);
+  const readOnly=new Set([legacy,short,other]);
+  f.params.snapshot={complete:true,ids:[old,legacy,short,other],readOnly};
+  f.store=[...rows(old,legacy,short),preview(other)];
+  f.view=f.store.slice().reverse();
+  f.env.studioList=()=>({complete:true,ids:f.store.map(row=>row.id||other),readOnly});
+  return f;
+}
+
+test('legacy IDs and preview URLs count as existing inventory without authorizing their removal',async()=>{
+  const f=mixedFavorites();
+  assert.equal(f.before(),true);
+  const store=f.store.slice(),view=f.view.slice();
+  f.store.push({id:added});f.view.unshift({id:added});
+  assert.equal(await f.start(),'removed');
+  assert.deepEqual(f.writes,[[added]]);assert.deepEqual(f.reads,[added,avatar,avatar]);
+  assert.deepEqual(f.store,store);assert.deepEqual(f.view,view);assert.equal(f.listeners.size,0);
+});
+
+test('legacy inventory must match in both views and cannot hide a missing or ambiguous row',async()=>{
+  for(const change of [
+    f=>f.view.pop(),f=>f.store.shift(),f=>f.view.shift(),f=>f.store.pop(),
+    f=>f.store[3]={url:'https://example.org/download/'+other},
+    f=>f.view[0]={id:old,...preview(other)},f=>delete f.store[2],
+    f=>f.view[1]={id:key(5,'b0703')},f=>f.params.snapshot.readOnly.clear()
+  ]){
+    const f=mixedFavorites();change(f);
+    assert.equal(f.before(),false,String(change));
+    f.store.push({id:added});f.view.push({id:added});
+    assert.equal(await f.start(),'skipped',String(change));assert.deepEqual(f.writes,[]);
+    assert.equal(f.listeners.size,0);
+  }
+});
+
+test('an inferred or contradictory target in any source prevents a write even after byte checks',async()=>{
+  for(const change of [
+    f=>f.view[0]=preview(added),f=>f.store[1]=preview(added),
+    f=>f.store[1]={id:added,...preview(other)},
+    f=>f.quick={complete:true,ids:[old,added],readOnly:new Set([added])}
+  ])for(const late of [false,true]){
+    const f=fixture();
+    if(late)f.verify=()=>{change(f);return true;};else change(f);
+    assert.equal(await f.start(),'skipped',String(change));assert.deepEqual(f.writes,[]);
+    assert.equal(f.listeners.size,0);
+  }
+});
+
+test('a rollback before the next paint or during the final observation is reported without retry',async()=>{
+  for(const tick of [0,5,13,15]){
+    const f=fixture();
+    const restore=()=>{f.store=rows(old,added);f.view=rows(old,added);f.notify();};
+    if(tick)f.onPoll=()=>{if(f.polls===tick)restore();};
+    else {
+      const remove=f.remove;
+      f.remove=ids=>{remove(ids);restore();remove(ids);};
+    }
+    assert.equal(await f.start(),'returned');assert.equal(await f.start(),'skipped');
+    assert.deepEqual(f.writes,[[added]]);assert.equal(f.listeners.size,0);
+  }
+});
+
+test('an already absent sticker must stay absent, without a removal attempt',async()=>{
+  const f=fixture();f.store=rows(old);f.view=rows(old);
+  f.onPoll=()=>{if(f.polls===12){f.store.push({id:added});f.notify();}};
+  assert.equal(await f.start(),'returned');assert.deepEqual(f.writes,[]);assert.equal(f.listeners.size,0);
+});
+
+test('a silent return during the final avatar check invalidates the earlier absence',async()=>{
+  const f=fixture();
+  f.verify=()=>{if(f.checks===2){f.view=rows(old,added);f.store=rows(old,added);}return true;};
+  assert.equal(await f.start(),'returned');assert.deepEqual(f.writes,[[added]]);
+  assert.equal(f.listeners.size,0);
+});
+
+test('losing one view or the account while settling never reports removal',async()=>{
+  for(const change of [
+    f=>f.panel.isConnected=false,f=>f.store=[],f=>f.workspace++,f=>f.own.abort(),
+    f=>f.view.push({id:added}),f=>f.store.push({id:other}),f=>f.expire()
+  ]){
+    const f=fixture();f.onPoll=()=>{if(f.polls===9)change(f);};
+    assert.equal(await f.start(),'unconfirmed',String(change));assert.deepEqual(f.writes,[[added]]);
+    assert.equal(f.listeners.size,0);
+  }
 });
 
 test('rejected, stale or unobserved writes and failed postchecks never trigger retries',async()=>{
@@ -159,14 +249,62 @@ test('rejected, stale or unobserved writes and failed postchecks never trigger r
     f=>f.remove=()=>{f.account++;f.notify();},
     f=>f.remove=()=>{f.view=rows(old);f.store=rows(old);f.files.delete(avatar);},
     f=>f.remove=()=>{f.view=rows(old);f.store=rows(old);f.files.get(avatar)[10]^=1;},
-    f=>f.verify=()=>f.checks===1,
-    f=>f.verify=()=>{if(f.checks===2){f.view=rows(old,added);f.store=rows(old,added);}return true;}
+    f=>f.verify=()=>f.checks===1
   ]){
     const f=fixture();change(f);
     assert.equal(await f.start(),'unconfirmed',String(change));
     assert.equal(await f.start(),'skipped');assert.deepEqual(f.writes,[[added]]);
     assert.equal(f.listeners.size,0);
   }
+});
+
+function watchFixture(){
+  const f=fixture(),services=f.params.services;
+  f.store=rows(old);f.notices=[];f.elapsed=0;
+  const env={...f.env,window:new EventTarget(),host:{isConnected:true},studioView:null,
+    workspaceAccountState:'ready',favoritesSyncServices:services,ui:zh=>zh,
+    notifyAction:(msg,tone)=>f.notices.push({msg,tone}),
+    performance:{now:()=>f.elapsed},
+    setTimeout:(fn,ms)=>{f.stop=fn;f.duration=ms;return fn;},
+    clearTimeout:fn=>{if(f.stop===fn)f.stop=null;}};
+  const watch=vm.runInNewContext(cleanup+'\nwatchStudioRemoval',env);
+  f.watch=id=>watch(services,7,id);
+  f.watchEnv=env;
+  f.watch(added);
+  return f;
+}
+
+test('late sync only changes the visible result or issues one notice, with no further writes',()=>{
+  for(const inDialog of [true,false]){
+    const f=watchFixture();
+    let reports=0;
+    if(inDialog)f.watchEnv.studioView={ui:{reportReturn:()=>{reports++;return true;}}};
+    assert.equal(f.duration,30000);
+    f.elapsed=12000;f.store.push({id:other});f.notify();
+    assert.equal(f.listeners.size,1);assert.equal(f.notices.length,0);
+    f.store.push(inDialog?{id:added}:preview(added));f.notify();f.notify();
+    assert.equal(reports,Number(inDialog));assert.equal(f.notices.length,Number(!inDialog));
+    if(!inDialog){assert.match(f.notices[0].msg,/又出现/);assert(!f.notices[0].msg.includes(added));}
+    assert.equal(f.listeners.size,0);assert.equal(f.stop,null);
+    assert.deepEqual(f.writes,[]);assert.deepEqual(f.reads,[]);
+  }
+});
+
+test('late observation is limited to one session and expires on account, page or service changes',()=>{
+  for(const change of [
+    f=>f.stop(),f=>f.elapsed=30000,f=>f.account++,f=>f.workspace++,
+    f=>f.watchEnv.window.dispatchEvent(new Event('pagehide')),
+    f=>f.watchEnv.host.isConnected=false,f=>f.watchEnv.workspaceAccountState='pending',
+    f=>f.watchEnv.favoritesSyncServices={},f=>f.store=null
+  ]){
+    const f=watchFixture();change(f);f.notify();
+    f.account=f.workspace=7;f.store=rows(old,added);f.notify();
+    assert.equal(f.listeners.size,0,String(change));assert.equal(f.stop,null);
+    assert.deepEqual(f.notices,[]);assert.deepEqual(f.writes,[]);assert.deepEqual(f.reads,[]);
+  }
+  const f=watchFixture();f.watch(other);
+  assert.equal(f.listeners.size,1);f.store.push({id:added});f.notify();
+  assert.deepEqual(f.notices,[]);f.stop();assert.equal(f.listeners.size,0);
 });
 
 test('cancel, deadline and duplicate invocation cannot cause a late write or repeat an uncertain one',async()=>{
@@ -207,9 +345,11 @@ test('pre-upload store and tab must both match the exact snapshot, including an 
 // deduplicate an existing upload while the store catches up with its tab.
 const sessionSource=read('session.js').split('function openAvatarStudio(')[0];
 const receiptSource=read('receipt.js').replace('export function createAvatarReceipt','function createAvatarReceipt');
-async function upload({staleAt=0,concurrent=false,group=false}={}){
+async function upload({staleAt=0,concurrent=false,group=false,legacy=false,reject=false}={}){
   const f=fixture();
-  f.store=rows(old);
+  const prior=legacy?[old,key(6,'b0703')]:[old],watched=[];
+  f.store=rows(...prior);
+  if(reject)f.remove=()=>({errorCode:41});
   const profile={name:'Example',avatar:'initial'};
   const stages=[];
   let uploads=0,personalUpdates=0,groupUpdates=0,tabReads=0;
@@ -219,19 +359,20 @@ async function upload({staleAt=0,concurrent=false,group=false}={}){
     fetchStudioProfile:async()=>({...profile}),studioMatchesName:(a,b)=>a===b,
     studioSameProfile:(a,b)=>a.name===b.name && a.avatar===b.avatar,
     detectAnimationFromBytes:()=>({verified:true,animated:true,format:'gif',frameCount:2}),
+    studioList:()=>({...f.env.studioList(),readOnly:new Set(prior.slice(1))}),
     readSource(node,required){
       if(!uploads){
         tabReads++;
-        f.view=staleAt===tabReads?rows(old,added):rows(old);
+        f.view=staleAt===tabReads?rows(...prior,added):rows(...prior);
       }
       return f.env.readSource(node,required);
     },
     addNativeFavorite(data,ctx,input,issued){
       uploads++;issued();
-      f.view=rows(old,added);f.store=rows(old,added);
+      f.view=rows(...prior,added);f.store=rows(...prior,added);
       return true;
     },
-    waitStudioDelta:async()=>({complete:true,ids:concurrent?[old,added,other]:[old,added]}),
+    waitStudioDelta:async()=>({complete:true,ids:concurrent?[...prior,added,other]:[...prior,added]}),
     applyStudioPersonal:async({onVerified})=>{
       personalUpdates++;profile.avatar=avatar;onVerified(avatar);return true;
     }
@@ -239,12 +380,14 @@ async function upload({staleAt=0,concurrent=false,group=false}={}){
   f.files.set(other,new Uint8Array([1]));
   const make=vm.runInNewContext([cleanup,receiptSource,sessionSource,'makeStudioSession'].join('\n'),env);
   const target=group?{profile,current:()=>true,listen(){},close(){},apply:async()=>{groupUpdates++;return true;}}:null;
-  const session=make({cardName:profile.name,group:target,isCurrent:()=>true,onInvalid:()=>assert.fail('unexpected switch')});
+  const session=make({cardName:profile.name,group:target,isCurrent:()=>true,onInvalid:()=>assert.fail('unexpected switch'),
+    onRemoved:(services,account,id)=>watched.push([services===f.params.services,account,id])});
   try{
     await session.prepare();
     const result=await session.submit(media(),stage=>stages.push(stage));
     assert.equal(result.status,'applied');
     assert.deepEqual([uploads,personalUpdates,groupUpdates],group?[1,0,1]:[1,1,0]);
+    assert.deepEqual(watched,result.cleanup==='removed'?[[true,7,added]]:[]);
     return {f,stages,result,tabReads};
   }finally{
     session.close();
@@ -273,4 +416,15 @@ test('one verified personal addition is removed, group stickers never enter clea
   assert.equal(group.tabReads,0);
   assert.deepEqual(group.f.writes,[]);
   assert.deepEqual(group.f.store,rows(old,added));
+});
+
+test('the session passes both baseline checks with legacy items, and watches only successful cleanup',async()=>{
+  for(const reject of [false,true]){
+    const {f,stages,result,tabReads}=await upload({legacy:true,reject});
+    assert.equal(tabReads,2);
+    assert.equal(stages.at(-1),'cleanup');
+    assert.equal(result.cleanup,reject?'unconfirmed':'removed');
+    assert.deepEqual(f.writes,[[added]]);
+    assert.deepEqual(f.store,rows(old,key(6,'b0703'),...(reject?[added]:[])));
+  }
 });

@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         SeaTalk 表情助手
-// @name:zh-CN   SeaTalk 表情助手 · v5.6.1
-// @name:en      SeaTalk Sticker Helper · v5.6.1
+// @name:zh-CN   SeaTalk 表情助手 · v5.6.2
+// @name:en      SeaTalk Sticker Helper · v5.6.2
 // @namespace    https://seatalkweb.com/
-// @version      5.6.1
+// @version      5.6.2
 // @description  快选发送、分组整理和分享表情，用头像工坊为自己或群组制作方形头像和循环 GIF。
 // @description:en Send, organize and share stickers. Create square photos or looping GIF avatars for your profile or a group you can edit.
 // @author       Yixin.Zhong × Codex
@@ -38,7 +38,7 @@
   const UPDATE_MODAL_ID = "seatalk-personal-gif-avatar-update-modal";
   const EASTER_EGG_LAYER_ID = "seatalk-personal-gif-avatar-easter-egg";
   // 界面显示已安装的脚本版本，更新提示单独记录已读状态。
-  const SCRIPT_VERSION = "5.6.1";
+  const SCRIPT_VERSION = "5.6.2";
   const UPDATE_NOTICE_VERSION = SCRIPT_VERSION;
 
   // 动图验证只读取 SeaTalk 图片域名中的候选文件，不会上传、保存或打印带签名参数的地址。
@@ -5807,7 +5807,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
 
   const language = createFavoritesLocalizer(initialLocale);
   const { ui, tr } = language;
-  const helperVersion = "5.6.1";
+  const helperVersion = "5.6.2";
 /* Metadata only. This module never stores preview URLs, credentials or account identifiers in exports. */
 function validMetadataId(id) { return typeof id === 'string' && /^[a-zA-Z0-9]{64}$/.test(id) && ['b0701','b0702','b0705'].includes(id.slice(33,38)); }
 function metadataText(value, max, multiline = false) {
@@ -12627,6 +12627,12 @@ frame.onkeydown=e=>{
 
 
   let reviewOffer=null;
+  function reportReturn(){
+    if(disposed || !terminal || !dlg.open || !layer.isConnected)return false;
+    clearTimeout(deadline);
+    notify(t('个人头像已更换。临时表情又出现在收藏中，助手不会再次移除。','Avatar updated. The temporary sticker reappeared in Favorites. The helper won’t remove it again.'),'warn');
+    return true;
+  }
   async function confirm(event){
     if(!event.isTrusted || event.detail>1 || button.disabled || disposed || submitting)return;
     if(terminal){
@@ -12657,7 +12663,7 @@ frame.onkeydown=e=>{
       upload:t('正在上传 PNG…','Uploading PNG…'),verifyPng:t('正在核对上传的图片…','Verifying the uploaded PNG…'),
       apply:t('正在准备头像…','Preparing avatar…'),submitting:t('正在更换头像…','Updating avatar…'),
       checking:t('核对更换结果…','Checking the result…'),
-      cleanup:t('头像已更换，正在移除临时表情…','Avatar updated. Removing the temporary sticker…')
+      cleanup:t('头像已更换，正在核对临时表情，请稍候…','Avatar updated. Checking the temporary sticker in Favorites…')
     };
     let outcome;
     try{
@@ -12686,16 +12692,20 @@ frame.onkeydown=e=>{
       return;
     }
     if(outcome.status==='applied'){
+      if(outcome.cleanup==='returned'){
+        reportReturn();
+        return;
+      }
       if(outcome.cleanup==='unconfirmed' || outcome.cleanup==='skipped'){
         notify(outcome.cleanup==='skipped'?
-          t('头像已更换。无法安全核对临时表情，未自动移除。','Avatar updated. The temporary sticker could not be verified and was left in Favorites.'):
+          t('个人头像已更换。未能安全核对临时表情，未自动移除。','Avatar updated. The helper could not verify that removal was safe, so it skipped this step.'):
           t('头像已更换，临时表情移除结果未确认。请核对收藏，无需再次更换。','Avatar updated. Removal unconfirmed. Check Favorites without resubmitting.'),'warn');
         return;
       }
       notify(group?
-        t('已看到新群头像，关联表情已保留。','New group avatar observed. Linked sticker kept.'):
-        outcome.cleanup==='removed'?t('个人头像已更换，临时表情已移除。','Avatar updated. Temporary sticker removed.'):
-        outcome.cleanup==='absent'?t('个人头像已更换，临时表情已不在收藏中。','Avatar updated. No temporary favorite remains.'):
+        t('已看到新群头像。群头像仍在使用这张表情，已保留在收藏中。','New group avatar observed. Its sticker stays in Favorites because the group uses it.'):
+        outcome.cleanup==='removed'?t('个人头像已更换。已核对当前收藏，临时表情已移除。','Avatar updated. Temporary sticker removed from the current Favorites list.'):
+        outcome.cleanup==='absent'?t('个人头像已更换。临时表情已不在当前收藏中。','Avatar updated. The temporary sticker is no longer in the current Favorites list.'):
         t('个人头像已更换，原收藏已保留。','Avatar updated. Existing favorite kept.'),'ok');
       deadline=setTimeout(close,2100);
     }
@@ -12724,7 +12734,7 @@ frame.onkeydown=e=>{
       if(kind==='file')pickFile();
       else void loadSource(kind);
     }
-  },close,invalidate,active};
+  },close,invalidate,active,reportReturn};
 }
 
 // One receipt per confirmed preview. No automatic start, retries or cleanup
@@ -13392,12 +13402,24 @@ async function revealStudioFavorites(ctx,remember){
 // The quick picker may serve a nonempty store while the mounted tab is a
 // commit ahead. Never infer ownership from that single snapshot: a delayed
 // sync of an existing favorite can look just like a successful upload.
-function studioCleanupIds(rows){
+// Old formats are only inventory markers. Count each one in every view,
+// but an inferred ID (including one parsed from a URL) cannot be removed.
+function studioCleanupPrior(snapshot){
+  if(snapshot?.complete!==true || !Array.isArray(snapshot.ids))throw Error('LIST');
+  const prior=new Set(snapshot.ids);
+  if(prior.size!==snapshot.ids.length)throw Error('LIST');
+  for(const id of prior){
+    if(!validMetadataId(id) && !(snapshot.readOnly?.has(id) &&
+       typeof id==='string' && /^[a-zA-Z0-9]{32,128}$/.test(id)))throw Error('LIST');
+  }
+  return prior;
+}
+function studioCleanupIds(rows,temporaryId){
   if(!Array.isArray(rows))throw Error('LIST');
   return Array.from(rows,row=>{
-    const keys=[row?.id,row?.url].filter(validMetadataId);
-    if(!keys.length || keys.some(key=>key!==keys[0]))throw Error('LIST');
-    return keys[0];
+    const {id,readOnly}=studioInventoryEntry(row);
+    if(temporaryId===id && readOnly)throw Error('READ_ONLY');
+    return id;
   });
 }
 function studioCleanupSource(input,panel){
@@ -13413,10 +13435,8 @@ function studioCleanupSource(input,panel){
 function studioCleanupBaseline(services,snapshot,input,panel){
   try{
     if(!panel?.isConnected || !input || nativeFavoriteInput()!==input ||
-       input.closest('.messages-stickers-panel')!==panel || snapshot?.complete!==true ||
-       !Array.isArray(snapshot.ids))return false;
-    const before=new Set(snapshot.ids);
-    if(before.size!==snapshot.ids.length || ![...before].every(validMetadataId))return false;
+       input.closest('.messages-stickers-panel')!==panel)return false;
+    const before=studioCleanupPrior(snapshot);
     const matches=rows=>{
       const ids=studioCleanupIds(rows);
       return ids.length===before.size && new Set(ids).size===before.size && ids.every(id=>before.has(id));
@@ -13429,8 +13449,8 @@ function studioCleanupBaseline(services,snapshot,input,panel){
 // Consume it at most once, including when a native operation times out.
 const studioCleanupReceipts=new WeakSet();
 async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,verifiedBefore,input,panel,ctx,verifyTarget}={}){
-  let sent=false,stop,timer,unsubscribe;
-  const unknown=()=>sent?'unconfirmed':'skipped';
+  let sent=false,returned=false,stop,timer,unsubscribe;
+  const unknown=()=>returned?'returned':sent?'unconfirmed':'skipped';
   try{
     if(issued!==true || verifiedBefore!==true || !studioSupported(id) || typeof avatarId!=='string' ||
        !/^[A-Za-z0-9]{64}$/.test(avatarId) || avatarId===id ||
@@ -13438,8 +13458,8 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
        !(bytes instanceof Uint8Array) || !bytes.length || bytes.length>=2000000 ||
        !input || !panel || typeof verifyTarget!=='function' ||
        snapshot?.complete!==true || !Array.isArray(snapshot.ids) || studioCleanupReceipts.has(snapshot))return 'skipped';
-    const prior=new Set(snapshot.ids);
-    if(prior.has(id) || prior.size!==snapshot.ids.length || ![...prior].every(validMetadataId))return 'skipped';
+    const prior=studioCleanupPrior(snapshot);
+    if(prior.has(id) || snapshot.readOnly?.has(id))return 'skipped';
     studioCleanupReceipts.add(snapshot);
     const expected=Uint8Array.from(bytes),account=ctx.account;
     if(!Number.isSafeInteger(account) || account<=0 || ctx.signal.aborted)return 'skipped';
@@ -13459,7 +13479,7 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
          [...prior].some(key=>!seen.has(key)))throw Error('CHANGED');
       return present;
     };
-    const fromRows=rows=>presence(studioCleanupIds(rows));
+    const fromRows=rows=>presence(studioCleanupIds(rows,id));
     const stored=()=>fromRows(services.store.getState().messages.customStickers);
     function observe(){
       check();
@@ -13475,6 +13495,7 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
       if(present!==stored())return null;
       if(present || prior.size){
         const list=studioList(services);
+        if(list.readOnly?.has(id))throw Error('READ_ONLY');
         if(list.complete!==true || presence(list.ids)!==present)return null;
       }
       check();
@@ -13497,31 +13518,51 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
     async function run(){
       const first=observe();
       if(!first)return 'skipped';
-      if(!first.present)return await intact() && observe()?.present===false?'absent':'skipped';
-      if(typeof first.actions?.actionRemoveCustomStickers!=='function')return 'skipped';
-      // Invalidate even transient departures while asynchronous reads run.
+      if(first.present && typeof first.actions?.actionRemoveCustomStickers!=='function')return 'skipped';
+      // The store can optimistically drop the sticker and restore it before
+      // the next paint. Latch that rollback, even between two observations.
+      let gone=!first.present;
       unsubscribe=services.store.subscribe(()=>{
-        try{if(!active() || (!sent && !stored()))stop.abort();}catch(_){stop.abort();}
+        try{
+          if(!active())return stop.abort();
+          const present=stored();
+          if(!sent && first.present){
+            if(!present)stop.abort();
+          }else if(!present)gone=true;
+          else if(gone){returned=true;stop.abort();}
+        }catch(_){stop.abort();}
       });
-      if(!await intact(true))return 'skipped';
-      const current=observe();
-      if(!current?.present || typeof current.actions?.actionRemoveCustomStickers!=='function')return 'skipped';
-      check();
-      sent=true;
-      const result=await current.actions.actionRemoveCustomStickers([id]);
-      check();
-      const code=result?.errorCode??result?.ErrorCode;
-      if(result===false || result?.success===false || result?.error || (code!=null && Number(code)!==0))return 'unconfirmed';
-      // Observe only. The store and mounted React view may commit on
-      // different ticks. Neither a resolved dispatch nor an empty fallback
-      // proves removal. Check the independent avatar again after disappearance.
-      for(let i=0;i<32;i++){
+      if(first.present){
+        if(!await intact(true))return 'skipped';
+        const current=observe();
+        if(!current?.present || typeof current.actions?.actionRemoveCustomStickers!=='function')return 'skipped';
+        check();
+        sent=true;
+        const result=await current.actions.actionRemoveCustomStickers([id]);
+        check();
+        const code=result?.errorCode??result?.ErrorCode;
+        if(result===false || result?.success===false || result?.error || (code!=null && Number(code)!==0))return 'unconfirmed';
+      }
+      // Allow 4.8 s for both views to catch up, then require another 2.1 s
+      // of continuous absence. Only read after the one native dispatch.
+      const maxWait=32,steadyTicks=14;
+      let absent=0;
+      for(let i=0;i<maxWait+steadyTicks;i++){
         await new Promise(ok=>setTimeout(ok,150));
         check();
-        if(observe()?.present===false){
-          if(!await intact())return 'unconfirmed';
-          return observe()?.present===false?'removed':'unconfirmed';
+        const state=observe();
+        if(state?.present!==false){
+          if(gone && state?.present)return 'returned';
+          if(absent || i+1>=maxWait)return 'unconfirmed';
+          continue;
         }
+        gone=true;
+        if(++absent<=steadyTicks)continue;
+        if(!await intact())return unknown();
+        const last=observe();
+        if(last?.present)return 'returned';
+        if(last?.present!==false)return unknown();
+        return sent?'removed':'absent';
       }
       return 'unconfirmed';
     }
@@ -13536,6 +13577,45 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
     stop?.abort();
     try{unsubscribe?.();}catch(_){}
   }
+}
+
+// A late sync can restore a sticker after the workshop closes. Keep only the
+// last verified account and file ID in memory, never a retry or a file copy.
+let stopStudioWatch=null;
+function watchStudioRemoval(services,account,id){
+  stopStudioWatch?.();
+  const duration=30000,until=performance.now()+duration;
+  let unsubscribe,timer;
+  function stop(){
+    if(stopStudioWatch!==stop)return;
+    stopStudioWatch=null;
+    clearTimeout(timer);
+    window.removeEventListener('pagehide',stop);
+    try{unsubscribe?.();}catch(_){}
+  }
+  function inspect(){
+    if(stopStudioWatch!==stop)return;
+    try{
+      if(performance.now()>=until || !host.isConnected || favoritesSyncServices!==services ||
+         workspaceAccountState!=='ready' || nativeWorkspaceAccountId(services)!==account ||
+         assertWorkspaceAccount()!==account)return stop();
+      const rows=services.store.getState()?.messages?.customStickers;
+      if(!Array.isArray(rows))return stop();
+      if(!rows.some(row=>(row?.id===id || typeof row?.url==='string' && row.url.includes(id)) &&
+          studioInventoryEntry(row).id===id))return;
+      stop();
+      if(!studioView?.ui?.reportReturn())notifyAction(ui(
+        '刚才的头像表情又出现在收藏中。助手不会再次移除，请核对收藏。',
+        'The avatar sticker reappeared in Favorites. Check your list. The helper won’t remove it again.'),'info');
+    }catch(_){stop();}
+  }
+  stopStudioWatch=stop;
+  try{
+    window.addEventListener('pagehide',stop,{once:true});
+    timer=setTimeout(stop,duration);
+    unsubscribe=services.store.subscribe(inspect);
+    if(stopStudioWatch!==stop)unsubscribe?.();
+  }catch(_){stop();}
 }
 
     function groupAvatarMatches(editor, gifId) {
@@ -13773,7 +13853,7 @@ function bindStudioGroup(){
 // One preview and one confirmed action per session. All identifiers and
 // decoded bytes are closure-local. The dialog only renders the person's name.
 let studioNeedsReview='';
-function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInvalid}){
+function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInvalid,onRemoved}){
   const controller=new AbortController();
   // Freeze the real avatar input synchronously, before any file chooser opens.
   const still=favoriteId?null:bindStudioStill({group,cardName});
@@ -13949,7 +14029,7 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
           snapshot=studioList(services);
           if(!group){
             panel=input?.closest('.messages-stickers-panel');
-            verifiedBefore=!snapshot.readOnly?.size && studioCleanupBaseline(services,snapshot,input,panel);
+            verifiedBefore=studioCleanupBaseline(services,snapshot,input,panel);
           }
           return snapshot;
         },
@@ -13960,7 +14040,7 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
           if(!panel?.isConnected || input.closest('.messages-stickers-panel')!==panel)throw Error('PICKER');
           // A recheck can only revoke cleanup. Later sync cannot turn an
           // uncertain pre-upload snapshot into permission to remove anything.
-          verifiedBefore=verifiedBefore && !check.readOnly?.size && studioCleanupBaseline(services,snapshot,input,panel);
+          verifiedBefore=verifiedBefore && studioCleanupBaseline(services,snapshot,input,panel);
           issued=addNativeFavorite(data,context,input,()=>{studioNeedsReview='add';issued=true;});
           return issued;
         },
@@ -13991,6 +14071,9 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
               return p.avatar===avatarId && p.name===profile.name;
             }});
         }catch(_){cleanup='unconfirmed';}
+        if((cleanup==='removed' || cleanup==='absent') && accountValid()){
+          try{onRemoved?.(services,account,result.id);}catch(_){}
+        }
         return {status:'applied',cleanup};
       }
       // A different file is never silently substituted. Only a separate
@@ -14032,6 +14115,7 @@ function openAvatarStudio(cardName='',favoriteId='',review=null,groupMode=false,
   if(intent && (!['file','current','sticker'].includes(intent.kind) ||
     (intent.kind==='sticker' && !studioSupported(intent.id))))return;
   if(!favoriteId && !cardName && !group && !intent)return;
+  stopStudioWatch?.();
   const current={};
   studioView=current;
   const release=(interrupted=false,cancelled=false)=>{
@@ -14043,7 +14127,8 @@ function openAvatarStudio(cardName='',favoriteId='',review=null,groupMode=false,
     if(interrupted && studioNeedsReview)notifyAction(ui('已停止后续操作。上次请求可能已经生效，请先核对头像和收藏。','Stopped further actions. Check your avatar and Favorites before trying again.'),'error');
   };
   try{
-    const session=makeStudioSession({favoriteId,cardName,group,stickerId:intent?.id,isCurrent:()=>studioView===current && current.ui?.active()===true,onInvalid:()=>current.ui?.invalidate()});
+    const session=makeStudioSession({favoriteId,cardName,group,stickerId:intent?.id,onRemoved:watchStudioRemoval,
+      isCurrent:()=>studioView===current && current.ui?.active()===true,onInvalid:()=>current.ui?.invalidate()});
     current.ui=createStudioDialog({session,fromFavorite:!!favoriteId,group:!!group,locale:language.locale,onClose:release,
       reviewing:!!review,onReview:item=>openAvatarStudio('',item.id,item,!!group)});
     count();
