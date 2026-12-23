@@ -1,7 +1,7 @@
 // One preview and one confirmed action per session. All identifiers and
 // decoded bytes are closure-local. The dialog only renders the person's name.
 let studioNeedsReview='';
-function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInvalid}){
+function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInvalid,onRemoved}){
   const controller=new AbortController();
   // Freeze the real avatar input synchronously, before any file chooser opens.
   const still=favoriteId?null:bindStudioStill({group,cardName});
@@ -177,7 +177,7 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
           snapshot=studioList(services);
           if(!group){
             panel=input?.closest('.messages-stickers-panel');
-            verifiedBefore=!snapshot.readOnly?.size && studioCleanupBaseline(services,snapshot,input,panel);
+            verifiedBefore=studioCleanupBaseline(services,snapshot,input,panel);
           }
           return snapshot;
         },
@@ -188,7 +188,7 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
           if(!panel?.isConnected || input.closest('.messages-stickers-panel')!==panel)throw Error('PICKER');
           // A recheck can only revoke cleanup. Later sync cannot turn an
           // uncertain pre-upload snapshot into permission to remove anything.
-          verifiedBefore=verifiedBefore && !check.readOnly?.size && studioCleanupBaseline(services,snapshot,input,panel);
+          verifiedBefore=verifiedBefore && studioCleanupBaseline(services,snapshot,input,panel);
           issued=addNativeFavorite(data,context,input,()=>{studioNeedsReview='add';issued=true;});
           return issued;
         },
@@ -219,6 +219,9 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
               return p.avatar===avatarId && p.name===profile.name;
             }});
         }catch(_){cleanup='unconfirmed';}
+        if((cleanup==='removed' || cleanup==='absent') && accountValid()){
+          try{onRemoved?.(services,account,result.id);}catch(_){}
+        }
         return {status:'applied',cleanup};
       }
       // A different file is never silently substituted. Only a separate
@@ -260,6 +263,7 @@ function openAvatarStudio(cardName='',favoriteId='',review=null,groupMode=false,
   if(intent && (!['file','current','sticker'].includes(intent.kind) ||
     (intent.kind==='sticker' && !studioSupported(intent.id))))return;
   if(!favoriteId && !cardName && !group && !intent)return;
+  stopStudioWatch?.();
   const current={};
   studioView=current;
   const release=(interrupted=false,cancelled=false)=>{
@@ -271,7 +275,8 @@ function openAvatarStudio(cardName='',favoriteId='',review=null,groupMode=false,
     if(interrupted && studioNeedsReview)notifyAction(ui('已停止后续操作。上次请求可能已经生效，请先核对头像和收藏。','Stopped further actions. Check your avatar and Favorites before trying again.'),'error');
   };
   try{
-    const session=makeStudioSession({favoriteId,cardName,group,stickerId:intent?.id,isCurrent:()=>studioView===current && current.ui?.active()===true,onInvalid:()=>current.ui?.invalidate()});
+    const session=makeStudioSession({favoriteId,cardName,group,stickerId:intent?.id,onRemoved:watchStudioRemoval,
+      isCurrent:()=>studioView===current && current.ui?.active()===true,onInvalid:()=>current.ui?.invalidate()});
     current.ui=createStudioDialog({session,fromFavorite:!!favoriteId,group:!!group,locale:language.locale,onClose:release,
       reviewing:!!review,onReview:item=>openAvatarStudio('',item.id,item,!!group)});
     count();

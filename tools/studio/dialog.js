@@ -324,6 +324,12 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
   }
   /*EDITOR*/
   let reviewOffer=null;
+  function reportReturn(){
+    if(disposed || !terminal || !dlg.open || !layer.isConnected)return false;
+    clearTimeout(deadline);
+    notify(t('个人头像已更换。临时表情又出现在收藏中，助手不会再次移除。','Avatar updated. The temporary sticker reappeared in Favorites. The helper won’t remove it again.'),'warn');
+    return true;
+  }
   async function confirm(event){
     if(!event.isTrusted || event.detail>1 || button.disabled || disposed || submitting)return;
     if(terminal){
@@ -354,7 +360,7 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
       upload:t('正在上传 PNG…','Uploading PNG…'),verifyPng:t('正在核对上传的图片…','Verifying the uploaded PNG…'),
       apply:t('正在准备头像…','Preparing avatar…'),submitting:t('正在更换头像…','Updating avatar…'),
       checking:t('核对更换结果…','Checking the result…'),
-      cleanup:t('头像已更换，正在移除临时表情…','Avatar updated. Removing the temporary sticker…')
+      cleanup:t('头像已更换，正在核对临时表情，请稍候…','Avatar updated. Checking the temporary sticker in Favorites…')
     };
     let outcome;
     try{
@@ -383,16 +389,20 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
       return;
     }
     if(outcome.status==='applied'){
+      if(outcome.cleanup==='returned'){
+        reportReturn();
+        return;
+      }
       if(outcome.cleanup==='unconfirmed' || outcome.cleanup==='skipped'){
         notify(outcome.cleanup==='skipped'?
-          t('头像已更换。无法安全核对临时表情，未自动移除。','Avatar updated. The temporary sticker could not be verified and was left in Favorites.'):
+          t('个人头像已更换。未能安全核对临时表情，未自动移除。','Avatar updated. The helper could not verify that removal was safe, so it skipped this step.'):
           t('头像已更换，临时表情移除结果未确认。请核对收藏，无需再次更换。','Avatar updated. Removal unconfirmed. Check Favorites without resubmitting.'),'warn');
         return;
       }
       notify(group?
-        t('已看到新群头像，关联表情已保留。','New group avatar observed. Linked sticker kept.'):
-        outcome.cleanup==='removed'?t('个人头像已更换，临时表情已移除。','Avatar updated. Temporary sticker removed.'):
-        outcome.cleanup==='absent'?t('个人头像已更换，临时表情已不在收藏中。','Avatar updated. No temporary favorite remains.'):
+        t('已看到新群头像。群头像仍在使用这张表情，已保留在收藏中。','New group avatar observed. Its sticker stays in Favorites because the group uses it.'):
+        outcome.cleanup==='removed'?t('个人头像已更换。已核对当前收藏，临时表情已移除。','Avatar updated. Temporary sticker removed from the current Favorites list.'):
+        outcome.cleanup==='absent'?t('个人头像已更换。临时表情已不在当前收藏中。','Avatar updated. The temporary sticker is no longer in the current Favorites list.'):
         t('个人头像已更换，原收藏已保留。','Avatar updated. Existing favorite kept.'),'ok');
       deadline=setTimeout(close,2100);
     }
@@ -421,5 +431,5 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
       if(kind==='file')pickFile();
       else void loadSource(kind);
     }
-  },close,invalidate,active};
+  },close,invalidate,active,reportReturn};
 }

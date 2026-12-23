@@ -1,12 +1,12 @@
 [简体中文](https://greasyfork.org/zh-CN/scripts/588931) · **English**
 
-# SeaTalk Sticker Helper · v5.6.1 Holiday edition
+# SeaTalk Sticker Helper · v5.6.2 Holiday edition
 
 ![Find, send and organize your favorite stickers in a chat](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/seatalk-sticker-helper-banner.en.png)
 
 Try a floating Santa hat or ring in the new year with **Gold 2027 + Fireworks + Crown**. Choose from **11 frames, 7 effects and 3 accessories** for your profile or a group. Update the existing script and reload [SeaTalk Web](https://seatalkweb.com/) to keep your groups and notes. [First time? Follow the illustrated guide](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md#install-or-update).
 
-**New in 5.6.1.** Drag a Santa hat into a corner. If the tip points the wrong way, click **Flip H**. You can rotate any accessory through 360° or flip it vertically with **Flip V**. **The frame stays on top**, so the lanterns and the 2027 sign stay visible.
+**Fixed in 5.6.2.** Some older stickers could prevent cleanup after a personal GIF avatar change. The workshop now waits for Favorites to sync before confirming removal. It keeps stickers used by group avatars.
 
 ## Avatar workshop
 
@@ -20,6 +20,8 @@ Click the **seal → Avatars → My avatar → Current avatar** to add effects t
 
 **✦ Studio** (or **✦**) on your profile card and **✦ Avatar workshop** below a group name open the same editor. Both shortcuts take you straight to **Current avatar** or **Choose file**.
 
+**Position an accessory.** Drag a Santa hat into a corner. If the tip points the wrong way, click **Flip H**. You can rotate any accessory through 360° or flip it vertically with **Flip V**. **The frame stays on top**, so the lanterns and the 2027 sign stay visible.
+
 ### Preview and apply
 
 1. **Want a still picture?** Drag and zoom to crop your photo. Try a frame like Pine lights, Lanterns, Sakura or Paws. With **Effects** set to **None**, **Animate frame** off and **Float** off, you get a PNG that keeps the transparent areas.
@@ -28,6 +30,8 @@ Click the **seal → Avatars → My avatar → Current avatar** to add effects t
 4. **Ready to apply?** In the workshop, check the preview and your name, then click **Confirm change**. For a group, check the full group name and click **Change group avatar**. You can’t resubmit an unchanged current avatar.
 
 The workshop uses SeaTalk’s built-in avatar uploader for PNGs. No sticker is added. The workshop adds a newly made personal GIF to Favorites temporarily. It removes it only after verifying that the avatar has its own copy and the single newly added sticker matches the finished GIF. A group GIF avatar uses the sticker directly, so it stays in Favorites. Group members may receive a notification.
+
+**Avatar updated but the sticker is still there?** Wait for the workshop’s final message. After it verifies removal, the workshop watches for the sticker on this page for up to 30 seconds. If it reappears, you get one alert and the workshop leaves it alone. If removal is unconfirmed, save your chat draft, reload SeaTalk Web and check **♥ Favorites**. You don’t need to change your avatar again. Existing favorites and stickers used for group avatars stay in place.
 
 **GIF ready but asked to check Favorites?** Click **Save GIF** to keep a copy. Choose **Check Favorites** or **Show how**. Open SeaTalk’s smiley above the message box, select **♥ Favorites** and scroll to the **+** at the top. The workshop keeps your draft for **3 minutes**. Once it verifies the list, the preview reopens and waits for you to confirm. If you see duplicate or conflicting entries, keep the file and try again when the list loads correctly.
 
@@ -73,7 +77,7 @@ If an older copy has no update notice, use the [original listing](https://greasy
 
 **Upgrading from 5.2?** Version 5.6 reads only `STGIF3` codes and version 3 personal backups. Generate fresh codes and export a new backup after upgrading. Previously saved sticker text and private notes remain searchable in the original browser. New backups and codes omit these two fields.
 
-[Full user guide](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md) · [5.6.1 release notes](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.6.1.md)
+[Full user guide](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md) · [5.6.2 release notes](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.6.2.md)
 
 ![Three steps to install the script](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/install-sticker-helper.en.png)
 

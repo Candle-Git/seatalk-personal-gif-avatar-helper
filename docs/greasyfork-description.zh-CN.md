@@ -1,12 +1,12 @@
 **简体中文** · [English](https://greasyfork.org/en/scripts/588931)
 
-# SeaTalk 表情助手 · v5.6.1 跨年特别版
+# SeaTalk 表情助手 · v5.6.2 跨年特别版
 
 ![从聊天里查找、发送和整理收藏表情](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/seatalk-sticker-helper-banner.zh.png)
 
 给头像戴一顶会飘的圣诞帽，或用 **流金 2027 + 烟花 + 小皇冠** 迎新年。现在有 **11 款边框、7 种动效、3 款贴饰**，个人和群头像都能用。更新原脚本后刷新 [SeaTalk 网页版](https://seatalkweb.com/)，分组和备注会保留。[第一次安装？跟着图解操作](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md#安装和更新)。
 
-**5.6.1 新增**　把圣诞帽拖到头像一角，帽尖朝错了方向就点「左右翻转」。贴饰可以旋转 360°，也能上下翻转。**边框始终在最上层**，贴饰靠边时也不会挡住灯笼和「2027」字牌。
+**5.6.2 修复**　部分旧格式收藏会让工坊漏删个人 GIF 头像的临时表情。现在工坊会等收藏同步后再确认移除结果。群头像仍在使用的表情会保留。
 
 ## 头像工坊
 
@@ -20,6 +20,8 @@
 
 左上角个人资料卡的 **✦ 工坊**（或 **✦**）和群名下的 **✦ 头像工坊** 会打开同一个编辑器，直接让你选「当前头像」或「本地选图」。
 
+**摆放贴饰**　把圣诞帽拖到头像一角，帽尖朝错了方向就点「左右翻转」。贴饰可以旋转 360°，也能上下翻转。**边框始终在最上层**，贴饰靠边时也不会挡住灯笼和「2027」字牌。
+
 ### 预览和更换
 
 1. **只想换张静态头像？** 选一张照片，拖动、缩放就能裁剪。也可选松枝彩灯、红灯笼、樱花、猫爪等边框。特效选「无」，关掉「动态边框」和「贴饰飘动」，成品就是保留透明区域的 PNG。
@@ -28,6 +30,8 @@
 4. **想更换头像？** 在工坊核对预览和姓名，点 **确认更换**。换群头像时核对完整群名，点 **更换群头像**。当前头像未修改时不能重复提交。
 
 静态 PNG 使用 SeaTalk 自带的头像上传功能，不加入收藏。工坊新做的个人 GIF 会临时加入收藏。只有确认头像已独立保存，且本次唯一新增的表情与成品一致时，工坊才自动移除它。群 GIF 头像直接使用关联表情，因此会保留收藏。群成员可能收到通知。
+
+**头像已换好，收藏里还有这张图？**　先看工坊的最终提示。个人头像的临时表情移除后，工坊会在当前网页继续留意最多 30 秒。如果表情又出现，会提醒一次，不会再删。若提示未确认，请保存聊天草稿，刷新 SeaTalk 后查看 **♥ 收藏**，无需重换头像。原有收藏和群头像关联的表情都会保留。
 
 **GIF 已生成，却提示核对收藏？** 先点 **保存 GIF** 留一份。点 **去核对收藏** 或 **去打开收藏**，再点 SeaTalk 输入框上方的笑脸，切到 **♥ 收藏**，滑到顶部露出「＋」。草稿会保留 **3 分钟**。列表核对通过后，工坊会自动返回预览，仍需你确认才会更换。若提示重复或冲突，请先保留成品，待收藏加载正常后再试。
 
@@ -73,7 +77,7 @@
 
 **从 5.2 升级**　5.6 只读取 `STGIF3` 口令和第 3 版个人备份。升级后请重新生成口令和备份。旧的「表情文字」和「私人说明」仍可在原浏览器搜索，新备份和口令均省略这两项。
 
-[完整使用说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md) · [5.6.1 发布说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.6.1.md)
+[完整使用说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md) · [5.6.2 发布说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.6.2.md)
 
 ![安装脚本的三个步骤](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/install-sticker-helper.zh.png)
 
