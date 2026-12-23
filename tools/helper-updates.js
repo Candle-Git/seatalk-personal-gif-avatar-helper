@@ -27,14 +27,14 @@ function readCheck() {
 async function refreshRelease() {
   const run = async () => {
     const now = Date.now(), previous = readCheck();
-    if (previous && now - previous.at < UPDATE_PERIOD) return;
+    if (previous && previous.at <= now && now - previous.at < UPDATE_PERIOD) return;
     // Reserve the window before networking. A timeout, crash or another tab must not cause retries.
     const entry = {at:now, version:'', failed:true};
     GM_setValue(UPDATE_CHECK_KEY, entry);
     if (readCheck()?.at !== now) return;
     const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 6000);
     try {
-      const response = await fetch(UPDATE_META, {credentials:'omit', referrerPolicy:'no-referrer',
+      const response = await fetch(UPDATE_META, {cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer',
         redirect:'error', signal:controller.signal});
       if (!response.ok || Number(response.headers.get('content-length')) > 16384) return;
       const version = readReleaseMetadata(await response.text());
@@ -49,11 +49,19 @@ function publishVersionState() {
   if (!panel) return;
   try {
     const entry = readCheck();
-    const release = newerStableRelease(entry?.version,SCRIPT_VERSION) ? entry.version : '';
+    // After an upgrade the shared daily entry may still describe the old
+    // installation. A lower response can also come from a lagging mirror.
+    // Neither proves which version is public now. Keep the daily limit.
+    const age = entry ? Date.now()-entry.at : -1;
+    const fresh = age>=0 && age<UPDATE_PERIOD;
+    const version = fresh && !entry.failed && stableVersion(entry.version) ? entry.version : '';
+    const release = newerStableRelease(version,SCRIPT_VERSION) ? version : '';
     panel.dataset.update = release && GM_getValue(UPDATE_SKIP_KEY,'') !== release ? release : '';
-    panel.dataset.checked = !entry ? 'unknown' : entry.failed ? 'failed' : release ? 'newer' : 'current';
+    panel.dataset.checked = release ? 'newer' : version===SCRIPT_VERSION ? 'current' :
+      fresh && entry.failed ? 'failed' : SCRIPT_VERSION.includes('-') ? 'preview' :
+      version ? 'pending' : 'unknown';
     panel.dataset.available = release;
-    panel.dataset.publicVersion = stableVersion(entry?.version) ? entry.version : '';
+    panel.dataset.publicVersion = release || (version===SCRIPT_VERSION ? version : '');
     const anchor=document.getElementById('spga-quick-toggle');
     if (anchor) anchor.toggleAttribute('data-update', Boolean(panel.dataset.update));
     window.dispatchEvent(new Event('spga:version-status'));

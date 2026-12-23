@@ -32,6 +32,7 @@
     <path d="M335 408Q360 435 400 399Q436 432 465 408" fill="#fffef6" stroke-width="8"/>
     <path d="M384 388C385 374 416 374 417 387C417 398 403 404 400 404C395 404 383 397 384 388Z" stroke="none" fill="#382527"/>
     <path d="M194 412l-64-12m65 38-73 9m85 13-50 26m447-74 63-12m-62 38 72 9m-83 13 50 26" stroke-width="7"/>
+    <g class="santa">
     <path d="M173 290C182 169 262 64 391 64C544 64 661 146 652 238Q617 272 566 201L601 285Z" fill="url(#cap)"/>
     <path d="M529 159Q562 164 584 221L596 253L516 225Q510 180 529 159Z" stroke="none" fill="#a71d28"/>
     <path d="M530 154Q584 162 603 233" stroke-width="8"/>
@@ -44,6 +45,17 @@
     <g transform="translate(524 242) rotate(10)">
       <path fill="#379471" d="M-7-2Q-15-46 25-43Q33-13 4 4M4 1Q40-29 52 2Q38 26 3 12Z" stroke-width="6"/>
       <circle cx="-11" cy="8" r="15" fill="#ee443c" stroke-width="6"/><circle cx="14" cy="20" r="14" fill="#df3634" stroke-width="6"/>
+    </g>
+    </g>
+    <g class="regalia" display="none" transform="translate(392 156) rotate(-5)">
+      <path d="M-156-28L-77 12 0-102 77 12 156-28 124 76Q0 43-124 76Z" fill="url(#gold)" stroke-width="12"/>
+      <path d="M-124 57Q0 22 124 57" stroke="#fff1a7" stroke-width="12"/>
+      <circle cx="-156" cy="-30" r="21" fill="url(#gold)"/><circle cy="-100" r="22" fill="url(#gold)"/><circle cx="156" cy="-30" r="21" fill="url(#gold)"/>
+      <path d="M0-51L34-9 0 31-34-9Z" fill="#fc5060" stroke="#9b2636"/>
+      <path d="M-10-13L1-26" stroke="#ffcfcb" stroke-width="9"/>
+      <circle cx="-89" cy="24" r="12" fill="#5ee0bd" stroke-width="7"/><circle cx="89" cy="24" r="12" fill="#5ee0bd" stroke-width="7"/>
+      <path d="M-116 85Q-3 50 116 85" stroke-width="36" stroke="#402527"/>
+      <path d="M-116 85Q-3 50 116 85" stroke-width="18" stroke="#ffce52"/>
     </g>
   </g>
   <path d="M374 572Q400 522 426 572L450 613L502 622Q553 628 514 667L477 702L483 752Q488 797 449 776L400 753L351 776Q312 797 317 752L323 702L286 667Q247 628 298 622L350 613Z" fill="url(#gold)" stroke-width="8"/>

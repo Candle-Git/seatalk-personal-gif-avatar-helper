@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 
 const source = readFileSync(new URL('../SeaTalk-Personal-GIF-Avatar-Helper.user.js',import.meta.url),'utf8');
 const calendar = source.slice(source.indexOf('function holidayTimeLeft()'),source.indexOf('function installHolidayScene('));
+const season = source.slice(source.indexOf('function greetingSeason('),source.indexOf('function startHolidayEdition('));
 const getMode = vm.runInNewContext(calendar+'\nholidayAppearance');
 
 for (const [zone,instant] of [
@@ -13,8 +14,11 @@ for (const [zone,instant] of [
   ['America/Los_Angeles','2027-01-01T08:00Z'],['Asia/Kathmandu','2026-12-31T18:15Z'],
 ]) {
   test(zone+' uses local New Year, even when UTC is on a different date', () => {
-    const run = calendar + '\nconst midnight=Date.parse('+JSON.stringify(instant)+');' +
-      'for (const n of [-1,0,1]) {Date.now=()=>midnight+n;if(holidayTimeLeft()!==-n)throw Error("wrong cutoff");}';
+    const run = calendar + season + '\nconst midnight=Date.parse('+JSON.stringify(instant)+');' +
+      'for (const n of [-1,0,1]) {Date.now=()=>midnight+n;if(holidayTimeLeft()!==-n)throw Error("wrong cutoff");}' +
+      'if(greetingSeason(midnight-1)!=="christmas" || greetingSeason(midnight)!=="newyear" || ' +
+      'greetingSeason(new Date(2027,0,3,23,59,59,999).getTime())!=="newyear" || ' +
+      'greetingSeason(new Date(2027,0,4).getTime())!=="")throw Error("wrong greeting");';
     execFileSync(process.execPath,['-e',run],{env:{...process.env,TZ:zone}});
   });
 }
@@ -25,12 +29,15 @@ test('A previous Snowfall preference expires. Only a manual choice after the cut
     assert.equal(getMode(value,false),'off');
   }
   assert.equal(getMode('snow-after-2026',false),'snow');
-  for (const value of ['still','off']) for (const active of [true,false]) assert.equal(getMode(value,active),value);
+  for (const value of ['still','newyear','off']) for (const active of [true,false]) assert.equal(getMode(value,active),value);
 });
 
 test('The greeting and decorations are self-contained and independent of the chat and profile services', () => {
   const holiday = source.slice(source.indexOf('function holidayTimeLeft()'),source.indexOf('  function setHelperLocale(locale) {'));
   assert.ok(holiday.includes('spga:christmas:greeting-2026'));
+  assert.ok(holiday.includes('spga:newyear:greeting-2027'));
+  assert.match(holiday,/Happy 2027!/);
+  assert.match(holiday,/2027，新年快乐！/);
   assert.match(holiday,/圣诞快乐！/);
   assert.match(holiday,/Merry Christmas!/);
   assert.doesNotMatch(holiday,/fetch\(|XMLHttpRequest|GM_xmlhttpRequest|\.send\(|sendBeacon|unsafeWindow|localStorage|sessionStorage|innerText|setInterval\(|https?:\/\/(?!www\.w3\.org\/)/);

@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description='Build the SeaTalk Sticker Helper release from reviewed local sources.')
-parser.add_argument('--version', default='5.5.1')
+parser.add_argument('--version', default='5.6.0')
 parser.add_argument('--output', default='SeaTalk-Personal-GIF-Avatar-Helper.user.js')
 args = parser.parse_args()
 version = args.version
@@ -63,10 +63,11 @@ detector = section(source, '  function readUint32(bytes', '  function getSafeAni
 # Count the whole local GIF before accepting it. Chat previews just need two frames.
 detector = detector.replace('        if (frameCount >= 2) {\n          return frameCount;\n        }', '', 1)
 group_match = section(source, '    function groupAvatarMatches(editor, gifId) {', '    function refreshGroupContext() {')
-dialog = embed(studio('dialog.js'), '/*EDITOR*/', studio('editor.js'))
+editor = embed(studio('editor.js'), '/*DECORATION_CONTROLS*/', studio('controls.js'))
+dialog = embed(studio('dialog.js'), '/*EDITOR*/', editor)
 dialog = embed(dialog, '/*STUDIO_CSS*/', studio('dialog.css'))
 workshop = '\n'.join([
-    'const localStudio={};', studio('renderer.js'), studio('encoder.js'), detector,
+    'const localStudio={};', studio('ornaments.js'), studio('renderer.js'), studio('encoder.js'), detector,
     studio('gif-source.js'), studio('gif-timeline.js'),
     studio('still.js'), dialog, studio('receipt.js'), module('avatar-resource-discovery.js'),
     module('avatar-resource-updater.js'), studio('native.js'), studio('picker.js'),
@@ -78,7 +79,9 @@ launchers = '\n'.join([
     studio('group-mount.js'), '    watchOwnProfile(activate);', '    watchGroupStudio(activate);', '  }',
 ])
 hat = 'data:image/svg+xml,' + quote(module('holiday/hat.svg').strip(), safe='!~*()')
+crown = 'data:image/svg+xml,' + quote(module('holiday/crown.svg').strip(), safe='!~*()')
 style = embed(module('holiday/winter.css'), '%%HAT%%', hat)
+style = embed(style, '%%CROWN%%', crown)
 scene = embed(module('holiday/winter.js'), '"%%WINTER_STYLE%%"', json.dumps(style))
 scene = embed(scene, '"%%SNOW_SCENE%%"', json.dumps(module('holiday/snow.html')))
 card = embed(module('holiday/greeting.html'), '%%SEAL%%', module('holiday/winter-seal.svg').strip())
@@ -185,12 +188,12 @@ for line in source.splitlines(keepends=True):
 source = ''.join(product_lines)
 import re
 release_copy = {
-    'updateTitle': ['圣诞特别版 · 头像工坊', 'Christmas edition · Avatar workshop'],
-    'updateSubtitle': ['点小海豹 → 头像工坊 → 本地选图。', 'Click the seal, then Avatars → Choose file.'],
-    'updateHighlightOne': ['照片默认无框、无特效，裁好就能确认更换', 'Photos start plain. Crop and confirm in the workshop.'],
-    'updateHighlightTwo': ['只加边框仍是 PNG，不会加入收藏', 'A frame alone keeps photos as PNGs, out of Favorites.'],
-    'updateHighlightThree': ['修复部分群头像无法读取原图的问题', 'Fixed an issue loading some group avatars.'],
-    'updateHighlightFour': ['给当前 GIF 加雪花，原动画照常播放', 'Add snow to your GIF and keep the original motion.'],
+    'updateTitle': ['跨年特别版 · 头像工坊', 'Avatar workshop · Hello 2027'],
+    'updateSubtitle': ['点小海豹 → 头像工坊，用照片或原有 GIF 试试。', 'Open Avatars from the seal and try a photo or GIF.'],
+    'updateHighlightOne': ['11 款方形边框，点「动态边框」让它动起来', 'Choose from 11 frames and animate any of them'],
+    'updateHighlightTwo': ['拖动圣诞帽、皇冠或蝴蝶结，拉右下角调大小', 'Drag the hat, crown or bow and pull the corner to resize'],
+    'updateHighlightThree': ['试试烟花、花瓣和泡泡，原有 GIF 继续动', 'Add fireworks, petals or bubbles. GIFs keep moving.'],
+    'updateHighlightFour': ['静态照片只加静态装饰，仍可保存为 PNG', 'Still photos with static decorations stay PNGs'],
 }
 for key, values in release_copy.items():
     pattern = re.compile(r'(^      ' + key + r': )"[^\n]*",', re.M)

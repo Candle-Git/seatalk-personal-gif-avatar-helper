@@ -8,10 +8,16 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
   const label=group?(reviewing?t('核对群头像','Review group avatar'):t('群头像工坊','Group avatar workshop')):reviewing?t('核对新收藏','Review new favorite'):t('头像工坊','Avatar workshop');
   const action=group?t('更换群头像','Change group avatar'):t('确认更换','Confirm change');
   const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" width="23" height="23"><path d="M10 4c.7 6 2 7.5 8 8-6 .8-7.2 2.4-8 8-.9-5.7-2.1-7.2-8-8 5.8-.5 7.1-2.1 8-8Z"/><path d="M19 2v6m-3-3h6m-2 12v4m-2-2h4"/></svg>';
-  const buttons=(items,kind)=>items.map(([key,name])=>
-    '<button type="button" data-'+kind+'="'+key+'" aria-pressed="false">'+name+'</button>').join('');
-  const borders=buttons([['plain',t('无框','None')],['candy',t('圣诞糖','Candy')],['cookie',t('糖霜饼干','Cookie')]],'border');
-  const effects=buttons([['none',t('无','None')],['visible',t('大雪花','Snow')],['bold',t('特大雪花','Blizzard')],['hearts',t('飘心','Hearts')],['confetti',t('彩纸','Confetti')]],'fx');
+  const art=localStudio.AvatarArt;
+  const buttons=(items,kind)=>items.map(([key,zh,en])=>{
+    const name=t(zh,en);
+    const swatch=key==='none' && kind==='pin'?'<i class="blank" aria-hidden="true"></i>':
+      '<canvas width="112" height="112" aria-hidden="true"></canvas>';
+    return '<button type="button" data-'+kind+'="'+key+'" aria-pressed="false" title="'+name+'">'+
+      swatch+'<span>'+name+'</span></button>';
+  }).join('');
+  const toggle=(id,label)=>'<button type="button" role="switch" aria-checked="false" disabled id="'+id+'">'+label+'<i aria-hidden="true"></i></button>';
+  const borders=buttons(art.decor.frames,'border'), effects=buttons(art.decor.effects,'fx'),pins=buttons(art.decor.pins,'pin');
   const sizes=[32,40,45,48];
   const small=sizes.map(n=>'<div><span class="mini" style="width:'+n+'px;height:'+n+'px"><canvas width="'+(n*2)+'" height="'+(n*2)+'"></canvas><img hidden alt=""></span>'+n+' px</div>').join('');
   const closeText=t('关闭','Close');
@@ -22,6 +28,7 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
       <header><span class="mark">${icon}</span><div><h2 id="heading">${label}</h2><span id="account"></span></div>
         <button type="button" class="close" id="close" aria-label="${closeText}">×</button></header>
       <main>
+        <div class="workbench" data-tray="borders"><div class="photo">
         <div id="sources" role="group" aria-label="${t('图片来源','Image source')}">
           <button id="current" type="button" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18a7 6 0 0 1 13 0"/></svg>
@@ -35,20 +42,49 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
           </button>
         </div>
         <section class="preview" hidden>
-          <div id="frame" role="img" aria-label="${t('方形头像预览','Square avatar preview')}">
+          <div id="frame" role="group" aria-label="${t('方形头像预览','Square avatar preview')}">
             <canvas width="512" height="512"></canvas><img hidden alt="${t('生成效果','Avatar preview')}">
+            <button id="pinHit" type="button" hidden aria-label="${t('移动贴饰，方向键微调，按加减号调整大小','Move accessory with arrows, resize with plus and minus')}">
+              <span id="pinHandle" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h4m-4 0v4m10 6H9m4 0V9M3 3l10 10"/></svg></span>
+            </button>
           </div>
           <div class="sizes">${small}</div>
         </section>
-        <section id="editing" hidden>
+        <div class="adjust">
           <div class="row">
             <label for="zoom">${t('缩放','Zoom')}</label>
             <input id="zoom" type="range" min="100" max="260" value="100" step="1">
             <span id="scale">100%</span><button id="reset" aria-label="${t('重置构图','Reset crop')}" title="${t('重置构图','Reset crop')}">↺</button>
           </div>
-          <div class="controls"><span class="key">${t('边框','Frame')}</span><div class="choice" role="group" aria-label="${t('边框','Frame')}">${borders}</div></div>
-          <div class="controls"><span class="key">${t('特效','Effect')}</span><div class="choice motion" role="group" aria-label="${t('特效','Effect')}">${effects}</div></div>
+          <div id="pinPanel" hidden>
+            <div class="row tips"><span>${t('拖动贴饰，拉右下角缩放','Drag to move. Pull the corner to resize.')}</span>
+              <button type="button" id="pinReset" title="${t('重置贴饰','Reset accessory')}" aria-label="${t('重置贴饰','Reset accessory')}">↺</button>
+            </div>
+            <div class="row"><label for="pinSize">${t('大小','Size')}</label><input type="range" id="pinSize" min="18" max="80" step="1"><output for="pinSize" id="pinPercent"></output></div>
+            <div class="row"><label for="pinAngle">${t('角度','Angle')}</label><input type="range" id="pinAngle" min="-40" max="40" step="1"><output for="pinAngle" id="pinDegrees"></output></div>
+          </div>
+        </div>
+        </div>
+        <section id="editing" hidden>
+          <div class="traynav" role="group" aria-label="${t('编辑工具','Editing tools')}">
+            <button type="button" aria-pressed="true" data-tool="borders">${t('边框','Frames')}</button>
+            <button type="button" aria-pressed="false" data-tool="motion">${t('特效','Effects')}</button>
+            <button type="button" aria-pressed="false" data-tool="pins">${t('贴饰','Accessories')}</button>
+          </div>
+          <div class="tray">
+            <div class="key"><strong>${t('边框','Frames')}</strong>${toggle('frameMotion',t('动态边框','Animate frame'))}</div>
+            <div class="choice borders" role="group" aria-label="${t('边框','Frames')}">${borders}</div>
+          </div>
+          <div class="tray">
+            <div class="key"><strong>${t('特效','Effects')}</strong></div>
+            <div class="choice motion" role="group" aria-label="${t('特效','Effects')}">${effects}</div>
+          </div>
+          <div class="tray">
+            <div class="key"><strong>${t('贴饰','Accessories')}</strong>${toggle('pinMotion',t('贴饰飘动','Float'))}</div>
+            <div class="choice pins" role="group" aria-label="${t('贴饰','Accessories')}">${pins}</div>
+          </div>
         </section>
+        </div>
         <div class="links">
           <span id="format"></span>
           <a id="save" hidden download="Winter-Avatar.gif">${t('保存 GIF','Save GIF')}</a>
@@ -59,7 +95,7 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
       <footer hidden><span id="note"></span><button id="apply" type="button" disabled>${action}</button></footer>
     </dialog>
     <aside class="dock" hidden>
-      <img id="dockImg" alt=""><div><p>${t('作品已保留。打开 ♥ 收藏，滑到顶部看到「＋」后会自动返回。','Draft kept. Scroll to the + in ♥ Favorites to return.')}</p>
+      <img id="dockImg" alt=""><div><p>${t('作品保留 3 分钟。打开 SeaTalk 表情栏的 ♥ 收藏并滑到顶部，核对好后自动返回。','Draft kept for 3 minutes. Open ♥ Favorites in SeaTalk and scroll to the top. The preview will return when ready.')}</p>
       <button id="resume">${t('返回预览','Back to preview')}</button></div>
       <button class="close" id="discard" aria-label="${t('放弃草稿','Discard draft')}">×</button>
     </aside>`;
@@ -91,8 +127,8 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
   const guard=k=>k===serial && !disposed && !terminal;
   const notify=(msg='',tone='')=>{status.hidden=!msg;status.textContent=msg;status.dataset.tone=tone;};
   const details=()=>{
-    if(preview?.unchanged)return !draft?.source.motion?t('选个边框或特效试试。','Choose a frame or effect to try it on.'):t('选个边框或特效，原动画会保留。','Pick a frame or effect. The original motion stays.');
-    if(preview?.type==='image/png' || (!preview && draft?.fx==='none' && !draft.source.motion))return group?
+    if(preview?.unchanged)return !draft?.source.motion?t('试试边框、特效或贴饰。','Try a frame, effect or accessory.'):t('选个装饰吧，原动画会保留。','Add a decoration. The original motion stays.');
+    if(preview?.type==='image/png' || (!preview && draft && art.isPng(draft)))return group?
       t('PNG 不加入收藏。群成员可能收到通知。','No sticker added. Members may be notified.'):
       t('直接使用这张 PNG，不加入收藏。','Applies this PNG without adding a sticker.');
     if(group){
@@ -102,7 +138,7 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
     }
     if(reviewing)return t('动图与原文件不同，确认后保留此收藏。','Different GIF. This sticker stays in Favorites.');
     if(fromFavorite && !preview?.edited)return t('只更换个人头像，保留原收藏。','Your existing favorite will be kept.');
-    return t('临时加入收藏，核对头像成功后自动移除。不发消息。','Adds a temporary favorite and removes it after verification. No messages.');
+    return t('临时加入收藏，核对成功才移除。不发消息。','Adds to Favorites. Removes the sticker only after verification. No messages.');
   };
   note.textContent=details();
   sourceChoice(false);
@@ -112,7 +148,7 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
   }
   function releasePreview(){
     for(const el of [...all('.preview img'),$('#dockImg')]){el.hidden=true;el.removeAttribute('src');}
-    for(const el of all('canvas'))el.hidden=false;
+    for(const el of all('.preview canvas'))el.hidden=false;
     save.hidden=true;save.removeAttribute('href');
     if(preview)URL.revokeObjectURL(preview.url);
     preview=null;readyMode='';button.disabled=true;info.textContent='';$('#format').textContent='';
@@ -186,8 +222,13 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
     if(ready==='missing'){
       notify(t('表情已不在收藏中，请重新选择。','This sticker is no longer in Favorites.'),'warn');return;
     }
-    if(ready==='list'){
-      note.textContent=t('无法完整读取收藏，请同步后重新打开。','Sync Favorites and reopen the workshop.');return;
+    if(ready.startsWith('list')){
+      note.textContent=ready==='list-conflict'?
+        t('有一条收藏的标识不一致。可先保存 GIF，再核对收藏。','A favorite has conflicting IDs. Save the GIF and check Favorites.'):
+        ready==='list-duplicate'?t('收藏里有重复记录。可先保存 GIF，再核对收藏。','Duplicate favorites found. Save the GIF and check Favorites.'):
+        ready==='list-row'?t('有收藏暂时无法识别。可先保存 GIF，再核对收藏。','A favorite could not be identified. Save the GIF and check Favorites.'):
+        t('收藏尚未加载。打开 ♥ 收藏后会自动返回，作品会保留。','Favorites not loaded. Open ♥ Favorites to return with your draft.');
+      button.textContent=t('去核对收藏','Check Favorites');button.disabled=false;return;
     }
     if(ready==='picker'){
       note.textContent=t('首次使用需打开一次 ♥ 收藏，作品会保留。','Open ♥ Favorites once. Your draft will be kept.');
@@ -245,7 +286,7 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
   async function display(bytes,k,type='image/gif',{direct=false,unchanged=false,edited=false}={}){
     if(!guard(k))return;
     if(type==='image/png'){
-      if(fromFavorite || !draft || draft.source.motion || draft.fx!=='none' || !validStudioStill(bytes))throw Error('IMAGE');
+      if(fromFavorite || !draft || !art.isPng(draft) || !validStudioStill(bytes))throw Error('IMAGE');
     }else if(type==='image/gif')checkImage(bytes,direct || unchanged);
     else throw Error('IMAGE');
     const url=URL.createObjectURL(new Blob([bytes],{type}));
@@ -259,7 +300,7 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
       if(!guard(k)){URL.revokeObjectURL(url);return;}
       if(!result.complete || result.naturalWidth!==loaded.naturalWidth || result.naturalHeight!==loaded.naturalHeight)throw Error('IMAGE');
       cancelAnimationFrame(raf);raf=0;
-      for(const el of all('canvas'))el.hidden=true;
+      for(const el of all('.preview canvas'))el.hidden=true;
       for(const img of all('.preview img'))img.hidden=false;
       preview={bytes,url,k,type,edited,unchanged};
       $('#format').textContent=type==='image/png'?'PNG':t('动态 GIF','Animated GIF');
@@ -291,10 +332,11 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
       session.acknowledge();button.disabled=true;
       deadline=setTimeout(()=>{if(!disposed && !terminal)sync();},650);return;
     }
-    if(state==='picker')return park();
-    if(!['ready','automatic','native'].includes(state) || state!==readyMode)return sync();
+    if(state!==readyMode)return sync();
+    if(state==='picker' || state.startsWith('list'))return park();
+    if(!['ready','automatic','native'].includes(state))return sync();
     submitting=true;button.disabled=true;button.textContent=t('处理中…','Working…');
-    frame.removeAttribute('tabindex');drag=null;
+    frame.removeAttribute('tabindex');drag=null;$('#pinHit').hidden=true;
     $('#editing').hidden=sources.hidden=true;
     const mode=preview.type;
     const labels={
@@ -317,7 +359,7 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
     }
     if(outcome.status==='assist'){
       submitting=false;$('#editing').hidden=!draft;sources.hidden=fromFavorite;
-      if(draft)frame.tabIndex=0;
+      if(draft){frame.tabIndex=0;syncAdornment();}
       readyMode='';notify();sync();park();return;
     }
     submitting=false;terminal=true;clearInterval(watcher);session.close();note.textContent='';

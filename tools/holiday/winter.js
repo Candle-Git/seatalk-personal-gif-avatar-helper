@@ -5,14 +5,14 @@ function holidayTimeLeft() {
   return new Date(2027, 0, 1).getTime() - Date.now();
 }
 function holidayAppearance(saved, inSeason) {
-  if (saved === 'off' || saved === 'still') return saved;
+  if (saved === 'off' || saved === 'still' || saved === 'newyear') return saved;
   return inSeason || saved === 'snow-after-2026' ? 'snow' : 'off';
 }
 
 // A decorative, inert layer. No changes to native layout or chat contents.
 function installHolidayScene({getMode,saveMode,container='#root .home-main-window',onMode}){
   const html=document.documentElement;
-  const choices=['snow','still','off'];
+  const choices=['snow','still','newyear','off'];
   let saved,active,observer,pending=0,stopped=false,clock=0;
   try{saved=getMode?.();}catch(_){}
   let inSeason=holidayTimeLeft()>0;
@@ -25,7 +25,7 @@ function installHolidayScene({getMode,saveMode,container='#root .home-main-windo
   root.style.cssText='position:fixed;inset:0;z-index:750;isolation:isolate;pointer-events:none!important;user-select:none;overflow:hidden;contain:strict';
   const shade=root.attachShadow({mode:'open'});
   shade.innerHTML="%%SNOW_SCENE%%";
-  const cap=shade.querySelector('.cap'),field=shade.querySelector('.field');
+  const cap=shade.querySelector('.cap'),festoon=shade.querySelector('.festoon'),field=shade.querySelector('.field');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let flakes=0;
   function setCount(count){
@@ -66,7 +66,10 @@ function installHolidayScene({getMode,saveMode,container='#root .home-main-windo
     // Most of the cap sits above the frame. At maximum zoom the top edge
     // becomes a 5px dusting so it cannot cover any native header action.
     const capHeight=Math.round(Math.min(30,Math.max(6,y+5),Math.max(15,width*.03)));
-    cap.style.cssText='left:'+x+'px;top:'+Math.max(0,y-capHeight+5)+'px;width:'+width+'px;height:'+capHeight+'px';
+    cap.toggleAttribute('hidden',mode==='newyear');
+    festoon.toggleAttribute('hidden',mode!=='newyear');
+    const rim=mode==='newyear'?festoon:cap;
+    rim.style.cssText='left:'+x+'px;top:'+Math.max(0,y-capHeight+5)+'px;width:'+width+'px;height:'+capHeight+'px';
     // This single mask dims interior flakes, leaving the margins lively.
     const safe='radial-gradient(ellipse '+Math.round(width*.77)+'px '+Math.round(height*.84)+'px at '+
       Math.round(r.left+width/2)+'px '+Math.round(r.top+height/2)+'px,#0004 0%,#0005 52%,#0009 72%,#000 100%)';

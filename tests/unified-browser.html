@@ -88,6 +88,14 @@
     check(aligned(quick()),'quick pinned and scrolling groups align');
     await verifySettings(quick(),'quick');
     const toggle=document.getElementById('spga-quick-toggle');
+    stored.set(versionCheckKey,{at:Date.now(),version:'5.4.1',failed:false});
+    api.publishVersionState();
+    quick().querySelector('.st-version').click();
+    check(settings().open && !settings().querySelector('#versionStatus').textContent.includes('5.4.1') &&
+      !toggle.hasAttribute('data-update') && settings().querySelector('#skipVersion').hidden,
+      'a cached version from before the upgrade is never shown as the current public version');
+    settings().querySelector('[data-close=personalSettings]').click();
+    check(await wait(()=>!settings().open && !manager().host.dataset.overlay),'close cached version view');
     stored.set(versionCheckKey,{at:Date.now(),version:'5.10.0',failed:false});
     api.publishVersionState();
     check(toggle.hasAttribute('data-update') && quick().querySelector('.st-topbar[data-update]'),'update reaches the toolbar and picker');

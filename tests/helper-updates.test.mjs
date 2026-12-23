@@ -45,7 +45,7 @@ test('reject ambiguous, foreign, oversized or non-metadata responses',()=>{
     assert.equal(parse(value),'');
 });
 test('two tabs share one 24-hour window and only fetch the original metadata without credentials',async()=>{
-  const {tab,requests,tick,panel,anchor,store}=createHarness(), a=tab(), b=tab();
+  const {tab,requests,tick,panel,anchor,store,sandbox}=createHarness(), a=tab(), b=tab();
   await Promise.all([a.refreshRelease(),b.refreshRelease()]);
   tick(day-1); await b.refreshRelease(); assert.equal(requests.length,1);
   const {url,opts}=requests[0];
@@ -57,7 +57,7 @@ test('two tabs share one 24-hour window and only fetch the original metadata wit
   store.set(a.UPDATE_SKIP_KEY,'5.10.0'); b.publishVersionState();
   assert.equal(panel.dataset.update,''); assert.equal(panel.dataset.available,'5.10.0'); assert.equal(anchor['data-update'],false);
   tick(1); await a.refreshRelease(); assert.equal(requests.length,2);
-  store.set(a.UPDATE_CHECK_KEY,{at:Date.now(),version:'5.10.1',failed:false});
+  store.set(a.UPDATE_CHECK_KEY,{at:sandbox.Date.now(),version:'5.10.1',failed:false});
   a.publishVersionState(); assert.equal(panel.dataset.update,'5.10.1');
 });
 test('network failures, invalid metadata and excessive content length also consume the 24-hour window',async()=>{
@@ -83,4 +83,39 @@ test('no network without tab lock or a persisted check timestamp',async()=>{
   await tab().refreshRelease();
   sandbox.navigator={};sandbox.GM_setValue=()=>assert.fail('write without lock');
   await tab().refreshRelease();assert.equal(requests.length,0);
+});
+
+test('an upgrade cannot mislabel a cached lower version as the current public release',async()=>{
+  const {sandbox,requests,tab,panel,store,tick}=createHarness();
+  sandbox.SCRIPT_VERSION='5.5.1';
+  const api=tab();
+  store.set(api.UPDATE_CHECK_KEY,{at:sandbox.Date.now(),version:'5.4.1',failed:false});
+  api.publishVersionState();
+  assert.equal(panel.dataset.checked,'pending');
+  for(const name of ['available','publicVersion','update'])assert.equal(panel.dataset[name],'');
+  await api.refreshRelease();assert.equal(requests.length,0);
+  tick(day);
+  api.publishVersionState();assert.equal(panel.dataset.checked,'unknown');
+  await api.refreshRelease();
+  assert.equal(requests.length,1);assert.equal(requests[0].opts.cache,'no-store');
+  api.publishVersionState();assert.equal(panel.dataset.publicVersion,'5.10.0');
+  assert.equal(panel.dataset.update,'5.10.0');
+});
+
+test('compare only verified fresh metadata, including an equal release and a local beta',async()=>{
+  const {sandbox,tab,panel,store}=createHarness();
+  const assertState=(installed,remote,expected,visible='',failed=false)=>{
+    sandbox.SCRIPT_VERSION=installed;
+    const api=tab();
+    store.set(api.UPDATE_CHECK_KEY,{at:sandbox.Date.now(),version:remote,failed});
+    api.publishVersionState();
+    assert.equal(panel.dataset.checked,expected);assert.equal(panel.dataset.publicVersion,visible);
+    assert.equal(panel.dataset.available,expected==='newer'?remote:'');
+  };
+  assertState('5.5.1','5.5.1','current','5.5.1');
+  assertState('5.5.1','5.4.1','pending');
+  assertState('5.5.1','invalid','unknown');
+  assertState('5.5.1','5.10.0','failed','',true);
+  assertState('5.6.0-beta.1','5.5.1','preview');
+  assertState('5.6.0-beta.1','5.6.0','newer','5.6.0');
 });

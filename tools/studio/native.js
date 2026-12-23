@@ -27,19 +27,61 @@ function addNativeFavorite(bytes,ctx,expectedInput,onIssue) {
   input.dispatchEvent(new Event('change',{bubbles:true}));
   return true;
 }
+// A collection is an inventory, not a list of upload candidates. Older
+// stickers may have a different file type or only a native preview URL.
+// Keep their stable IDs in the before/after comparison, but never treat a
+// reconstructed or unsupported ID as a new GIF, a source, or a deletion.
+function studioInventoryEntry(row){
+  const bare=value=>typeof value==='string' && /^[a-zA-Z0-9]{32,128}$/.test(value);
+  const raw=[row?.id,row?.url].filter(bare);
+  const eligible=raw.filter(validMetadataId);
+  let preview;
+  if(typeof row?.url==='string' && row.url.startsWith('https://f.haiserve.com/')){
+    try{
+      const url=new URL(row.url);
+      if(url.origin==='https://f.haiserve.com' && !url.username && !url.password && !url.hash){
+        preview=/^\/download\/([a-zA-Z0-9]{32,128})(?:_[a-zA-Z0-9_-]+)?$/.exec(url.pathname)?.[1];
+      }
+    }catch(_){}
+  }
+  // A row may have a local record ID as well as its canonical file ID.
+  // Two distinct canonical IDs in one row are ambiguous, never pick one.
+  const canonical=preview && validMetadataId(preview)?[...eligible,preview]:eligible;
+  const ids=canonical.length?canonical:preview?[...raw,preview]:raw;
+  if(!ids.length)throw Error('LIST_ROW');
+  if(ids.some(id=>id!==ids[0]))throw Error('LIST_CONFLICT');
+  return {id:ids[0],readOnly:!eligible.length};
+}
 function studioList(services) {
-  const {rows,verified}=currentQuickList(services);
+  let {rows,verified}=currentQuickList(services);
+  if(!verified || !rows?.length){
+    // On the first visit there may be a + input but no sticker tile or
+    // grid. Verify the mounted custom tab itself. A cold [] is not proof.
+    const input=nativeFavoriteInput();
+    if(input){
+      try{
+        const source=studioCleanupSource(input,input.closest('.messages-stickers-panel'));
+        if(Array.isArray(source.list)){rows=source.list;verified=true;}
+      }catch(_){}
+    }
+    if(!rows?.length){
+      const stored=services.store.getState()?.messages?.customStickers;
+      if(!Array.isArray(stored) || stored.length)throw Error('LIST');
+    }
+  }
   if(!verified || !Array.isArray(rows))throw Error('LIST');
-  const ids=Array.from(rows,entry=>{
-    const values=[entry?.id,entry?.url].filter(validMetadataId);
-    if(!values.length || values.some(id=>id!==values[0]))throw Error('LIST');
-    return values[0];
+  const readOnly=new Set();
+  const ids=Array.from(rows,row=>{
+    const item=studioInventoryEntry(row);
+    if(item.readOnly)readOnly.add(item.id);
+    return item.id;
   });
-  if(new Set(ids).size!==ids.length)throw Error('LIST');
-  return {ids,complete:true};
+  if(new Set(ids).size!==ids.length)throw Error('LIST_DUPLICATE');
+  return {ids,complete:true,readOnly};
 }
 function studioHas(services,id){
-  return studioList(services).ids.includes(id);
+  const list=studioList(services);
+  return !list.readOnly.has(id) && list.ids.includes(id);
 }
 function studioSupported(id) {
   return validMetadataId(id) && ['b0701','b0705'].includes(id.slice(33,38));
@@ -52,10 +94,22 @@ async function waitStudioDelta(services,prior,ctx,original,cache) {
   let last=null,since=0,firstChange=0;
   for(;;){
     requireStudioContext(ctx);
-    const rows=studioList(services);
+    let rows;
+    try{rows=studioList(services);}
+    catch(error){
+      // After the *first* verified add, the + control is briefly busy and
+      // the store can still be empty. Wait for that one upload only. This
+      // is not an empty baseline or permission to repeat the file change.
+      const stored=services.store.getState()?.messages?.customStickers;
+      if(error?.message!=='LIST' || before.size || firstChange || !Array.isArray(stored) ||
+         stored.length || performance.now()-start>15000)throw error;
+      await new Promise(ok=>setTimeout(ok,140));
+      continue;
+    }
     const added=rows.ids.filter(id=>!before.has(id)).sort();
     const key=added.join(' ');
-    if(added.length>6 || rows.ids.length!==before.size+added.length)throw Error('CHANGED');
+    if(added.length>6 || rows.ids.length!==before.size+added.length ||
+       added.some(id=>rows.readOnly.has(id)))throw Error('CHANGED');
     if(key && !firstChange)firstChange=performance.now();
     if(key!==last){last=key;since=performance.now();}
     if(key && performance.now()-since>=420){
@@ -74,7 +128,7 @@ async function waitStudioDelta(services,prior,ctx,original,cache) {
       }
       requireStudioContext(ctx);
       const current=studioList(services);
-      const stable=current.ids.length===rows.ids.length &&
+      const stable=current.ids.length===rows.ids.length && !added.some(id=>current.readOnly.has(id)) &&
         current.ids.filter(id=>!before.has(id)).sort().join(' ')===key;
       if(stable && (match || performance.now()-firstChange>=5000))return current;
     }

@@ -26,23 +26,6 @@ img,canvas{display:block;width:100%;height:100%;object-fit:cover;pointer-events:
 .sizes{display:grid;gap:7px;min-width:102px;justify-items:start}
 .sizes>div{display:grid;grid-template-columns:48px auto;gap:8px;color:#506c89;font-size:12px;justify-items:center}
 .mini{display:block;border-radius:4px;overflow:hidden;position:relative;box-shadow:0 0 0 2px #fff;background:#dceafb}
-.row{gap:9px;font-size:12px;color:#61778c;padding:10px 0 3px}
-#zoom{display:block;flex:1;min-width:60px;height:4px;accent-color:#117bde;cursor:pointer}
-#scale{width:38px;text-align:right;font-variant-numeric:tabular-nums}
-#reset{font-size:18px;line-height:22px;color:#547392;width:24px}
-.controls{gap:10px;margin:9px 0}
-.key{font-size:13px;color:#4d657b;min-width:36px;flex:none}
-.choice{gap:4px;background:#f1f5fa;border-radius:10px;padding:4px;flex:1;min-width:0}
-.choice button{white-space:nowrap;border-radius:7px;padding:6px 3px;font-size:13px;line-height:20px;flex:auto;color:#465f78;font-weight:500;display:flex;align-items:center;justify-content:center;gap:4px}
-.choice button[aria-pressed=true]{background:white;color:#066bcc;box-shadow:0 1px 4px #143c631f;font-weight:650}
-.choice button:not([aria-pressed=true]):hover{background:#e4ecf6}
-.choice [data-border]::before{content:"";width:16px;height:16px;flex:none;box-sizing:border-box;display:block;border-radius:3px;background:#cad9e8;box-shadow:inset 0 0 0 1px #44557420}
-.choice [data-border=plain]::before{background:linear-gradient(-45deg,transparent 45%,#94a5b5 46% 54%,transparent 55%);border:1px solid #9dafc2;box-shadow:none}
-.choice [data-border=candy]::before{background:repeating-linear-gradient(-55deg,#eb1d3d 0 3px,#fff7eb 3px 6px);border:1px solid #e63b44}
-.choice [data-border=cookie]::before{background:radial-gradient(circle at 4px 4px,#7b3d18 1.3px,transparent 1.7px),radial-gradient(circle at 10px 8px,#8c461e 1.4px,transparent 1.8px),radial-gradient(circle at 3px 11px,#7b3d18 1px,transparent 1.5px),#e69c48;border:1px solid #b56029;box-shadow:inset 0 0 0 1.5px #fff2d7}
-dialog[data-target=group] #account{white-space:normal;overflow-wrap:anywhere;color:#0d6270;font-weight:600;max-width:none}
-header>div{min-width:0}
-dialog[lang=en] .motion button{font-size:12px;padding-inline:2px}
 .links{min-height:27px;gap:12px;color:#106fcb;font-size:13px}
 .links button,.links a,.dock button{color:#106fcb;text-decoration:none;white-space:nowrap}
 .links a:hover,.links button:hover{text-decoration:underline}
@@ -60,10 +43,6 @@ footer{gap:12px;padding:14px 19px 16px;position:sticky;bottom:0;background:white
 .dock{position:fixed;top:18px;right:18px;z-index:2147483647;width:min(337px,calc(100vw - 36px));padding:13px 15px;border-radius:14px;gap:12px;font-size:13px}
 .dock p{margin:0 0 4px}
 #dockImg{width:44px;height:44px;border-radius:4px}
-@media(max-width:395px){main{padding:0 12px}header,footer{padding:13px}.preview{gap:11px}.sizes{min-width:91px}.sizes>div{gap:4px}.key{min-width:26px}.controls{gap:6px}.choice{gap:2px}.choice button{font-size:12px;padding:6px 1px}.row{gap:6px}.links{gap:8px;flex-wrap:wrap}#info{font-size:11px}#account{max-width:190px}}
-@media(max-width:410px){.motion{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.motion button,dialog[lang=en] .motion button{white-space:normal;line-height:15px;min-height:31px;padding-inline:1px;font-size:11.5px}dialog[lang=en] .motion{display:flex;flex-wrap:wrap}.choice [data-border]::before{width:14px;height:14px}.choice button{gap:3px}#apply{min-width:96px;padding:9px 13px}}
-@media(max-width:350px){.key{min-width:23px;font-size:12px}.motion{display:flex;flex-wrap:wrap}.choice button{font-size:11px;gap:2px}.links{font-size:12px}}
-@media(max-height:570px){.preview{min-height:140px;padding-block:10px}.sizes{gap:3px}#frame{max-width:142px}.controls{margin:6px 0}header,footer{padding-block:9px}}
 #sources{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
 #sources button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;padding:21px 4px;border:1px solid #dbe7f3;border-radius:14px;background:#f6faff;min-width:0;color:#194e79}
 #sources button:not(:disabled):hover{background:#edf6ff;border-color:#91c7ff}
@@ -85,3 +64,115 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
  #sources.compact strong,#sources small{font-size:11px}
 }
 @media(max-height:620px){#sources.compact{margin-bottom:7px}#sources.compact button{padding-block:4px}}
+/* The image and controls stay side by side on desktop. The preview column
+   collapses back to the original compact chooser until there is a photo. */
+.traynav,.workbench:not(:has(#editing:not([hidden]))) .adjust{display:none}
+.photo,#editing,.tray{min-width:0}
+.key{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;min-height:22px;font-size:13px;color:#24435f}
+.key strong{font-weight:650}
+.key button{display:flex;gap:7px;align-items:center;font-size:12px;color:#4a647e;min-height:23px}
+.key button i{display:block;width:30px;height:17px;background:#b0bfd1;border-radius:20px;position:relative}
+.key button i::after{content:"";position:absolute;width:13px;height:13px;left:2px;top:2px;border-radius:50%;background:white;box-shadow:0 1px 3px #133b6333}
+.key button[aria-checked=true] i{background:#0876db}
+.key button[aria-checked=true] i::after{left:15px}
+.key button[aria-checked=true]{color:#0465c1}
+.tray+.tray{margin-top:11px}
+.choice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.choice button{border-radius:10px;font-size:12px;color:#39546e;min-width:0;line-height:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid #e0eaf4;background:#f8fbff;padding:6px 1px}
+.choice button>span{min-width:0}
+.choice button[aria-pressed=true]{background:#e8f4ff;color:#0469c8;border-color:#1381ed;box-shadow:inset 0 0 0 .5px #1381ed;font-weight:650}
+.choice button:not([aria-pressed=true]):hover{background:#f0f7ff;border-color:#88beef}
+.borders button,.pins button{flex-direction:column}
+.borders canvas{width:min(54px,85%);height:auto;aspect-ratio:1;border-radius:4px;background:#ddeafb;box-shadow:0 1px 3px #22476b18}
+.motion canvas{width:18px;height:18px}
+.pins canvas,.blank{height:28px;width:28px}
+.blank{position:relative}
+.blank:before{content:"";position:absolute;inset:4px;border-radius:50%;border:1.5px solid #8396ae}
+.blank:after{content:"";position:absolute;left:5px;top:13px;width:18px;height:1.5px;background:#8396ae;transform:rotate(-45deg)}
+.pins button{padding-block:3px}
+dialog[lang=en] .motion button{font-size:11.5px}
+dialog[lang=en] .motion canvas{width:16px;height:16px}
+.row{gap:8px;font-size:12px;color:#526b85;padding:9px 0 3px}
+.row input{display:block;flex:1;min-width:40px;height:18px;accent-color:#117bde;cursor:pointer;margin:0}
+.row label{min-width:33px}
+.row output,#scale{width:37px;text-align:right;font-variant-numeric:tabular-nums}
+#reset,#pinReset{font-size:18px;line-height:24px;width:24px;background:#eff5fa;border-radius:8px;color:#547392}
+#reset:hover,#pinReset:hover{background:#e0eefb;color:#0876db}
+#pinPanel{margin-top:7px;border-radius:12px;padding:5px 10px 9px;background:#f0f6fd}
+#pinPanel .row{padding-block:3px}
+.tips span{flex:1;font-size:12px;line-height:16px;color:#0b66ae}
+#pinReset{background:white}
+#pinHit{position:absolute;cursor:move;touch-action:none;background:transparent;border-radius:9px;outline:1.5px dashed transparent;user-select:none}
+#pinHandle{display:grid;place-items:center;position:absolute;bottom:0;right:0;transform:translate(25%,25%);width:21px;height:21px;color:white;background:#026ed0;box-shadow:0 1px 4px #143d6e6b;border-radius:50%;border:1.5px solid #fff;cursor:nwse-resize}
+#pinHandle svg{pointer-events:none}
+#pinHit:is(:focus-visible,:hover,[data-drag]),#frame:hover #pinHit{outline-color:#fff;box-shadow:0 0 0 2px #0965b6ab}
+#pinHit[data-drag=resize]{cursor:nwse-resize}
+@media(hover:hover) and (pointer:fine){#frame:not(:hover) #pinHit:not(:focus-visible,[data-drag]) #pinHandle{opacity:0}}
+#frame:not([tabindex]) #pinHit{display:none}
+dialog[data-target=group] #account{white-space:normal;overflow-wrap:anywhere;color:#0d6270;font-weight:600;max-width:none}
+header>div{min-width:0}
+dialog:has(#editing:not([hidden])) #account{max-width:none}
+dialog:has(#editing:not([hidden])) .links{margin-top:9px;min-height:30px;border-top:1px solid #e7eef5;padding:9px 0 0}
+dialog:has(#editing:not([hidden])) footer{padding-top:10px;z-index:1}
+dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19px;width:auto}
+@media(min-width:725px){
+  dialog:has(#editing:not([hidden])){width:min(800px,calc(100vw - 32px))}
+  .workbench:has(#editing:not([hidden])){display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1fr);align-items:start;gap:22px}
+  .workbench:has(#editing:not([hidden])) .preview{flex-direction:column;gap:13px;padding:16px 8px 10px}
+  .workbench:has(#editing:not([hidden])) .sizes{width:94%;display:grid;grid-template-columns:repeat(4,1fr);align-items:end;gap:3px}
+  .workbench:has(#editing:not([hidden])) .sizes>div{grid-template-columns:auto;gap:4px;font-size:11px}
+  .workbench:has(#editing:not([hidden])) #frame{width:clamp(206px,min(90%,34vh),274px)}
+  .workbench:has(#editing:not([hidden])) #sources{margin-bottom:10px}
+  .workbench:has(#editing:not([hidden])) .photo:has(#pinPanel:not([hidden])) #frame{width:clamp(176px,28vh,232px)}
+  .workbench:has(#editing:not([hidden])) .photo{position:sticky;top:74px}
+  dialog:has(#editing:not([hidden])) #apply{min-width:144px}
+}
+@media(min-width:725px) and (max-height:720px){
+  .borders canvas{width:44px}.choice{gap:4px}.borders button{padding-block:4px}
+  .tray+.tray{margin-top:6px}
+  .workbench:has(#editing:not([hidden])) .preview{gap:9px;padding:10px 6px 5px}
+  .workbench:has(#editing:not([hidden])) .photo:has(#pinPanel:not([hidden])) #frame{width:175px}
+  .key{margin-bottom:4px}
+}
+@media(max-width:724px){
+  dialog:has(#editing:not([hidden])){width:min(488px,calc(100vw - 18px))}
+  .workbench:has(#editing:not([hidden])) #frame{width:min(51%,24vh,180px)}
+  .workbench:has(#editing:not([hidden])) .preview{min-height:0;gap:12px;padding:11px 7px}
+  .workbench:has(#editing:not([hidden])) .sizes{grid-template-columns:1fr 1fr;align-items:end;gap:8px}
+  .workbench:has(#editing:not([hidden])) .sizes>div{font-size:10.5px;display:flex;flex-direction:column;gap:2px}
+  #editing{margin-top:7px}
+  .traynav{display:grid;grid-template-columns:repeat(3,1fr);background:#eff4fa;border-radius:10px;padding:3px;gap:3px;margin-bottom:6px}
+  .traynav button{padding:5px 0;font-size:12px;line-height:19px;border-radius:8px;color:#456079;font-weight:550}
+  .traynav button[aria-pressed=true]{background:white;color:#066ac9;box-shadow:0 1px 4px #12386421}
+  .traynav button[data-active]::after{content:"";width:5px;height:5px;background:#0876db;display:inline-block;margin-left:4px;vertical-align:middle;border-radius:50%}
+  .workbench:not([data-tray=pins]) :is(.tray:has(.pins),#pinPanel),
+  .workbench:not([data-tray=borders]) .tray:has(.borders),
+  .workbench:not([data-tray=motion]) .tray:has(.motion),
+  .tray .key strong,.tray .key:not(:has(button)){display:none}
+  .tray .key{justify-content:flex-end;margin-bottom:5px}
+  .workbench[data-tray=pins] .photo:has(#pinPanel:not([hidden])) :is(#frame,.sizes){max-height:165px}
+  .workbench[data-tray=pins] .photo:has(#pinPanel:not([hidden])) #frame{max-width:165px}
+  .motion button{padding:10px 0}
+  .pins button{padding-block:7px}
+  .borders{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .choice{gap:4px}
+  .choice button{font-size:11px;padding:4px 0;gap:2px;line-height:14px}
+  .borders canvas{width:min(40px,90%)}
+  .pins canvas,.blank{width:25px;height:25px}
+  .tray+.tray{margin-top:5px}.key{margin-bottom:4px}
+  .motion button,dialog[lang=en] .motion button{min-height:31px;font-size:11px}
+  .motion canvas{height:15px;width:15px}
+  .row{padding-block:5px 0}
+  #pinPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px;padding:4px 8px}
+  #pinPanel .tips{grid-column:1/-1}#pinPanel .row{gap:3px;min-width:0}#pinPanel .row input{width:0;min-width:20px}#pinPanel .row label,#pinPanel .row output{flex:none}
+  #pinPanel .row label{min-width:fit-content}#pinPanel output{width:30px}
+}
+@media(max-width:420px){
+  .borders{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .borders canvas{width:35px}
+  .choice button{font-size:11px}
+  dialog[lang=en] .motion button{flex-direction:column}
+}
+@media(max-width:395px){main{padding:0 12px}header,footer{padding:12px}.preview{gap:11px}.sizes{min-width:91px}.sizes>div{gap:4px}.row{gap:6px}.links{gap:8px;flex-wrap:wrap}#info{font-size:11px}#account{max-width:190px}#apply{min-width:90px;padding:9px 12px}}
+@media(max-width:350px){.motion button{flex-direction:column}#pinPanel{display:block}.links{font-size:12px}}
+@media(max-height:570px){.preview{min-height:130px;padding-block:10px}.sizes{gap:3px}#frame{max-width:142px}header,footer{padding-block:9px}}

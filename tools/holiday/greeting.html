@@ -40,6 +40,27 @@ button:focus-visible{outline:2px solid #187866;outline-offset:5px}
 @media(max-height:465px){.scene{height:clamp(80px,calc(100vh - 224px),153px);aspect-ratio:auto}section{padding-bottom:12px}p{font-size:14px;margin:4px auto 10px}.signature{margin-top:10px}h2,:lang(en) h2{font-size:24px}}
 @media(max-width:330px){section{padding-inline:16px}h2{font-size:26px}p{font-size:14px}}
 @media(forced-colors:active){button{border:1px solid ButtonText}}
+.new-sky{position:absolute;inset:0;display:none;width:100%;height:100%}
+.newyear .land{opacity:0}
+.newyear .new-sky,.newyear .regalia{display:block}
+.newyear .santa{display:none}
+.newyear .scene{background:radial-gradient(ellipse at 55% 86%,#ff9b77 0%,#a05693 27%,#4b3e95 53%,#191a50 89%)}
+.newyear .flurries i{background:#ffdc76;box-shadow:none;height:calc(var(--r) * 1.9);border-radius:1px}
+.newyear .flurries i:nth-child(3n){background:#ff788b}
+.newyear .flurries i:nth-child(3n+1){background:#75ece5}
+.newyear .burst{transform-origin:center;transform-box:fill-box}
+.newyear .seal{height:91%}
+.newyear .close{background:#171853a1}
+.newyear h2{color:#2e295c}
+.newyear:lang(zh) p{white-space:pre-line;text-wrap:wrap}
+.newyear p,.newyear .signature{color:#61567e}
+.newyear .card:after{background:repeating-linear-gradient(-55deg,#2e2a6a 0 11px,#ffdd86 11px 15px,#c93451 15px 26px,#ffdd86 26px 30px)}
+@media(prefers-reduced-motion:no-preference){
+  .newyear:not(.still) .burst{animation:burst 2.8s ease-out infinite}
+  .newyear:not(.still) .late{animation-delay:-1.3s}
+  .newyear:not(.still) .last{animation-delay:-2s}
+}
+@keyframes burst{0%{transform:scale(.12);opacity:0}12%{opacity:1}48%{transform:scale(.94);opacity:.98}84%,100%{transform:scale(1.13) translateY(8px);opacity:0}}
 </style>
 <dialog aria-labelledby="wish" aria-describedby="note">
   <div class="card">
@@ -68,6 +89,24 @@ button:focus-visible{outline:2px solid #187866;outline-offset:5px}
           <ellipse cx="249" cy="14" rx="3.3" ry="5"/><ellipse cx="296" cy="23" rx="3.8" ry="5.6"/>
           <g fill="#ff8377" stroke="#ff9e88"><ellipse cx="41" cy="31" rx="3.5" ry="5"/><ellipse cx="92" cy="33" rx="3.4" ry="5"/><ellipse cx="271" cy="21" rx="3.3" ry="5"/><ellipse cx="319" cy="23" rx="3.4" ry="5"/></g>
         </g>
+      </svg>
+      <svg class="new-sky" viewBox="0 0 378 222" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <defs>
+          <g id="burst" stroke-linecap="round">
+            <path stroke="#ffda77" stroke-width="2.9" d="M0 -9V-38M0 9V38M9 0H38M-9 0H-38M6 6L27 27M-6 6L-27 27M6-6L27-27M-6-6L-27-27"/>
+            <path stroke="#ffa078" stroke-width="3" d="M6-15L12-29M15-6L29-12M15 6L29 12M6 15L12 29M-6 15L-12 29M-15 6L-29 12M-15-6L-29-12M-6-15L-12-29"/>
+            <circle r="44" stroke="#fff0a8" stroke-dasharray=".2 17.08" stroke-width="3.3"/>
+          </g>
+        </defs>
+        <path d="M0 146L45 128L80 138L135 124L193 161L280 148L349 116L378 132V222H0Z" fill="#464379"/>
+        <path d="M0 177V145H20V119H42V163H56V138H78V155H91V134H110V163H149V190H198V170H256V136H268V113L278 99L288 113V152H307V126H326V141H344V102H371V136H378V221H0" fill="#28275e"/>
+        <path stroke="#ffd984" stroke-width="3" stroke-dasharray="4 4" d="M24 126H40M24 134H40M24 142H40M58 147H74M58 155H74M269 121H288M269 129H288M269 137H288M310 135H325M349 110H368M349 118H368M349 126H368M349 134H368"/>
+        <g transform="translate(64 71)"><use class="burst" href="#burst"/></g>
+        <g transform="translate(293 58) scale(.78)"><use class="burst late" href="#burst"/></g>
+        <g transform="translate(338 96) scale(.5)"><use class="burst last" href="#burst"/></g>
+        <path d="M-5 162Q189 204 383 162V223H-5Z" fill="#e9a655"/>
+        <path d="M-5 167Q189 209 383 167V223H-5Z" fill="#fffaf0"/>
+        <ellipse cx="189" cy="209" rx="77" ry="6" fill="#f0e1cc"/>
       </svg>
       <div class="flurries"></div>
       <div class="seal">%%SEAL%%</div>

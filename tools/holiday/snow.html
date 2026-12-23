@@ -1,7 +1,7 @@
 <style>
 :host,*{pointer-events:none!important;user-select:none!important}
 [hidden],:host([hidden]){display:none!important}
-.cap{position:absolute;filter:drop-shadow(0 1px 1px #0c416429)}
+.cap,.festoon{position:absolute;filter:drop-shadow(0 1px 1px #0c416429)}
 .field{position:absolute;inset:0;overflow:hidden}
 i{position:absolute;background:#fff;box-shadow:inset 0 -.45px .8px #cdeaff,0 0 1.8px #6997b8bf;top:-14px;border-radius:50%;animation:spga-fall linear infinite}
 i:nth-child(7n+1){box-shadow:none;background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%202V14M2.8%205L13.2%2011M2.8%2011L13.2%205M6.1%203.1L8%205L9.9%203.1M6.1%2012.9L8%2011L9.9%2012.9%22%20stroke%3D%22%23719cbd%22%20stroke-opacity%3D%22.73%22%20stroke-width%3D%223.1%22%2F%3E%3Cpath%20d%3D%22M8%202V14M2.8%205L13.2%2011M2.8%2011L13.2%205M6.1%203.1L8%205L9.9%203.1M6.1%2012.9L8%2011L9.9%2012.9%22%20stroke%3D%22white%22%20stroke-width%3D%221.65%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
@@ -21,4 +21,16 @@ i:nth-child(7n+1){box-shadow:none;background:transparent url("data:image/svg+xml
 <path d="M1 27Q5 15 24 16Q41 2 75 10Q90 4 106 12Q127 7 147 15Q158 20 188 17Q211 12 237 16Q252 14 277 19C324 24 329 7 366 12Q390 -3 430 8Q455 6 468 14C504 20 521 11 565 17Q606 24 642 16C670 11 690 16 717 13Q737 4 756 12Q773 12 788 16Q819 19 840 15Q855 7 878 11Q912 -2 939 10C951 14 954 9 969 14C1005 18 1011 12 1023 26Q1017 29 1001 28L976 28Q956 31 940 28L865 28Q852 27 842 29Q831 32 814 28L696 28Q670 26 649 29C625 33 615 26 589 28L505 28Q475 26 450 30Q431 33 410 28L361 28Q324 31 305 28L199 28Q172 25 156 29Q139 32 126 28L53 28Q30 27 16 29Q6 30 1 27Z" fill="url(#ice)" stroke="#aacbe0" stroke-width=".75"/>
 <g fill="none" stroke="#daebfb" stroke-width="2" stroke-linecap="round"><path d="M21 20Q37 12 55 13M90 14Q107 16 115 20M359 17Q387 8 404 10M688 20Q715 17 724 20M887 13Q904 7 920 10"/></g>
 <g fill="#fff" stroke="#cfdfed" stroke-width=".7"><circle cx="169" cy="12" r="3.2"/><circle cx="178" cy="8" r="1.6"/><circle cx="528" cy="13" r="2.2"/><circle cx="863" cy="7.5" r="2.1"/><circle cx="973" cy="9.5" r="3"/></g>
+</svg>
+<svg class="festoon" hidden viewBox="0 0 1024 32" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+   <pattern id="cord" width="128" height="32" patternUnits="userSpaceOnUse" viewBox="0 0 128 32">
+     <path d="M0 4Q64 46 128 4" fill="none" stroke="#af5b28" stroke-width="2.5"/>
+     <path d="M0 3Q64 45 128 3" fill="none" stroke="#ffde72" stroke-width="1.5"/>
+     <g stroke="#e99032" stroke-width="1"><circle cx="32" cy="20" r="5" fill="#ffdf66"/>
+       <circle cx="96" cy="20" r="5" fill="#ffdf66"/><circle cx="64" cy="25" r="4" fill="#ff4d4f"/></g>
+     <path d="M0 0Q0 4 6 5Q1 6 0 11Q-1 6-6 5Q-1 5 0 0" fill="#ffb632"/>
+   </pattern>
+ </defs>
+ <rect width="1024" height="32" fill="url(#cord)"/>
 </svg>
