@@ -17,6 +17,8 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
       swatch+'<span>'+name+'</span></button>';
   }).join('');
   const toggle=(id,label)=>'<button type="button" role="switch" aria-checked="false" disabled id="'+id+'">'+label+'<i aria-hidden="true"></i></button>';
+  const turnIcon='<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M17 9a7 7 0 1 0-1 5M17 4v5h-5"/></svg>';
+  const flipIcon='<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v3m0 4v2m0 4v3M7 4 2 15h5zm6 0 5 11h-5z"/></svg>';
   const borders=buttons(art.decor.frames,'border'), effects=buttons(art.decor.effects,'fx'),pins=buttons(art.decor.pins,'pin');
   const sizes=[32,40,45,48];
   const small=sizes.map(n=>'<div><span class="mini" style="width:'+n+'px;height:'+n+'px"><canvas width="'+(n*2)+'" height="'+(n*2)+'"></canvas><img hidden alt=""></span>'+n+' px</div>').join('');
@@ -44,8 +46,9 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
         <section class="preview" hidden>
           <div id="frame" role="group" aria-label="${t('方形头像预览','Square avatar preview')}">
             <canvas width="512" height="512"></canvas><img hidden alt="${t('生成效果','Avatar preview')}">
-            <button id="pinHit" type="button" hidden aria-label="${t('移动贴饰，方向键微调，按加减号调整大小','Move accessory with arrows, resize with plus and minus')}">
-              <span id="pinHandle" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h4m-4 0v4m10 6H9m4 0V9M3 3l10 10"/></svg></span>
+            <button id="pinHit" type="button" hidden title="${t('拖动贴饰，超出画面的部分会裁掉','Drag to move. Parts outside the square are cropped.')}" aria-label="${t('移动贴饰，方向键微调，按加减号调整大小','Move accessory with arrows, resize with plus and minus')}">
+              <span id="pinHandle" class="grip" title="${t('拖动缩放','Drag to resize')}" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 3h4m-4 0v4m10 6H9m4 0V9M3 3l10 10"/></svg></span>
+              <span id="pinRotate" class="grip" title="${t('拖动旋转','Drag to rotate')}" aria-hidden="true">${turnIcon}</span>
             </button>
           </div>
           <div class="sizes">${small}</div>
@@ -57,11 +60,14 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
             <span id="scale">100%</span><button id="reset" aria-label="${t('重置构图','Reset crop')}" title="${t('重置构图','Reset crop')}">↺</button>
           </div>
           <div id="pinPanel" hidden>
-            <div class="row tips"><span>${t('拖动贴饰，拉右下角缩放','Drag to move. Pull the corner to resize.')}</span>
+            <div class="row pinActions" role="group" aria-label="${t('调整贴饰','Adjust accessory')}">
+              <button type="button" id="pinFlipX" aria-pressed="false" title="${t('左右翻转','Flip horizontally')}" aria-label="${t('左右翻转','Flip horizontally')}">${flipIcon}${t('左右翻转','Flip H')}</button>
+              <button type="button" id="pinFlipY" aria-pressed="false" title="${t('上下翻转','Flip vertically')}" aria-label="${t('上下翻转','Flip vertically')}">${flipIcon}${t('上下翻转','Flip V')}</button>
+              <button type="button" id="pinTurn" title="${t('顺时针旋转 90°','Rotate 90° clockwise')}" aria-label="${t('顺时针旋转 90°','Rotate 90° clockwise')}">${turnIcon}90°</button>
               <button type="button" id="pinReset" title="${t('重置贴饰','Reset accessory')}" aria-label="${t('重置贴饰','Reset accessory')}">↺</button>
             </div>
             <div class="row"><label for="pinSize">${t('大小','Size')}</label><input type="range" id="pinSize" min="18" max="80" step="1"><output for="pinSize" id="pinPercent"></output></div>
-            <div class="row"><label for="pinAngle">${t('角度','Angle')}</label><input type="range" id="pinAngle" min="-40" max="40" step="1"><output for="pinAngle" id="pinDegrees"></output></div>
+            <div class="row"><label for="pinAngle">${t('角度','Angle')}</label><input type="range" id="pinAngle" min="0" max="360" step="1"><output for="pinAngle" id="pinDegrees"></output></div>
           </div>
         </div>
         </div>
@@ -156,6 +162,7 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
   function close(){
     if(disposed)return;
     disposed=true;cancelWork();clearInterval(watcher);clearTimeout(returnTimer);clearTimeout(deadline);
+    gripObserver?.disconnect();cancelAnimationFrame(gripRaf);
     session.close();releasePreview();releaseDraft();
     window.removeEventListener('pagehide',close);
     if(dlg.open)dlg.close();layer.remove();onClose(submitting,!terminal);

@@ -435,28 +435,31 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
     paint(c,'#ff80ad','#83214a',5);gleam(c,-3,-5,11,'#fff9e1');
   }
   function pinBox(p){
-    const width=p.size*8,height=width*.58;
-    const swing=p.moving?4:0;
-    const low=Math.max(0,Math.abs(p.angle)-swing)*tau/360;
-    const high=(Math.abs(p.angle)+swing)*tau/360;
-    // The widest pose can be in the middle of the swing. Bound both axes
-    // over the entire interval and include the vertical float.
-    const extent=(w,h)=>{
-      const a=clamp(Math.atan2(h,w),low,high);
-      return (w*Math.cos(a)+h*Math.sin(a))/2;
-    };
-    return {width,height,rx:extent(width,height)+3,ry:extent(height,width)+(p.moving?width*.044:0)+3};
+    const width=p.size*8;
+    return {width,height:width*.58};
   }
   function placePin(p){
-    const size=clamp(p.size,18,80),angle=clamp(p.angle,-40,40);
-    const {rx,ry}=pinBox({size,angle,moving:p.moving});
-    return {...p,size,angle,x:clamp(p.x,rx,800-rx),y:clamp(p.y,ry,800-ry)};
+    // Keep the pivot reachable, but let the square canvas clip the artwork.
+    // Rotating, resizing or enabling motion must never push it away from an edge.
+    const angle=p.angle===360?360:((p.angle%360)+360)%360;
+    return {...p,size:clamp(p.size,18,80),angle,x:clamp(p.x,0,800),y:clamp(p.y,0,800),
+      flipX:!!p.flipX,flipY:!!p.flipY};
+  }
+  function flipPin(p,axis){
+    // Mirror the current pose along the screen axes, even after a quarter turn.
+    const angle=p.angle===0 || p.angle===360?p.angle:360-p.angle;
+    return {...p,angle,[axis]:!p[axis]};
   }
   function drawPin(c,p,t){
     const ink=pin[p.id]?.[3];
     if(!ink)return;
     const swing=p.moving?Math.sin(tau*t*2):0;
-    at(c,p.x,p.y-swing*p.size*.34,p.size*.04,(p.angle+3.5*swing)*tau/360,()=>ink(c,t,p.moving));
+    const sx=p.flipX?-1:1,sy=p.flipY?-1:1;
+    const angle=p.angle%360+3.5*swing*sx*sy;
+    at(c,p.x,p.y-swing*p.size*.34*sy,p.size*.04,angle*tau/360,()=>{
+      c.scale(sx,sy);
+      ink(c,t,p.moving);
+    });
   }
   const drawFrame=(c,id,t)=>border[id]?.[4]?.(c,t);
   const drawEffect=(c,state,t)=>{
@@ -486,5 +489,5 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
     });
     c.restore();
   }
-  return {frames,effects,pins,effectIcon,drawFrame,drawEffect,drawPin,pinBox,placePin,trim:id=>border[id]?.[3]||0};
+  return {frames,effects,pins,effectIcon,drawFrame,drawEffect,drawPin,pinBox,placePin,flipPin,trim:id=>border[id]?.[3]||0};
 }

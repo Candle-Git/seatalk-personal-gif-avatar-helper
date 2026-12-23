@@ -1,5 +1,14 @@
 # 更新日志 / Changelog
 
+## 5.6.1 - 2026-12-23
+
+- 圣诞帽、小皇冠和蝴蝶结可以拖到四边和四角，支持 0–360° 旋转、顺时针转 90°、左右翻转、上下翻转和重置。
+- 头像工坊的 11 款边框始终显示在贴饰和特效之上。预览、导出的 PNG 和 GIF 使用相同的图层顺序。
+- Drag a Santa hat, crown or bow to any edge or corner. Rotate it through 360°, turn it clockwise by 90°, flip it horizontally or vertically, or reset it.
+- All 11 frames stay above accessories and effects in the preview and in exported PNGs and GIFs.
+
+[发布说明 / Release notes](docs/release-notes-5.6.1.md)
+
 ## 5.6.0 - 2026-12-23
 
 - 头像工坊现有 11 款边框、7 种动效和 3 款可拖动、缩放及旋转的贴饰。边框动画和贴饰飘动可以分别开关。

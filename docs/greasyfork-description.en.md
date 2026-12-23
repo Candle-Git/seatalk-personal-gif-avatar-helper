@@ -1,10 +1,12 @@
 [简体中文](https://greasyfork.org/zh-CN/scripts/588931) · **English**
 
-# SeaTalk Sticker Helper · v5.6.0 Holiday edition
+# SeaTalk Sticker Helper · v5.6.1 Holiday edition
 
 ![Find, send and organize your favorite stickers in a chat](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/seatalk-sticker-helper-banner.en.png)
 
 Try a floating Santa hat or ring in the new year with **Gold 2027 + Fireworks + Crown**. Choose from **11 frames, 7 effects and 3 accessories** for your profile or a group. Update the existing script and reload [SeaTalk Web](https://seatalkweb.com/) to keep your groups and notes. [First time? Follow the illustrated guide](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md#install-or-update).
+
+**New in 5.6.1.** Drag a Santa hat into a corner. If the tip points the wrong way, click **Flip H**. You can rotate any accessory through 360° or flip it vertically with **Flip V**. **The frame stays on top**, so the lanterns and the 2027 sign stay visible.
 
 ## Avatar workshop
 
@@ -21,8 +23,7 @@ Click the **seal → Avatars → My avatar → Current avatar** to add effects t
 ### Preview and apply
 
 1. **Want a still picture?** Drag and zoom to crop your photo. Try a frame like Pine lights, Lanterns, Sakura or Paws. With **Effects** set to **None**, **Animate frame** off and **Float** off, you get a PNG that keeps the transparent areas.
-2. **Want some motion?** Turn on **Animate frame** or try Snow, Fireworks, Petals or Bubbles. Add a Santa hat, crown or bow. Drag it to move, pull the corner to resize, adjust the angle and toggle **Float**. A source GIF keeps its original motion and timing.
-
+2. **Want some motion?** Turn on **Animate frame** or try Snow, Fireworks, Petals or Bubbles. Add a Santa hat, crown or bow and toggle **Float**. Drag the handles or use **Size** and **Angle** to adjust it. Click **90°** to turn clockwise. The square crops anything outside it. A source GIF keeps its original motion and timing.
 3. **Just want the file?** Click **Save PNG** or **Save GIF**. Previewing and downloading don’t upload your image. The workshop creates square files under 2 MB. For editing, source GIFs can be rectangular, up to 20 MiB, 4,096 pixels on the longest side and 240 frames, with up to 128 million pixels across all frames.
 4. **Ready to apply?** In the workshop, check the preview and your name, then click **Confirm change**. For a group, check the full group name and click **Change group avatar**. You can’t resubmit an unchanged current avatar.
 
@@ -72,7 +73,7 @@ If an older copy has no update notice, use the [original listing](https://greasy
 
 **Upgrading from 5.2?** Version 5.6 reads only `STGIF3` codes and version 3 personal backups. Generate fresh codes and export a new backup after upgrading. Previously saved sticker text and private notes remain searchable in the original browser. New backups and codes omit these two fields.
 
-[Full user guide](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md) · [5.6.0 release notes](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.6.0.md)
+[Full user guide](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md) · [5.6.1 release notes](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.6.1.md)
 
 ![Three steps to install the script](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/install-sticker-helper.en.png)
 

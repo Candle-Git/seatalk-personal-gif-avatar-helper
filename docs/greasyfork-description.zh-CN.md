@@ -1,10 +1,12 @@
 **简体中文** · [English](https://greasyfork.org/en/scripts/588931)
 
-# SeaTalk 表情助手 · v5.6.0 跨年特别版
+# SeaTalk 表情助手 · v5.6.1 跨年特别版
 
 ![从聊天里查找、发送和整理收藏表情](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/seatalk-sticker-helper-banner.zh.png)
 
 给头像戴一顶会飘的圣诞帽，或用 **流金 2027 + 烟花 + 小皇冠** 迎新年。现在有 **11 款边框、7 种动效、3 款贴饰**，个人和群头像都能用。更新原脚本后刷新 [SeaTalk 网页版](https://seatalkweb.com/)，分组和备注会保留。[第一次安装？跟着图解操作](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md#安装和更新)。
+
+**5.6.1 新增**　把圣诞帽拖到头像一角，帽尖朝错了方向就点「左右翻转」。贴饰可以旋转 360°，也能上下翻转。**边框始终在最上层**，贴饰靠边时也不会挡住灯笼和「2027」字牌。
 
 ## 头像工坊
 
@@ -21,8 +23,7 @@
 ### 预览和更换
 
 1. **只想换张静态头像？** 选一张照片，拖动、缩放就能裁剪。也可选松枝彩灯、红灯笼、樱花、猫爪等边框。特效选「无」，关掉「动态边框」和「贴饰飘动」，成品就是保留透明区域的 PNG。
-2. **想让照片动起来？** 开启「动态边框」，或选雪花、烟花、花瓣、泡泡等特效。加上圣诞帽、小皇冠或蝴蝶结，拖动贴饰换位置，拉右下角调整大小，还能调角度、开关飘动。原图是 GIF 时会保留原动画和节奏。
-
+2. **想让照片动起来？** 开启「动态边框」，或选雪花、烟花、花瓣、泡泡等特效。加上圣诞帽、小皇冠或蝴蝶结，可单独开关「贴饰飘动」。拖动控制点或用「大小」「角度」滑杆微调，点「90°」顺时针旋转。超出画面的部分会裁掉。原图是 GIF 时会保留原动画和节奏。
 3. **只想保存文件？** 点 **保存 PNG** 或 **保存 GIF**。预览和下载不会上传图片。工坊生成的方形成品小于 2 MB。用于编辑的 GIF 可以是长方形，最多 20 MiB、长边不超过 4096 像素、最多 240 帧，所有帧合计不超过 1.28 亿像素。
 4. **想更换头像？** 在工坊核对预览和姓名，点 **确认更换**。换群头像时核对完整群名，点 **更换群头像**。当前头像未修改时不能重复提交。
 
@@ -72,7 +73,7 @@
 
 **从 5.2 升级**　5.6 只读取 `STGIF3` 口令和第 3 版个人备份。升级后请重新生成口令和备份。旧的「表情文字」和「私人说明」仍可在原浏览器搜索，新备份和口令均省略这两项。
 
-[完整使用说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md) · [5.6.0 发布说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.6.0.md)
+[完整使用说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md) · [5.6.1 发布说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.6.1.md)
 
 ![安装脚本的三个步骤](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/install-sticker-helper.zh.png)
 

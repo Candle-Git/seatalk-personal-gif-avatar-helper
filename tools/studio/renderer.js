@@ -263,7 +263,11 @@
     }
     disc(c,0,12,7,'#e62e3a');disc(c,0,31,6,'#16714b');c.restore();
   }
-  function bakedEdge(c){
+  // Cache the biscuit separately from the photo so its icing stays above
+  // moving accessories without repainting the crumbs on every GIF frame.
+  function bakedEdge(side){
+    const rim=canvas(side),c=rim.getContext('2d');
+    c.scale(side/800,side/800);
     squareRim(c,33,69,'#7a3519');
     squareRim(c,32,62,'#cf7631');
     squareRim(c,32,49,'#e6994d');
@@ -287,6 +291,7 @@
     });
     squareRim(c,4,5,'#90431c');
     squareRim(c,9,3,'#fad085');
+    return rim;
   }
   function cookieTrim(c,t){
     const palette=['#e93844','#168962','#ffc02b','#e8384f','#118965','#fff1c4'];
@@ -306,34 +311,50 @@
     }
   }
   const decor=createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,berrySprig,sugarCane,cookieTrim,brightSnow,floatingHearts,confetti});
-  function foreground(c,phase,s) {
-    if(s.fx==='none' && !trimSize(s) && !s.pin)return;
-    const t=phase-Math.floor(phase);
+  // Keep the frame on its own transparent surface. A still frame only needs
+  // to be painted once, even over a GIF, falling snow or a floating pin.
+  function frameLayer(s,side){
+    if(!trimSize(s))return null;
+    const layer=canvas(side),c=layer.getContext('2d');
+    const rim=s.border==='cookie'?bakedEdge(side):null;
+    function paint(t){
+      c.clearRect(0,0,side,side);
+      if(rim)c.drawImage(rim,0,0);
+      c.save();c.scale(side/800,side/800);
+      decor.drawFrame(c,s.border,t);
+      c.restore();
+      return layer;
+    }
+    if(s.frameMotion)return paint;
+    paint(.16);
+    return ()=>layer;
+  }
+  function foreground(c,t,s) {
+    if(s.fx==='none' && !s.pin)return;
     c.save();c.scale(c.canvas.width/800,c.canvas.height/800);
     c.save();decor.drawEffect(c,s,t);c.restore();
-    if(s.border!=='plain')decor.drawFrame(c,s.border,s.frameMotion?t:.16);
     if(s.pin)decor.drawPin(c,s.pin,t);
     c.restore();
   }
   function scene(s,side){
     const still=canvas(side);
+    const frame=frameLayer(s,side);
     const png=isPng(s);
     const c=still.getContext('2d',{alpha:png});
     const frames=s.source.motion?.frames;
     let current=-1;
     function paint(index){
       base(c,s,frames?frames[index]:s.source.layer);
-      if(s.border==='cookie'){
-        c.save();c.scale(side/800,side/800);bakedEdge(c);c.restore();
-      }
       current=index;
     }
     if(!frames)paint(0);
     return (target,phase,index=0)=>{
+      const t=phase-Math.floor(phase);
       if(frames && current!==index)paint(index);
       if(png)target.clearRect(0,0,side,side);
       target.drawImage(still,0,0);
-      foreground(target,phase,s);
+      foreground(target,t,s);
+      if(frame)target.drawImage(frame(t),0,0);
     };
   }
   localStudio.AvatarArt=Object.freeze({readImage,geometry,scene,canvas,decor,overlayMoves,isPng});

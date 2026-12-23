@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 // 它用于防止版本号、横幅链接、中英文说明和隐私边界在发布时漏改。
 const testDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectDirectory = path.resolve(testDirectory, "..");
-const releaseVersion = "5.6.0";
+const releaseVersion = "5.6.1";
 
 function readProjectFile(relativePath) {
   return fs.readFileSync(path.join(projectDirectory, relativePath), "utf8");
@@ -149,6 +149,9 @@ for (const [name, content] of [
   assert.match(visibleCopy(content), name.includes('中文') ? /11 款边框、7 种动效、3 款贴饰/ : /11 frames, 7 effects and 3 accessories/);
   assert.match(visibleCopy(content), name.includes('中文') ? /去核对收藏/ : /Check Favorites/);
   assert.match(visibleCopy(content), name.includes('中文') ? /元旦彩灯/ : /New Year lights/);
+  assert.match(visibleCopy(content), /360°/);
+  assert.match(visibleCopy(content), name.includes('中文') ? /左右翻转.*上下翻转/ : /Flip H.*Flip V/);
+  assert.match(visibleCopy(content), name.includes('中文') ? /边框始终在最上层/ : /frame stays on top/i);
   assert.doesNotMatch(visibleCopy(content), /彩蛋|easter[ -]eggs?|20\s*次|20 clicks/i, name);
 }
 
