@@ -172,7 +172,7 @@
       examplePlaceholder: "选择一个示例 GIF",
       exampleLabel: "示例 GIF {number}",
       diagnosticsSummary: "运行状态与调试信息",
-      diagnosticsEmpty: "正在等待启动检查。",
+      diagnosticsEmpty: "当前页面还没有诊断记录。",
       statusReady: "运行正常，可以直接更换头像。",
       statusChecking: "点击应用时会检查头像服务。",
       statusApplying: "正在更新头像。",
@@ -242,7 +242,7 @@
       examplePlaceholder: "Choose a sample GIF",
       exampleLabel: "Sample GIF {number}",
       diagnosticsSummary: "Status and diagnostics",
-      diagnosticsEmpty: "Waiting for the startup check.",
+      diagnosticsEmpty: "No diagnostics on this page yet.",
       statusReady: "Everything is ready. You can update your avatar now.",
       statusChecking: "The avatar service is checked when you apply.",
       statusApplying: "Updating your avatar.",
@@ -349,6 +349,8 @@
     lastSeenUpdateNoticeVersion: "",
   };
 
+  /* WORKSHOP_DIAGNOSTICS */
+  const workshopDiagnostics = createStudioDiagnostics();
   const DIAGNOSTIC_CODES = {
     GROUP_CONTEXT_MISSING: ["discovery", "未识别到可编辑群：请打开群设置并保持打开", "Open and keep the editable target group settings visible"],
     GROUP_CONTEXT_READY: ["discovery", "已识别可编辑群，请核对界面群名", "Editable group detected; verify the displayed group name"],
@@ -389,17 +391,23 @@
   }
 
   function getDiagnosticEnvironment() {
-    const safeVersion = value => /^[a-z0-9._-]{1,64}$/i.test(String(value || "")) ? String(value) : "unknown";
+    const safeVersion = value => typeof value === "string" && /^\d{1,6}(?:\.\d{1,6}){1,4}(?:-(?:alpha|beta|rc)\.?\d{1,4})?$/i.test(value) ? value : "unknown";
     const root = document.documentElement;
-    const browser = navigator.userAgent?.match(/(Firefox|Edg|Chrome|Version)\/([0-9.]+)/);
+    const release = root?.getAttribute("data-release-hash");
+    const ua = navigator.userAgent || "";
+    const browser = ua.match(/(Edg|Firefox|FxiOS|CriOS|OPR)\/([0-9.]+)/) || ua.match(/(Chrome|Version)\/([0-9.]+)/);
+    const os = /Windows NT/.test(ua) ? "Windows" : /Android/.test(ua) ? "Android" :
+      /iPhone|iPad|iPod/.test(ua) ? "iOS" : /Macintosh|Mac OS X/.test(ua) ? "macOS" :
+      /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "unknown";
     const manager = typeof GM_info === "object" ? GM_info : {};
     return {
       script: SCRIPT_VERSION,
       seatalk: safeVersion(root?.getAttribute("data-web-semantic-version")),
-      release: safeVersion(root?.getAttribute("data-release-hash")),
-      browser: browser ? `${browser[1]}/${safeVersion(browser[2])}` : "unknown",
-      manager: ["Tampermonkey", "Violentmonkey", "Greasemonkey"].includes(manager.scriptHandler) ? manager.scriptHandler : "unknown",
-      managerVersion: safeVersion(manager.version),
+      release: typeof release === "string" && /^[a-f0-9]{7,40}$/i.test(release) ? release : "unknown",
+      os,
+      browser: browser ? `${browser[1] === "Version" ? "Safari" : browser[1]}/${safeVersion(browser[2])}` : "unknown",
+      manager: ["Tampermonkey", "Violentmonkey", "Greasemonkey"].includes(manager?.scriptHandler) ? manager.scriptHandler : "unknown",
+      managerVersion: safeVersion(manager?.version),
     };
   }
 
@@ -408,14 +416,16 @@
     const entry = {
       time: new Date(now).toLocaleTimeString("en-GB", { hour12: false }),
       level: ["info", "success", "error"].includes(level) ? level : "info",
-      message: sanitizeDiagnosticText(message),
-      code: Object.hasOwn(DIAGNOSTIC_CODES, code) ? code : "",
+      // Free-form hook text may contain a name, URL or request identifier.
+      // Keep only the level of uncoded events for legacy status indicators.
+      message: "",
+      code: typeof code === "string" && Object.hasOwn(DIAGNOSTIC_CODES, code) ? code : "",
       elapsedMs: Math.max(0, now - (state.diagnosticAttemptAt || state.diagnosticStartedAt)),
       attempt: state.diagnosticAttempt,
       errorCode: /^-?\d{1,6}$/.test(String(errorCode ?? "")) ? String(errorCode) : null,
     };
     const last = state.diagnosticEvents[0];
-    if (last?.message === entry.message && last?.code === entry.code && last?.attempt === entry.attempt) return;
+    if (last?.level === entry.level && last.code === entry.code && last.attempt === entry.attempt && last.errorCode === entry.errorCode) return;
     state.diagnosticEvents.unshift(entry);
     state.diagnosticEvents = state.diagnosticEvents.slice(0, 60);
   }
@@ -424,8 +434,9 @@
     // Export only explicitly allowlisted fields and fixed messages. Never export
     // raw exception text, account IDs, selected GIFs, chat DOM, URLs or storage.
     return JSON.stringify({
-      schema: 1,
+      schema: 2,
       environment: getDiagnosticEnvironment(),
+      workshop: workshopDiagnostics.snapshots(state.locale==="zh"),
       hookReady: state.pageHookReady,
       serviceReady: state.directUpdaterReady,
       ...(Object.hasOwn(CHECK_MESSAGES, avatarCheck.checkpoint) ? { avatarCheck: avatarCheck.checkpoint } : {}),
@@ -2979,8 +2990,68 @@
   function createDiagnosticsView() {
     const wrapper = createElement("div", { className: "spga-diagnostics" });
     const env = getDiagnosticEnvironment();
-    wrapper.append(createElement("div", { textContent: `Helper ${env.script} · SeaTalk ${env.seatalk} · Build ${env.release}` }));
-    wrapper.append(createElement("div", { textContent: `${env.browser} · ${env.manager} ${env.managerVersion}` }));
+    const zh = state.locale === "zh";
+    const last = workshopDiagnostics.snapshots().at(-1);
+    if (last) {
+      const summary = createElement("div", { className: "spga-diag-summary", attributes: { "data-role": "workshop-summary" } });
+      summary.append(createElement("strong", { textContent: workshopDiagnostics.description(zh) }));
+      const location = last.target === "group" ? (zh ? "群头像" : "Group") : (zh ? "个人头像" : "Personal");
+      const event = last.events.at(-1);
+      const retry = last.retries.original + last.retries.copy;
+      const timing = ((event.sinceConfirmMs ?? event.elapsedMs) / 1000).toFixed(1) + "s";
+      const info=[location,event.code,timing];
+      if(retry)info.push(zh ? "重读 " + retry + " 次" : retry + (retry===1?" retry":" retries"));
+      summary.append(createElement("div", { textContent: info.join(" · ") }));
+      wrapper.append(summary);
+    }
+    const actions = createElement("div", {className:"spga-diag-actions"});
+    const copyButton = createButton(zh ? "复制诊断" : "Copy report","copy-diagnostics");
+    const download = createButton(zh ? "导出日志" : "Export JSON","download-diagnostics");
+    const clear = createButton(zh ? "清空记录" : "Clear log","clear-diagnostics");
+    copyButton.addEventListener("click", event => {
+      if (event.isTrusted && event.detail<=1) void copyDiagnosticReport(copyButton);
+    });
+    download.addEventListener("click", event => {
+      if (!event.isTrusted || event.detail>1) return;
+      const report=buildDiagnosticReport();
+      try { downloadDiagnosticReport(report); download.textContent=zh?"已请求下载":"Download requested"; }
+      catch (_) { showManualDiagnosticReport(report); }
+    });
+    clear.addEventListener("click", event => {
+      if (!event.isTrusted || event.detail>1) return;
+      workshopDiagnostics.clear();
+      state.diagnosticCopyRequest++;
+      state.diagnosticEvents=[];
+      if(!avatarCheck.active){
+        avatarCheck.checkpoint="";
+        try{sessionStorage.removeItem(CHECK_STORAGE_KEY);}catch(_){}
+      }
+      renderPanel();
+    });
+    actions.append(copyButton,download,clear);
+    wrapper.append(actions);
+    wrapper.append(createElement("div", { textContent: zh
+      ? "最近 3 次工坊记录，刷新即清空。日志不含账号、聊天或图片。"
+      : "Last 3 workshops, cleared on reload. No accounts, chats or images." }));
+    const versions=[`Helper ${env.script}`];
+    if(env.seatalk!=="unknown")versions.push("SeaTalk "+env.seatalk);
+    if(env.release!=="unknown")versions.push(env.release);
+    const client=[env.os,env.browser].filter(part=>part!=="unknown");
+    if(env.manager!=="unknown")client.push(env.manager+(env.managerVersion==="unknown"?"":" "+env.managerVersion));
+    wrapper.append(createElement("div", {textContent:versions.join(" · ")}));
+    if(client.length)wrapper.append(createElement("div", {textContent:client.join(" · ")}));
+    if (last) {
+      const details=createElement("details",{className:"spga-diag-steps"});
+      details.append(createElement("summary",{textContent:zh?"最近一次工坊流程":"Latest workshop steps"}));
+      for(const event of last.events){
+        const text=["+"+(event.elapsedMs/1000).toFixed(1)+"s",event.code];
+        if(event.httpStatus!=null)text.push("HTTP "+event.httpStatus);
+        if(event.errorCode!=null)text.push("("+event.errorCode+")");
+        if(event.retry)text.push("#"+event.retry);
+        details.append(createElement("div",{textContent:text.join(" ")}));
+      }
+      wrapper.append(details);
+    }
     if (groupUI.mode === "personal") {
       if (!avatarCheck.restored) {
         avatarCheck.restored = true;
@@ -2994,20 +3065,8 @@
       wrapper.append(check, createElement("div", { textContent: avatarCheckText(),
         attributes: { "data-role": "avatar-check-result", role: "status" } }));
     }
-    const copyButton = createElement("button", {
-      className: "spga-button",
-      textContent: state.locale === "zh" ? "复制脱敏诊断" : "Copy sanitized diagnostics",
-      attributes: { type: "button", "data-action": "copy-diagnostics" },
-    });
-    copyButton.addEventListener("click", () => copyDiagnosticReport(copyButton));
-    wrapper.append(copyButton);
-    wrapper.append(createElement("div", { textContent: state.locale === "zh"
-      ? "仅复制环境版本和流程错误码，不包含账号、聊天内容或图片地址。耗时从本次操作开始计算。"
-      : "Copies versions and stage codes only; no account, chat or image URLs. Timing is relative to each attempt." }));
-    const events = state.diagnosticEvents.length
-      ? state.diagnosticEvents
-      : [{ time: "--:--:--", level: "info", message: t("diagnosticsEmpty") }];
-
+    const events = state.diagnosticEvents.filter(item=>Object.hasOwn(DIAGNOSTIC_CODES,item.code));
+    if (!events.length && !last) wrapper.append(createElement("div",{textContent:t("diagnosticsEmpty")}));
     for (const item of events) {
       const row = createElement("div", {
         className:
@@ -3018,9 +3077,6 @@
               : "",
         textContent: `[${item.time}]${item.code ? ` #${item.attempt} +${(item.elapsedMs / 1000).toFixed(1)}s ${item.code}${item.errorCode !== null && item.errorCode !== undefined ? ` (${item.errorCode})` : ""}` : ""} ${localizeDiagnosticMessage(item)}`,
       });
-      if (state.locale === "en") {
-        row.title = item.message;
-      }
       wrapper.append(row);
     }
 
@@ -3567,42 +3623,6 @@
         }
       }
     }, 800);
-  }
-
-  async function inspectSelectedAvatarFile(file) {
-    if (!(file instanceof File)) {
-      return;
-    }
-
-    let signature = "读取失败";
-    try {
-      const bytes = new Uint8Array(await file.slice(0, 4).arrayBuffer());
-      signature = Array.from(bytes)
-        .map((value) => value.toString(16).padStart(2, "0"))
-        .join("");
-    } catch (_error) {
-      // 诊断读取失败不应阻断 SeaTalk 自己的上传流程。
-    }
-
-    const isJpeg = ["ffd8ffdb", "ffd8ffe0", "ffd8ffe1", "ffd8ffe2"].includes(signature);
-    const isPng = signature === "89504e47";
-    const sizeText = `${Math.max(1, Math.round(file.size / 1024))} KB`;
-
-    if (!isJpeg && !isPng) {
-      state.hookStatus = `已选择文件，但文件内容不是 JPG/PNG（签名 ${signature}）。SeaTalk 会拒绝该文件。`;
-      addDiagnostic(`文件格式不兼容：${file.name}，签名 ${signature}。`, "error");
-    } else {
-      state.hookStatus = `已选择 ${file.name}（${sizeText}），正在等待 SeaTalk 发出上传请求。`;
-      addDiagnostic(`已捕获文件选择：${file.name}，${sizeText}。`);
-    }
-
-    sendHookConfig("avatar-file-selected", {
-      fileName: file.name,
-      fileType: file.type,
-      fileSize: file.size,
-      signature,
-    });
-    renderPanel();
   }
 
   function clearPendingTimeout() {
@@ -4760,10 +4780,11 @@
     try {
       if (typeof unsafeWindow === "undefined" || typeof unsafeWindow.Function !== "function") throw new Error('page-context');
       const presets = LOCAL_GIF_PRESETS.map(({ label, gifId }) => ({ label, gifId }));
-      const result = unsafeWindow.Function("presets", "locale", "entry", "studioProfile", "intent",
+      const result = unsafeWindow.Function("presets", "locale", "entry", "studioProfile", "intent", "environment",
         `"use strict"; ${resourceUrl.toString()}\n${registerAvatarResource.toString()}
-        return (${launchFavoritesGallery.toString()})(JSON.parse(presets), locale, entry, studioProfile, JSON.parse(intent));`
-      )(JSON.stringify(presets), state.locale, entry, studioProfile, JSON.stringify(studioIntent));
+        ${createStudioDiagnostics.toString()}\n${downloadDiagnosticReport.toString()}
+        return (${launchFavoritesGallery.toString()})(JSON.parse(presets), locale, entry, studioProfile, JSON.parse(intent), JSON.parse(environment));`
+      )(JSON.stringify(presets), state.locale, entry, studioProfile, JSON.stringify(studioIntent),JSON.stringify(getDiagnosticEnvironment()));
       if (result?.conflict) { offerInstallHelp(true); return; }
       if (studioIntent && !document.getElementById('spga-avatar-workshop')) return;
       document.getElementById(PANEL_ID)?.classList.remove('spga-open');
@@ -4996,6 +5017,7 @@ function launchFavoritesGallery(presets = []) {
   function init() {
     readSavedState();
     if (!claimHelperPage()) return;
+    window.addEventListener('spga:workshop-step',event=>workshopDiagnostics.receive(event.detail));
     window.visualViewport?.addEventListener("resize", positionPanelNearToggle);
     window.visualViewport?.addEventListener("scroll", positionPanelNearToggle);
     window.addEventListener('spga:collections-back', openAvatarPanel);

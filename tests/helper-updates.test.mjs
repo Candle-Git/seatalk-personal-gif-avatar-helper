@@ -122,4 +122,6 @@ test('compare only verified fresh metadata, including an equal release and a loc
   assertState('5.6.1-beta.2','5.6.1','newer','5.6.1');
   assertState('5.6.1','5.6.2','newer','5.6.2');
   assertState('5.6.2-beta.1','5.6.2','newer','5.6.2');
+  assertState('5.6.2','5.7.0','newer','5.7.0');
+  assertState('5.7.0-beta.5','5.7.0','newer','5.7.0');
 });

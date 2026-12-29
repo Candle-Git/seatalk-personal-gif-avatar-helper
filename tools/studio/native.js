@@ -89,14 +89,51 @@ function studioSupported(id) {
 function requireStudioContext(ctx) {
   if(!ctx.active() || ctx.signal.aborted)throw Error('CONTEXT');
 }
-async function waitStudioDelta(services,prior,ctx,original,cache) {
+// The Favorites row and the downloadable file can become visible on
+// different ticks. Only retry GETs for a freshly issued file, never writes.
+async function studioReadPending(services,id,ctx,check,trace=()=>{},copy=false){
+  for(const pause of [0,350,900,1800]){
+    if(pause)await new Promise(ok=>setTimeout(ok,pause));
+    requireStudioContext(ctx);
+    check();
+    if(pause)trace(copy?'COPY_RETRY':'ORIGINAL_RETRY');
+    try{
+      const bytes=await studioReadOriginal(services,id,ctx);
+      requireStudioContext(ctx);
+      check();
+      return bytes;
+    }catch(error){
+      if(ctx.active() && !ctx.signal.aborted){
+        if(error?.name==='TimeoutError')trace('READ_TIMEOUT');
+        else if(error?.name==='TypeError')trace('READ_UNAVAILABLE');
+        trace(copy?'COPY_FAILED':'ORIGINAL_FAILED',error?.httpStatus);
+      }
+      if(error?.message!=='MEDIA_PENDING')throw error;
+      requireStudioContext(ctx);
+    }
+  }
+  throw Error('MEDIA_PENDING');
+}
+async function waitStudioDelta(services,prior,ctx,original,cache,observe=()=>{},trace=()=>{}) {
   const before=new Set(prior),start=performance.now();
-  let last=null,since=0,firstChange=0;
+  let last=null,since=0,firstChange=0,incompleteSince;
+  const warming=()=>{
+    const now=performance.now();
+    incompleteSince??=now;
+    last=null;
+    return now-incompleteSince<2100 && now-start<15000;
+  };
   for(;;){
     requireStudioContext(ctx);
     let rows;
     try{rows=studioList(services);}
     catch(error){
+      // A placeholder may not have an ID yet. Never treat it as a
+      // favorite or use a thumbnail URL as an original.
+      if(error?.message==='LIST_ROW' && warming()){
+        await new Promise(ok=>setTimeout(ok,140));
+        continue;
+      }
       // After the *first* verified add, the + control is briefly busy and
       // the store can still be empty. Wait for that one upload only. This
       // is not an empty baseline or permission to repeat the file change.
@@ -108,8 +145,13 @@ async function waitStudioDelta(services,prior,ctx,original,cache) {
     }
     const added=rows.ids.filter(id=>!before.has(id)).sort();
     const key=added.join(' ');
-    if(added.length>6 || rows.ids.length!==before.size+added.length ||
-       added.some(id=>rows.readOnly.has(id)))throw Error('CHANGED');
+    observe(added,rows.ids.length===before.size+added.length);
+    if(added.length>6 || rows.ids.length!==before.size+added.length)throw Error('CHANGED');
+    if(added.some(id=>rows.readOnly.has(id))){
+      if(!warming())throw Error('CHANGED');
+      await new Promise(ok=>setTimeout(ok,140));
+      continue;
+    }
     if(key && !firstChange)firstChange=performance.now();
     if(key!==last){last=key;since=performance.now();}
     if(key && performance.now()-since>=420){
@@ -120,7 +162,10 @@ async function waitStudioDelta(services,prior,ctx,original,cache) {
         requireStudioContext(ctx);
         if(!cache.has(id)){
           if(cache.size>=6)throw Error('CHANGED');
-          const raw=await studioReadOriginal(services,id,ctx);
+          trace('CHECK_ORIGINAL');
+          const raw=await studioReadPending(services,id,ctx,()=>{
+            if(!studioHas(services,id))throw Error('CHANGED');
+          },trace);
           if(raw.length>=2000000)throw Error('UNEXPECTED_MEDIA');
           cache.set(id,raw);
         }
@@ -151,7 +196,14 @@ async function studioReadOriginal(services,id,ctx,current=false){
   const response=await fetch(url.href,{signal,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
   const limit=20*1024*1024;
   if(!response.ok || response.redirected || !response.body || Number(response.headers.get('Content-Length'))>limit){
-    await response.body?.cancel().catch(()=>{});throw Error('MEDIA');
+    await response.body?.cancel().catch(()=>{});
+    const fail=code=>Object.assign(Error(code),{httpStatus:response.status});
+    if(!response.redirected){
+      if([401,403].includes(response.status))throw fail('MEDIA_DENIED');
+      if(response.status===429)throw fail('MEDIA_LIMITED');
+      if([404,408,425,500,502,503,504].includes(response.status))throw fail('MEDIA_PENDING');
+    }
+    throw fail('MEDIA');
   }
   const reader=response.body.getReader(),parts=[];
   let size=0;
@@ -209,11 +261,13 @@ function studioMatchesName(card,actual){
   const normalize=s=>s.normalize('NFKC').replace(/\s*\((?:您|你|我|me|you)\)\s*$/i,'').replace(/\s+/g,' ').trim();
   return typeof card==='string' && typeof actual==='string' && !!normalize(card) && normalize(card)===normalize(actual);
 }
-async function applyStudioPersonal({services,client,profile,bytes,id,ctx,onStage,onVerified}){
+async function applyStudioPersonal({services,client,profile,bytes,id,ctx,onStage,onVerified,resource={},checkFavorite,trace=()=>{}}){
   const account=ctx.account;
+  let registration;
   const guard=()=>{
     requireStudioContext(ctx);
     if(!client.check() || !studioSupported(id) || !studioHas(services,id))throw Error('CONTEXT');
+    checkFavorite?.();
   };
   const readProfile=async()=>{
     guard();
@@ -225,22 +279,59 @@ async function applyStudioPersonal({services,client,profile,bytes,id,ctx,onStage
     active:()=>ctx.active() && client.check(),
     accountId:()=>nativeWorkspaceAccountId(services),
     profile:readProfile,
-    report:code=>{if(code==='API_PENDING')onStage('submitting');},
-    register:gifId=>{
+    report:code=>{
+      if(code==='RESOURCE_REGISTERED')onStage('verifyCopy');
+      if(code==='RESOURCE_CONTENT_VERIFIED')trace('COPY_MATCHED');
+    },
+    register:async gifId=>{
       guard();
       validatedStudioUrl(services.fileUrl,gifId);
-      return registerAvatarResource(services,gifId,ctx.signal);
+      if(resource.id===gifId && resource.registration){trace('REGISTER_REUSED');return resource.registration;}
+      trace('REGISTER_START');
+      try{registration=await registerAvatarResource(services,gifId,ctx.signal);}
+      catch(error){
+        if(ctx.active()){
+          if(error?.message==='INVALID_REPLY')trace('REGISTER_INVALID_REPLY',error.httpStatus);
+          else trace(error?.name==='TimeoutError'?'REGISTER_TIMEOUT':'REGISTER_UNAVAILABLE');
+        }
+        throw error;
+      }
+      requireStudioContext(ctx);
+      trace('REGISTER_REPLY',registration?.httpStatus,registration?.errorCode);
+      return registration;
     },
     sameContent:async(originalId,avatarId)=>{
       guard();
-      const registered=await studioReadOriginal(services,avatarId,ctx);
-      return originalId===id && sameStudioBytes(bytes,registered);
+      // applyRegisteredAvatar has already validated this registration.
+      // Retain only this session's receipt so a late copy needs no new POST.
+      if(registration){
+        resource.id=id;
+        resource.registration=Object.freeze({...registration});
+      }
+      try{
+        const registered=await studioReadPending(services,avatarId,ctx,guard,trace,true);
+        resource.failure=originalId===id && sameStudioBytes(bytes,registered)?'':'different';
+        return !resource.failure;
+      }catch(error){
+        resource.failure=studioStopReason(error,'copy');
+        throw error;
+      }
     },
     update:async(userId,payload)=>{
       guard();
       if(userId!==account || payload.name!==profile.name)throw Error('ACCOUNT');
-      const value=await Reflect.apply(client.updater.updateUserInfo,client.updater,[userId,payload]);
-      if(value===false || (value?.errorCode!=null && Number(value.errorCode)!==0))throw Error('UNCONFIRMED');
+      onStage('submitting');
+      let value;
+      onStage('request');
+      try{value=await Reflect.apply(client.updater.updateUserInfo,client.updater,[userId,payload]);}
+      catch(error){
+        if(ctx.active())trace('UPDATE_REPLY',null,error?.errorCode??error?.ErrorCode);
+        throw error;
+      }
+      requireStudioContext(ctx);
+      const code=value?.errorCode??value?.ErrorCode;
+      trace('UPDATE_REPLY',null,code);
+      if(value===false || value?.success===false || value?.error || (code!=null && Number(code)!==0))throw Error('UNCONFIRMED');
     }
   });
   // The native picker can drop a temporary row immediately after the write.

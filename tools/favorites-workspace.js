@@ -1,5 +1,5 @@
 /* Integrated favorites window. Signed URLs and all workspace state stay in page memory. */
-function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'manage', studioProfile = '', studioIntent = null) {
+function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'manage', studioProfile = '', studioIntent = null, diagnosticEnvironment = {}) {
   /* STICKER_ICONS */
   const helperStyle = /* HELPER_STYLE */;
   /* FAVORITES_I18N */

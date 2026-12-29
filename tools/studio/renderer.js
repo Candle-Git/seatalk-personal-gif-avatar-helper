@@ -25,8 +25,7 @@
     ctx.imageSmoothingQuality='high';
     ctx.drawImage(img,0,0,layer.width,layer.height);
     const data=ctx.getImageData(0,0,layer.width,layer.height).data;
-    // Transparent margins are part of the composition. An animation must
-    // never refit the still behind a pin once the user has placed it.
+    // Keep transparent margins in the crop when an effect starts moving.
     let opaque=0,empty=0;
     for(let i=3;i<data.length;i+=4){
       if(data[i]<12)empty++;
@@ -37,7 +36,7 @@
       bounds:[0,0,layer.width,layer.height]};
   }
   const trimSize=s=>decor.trim(s.border);
-  const overlayMoves=s=>s.fx!=='none' || !!(s.frameMotion && trimSize(s)) || !!s.pin?.moving;
+  const overlayMoves=s=>s.fx!=='none' || !!(s.frameMotion && trimSize(s));
   const isPng=s=>!s.source.motion && !overlayMoves(s);
   function geometry(s) {
     const [, , w,h]=s.source.bounds;
@@ -264,7 +263,7 @@
     disc(c,0,12,7,'#e62e3a');disc(c,0,31,6,'#16714b');c.restore();
   }
   // Cache the biscuit separately from the photo so its icing stays above
-  // moving accessories without repainting the crumbs on every GIF frame.
+  // moving effects without repainting the crumbs on every GIF frame.
   function bakedEdge(side){
     const rim=canvas(side),c=rim.getContext('2d');
     c.scale(side/800,side/800);
@@ -312,7 +311,7 @@
   }
   const decor=createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,berrySprig,sugarCane,cookieTrim,brightSnow,floatingHearts,confetti});
   // Keep the frame on its own transparent surface. A still frame only needs
-  // to be painted once, even over a GIF, falling snow or a floating pin.
+  // to be painted once, even over a GIF or a moving effect.
   function frameLayer(s,side){
     if(!trimSize(s))return null;
     const layer=canvas(side),c=layer.getContext('2d');
@@ -330,10 +329,9 @@
     return ()=>layer;
   }
   function foreground(c,t,s) {
-    if(s.fx==='none' && !s.pin)return;
+    if(s.fx==='none')return;
     c.save();c.scale(c.canvas.width/800,c.canvas.height/800);
-    c.save();decor.drawEffect(c,s,t);c.restore();
-    if(s.pin)decor.drawPin(c,s.pin,t);
+    decor.drawEffect(c,s,t);
     c.restore();
   }
   function scene(s,side){

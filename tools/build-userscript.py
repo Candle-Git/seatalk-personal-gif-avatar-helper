@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description='Build the SeaTalk Sticker Helper release from reviewed local sources.')
-parser.add_argument('--version', default='5.6.2')
+parser.add_argument('--version', default='5.7.0')
 parser.add_argument('--output', default='SeaTalk-Personal-GIF-Avatar-Helper.user.js')
 args = parser.parse_args()
 version = args.version
@@ -59,6 +59,7 @@ def embed(code, slot, content):
 def studio(name):
     return module('studio/' + name).replace('export function ', 'function ')
 
+source = embed(source, '  /* WORKSHOP_DIAGNOSTICS */', studio('diagnostics.js'))
 detector = section(source, '  function readUint32(bytes', '  function getSafeAnimationCheckUrl(')
 # Count the whole local GIF before accepting it. Chat previews just need two frames.
 detector = detector.replace('        if (frameCount >= 2) {\n          return frameCount;\n        }', '', 1)
@@ -67,7 +68,7 @@ editor = embed(studio('editor.js'), '/*DECORATION_CONTROLS*/', studio('controls.
 dialog = embed(studio('dialog.js'), '/*EDITOR*/', editor)
 dialog = embed(dialog, '/*STUDIO_CSS*/', studio('dialog.css'))
 workshop = '\n'.join([
-    'const localStudio={};', studio('ornaments.js'), studio('renderer.js'), studio('encoder.js'), detector,
+    'const localStudio={};', studio('themes.js'), studio('ornaments.js'), studio('renderer.js'), studio('encoder.js'), detector,
     studio('gif-source.js'), studio('gif-timeline.js'),
     studio('still.js'), dialog, studio('receipt.js'), module('avatar-resource-discovery.js'),
     module('avatar-resource-updater.js'), studio('native.js'), studio('picker.js'),
@@ -188,12 +189,12 @@ for line in source.splitlines(keepends=True):
 source = ''.join(product_lines)
 import re
 release_copy = {
-    'updateTitle': ['跨年特别版 · 头像工坊', 'Avatar workshop · Hello 2027'],
-    'updateSubtitle': ['点小海豹 → 头像工坊，用照片或原有 GIF 试试。', 'Open Avatars from the seal and try a photo or GIF.'],
-    'updateHighlightOne': ['11 款方形边框，点「动态边框」让它动起来', 'Choose from 11 frames and animate any of them'],
-    'updateHighlightTwo': ['拖动圣诞帽、皇冠或蝴蝶结，拉右下角调大小', 'Drag the hat, crown or bow and pull the corner to resize'],
-    'updateHighlightThree': ['试试烟花、花瓣和泡泡，原有 GIF 继续动', 'Add fireworks, petals or bubbles. GIFs keep moving.'],
-    'updateHighlightFour': ['静态照片只加静态装饰，仍可保存为 PNG', 'Still photos with static decorations stay PNGs'],
+    'updateTitle': ['头像工坊 · 自由搭配', 'Avatar workshop · Mix and match'],
+    'updateSubtitle': ['边框和特效分开选，照片和 GIF 都能用。', 'Pick frames and effects separately for a photo or GIF.'],
+    'updateHighlightOne': ['新增「心 Sea 工作」「新年如意」「小羊牧场」三款边框', 'New frames include Sea-rious Work, New Year and Lamb'],
+    'updateHighlightTwo': ['鱼群、元宝雨和幸运草可单独用，也能配任何边框', 'Use Fish, Fortune or Clover alone or with any frame'],
+    'updateHighlightThree': ['切换边框时保留构图和特效，边框动画可单独开关', 'Keep your crop and effect when switching frames. Animate the frame separately.'],
+    'updateHighlightFour': ['照片只加静态边框可保存 PNG，原 GIF 保留动画', 'With effects off, a static frame keeps a photo as a PNG. GIFs keep moving.'],
 }
 for key, values in release_copy.items():
     pattern = re.compile(r'(^      ' + key + r': )"[^\n]*",', re.M)
@@ -205,4 +206,3 @@ assert source.count('new URL("/refresh/"') == 1
 assert source.count('token: services.session.fileServerToken') == 1
 output.write_text(source)
 print(output)
-

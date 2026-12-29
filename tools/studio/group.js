@@ -194,9 +194,16 @@ function bindStudioGroup(){
     if(!current || !studioSameProfile(current.profile,profile) || !allowed())throw Error('GROUP');
     // The action may throw after sending. Latch before calling it.
     submitted=key;
-    const outcome=await current.actions.actionChangeGroupInfo({gid:id,info:{i:[key]}});
+    stage('request');
+    let outcome;
+    try{outcome=await current.actions.actionChangeGroupInfo({gid:id,info:{i:[key]}});}
+    catch(error){
+      if(ctx.active())stage('reply',error?.errorCode??error?.ErrorCode);
+      throw error;
+    }
     requireStudioContext(ctx);
     const code=outcome?.errorCode??outcome?.ErrorCode;
+    stage('reply',code);
     if(outcome===false || outcome?.success===false || outcome?.error || (code!=null && Number(code)!==0))throw Error('UNCONFIRMED');
     stage('checking');
     for(let i=0;i<72;i++){

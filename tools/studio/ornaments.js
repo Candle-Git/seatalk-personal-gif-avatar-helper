@@ -2,8 +2,12 @@
 // silhouette readable when the finished avatar is only 32 pixels wide.
 function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,berrySprig,sugarCane,cookieTrim,brightSnow,floatingHearts,confetti}){
   const tau=TAU;
+  const phase=(n)=>n-Math.floor(n);
+  const pulse=n=>.5+.5*Math.cos(tau*n);
+  const seasonal=createStudioThemes({tau,at,paint,line,oval,gradient,gleam,disc,squareRim,edges,pulse,phase,clamp});
   const frames=[
     ['plain','无框','None',0],
+    ...seasonal.frames,
     ['candy','圣诞糖','Candy',52,sugarCane],
     ['cookie','糖霜饼干','Cookie',63,cookieTrim],
     ['pine','松枝彩灯','Pine lights',54,pine],
@@ -17,7 +21,8 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
     ['daisy','雏菊格纹','Daisies',48,gingham],
   ];
   const effects=[
-    ['none','无','None'],
+    ['none','无特效','None'],
+    ...seasonal.effects,
     ['visible','大雪花','Snow',brightSnow],
     ['bold','特大雪花','Blizzard',brightSnow],
     ['fireworks','烟花','Fireworks',fireworks],
@@ -26,16 +31,8 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
     ['petals','花瓣','Petals',petals],
     ['bubbles','泡泡','Bubbles',bubbles]
   ];
-  const pins=[
-    ['none','无','None'],
-    ['hat','圣诞帽','Santa hat',santa],
-    ['crown','小皇冠','Crown',crown],
-    ['bow','蝴蝶结','Bow',bow]
-  ];
   const index=list=>Object.fromEntries(list.map(row=>[row[0],row]));
-  const border=index(frames),fx=index(effects),pin=index(pins);
-  const phase=(n)=>n-Math.floor(n);
-  const pulse=n=>.5+.5*Math.cos(tau*n);
+  const border=index(frames),fx=index(effects);
   function at(c,x,y,r,a,fn){
     c.save();c.translate(x,y);c.rotate(a);c.scale(r,r);fn();c.restore();
   }
@@ -371,96 +368,6 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
       oval(c,x-r*.37,y-r*.49,r*.26,r*.13,-.59,'#fff');disc(c,x+r*.43,y+r*.51,.12*r,'#ffebfb');
     }
   }
-  // One accessory is composed in its own local coordinates. The cuff stays
-  // near the hairline while the fabric and pom-pom move on different arcs.
-  function santa(c,t,moving){
-    const stroke='#682631',flutter=moving?Math.sin(tau*(2*t-.11)):0;
-    const px=72+flutter*8,py=5+Math.cos(tau*2*t)*(moving?7:0);
-    const cap=gradient(c,-54,-48,14,28,['#ff7161','#fa393b','#de1836','#b4142b']);
-    c.beginPath();c.moveTo(-79,26);c.bezierCurveTo(-77,-14,-50,-53,-9,-53);
-    c.bezierCurveTo(41,-56,px+6,py-32,px+5,py);
-    c.quadraticCurveTo(px-16,py+14,42,-9);c.lineTo(60,26);c.closePath();paint(c,cap,stroke,5);
-    c.beginPath();c.moveTo(36,-15);c.quadraticCurveTo(50,-12,56,15);c.lineTo(26,14);c.quadraticCurveTo(32,2,36,-15);
-    paint(c,'#a31129');c.beginPath();c.moveTo(35,-17);c.quadraticCurveTo(46,-11,54,6);paint(c,null,stroke,4);
-    c.beginPath();c.moveTo(-59,-8);c.quadraticCurveTo(-47,-35,-19,-40);c.lineCap='round';paint(c,null,'#ffafa0',6);
-    for(let i=0;i<4;i++){
-      const x=-49+i*20,y=-4-Math.sin(i*1.05)*9;
-      line(c,x-3,y-3,x,y+1,3,'#ffe5b2');line(c,x,y+1,x+4,y-4,3,'#ffe5b2');
-    }
-    const fleece=gradient(c,0,7,0,47,['#fffdf0','#fff6de','#ffd4ba']);
-    c.beginPath();c.moveTo(-87,23);c.quadraticCurveTo(-86,11,-66,11);
-    c.quadraticCurveTo(-54,1,-34,6);c.quadraticCurveTo(-21,-2,-3,4);
-    c.quadraticCurveTo(14,0,27,7);c.quadraticCurveTo(49,4,58,15);
-    c.bezierCurveTo(78,18,70,53,48,45);c.quadraticCurveTo(34,49,17,41);
-    c.quadraticCurveTo(0,45,-15,39);c.quadraticCurveTo(-31,45,-49,42);
-    c.quadraticCurveTo(-65,51,-74,46);c.quadraticCurveTo(-95,45,-87,23);
-    paint(c,fleece,stroke,5);line(c,-75,26,-65,21,6,'#fff');line(c,-27,14,-11,14,5,'#fff');
-    at(c,px,py,1,.2*flutter,()=>{
-      c.beginPath();c.moveTo(0,-16);c.bezierCurveTo(9,-22,17,-11,16,-6);
-      c.quadraticCurveTo(23,6,14,10);c.quadraticCurveTo(8,24,-3,17);
-      c.quadraticCurveTo(-17,20,-17,7);c.quadraticCurveTo(-23,-4,-14,-11);
-      c.quadraticCurveTo(-9,-19,0,-16);paint(c,'#fff8e5',stroke,4);
-      disc(c,-4,-7,5,'#fff');
-    });
-    at(c,30,22,.205,-.27,()=>berrySprig(c,0,0,0));
-  }
-  function crown(c,t,moving){
-    const gold=gradient(c,0,-47,0,44,['#fff5a2','#ffce38','#f98a12','#fff27d']);
-    shape(c,[-79,-23,-39,3,0,-43,39,3,79,-23,64,39,-64,39],gold,'#7b391b',6);
-    for(const [x,y] of [[-79,-23],[0,-43],[79,-23]]){
-      disc(c,x,y,12,'#7b391b');disc(c,x,y,7.5,'#ffdc45');disc(c,x-2,y-3,3,'#fff5cc');
-    }
-    c.beginPath();c.roundRect(-72,26,144,22,9);paint(c,'#ffdd62','#773720',5);
-    line(c,-59,35,54,35,4,'#fff7b9');
-    shape(c,[0,-16,18,3,0,23,-18,3],'#ff3873','#982a45',4);
-    line(c,-4,3,1,-4,4,'#ffcec0');
-    for(const sign of [-1,1]){
-      disc(c,45*sign,10,9,'#8e4e2b');disc(c,45*sign,10,6,'#35d4c3');
-      gleam(c,sign*64,-15,7+(moving?pulse(t*2+sign*.25)*10:5),'#fff');
-    }
-  }
-  function bow(c,t,moving){
-    for(const k of [1,-1]){
-      c.save();c.scale(k,1);c.rotate(moving?.075*Math.sin(tau*t*2):0);
-      shape(c,[4,2,35,-6,64,44,42,40,30,54],'#e23764','#882044',4);
-      c.beginPath();c.moveTo(0,0);c.bezierCurveTo(18,-30,62,-60,75,-38);
-      c.bezierCurveTo(90,-12,90,32,66,32);c.quadraticCurveTo(30,33,0,8);c.closePath();
-      paint(c,gradient(c,0,-41,0,35,['#ff96aa','#ff4479','#d3235c']),'#802248',5);
-      c.beginPath();c.moveTo(15,1);c.quadraticCurveTo(50,-15,58,-6);
-      c.quadraticCurveTo(32,-6,37,13);c.lineTo(15,8);paint(c,'#bb1449');
-      line(c,46,-24,56,-29,6,'#ffdce6');disc(c,66,3,5,'#ffc4dc');
-      c.restore();
-    }
-    c.beginPath();c.roundRect(-19,-17,38,38,13);
-    paint(c,'#ff80ad','#83214a',5);gleam(c,-3,-5,11,'#fff9e1');
-  }
-  function pinBox(p){
-    const width=p.size*8;
-    return {width,height:width*.58};
-  }
-  function placePin(p){
-    // Keep the pivot reachable, but let the square canvas clip the artwork.
-    // Rotating, resizing or enabling motion must never push it away from an edge.
-    const angle=p.angle===360?360:((p.angle%360)+360)%360;
-    return {...p,size:clamp(p.size,18,80),angle,x:clamp(p.x,0,800),y:clamp(p.y,0,800),
-      flipX:!!p.flipX,flipY:!!p.flipY};
-  }
-  function flipPin(p,axis){
-    // Mirror the current pose along the screen axes, even after a quarter turn.
-    const angle=p.angle===0 || p.angle===360?p.angle:360-p.angle;
-    return {...p,angle,[axis]:!p[axis]};
-  }
-  function drawPin(c,p,t){
-    const ink=pin[p.id]?.[3];
-    if(!ink)return;
-    const swing=p.moving?Math.sin(tau*t*2):0;
-    const sx=p.flipX?-1:1,sy=p.flipY?-1:1;
-    const angle=p.angle%360+3.5*swing*sx*sy;
-    at(c,p.x,p.y-swing*p.size*.34*sy,p.size*.04,angle*tau/360,()=>{
-      c.scale(sx,sy);
-      ink(c,t,p.moving);
-    });
-  }
   const drawFrame=(c,id,t)=>border[id]?.[4]?.(c,t);
   const drawEffect=(c,state,t)=>{
     const key=state.fx==='snow'?(state.snowStyle==='bold'?'bold':'visible'):state.fx;
@@ -486,8 +393,8 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
         c.rotate(tau/10);const color=['#f76c32','#f5a50b','#be55c4','#ef4067'][i%4];
         line(c,0,-14,0,-34,9,color);disc(c,0,-47,5,color);
       }
-    });
+    });else seasonal.icon(c,key);
     c.restore();
   }
-  return {frames,effects,pins,effectIcon,drawFrame,drawEffect,drawPin,pinBox,placePin,flipPin,trim:id=>border[id]?.[3]||0};
+  return {frames,effects,effectIcon,drawFrame,drawEffect,trim:id=>border[id]?.[3]||0};
 }

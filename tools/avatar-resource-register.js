@@ -18,6 +18,14 @@
       redirect: "error",
       signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(12000)]) : AbortSignal.timeout(12000),
     });
-    const data = await response.json();
+    let data;
+    try {
+      data = await response.json();
+      if (!data || Array.isArray(data) || typeof data !== 'object') throw Error('INVALID_REPLY');
+    } catch (error) {
+      if (error?.name === 'AbortError' || error?.name === 'TimeoutError') throw error;
+      // Keep the status of non-JSON error pages without retaining the body.
+      throw Object.assign(Error('INVALID_REPLY'), { httpStatus: response.status });
+    }
     return { httpStatus: response.status, errorCode: data.ErrorCode ?? null, fileName: data.FileName };
   }

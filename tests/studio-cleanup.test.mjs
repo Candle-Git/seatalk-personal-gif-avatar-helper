@@ -428,3 +428,154 @@ test('the session passes both baseline checks with legacy items, and watches onl
     assert.deepEqual(f.store,rows(old,key(6,'b0703'),...(reject?[added]:[])));
   }
 });
+
+// Run the actual receipt, personal updater and session. The first attempt
+// requests one favorite and never reaches the personal avatar write.
+const updaterSource=read('../avatar-resource-updater.js');
+const personalSource=native.slice(native.indexOf('async function applyStudioPersonal('));
+const pendingSource=native.slice(native.indexOf('async function studioReadPending('),native.indexOf('async function waitStudioDelta('));
+async function interrupted(mode='registration'){
+  const f=fixture(),services=f.params.services;
+  f.time=0;f.adds=0;f.registrations=0;f.updates=0;f.block=true;
+  f.store=rows(old);f.view=rows(old);f.profile={name:'Demo',avatar:'before'};
+  const client={check:()=>true,updater:{async updateUserInfo(uid,value){
+    assert.equal(uid,7);assert.equal(value.avatar,avatar);f.updates++;
+    if(f.rejectUpdate)return {errorCode:41};
+    f.profile={...value};
+  }}};
+  const env={...f.env,host:{isConnected:true},workspaceAccountState:'ready',favoritesSyncServices:services,
+    performance:{now:()=>f.time},ensureWorkspaceReady:async()=>{},bindStudioStill:()=>null,bindStudioClient:async()=>client,
+    fetchStudioProfile:async()=>({...f.profile}),studioMatchesName:(a,b)=>a===b,
+    studioSameProfile:(a,b)=>a.name===b.name && a.avatar===b.avatar,
+    studioHas:(_,id)=>f.store.some(row=>row.id===id),studioList:()=>({...f.env.studioList(),readOnly:new Set()}),
+    detectAnimationFromBytes:()=>({verified:true,animated:true,format:'gif',frameCount:2}),
+    validatedStudioUrl:(_,id)=>assert.equal(id,added),
+    addNativeFavorite(data,ctx,input,issued){
+      f.adds++;issued();
+      if(mode==='sync')return true;
+      f.store=rows(old,added);f.view=rows(old,added);return true;
+    },
+    waitStudioDelta:async(_,before,ctx,bytes,cache,observe)=>{
+      if(mode==='sync')throw Error('UNCONFIRMED');
+      observe([added],true);
+      if(mode==='read')throw Error('MEDIA_PENDING');
+      return {complete:true,ids:[old,added]};
+    },
+    registerAvatarResource:async(_,id)=>{
+      f.registrations++;assert.equal(id,added);
+      if(mode==='registration' && f.block)return {httpStatus:200,errorCode:41};
+      return {httpStatus:200,errorCode:0,fileName:avatar};
+    }
+  };
+  f.read=id=>{
+    if(mode==='copy' && id===avatar && f.block)throw Error('MEDIA');
+    return f.files.get(id);
+  };
+  const make=vm.runInNewContext([cleanup,receiptSource,pendingSource,updaterSource,personalSource,sessionSource,'makeStudioSession'].join('\n'),env);
+  f.session=make({cardName:f.profile.name,isCurrent:()=>f.active,onInvalid:()=>{f.invalid=true}});
+  f.counts=()=>[f.adds,f.registrations,f.updates,f.writes.length];
+  await f.session.prepare();
+  f.stages=[];
+  f.offer=await f.session.submit(media(),stage=>f.stages.push(stage));
+  assert.equal(f.offer.status,'recover');
+  assert.deepEqual(f.counts(),[1,Number(mode==='registration' || mode==='copy'),0,0]);
+  return f;
+}
+async function confirmRecoveredFavorite(f){
+  const matched=await f.offer.next();
+  assert.equal(matched.status,'matched');
+  assert.deepEqual(f.counts(),[1,0,0,0]);
+  const result=await matched.next();
+  assert.equal(result.status,'applied');
+  assert.deepEqual(f.writes,[]);
+  assert.equal(result.cleanup,'kept');
+  assert.equal(f.stages.includes('cleanup'),false);
+  assert.deepEqual(f.counts(),[1,1,1,0]);
+  assert.deepEqual(f.store,rows(old,added));
+  assert.deepEqual(f.view,rows(old,added));
+}
+test('recovery keeps an identical favorite first seen after the original sync timed out',async()=>{
+  const f=await interrupted('sync');
+  try{
+    assert.equal(f.offer.reason,'sync');
+    assert.deepEqual(f.store,rows(old));
+    f.time=120000;
+    f.store=rows(old,added);f.view=rows(old,added);f.notify();
+    await confirmRecoveredFavorite(f);
+  }finally{f.session.close();}
+});
+test('recovery keeps an observed favorite removed and restored under the same ID',async()=>{
+  const f=await interrupted('read');
+  try{
+    assert.deepEqual(f.store,rows(old,added));
+    f.store=rows(old);f.view=rows(old);f.notify();
+    f.time=120000;
+    f.store=rows(old,added);f.view=rows(old,added);f.notify();
+    await confirmRecoveredFavorite(f);
+  }finally{f.session.close();}
+});
+test('rechecking is read-only, explicit confirmation is one-shot and reuses a verified registration',async()=>{
+  for(const mode of ['read','registration','copy']){
+    const f=await interrupted(mode),before=f.counts();
+    try{
+      if(mode==='copy'){
+        const pending=await f.offer.next();
+        assert.equal(pending.reason,'copy');
+        assert.equal(pending.status,'recover');
+        assert.deepEqual(f.counts(),before);
+        f.offer=pending;
+      }
+      f.block=false;
+      const [ready,stale]=await Promise.all([f.offer.next(),f.offer.next()]);
+      assert.equal(ready.status,'matched');assert.equal(stale.status,'stop');
+      assert.deepEqual(f.counts(),before);
+      assert.equal((await f.session.submit(media(),()=>{})).status,'stop');
+      const [final,second]=await Promise.all([ready.next(),ready.next()]);
+      assert.equal(final.status,'applied');assert.equal(final.cleanup,'kept');assert.equal(second.status,'stop');
+      assert.deepEqual(f.counts(),[1,mode==='registration'?2:1,1,0]);
+      assert.deepEqual(f.store,rows(old,added));assert.deepEqual(f.writes,[]);
+      assert(!f.reads.includes(old));
+    }finally{f.session.close();}
+  }
+});
+test('recovery is bound to the account, profile, original bytes, single new ID and three-minute window',async()=>{
+  for(const change of ['account','profile','bytes','id','extra','expired','closed']){
+    const f=await interrupted('read');
+    try{
+      const ready=await f.offer.next();
+      assert.equal(ready.status,'matched');
+      if(change==='account'){f.account=77;f.notify();f.account=7;f.notify();assert(f.invalid);}
+      if(change==='profile')f.profile.name='Changed';
+      if(change==='bytes')f.files.get(added)[13]^=1;
+      if(change==='id'){f.files.set(other,media());f.store=rows(old,other);}
+      if(change==='extra')f.store.push({id:other});
+      if(change==='expired')f.time=180001;
+      if(change==='closed')f.session.close();
+      const result=await ready.next();
+      assert.equal(result.status,'stop',change);
+      assert.equal(result.next,undefined);
+      assert.deepEqual(f.counts(),[1,0,0,0],change);
+      assert(!f.reads.includes(other));
+    }finally{f.session.close();}
+  }
+});
+test('an avatar write with an unconfirmed outcome cannot offer another action or remove the sticker',async()=>{
+  const f=await interrupted('read');
+  try{
+    const matched=await f.offer.next();f.rejectUpdate=true;
+    const result=await matched.next();
+    assert.equal(result.status,'stop');assert.equal(result.applyAttempted,true);
+    assert.equal(result.next,undefined);assert.deepEqual(f.counts(),[1,1,1,0]);
+    assert.deepEqual(f.store,rows(old,added));
+  }finally{f.session.close();}
+});
+test('losing an old favorite permits an explicit exact match but never grants deletion',async()=>{
+  const f=await interrupted('read');
+  try{
+    f.store=rows(added);
+    const matched=await f.offer.next();assert.equal(matched.status,'matched');
+    const result=await matched.next();
+    assert.equal(result.status,'applied');assert.equal(result.cleanup,'kept');
+    assert.deepEqual(f.counts(),[1,1,1,0]);
+  }finally{f.session.close();}
+});

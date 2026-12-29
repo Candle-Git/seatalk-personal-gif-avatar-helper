@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         SeaTalk 表情助手
-// @name:zh-CN   SeaTalk 表情助手 · v5.6.2
-// @name:en      SeaTalk Sticker Helper · v5.6.2
+// @name:zh-CN   SeaTalk 表情助手 · v5.7.0
+// @name:en      SeaTalk Sticker Helper · v5.7.0
 // @namespace    https://seatalkweb.com/
-// @version      5.6.2
+// @version      5.7.0
 // @description  快选发送、分组整理和分享表情，用头像工坊为自己或群组制作方形头像和循环 GIF。
 // @description:en Send, organize and share stickers. Create square photos or looping GIF avatars for your profile or a group you can edit.
 // @author       Yixin.Zhong × Codex
@@ -38,7 +38,7 @@
   const UPDATE_MODAL_ID = "seatalk-personal-gif-avatar-update-modal";
   const EASTER_EGG_LAYER_ID = "seatalk-personal-gif-avatar-easter-egg";
   // 界面显示已安装的脚本版本，更新提示单独记录已读状态。
-  const SCRIPT_VERSION = "5.6.2";
+  const SCRIPT_VERSION = "5.7.0";
   const UPDATE_NOTICE_VERSION = SCRIPT_VERSION;
 
   // 动图验证只读取 SeaTalk 图片域名中的候选文件，不会上传、保存或打印带签名参数的地址。
@@ -173,7 +173,7 @@
       examplePlaceholder: "选择一个示例 GIF",
       exampleLabel: "示例 GIF {number}",
       diagnosticsSummary: "运行状态与调试信息",
-      diagnosticsEmpty: "正在等待启动检查。",
+      diagnosticsEmpty: "当前页面还没有诊断记录。",
       statusReady: "运行正常，可以直接更换头像。",
       statusChecking: "点击应用时会检查头像服务。",
       statusApplying: "正在更新头像。",
@@ -189,12 +189,12 @@
       reloadSeaTalk: "刷新 SeaTalk",
       updateBadge: "NEW",
       updateVersion: "版本 {version}",
-      updateTitle: "跨年特别版 · 头像工坊",
-      updateSubtitle: "点小海豹 → 头像工坊，用照片或原有 GIF 试试。",
-      updateHighlightOne: "11 款方形边框，点「动态边框」让它动起来",
-      updateHighlightTwo: "拖动圣诞帽、皇冠或蝴蝶结，拉右下角调大小",
-      updateHighlightThree: "试试烟花、花瓣和泡泡，原有 GIF 继续动",
-      updateHighlightFour: "静态照片只加静态装饰，仍可保存为 PNG",
+      updateTitle: "头像工坊 · 自由搭配",
+      updateSubtitle: "边框和特效分开选，照片和 GIF 都能用。",
+      updateHighlightOne: "新增「心 Sea 工作」「新年如意」「小羊牧场」三款边框",
+      updateHighlightTwo: "鱼群、元宝雨和幸运草可单独用，也能配任何边框",
+      updateHighlightThree: "切换边框时保留构图和特效，边框动画可单独开关",
+      updateHighlightFour: "照片只加静态边框可保存 PNG，原 GIF 保留动画",
       updateClose: "知道了，去试试！",
       toggleLabel: "语言",
       helperToggle: "SeaTalk 表情助手",
@@ -243,7 +243,7 @@
       examplePlaceholder: "Choose a sample GIF",
       exampleLabel: "Sample GIF {number}",
       diagnosticsSummary: "Status and diagnostics",
-      diagnosticsEmpty: "Waiting for the startup check.",
+      diagnosticsEmpty: "No diagnostics on this page yet.",
       statusReady: "Everything is ready. You can update your avatar now.",
       statusChecking: "The avatar service is checked when you apply.",
       statusApplying: "Updating your avatar.",
@@ -259,12 +259,12 @@
       reloadSeaTalk: "Refresh SeaTalk",
       updateBadge: "NEW",
       updateVersion: "Version {version}",
-      updateTitle: "Avatar workshop · Hello 2027",
-      updateSubtitle: "Open Avatars from the seal and try a photo or GIF.",
-      updateHighlightOne: "Choose from 11 frames and animate any of them",
-      updateHighlightTwo: "Drag the hat, crown or bow and pull the corner to resize",
-      updateHighlightThree: "Add fireworks, petals or bubbles. GIFs keep moving.",
-      updateHighlightFour: "Still photos with static decorations stay PNGs",
+      updateTitle: "Avatar workshop · Mix and match",
+      updateSubtitle: "Pick frames and effects separately for a photo or GIF.",
+      updateHighlightOne: "New frames include Sea-rious Work, New Year and Lamb",
+      updateHighlightTwo: "Use Fish, Fortune or Clover alone or with any frame",
+      updateHighlightThree: "Keep your crop and effect when switching frames. Animate the frame separately.",
+      updateHighlightFour: "With effects off, a static frame keeps a photo as a PNG. GIFs keep moving.",
       updateClose: "Got it — let me try!",
       toggleLabel: "Language",
       helperToggle: "SeaTalk Sticker Helper",
@@ -350,6 +350,154 @@
     lastSeenUpdateNoticeVersion: "",
   };
 
+// Shared by the userscript and the isolated workshop. Accept codes and short
+// numeric statuses only. Never accept a URL, an error object, a profile,
+// arbitrary event text or a file as a log entry.
+function createStudioDiagnostics(publish){
+  const phases={
+    setup:'OPEN_PERSONAL OPEN_GROUP TARGET_READY TARGET_FAILED TARGET_CHANGED',
+    preview:'SOURCE_CURRENT SOURCE_FILE SOURCE_FAVORITE SOURCE_STICKER SOURCE_FAILED GIF_READY PNG_READY RENDER_FAILED TOO_LARGE',
+    readiness:'EDITOR_UNAVAILABLE PROFILE_BUSY FAVORITE_MISSING INVENTORY_LOADING INVENTORY_ROW INVENTORY_CONFLICT INVENTORY_DUPLICATE PICKER_REQUIRED REVIEW_REQUIRED READY',
+    confirmation:'CONFIRM_GIF CONFIRM_PNG RECHECK MATCHED CONFIRM_AGAIN EXPIRED CANCELLED',
+    favorites:'OPEN_PICKER SNAPSHOT ADD_SENT WAIT_SYNC FAVORITE_SEEN SYNC_DELAYED LIST_CHANGED AMBIGUOUS ASSIST',
+    original:'CHECK_ORIGINAL CHECK_BYTES ORIGINAL_FAILED ORIGINAL_RETRY UNSUPPORTED DIFFERENT',
+    transport:'READ_TIMEOUT READ_UNAVAILABLE REGISTER_TIMEOUT REGISTER_UNAVAILABLE',
+    registration:'PREPARE_AVATAR REGISTER_START REGISTER_REPLY REGISTER_INVALID_REPLY REGISTER_REUSED REGISTER_FAILED',
+    copy:'CHECK_COPY COPY_FAILED COPY_RETRY COPY_MATCHED',
+    png:'PNG_UPLOAD PNG_VERIFY PNG_UPLOAD_FAILED PNG_VERIFY_FAILED NATIVE_EDITOR',
+    submit:'CHECK_PROFILE SUBMIT UPDATE_REPLY READ_DENIED RATE_LIMITED STOPPED',
+    verification:'VERIFY_AVATAR UPDATED UNCHANGED UPDATE_UNKNOWN',
+    cleanup:'CLEANUP_CHECK CLEANUP_BASELINE_UNVERIFIED CLEANUP_LIST_CHANGED CLEANUP_NO_ACTION CLEANUP_CONTENT_CHANGED CLEANUP_TARGET_CHANGED CLEANUP_SENT CLEANUP_REPLY REMOVED ABSENT SKIPPED REMOVE_UNKNOWN RETURNED LINKED KEPT'
+  };
+  const allowed=new Map();
+  for(const [stage,codes] of Object.entries(phases))for(const code of codes.split(' '))allowed.set(code,stage);
+  const history=[];
+  let sequence=0,started=0,confirmedAt=null;
+  const number=(value,pattern)=>(typeof value==='number'||typeof value==='string') && pattern.test(String(value))?Number(value):null;
+  const now=()=>globalThis.performance?.now?.()??Date.now();
+  const record=(code,httpStatus=null,errorCode=null)=>{
+    try{
+      if(!allowed.has(code))return;
+      const ts=now();
+      if(code==='OPEN_PERSONAL' || code==='OPEN_GROUP'){
+        started=ts;confirmedAt=null;
+        history.push({attempt:++sequence,target:code==='OPEN_GROUP'?'group':'personal',source:'unknown',format:'unknown',
+          favorite:'not_requested',avatar:'not_submitted',cleanup:'not_started',retries:{original:0,copy:0},
+          requests:{favorite:0,registration:0,avatar:0,removal:0},events:[]});
+        if(history.length>(publish?1:3))history.shift();
+      }
+      const current=history.at(-1);
+      if(!current)return;
+      const status=['ORIGINAL_FAILED','COPY_FAILED','REGISTER_REPLY','REGISTER_INVALID_REPLY','SOURCE_FAILED','TARGET_FAILED','PNG_VERIFY_FAILED'].includes(code)?
+        number(httpStatus,/^[1-5]\d\d$/):null;
+      const error=['REGISTER_REPLY','UPDATE_REPLY','CLEANUP_REPLY'].includes(code)?number(errorCode,/^-?\d{1,6}$/):null;
+      if(current.events.at(-1)?.code===code && ['ORIGINAL_FAILED','COPY_FAILED','GIF_READY','PNG_READY'].includes(code) &&
+         status===null && error===null)return;
+      const elapsedMs=Math.max(0,Math.round(ts-started));
+      if(code==='CONFIRM_GIF' || code==='CONFIRM_PNG')confirmedAt??=elapsedMs;
+      const event={elapsedMs,stage:allowed.get(code),code};
+      if(confirmedAt!==null)event.sinceConfirmMs=Math.max(0,elapsedMs-confirmedAt);
+      if(status!==null)event.httpStatus=status;
+      if(error!==null)event.errorCode=error;
+      if(code.startsWith('SOURCE_') && code!=='SOURCE_FAILED'){
+        current.source=code.slice(7).toLowerCase();
+        current.format='unknown';
+      }
+      if(code==='RENDER_FAILED')current.format='unknown';
+      if(code==='GIF_READY' || code==='CONFIRM_GIF' || code==='TOO_LARGE')current.format='gif';
+      if(code==='PNG_READY' || code==='CONFIRM_PNG')current.format='png';
+      if(code==='ADD_SENT'){current.favorite='requested';current.requests.favorite++;}
+      if(code==='REGISTER_START')current.requests.registration++;
+      if(code==='CLEANUP_SENT')current.requests.removal++;
+      if(code==='FAVORITE_SEEN' || code==='MATCHED')current.favorite='observed';
+      if(code==='CONFIRM_GIF' && current.source==='favorite' && !current.requests.favorite)current.favorite='existing';
+      if(code==='KEPT' && !current.requests.favorite)current.favorite='existing';
+      if(code==='ORIGINAL_RETRY')event.retry=++current.retries.original;
+      if(code==='COPY_RETRY')event.retry=++current.retries.copy;
+      if(code==='SUBMIT'){current.avatar='submitted';current.requests.avatar++;}
+      if(code==='UPDATE_UNKNOWN' || code==='UPDATED' || code==='UNCHANGED' || code==='NATIVE_EDITOR')current.avatar=code.toLowerCase();
+      if(code==='CLEANUP_CHECK')current.avatar='updated';
+      if(event.stage==='cleanup')current.cleanup=code.toLowerCase();
+      if((code==='CANCELLED'||code==='TARGET_CHANGED') && current.avatar==='updated')current.cleanup='remove_unknown';
+      current.events.push(event);
+      if(current.events.length>60){current.events.shift();current.truncated=true;}
+      // One-way, bounded data. The receiver cannot invoke clipboard, download,
+      // network, avatar, or sticker operations through this channel.
+      publish?.(JSON.stringify([code,status,error]));
+    }catch(_){/* Diagnostics cannot interrupt a user action. */}
+  };
+  function receive(data){
+    if(typeof data!=='string' || data.length>96)return;
+    try{
+      const entry=JSON.parse(data);
+      if(Array.isArray(entry) && entry.length===3)record(entry[0],entry[1],entry[2]);
+    }catch(_){}
+  }
+  function summary(item,zh){
+    const t=(a,b)=>zh?a:b;
+    const last=item.events.at(-1)?.code;
+    const code=last==='STOPPED'?item.events.at(-2)?.code:last;
+    if(item.avatar==='updated'){
+      if(item.cleanup==='removed')return t('头像已更换，临时表情已移除。','Avatar updated. Temporary sticker removed.');
+      if(item.cleanup==='absent')return t('头像已更换，收藏里已没有临时表情。','Avatar updated. Temporary sticker already absent.');
+      if(item.cleanup==='skipped')return t('头像已更换，未自动移除临时表情。','Avatar updated. Automatic removal skipped.');
+      if(item.cleanup==='remove_unknown')return t('头像已更换，临时表情移除结果未确认。','Avatar updated. Removal not confirmed.');
+      if(item.cleanup==='returned')return t('头像已更换，临时表情又出现在收藏。','Avatar updated. The sticker reappeared.');
+      if(item.cleanup==='linked' || item.cleanup==='kept')return t('头像已更换，这张收藏已保留。','Avatar updated. Favorite kept.');
+      if(item.cleanup.startsWith('cleanup_'))return t('头像已更换，正在核对临时表情。','Avatar updated. Checking temporary sticker.');
+      return t('头像已更换。','Avatar updated.');
+    }
+    if(item.avatar==='submitted'||item.avatar==='update_unknown')return t('头像更换结果未确认，请先核对，避免重复提交。','Update unconfirmed. Check your avatar before retrying.');
+    if(item.avatar==='native_editor')return t('已交给原生编辑器，需在 SeaTalk 确认。','Continue in the SeaTalk editor.');
+    if(item.avatar==='unchanged')return t('已是当前头像，无需提交。','Already in use. No update needed.');
+    if(code==='MATCHED')return t('已核对原图，等待再次确认。','GIF matched. Awaiting confirmation.');
+    if(code==='TARGET_CHANGED')return t('目标发生变化，操作已停止。','Target changed. Stopped.');
+    if(code==='TARGET_FAILED')return t('无法核对账号或目标，头像未提交。','Could not verify the target. Avatar not submitted.');
+    if(code==='EDITOR_UNAVAILABLE')return t('无法核对上传入口，未提交头像。','Upload control unavailable. Avatar not submitted.');
+    if(code==='PROFILE_BUSY')return t('SeaTalk 正在更新资料，本次未提交。','Profile update in progress. No new submission.');
+    if(code==='INVENTORY_LOADING'||code==='PICKER_REQUIRED')return t('等待打开或加载收藏，头像未提交。','Waiting for Favorites. Avatar not submitted.');
+    if(code==='INVENTORY_ROW')return t('有收藏暂时无法识别，头像未提交。','Unrecognized favorite. Avatar not submitted.');
+    if(code==='INVENTORY_CONFLICT')return t('收藏标识不一致，头像未提交。','Conflicting favorite IDs. Avatar not submitted.');
+    if(code==='INVENTORY_DUPLICATE')return t('收藏里有重复记录，头像未提交。','Duplicate favorites. Avatar not submitted.');
+    if(code==='FAVORITE_MISSING')return t('原表情已不在收藏中，头像未提交。','Sticker no longer in Favorites. Avatar not submitted.');
+    if(code==='REVIEW_REQUIRED')return t('上次结果待核对，本次未提交。','Check the previous result. No new submission.');
+    if(code==='PNG_UPLOAD_FAILED')return t('PNG 上传未完成，头像未提交。','PNG upload incomplete. Avatar not submitted.');
+    if(code==='PNG_VERIFY_FAILED')return t('无法核对已上传的 PNG，头像未提交。','Uploaded PNG not verified. Avatar not submitted.');
+    if(code==='UNSUPPORTED')return t('无法确认图片格式，头像未提交。','File format not verified. Avatar not submitted.');
+    if(code==='CANCELLED')return t('用户已关闭工坊，后续操作已停止。','Workshop closed. Further actions stopped.');
+    if(code==='EXPIRED')return t('核对已超时，头像未提交。','Check expired. Avatar not submitted.');
+    if(code==='DIFFERENT')return t('图片与预览不一致，头像未提交。','Image does not match preview. Avatar not submitted.');
+    if(code==='AMBIGUOUS'||code==='LIST_CHANGED')return t('收藏发生变化，头像未提交。','Favorites changed. Avatar not submitted.');
+    if(code==='READ_DENIED')return t('图片读取被拒绝，头像未提交。','Image access denied. Avatar not submitted.');
+    if(code==='RATE_LIMITED')return t('图片读取次数受限，头像未提交。','Image rate limited. Avatar not submitted.');
+    if(code==='REGISTER_FAILED')return t('动图已收藏，头像准备失败，未提交。','GIF in Favorites. Preparation failed before submission.');
+    if(code==='COPY_FAILED')return t('动图已收藏，头像副本未能核对，未提交。','GIF in Favorites. Avatar copy not verified. No submission.');
+    if(code==='ORIGINAL_FAILED')return t('新收藏原图读取失败，头像未提交。','Favorite could not be read. Avatar not submitted.');
+    if(code==='SOURCE_FAILED'||code==='RENDER_FAILED'||code==='TOO_LARGE')return t('图片读取或生成失败，头像未提交。','Image preparation failed. Avatar not submitted.');
+    if(item.favorite==='observed')return t('已看到新收藏，头像未提交。','New favorite observed. Avatar not submitted.');
+    if(item.favorite==='requested')return t('已请求收藏，尚未核对成功。头像未提交。','Favorite requested, not verified. Avatar not submitted.');
+    return t('尚未提交头像更换。','No avatar change submitted.');
+  }
+  const snapshots=(zh=false)=>history.map(item=>({summary:summary(item,zh),...item,
+    retries:{...item.retries},requests:{...item.requests},events:item.events.map(e=>({...e}))}));
+  return {record,receive,snapshots,description:zh=>history.length?summary(history.at(-1),zh):'',
+    clear(){history.length=0;sequence=0;confirmedAt=null;}};
+}
+
+// Call only from a trusted button handler. Fixed filename and local blob,
+// with no server or userscript-manager download permission.
+function downloadDiagnosticReport(report){
+  const url=URL.createObjectURL(new Blob([report],{type:'application/json;charset=utf-8'}));
+  const link=document.createElement('a');
+  try{
+    link.download='SeaTalk-Diagnostics.json';link.href=url;link.hidden=true;
+    document.body.append(link);link.click();
+  }finally{
+    link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+}
+
+  const workshopDiagnostics = createStudioDiagnostics();
   const DIAGNOSTIC_CODES = {
     GROUP_CONTEXT_MISSING: ["discovery", "未识别到可编辑群：请打开群设置并保持打开", "Open and keep the editable target group settings visible"],
     GROUP_CONTEXT_READY: ["discovery", "已识别可编辑群，请核对界面群名", "Editable group detected; verify the displayed group name"],
@@ -408,17 +556,23 @@
   }
 
   function getDiagnosticEnvironment() {
-    const safeVersion = value => /^[a-z0-9._-]{1,64}$/i.test(String(value || "")) ? String(value) : "unknown";
+    const safeVersion = value => typeof value === "string" && /^\d{1,6}(?:\.\d{1,6}){1,4}(?:-(?:alpha|beta|rc)\.?\d{1,4})?$/i.test(value) ? value : "unknown";
     const root = document.documentElement;
-    const browser = navigator.userAgent?.match(/(Firefox|Edg|Chrome|Version)\/([0-9.]+)/);
+    const release = root?.getAttribute("data-release-hash");
+    const ua = navigator.userAgent || "";
+    const browser = ua.match(/(Edg|Firefox|FxiOS|CriOS|OPR)\/([0-9.]+)/) || ua.match(/(Chrome|Version)\/([0-9.]+)/);
+    const os = /Windows NT/.test(ua) ? "Windows" : /Android/.test(ua) ? "Android" :
+      /iPhone|iPad|iPod/.test(ua) ? "iOS" : /Macintosh|Mac OS X/.test(ua) ? "macOS" :
+      /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "unknown";
     const manager = typeof GM_info === "object" ? GM_info : {};
     return {
       script: SCRIPT_VERSION,
       seatalk: safeVersion(root?.getAttribute("data-web-semantic-version")),
-      release: safeVersion(root?.getAttribute("data-release-hash")),
-      browser: browser ? `${browser[1]}/${safeVersion(browser[2])}` : "unknown",
-      manager: ["Tampermonkey", "Violentmonkey", "Greasemonkey"].includes(manager.scriptHandler) ? manager.scriptHandler : "unknown",
-      managerVersion: safeVersion(manager.version),
+      release: typeof release === "string" && /^[a-f0-9]{7,40}$/i.test(release) ? release : "unknown",
+      os,
+      browser: browser ? `${browser[1] === "Version" ? "Safari" : browser[1]}/${safeVersion(browser[2])}` : "unknown",
+      manager: ["Tampermonkey", "Violentmonkey", "Greasemonkey"].includes(manager?.scriptHandler) ? manager.scriptHandler : "unknown",
+      managerVersion: safeVersion(manager?.version),
     };
   }
 
@@ -427,14 +581,16 @@
     const entry = {
       time: new Date(now).toLocaleTimeString("en-GB", { hour12: false }),
       level: ["info", "success", "error"].includes(level) ? level : "info",
-      message: sanitizeDiagnosticText(message),
-      code: Object.hasOwn(DIAGNOSTIC_CODES, code) ? code : "",
+      // Free-form hook text may contain a name, URL or request identifier.
+      // Keep only the level of uncoded events for legacy status indicators.
+      message: "",
+      code: typeof code === "string" && Object.hasOwn(DIAGNOSTIC_CODES, code) ? code : "",
       elapsedMs: Math.max(0, now - (state.diagnosticAttemptAt || state.diagnosticStartedAt)),
       attempt: state.diagnosticAttempt,
       errorCode: /^-?\d{1,6}$/.test(String(errorCode ?? "")) ? String(errorCode) : null,
     };
     const last = state.diagnosticEvents[0];
-    if (last?.message === entry.message && last?.code === entry.code && last?.attempt === entry.attempt) return;
+    if (last?.level === entry.level && last.code === entry.code && last.attempt === entry.attempt && last.errorCode === entry.errorCode) return;
     state.diagnosticEvents.unshift(entry);
     state.diagnosticEvents = state.diagnosticEvents.slice(0, 60);
   }
@@ -443,8 +599,9 @@
     // Export only explicitly allowlisted fields and fixed messages. Never export
     // raw exception text, account IDs, selected GIFs, chat DOM, URLs or storage.
     return JSON.stringify({
-      schema: 1,
+      schema: 2,
       environment: getDiagnosticEnvironment(),
+      workshop: workshopDiagnostics.snapshots(state.locale==="zh"),
       hookReady: state.pageHookReady,
       serviceReady: state.directUpdaterReady,
       ...(Object.hasOwn(CHECK_MESSAGES, avatarCheck.checkpoint) ? { avatarCheck: avatarCheck.checkpoint } : {}),
@@ -2607,7 +2764,6 @@ dialog.spga-avatar-review button:focus-visible {outline:2px solid #0965bd;outlin
 #${PANEL_ID} .spga-examples[aria-expanded=true] {background:var(--st-tint)}
 #${PANEL_ID} [hidden] {display:none!important}
 #${PANEL_ID} .spga-disclosure-status:not([open]) {display:none}
-#${PANEL_ID} .spga-disclosure-status[open] {max-height:34vh;overflow:auto}
 dialog.spga-avatar-review button:disabled {background:#dfe6ef;color:#59677b;cursor:not-allowed}
 
 @container(min-width:376px) {
@@ -2632,6 +2788,17 @@ dialog.spga-avatar-review button:disabled {background:#dfe6ef;color:#59677b;curs
   #${PANEL_ID} .spga-art-sources small {font-size:10px;letter-spacing:-.15px}
   #${PANEL_ID} .spga-picker:has(.spga-selected) .spga-art-sources button {font-size:12px}
 }
+
+#${PANEL_ID} .spga-disclosure-status[open] {max-height:min(44vh,360px);overflow:auto}
+#${PANEL_ID} .spga-disclosure-status .spga-diagnostics {max-height:none;overflow:visible;grid-template-columns:minmax(0,1fr);gap:8px;padding:0 12px 12px;background:#fff;overflow-wrap:anywhere}
+#${PANEL_ID} .spga-diag-summary {display:grid;gap:4px;padding:10px 12px;border-radius:9px;background:var(--st-surface);color:var(--st-muted)}
+#${PANEL_ID} .spga-diag-summary strong {font-size:13px;color:var(--st-ink);line-height:1.45}
+#${PANEL_ID} .spga-diag-actions {display:flex;gap:6px;flex-wrap:wrap}
+#${PANEL_ID} .spga-diag-actions .spga-button {flex:auto;min-height:34px;padding:5px 8px;border:1px solid var(--st-line);border-radius:8px;color:var(--st-blue);background:#fff;font-size:12px}
+#${PANEL_ID} .spga-diag-actions .spga-button:first-child {background:var(--st-blue);color:white}
+#${PANEL_ID} .spga-diag-actions .spga-button:last-child {color:var(--st-muted)}
+#${PANEL_ID} .spga-diag-steps {font:11px/1.6 ui-monospace,monospace}
+#${PANEL_ID} .spga-diag-steps summary {cursor:pointer;font:600 12px/1.5 system-ui;color:var(--st-blue)}
 
     `;
 
@@ -3382,8 +3549,68 @@ function claimHelperPage() {
   function createDiagnosticsView() {
     const wrapper = createElement("div", { className: "spga-diagnostics" });
     const env = getDiagnosticEnvironment();
-    wrapper.append(createElement("div", { textContent: `Helper ${env.script} · SeaTalk ${env.seatalk} · Build ${env.release}` }));
-    wrapper.append(createElement("div", { textContent: `${env.browser} · ${env.manager} ${env.managerVersion}` }));
+    const zh = state.locale === "zh";
+    const last = workshopDiagnostics.snapshots().at(-1);
+    if (last) {
+      const summary = createElement("div", { className: "spga-diag-summary", attributes: { "data-role": "workshop-summary" } });
+      summary.append(createElement("strong", { textContent: workshopDiagnostics.description(zh) }));
+      const location = last.target === "group" ? (zh ? "群头像" : "Group") : (zh ? "个人头像" : "Personal");
+      const event = last.events.at(-1);
+      const retry = last.retries.original + last.retries.copy;
+      const timing = ((event.sinceConfirmMs ?? event.elapsedMs) / 1000).toFixed(1) + "s";
+      const info=[location,event.code,timing];
+      if(retry)info.push(zh ? "重读 " + retry + " 次" : retry + (retry===1?" retry":" retries"));
+      summary.append(createElement("div", { textContent: info.join(" · ") }));
+      wrapper.append(summary);
+    }
+    const actions = createElement("div", {className:"spga-diag-actions"});
+    const copyButton = createButton(zh ? "复制诊断" : "Copy report","copy-diagnostics");
+    const download = createButton(zh ? "导出日志" : "Export JSON","download-diagnostics");
+    const clear = createButton(zh ? "清空记录" : "Clear log","clear-diagnostics");
+    copyButton.addEventListener("click", event => {
+      if (event.isTrusted && event.detail<=1) void copyDiagnosticReport(copyButton);
+    });
+    download.addEventListener("click", event => {
+      if (!event.isTrusted || event.detail>1) return;
+      const report=buildDiagnosticReport();
+      try { downloadDiagnosticReport(report); download.textContent=zh?"已请求下载":"Download requested"; }
+      catch (_) { showManualDiagnosticReport(report); }
+    });
+    clear.addEventListener("click", event => {
+      if (!event.isTrusted || event.detail>1) return;
+      workshopDiagnostics.clear();
+      state.diagnosticCopyRequest++;
+      state.diagnosticEvents=[];
+      if(!avatarCheck.active){
+        avatarCheck.checkpoint="";
+        try{sessionStorage.removeItem(CHECK_STORAGE_KEY);}catch(_){}
+      }
+      renderPanel();
+    });
+    actions.append(copyButton,download,clear);
+    wrapper.append(actions);
+    wrapper.append(createElement("div", { textContent: zh
+      ? "最近 3 次工坊记录，刷新即清空。日志不含账号、聊天或图片。"
+      : "Last 3 workshops, cleared on reload. No accounts, chats or images." }));
+    const versions=[`Helper ${env.script}`];
+    if(env.seatalk!=="unknown")versions.push("SeaTalk "+env.seatalk);
+    if(env.release!=="unknown")versions.push(env.release);
+    const client=[env.os,env.browser].filter(part=>part!=="unknown");
+    if(env.manager!=="unknown")client.push(env.manager+(env.managerVersion==="unknown"?"":" "+env.managerVersion));
+    wrapper.append(createElement("div", {textContent:versions.join(" · ")}));
+    if(client.length)wrapper.append(createElement("div", {textContent:client.join(" · ")}));
+    if (last) {
+      const details=createElement("details",{className:"spga-diag-steps"});
+      details.append(createElement("summary",{textContent:zh?"最近一次工坊流程":"Latest workshop steps"}));
+      for(const event of last.events){
+        const text=["+"+(event.elapsedMs/1000).toFixed(1)+"s",event.code];
+        if(event.httpStatus!=null)text.push("HTTP "+event.httpStatus);
+        if(event.errorCode!=null)text.push("("+event.errorCode+")");
+        if(event.retry)text.push("#"+event.retry);
+        details.append(createElement("div",{textContent:text.join(" ")}));
+      }
+      wrapper.append(details);
+    }
     if (groupUI.mode === "personal") {
       if (!avatarCheck.restored) {
         avatarCheck.restored = true;
@@ -3397,20 +3624,8 @@ function claimHelperPage() {
       wrapper.append(check, createElement("div", { textContent: avatarCheckText(),
         attributes: { "data-role": "avatar-check-result", role: "status" } }));
     }
-    const copyButton = createElement("button", {
-      className: "spga-button",
-      textContent: state.locale === "zh" ? "复制脱敏诊断" : "Copy sanitized diagnostics",
-      attributes: { type: "button", "data-action": "copy-diagnostics" },
-    });
-    copyButton.addEventListener("click", () => copyDiagnosticReport(copyButton));
-    wrapper.append(copyButton);
-    wrapper.append(createElement("div", { textContent: state.locale === "zh"
-      ? "仅复制环境版本和流程错误码，不包含账号、聊天内容或图片地址。耗时从本次操作开始计算。"
-      : "Copies versions and stage codes only; no account, chat or image URLs. Timing is relative to each attempt." }));
-    const events = state.diagnosticEvents.length
-      ? state.diagnosticEvents
-      : [{ time: "--:--:--", level: "info", message: t("diagnosticsEmpty") }];
-
+    const events = state.diagnosticEvents.filter(item=>Object.hasOwn(DIAGNOSTIC_CODES,item.code));
+    if (!events.length && !last) wrapper.append(createElement("div",{textContent:t("diagnosticsEmpty")}));
     for (const item of events) {
       const row = createElement("div", {
         className:
@@ -3421,9 +3636,6 @@ function claimHelperPage() {
               : "",
         textContent: `[${item.time}]${item.code ? ` #${item.attempt} +${(item.elapsedMs / 1000).toFixed(1)}s ${item.code}${item.errorCode !== null && item.errorCode !== undefined ? ` (${item.errorCode})` : ""}` : ""} ${localizeDiagnosticMessage(item)}`,
       });
-      if (state.locale === "en") {
-        row.title = item.message;
-      }
       wrapper.append(row);
     }
 
@@ -3971,42 +4183,6 @@ function claimHelperPage() {
         }
       }
     }, 800);
-  }
-
-  async function inspectSelectedAvatarFile(file) {
-    if (!(file instanceof File)) {
-      return;
-    }
-
-    let signature = "读取失败";
-    try {
-      const bytes = new Uint8Array(await file.slice(0, 4).arrayBuffer());
-      signature = Array.from(bytes)
-        .map((value) => value.toString(16).padStart(2, "0"))
-        .join("");
-    } catch (_error) {
-      // 诊断读取失败不应阻断 SeaTalk 自己的上传流程。
-    }
-
-    const isJpeg = ["ffd8ffdb", "ffd8ffe0", "ffd8ffe1", "ffd8ffe2"].includes(signature);
-    const isPng = signature === "89504e47";
-    const sizeText = `${Math.max(1, Math.round(file.size / 1024))} KB`;
-
-    if (!isJpeg && !isPng) {
-      state.hookStatus = `已选择文件，但文件内容不是 JPG/PNG（签名 ${signature}）。SeaTalk 会拒绝该文件。`;
-      addDiagnostic(`文件格式不兼容：${file.name}，签名 ${signature}。`, "error");
-    } else {
-      state.hookStatus = `已选择 ${file.name}（${sizeText}），正在等待 SeaTalk 发出上传请求。`;
-      addDiagnostic(`已捕获文件选择：${file.name}，${sizeText}。`);
-    }
-
-    sendHookConfig("avatar-file-selected", {
-      fileName: file.name,
-      fileType: file.type,
-      fileSize: file.size,
-      signature,
-    });
-    renderPanel();
   }
 
   function clearPendingTimeout() {
@@ -5341,7 +5517,15 @@ async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, 
       redirect: "error",
       signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(12000)]) : AbortSignal.timeout(12000),
     });
-    const data = await response.json();
+    let data;
+    try {
+      data = await response.json();
+      if (!data || Array.isArray(data) || typeof data !== 'object') throw Error('INVALID_REPLY');
+    } catch (error) {
+      if (error?.name === 'AbortError' || error?.name === 'TimeoutError') throw error;
+      // Keep the status of non-JSON error pages without retaining the body.
+      throw Object.assign(Error('INVALID_REPLY'), { httpStatus: response.status });
+    }
     return { httpStatus: response.status, errorCode: data.ErrorCode ?? null, fileName: data.FileName };
   }
 
@@ -5351,10 +5535,11 @@ async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, 
     try {
       if (typeof unsafeWindow === "undefined" || typeof unsafeWindow.Function !== "function") throw new Error('page-context');
       const presets = LOCAL_GIF_PRESETS.map(({ label, gifId }) => ({ label, gifId }));
-      const result = unsafeWindow.Function("presets", "locale", "entry", "studioProfile", "intent",
+      const result = unsafeWindow.Function("presets", "locale", "entry", "studioProfile", "intent", "environment",
         `"use strict"; ${resourceUrl.toString()}\n${registerAvatarResource.toString()}
-        return (${launchFavoritesGallery.toString()})(JSON.parse(presets), locale, entry, studioProfile, JSON.parse(intent));`
-      )(JSON.stringify(presets), state.locale, entry, studioProfile, JSON.stringify(studioIntent));
+        ${createStudioDiagnostics.toString()}\n${downloadDiagnosticReport.toString()}
+        return (${launchFavoritesGallery.toString()})(JSON.parse(presets), locale, entry, studioProfile, JSON.parse(intent), JSON.parse(environment));`
+      )(JSON.stringify(presets), state.locale, entry, studioProfile, JSON.stringify(studioIntent),JSON.stringify(getDiagnosticEnvironment()));
       if (result?.conflict) { offerInstallHelp(true); return; }
       if (studioIntent && !document.getElementById('spga-avatar-workshop')) return;
       document.getElementById(PANEL_ID)?.classList.remove('spga-open');
@@ -5368,7 +5553,7 @@ async function resolveAvatarResourceServices({ chunkUrl, updater, module, urls, 
   }
 
 /* Integrated favorites window. Signed URLs and all workspace state stay in page memory. */
-function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'manage', studioProfile = '', studioIntent = null) {
+function launchFavoritesGallery(presets = [], initialLocale = 'zh', entry = 'manage', studioProfile = '', studioIntent = null, diagnosticEnvironment = {}) {
 // Only fixed artwork from this table is inserted into either panel.
 const stickerIconPaths = {
   down: '<path d="m6 9 6 6 6-6"/>',
@@ -5807,7 +5992,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
 
   const language = createFavoritesLocalizer(initialLocale);
   const { ui, tr } = language;
-  const helperVersion = "5.6.2";
+  const helperVersion = "5.7.0";
 /* Metadata only. This module never stores preview URLs, credentials or account identifiers in exports. */
 function validMetadataId(id) { return typeof id === 'string' && /^[a-zA-Z0-9]{64}$/.test(id) && ['b0701','b0702','b0705'].includes(id.slice(33,38)); }
 function metadataText(value, max, multiline = false) {
@@ -9162,12 +9347,331 @@ function getFavoritesSession(namespace) {
     return workspaceReady;
   }
 const localStudio={};
+// Vector art for the square workshop. The only inputs are the local canvas
+// and a normalized phase. Frames and foreground effects are independent.
+function createStudioThemes({tau,at,paint,line,oval,gradient,gleam,disc,squareRim,edges,pulse,phase,clamp}){
+  const paths=new Map();
+  function ink(c,d,fill,edge,width){
+    // All paths below are fixed artwork. Do not cache interpolated positions.
+    if(!paths.has(d))paths.set(d,new Path2D(d));
+    const path=paths.get(d);
+    if(fill){c.fillStyle=fill;c.fill(path);}
+    if(edge){c.strokeStyle=edge;c.lineWidth=width;c.lineJoin=c.lineCap='round';c.stroke(path);}
+  }
+  function mirror(c,draw){
+    for(const sign of [-1,1]){
+      c.save();c.scale(sign,1);draw(sign);c.restore();
+    }
+  }
+  function box(c,x,y,w,h,r,color,edge,width){
+    c.beginPath();c.roundRect(x,y,w,h,r);paint(c,color,edge,width);
+  }
+
+  // Sea. The small wave mark and lettering sit inside the lower frame.
+  function seaMark(c,x,y,r){
+    at(c,x,y,r/50,0,()=>{
+      disc(c,0,0,50,'#02017c');c.clip();
+      ink(c,'M-52-52H52V33C13 43 -8 14 -52 22Z','#4788f8');
+      ink(c,'M-52-52H52V-2C22-6 5 21 -52 7Z','#00dff9');
+      ink(c,'M-52-52H52V-14C-7-4 -12-29 -52-24Z','#00ae5e');
+      ink(c,'M-52-52H52V-24C15-26 9-17-3-16C-24-19-32-26-52-24Z','#ff7600');
+      ink(c,'M-52-52H52V-42C17-49-3-21-52-35Z','#ed272a');
+    });
+  }
+  function seaWordmark(c){
+    seaMark(c,-79,0,37);
+    const navy='#060979';
+    ink(c,'M-27 14Q-10 26 -3 15Q2 6 -15 1Q-32-4 -24-14Q-17-22-3-14',null,navy,11);
+    ink(c,'M47 14C32 25 10 19 12-2C14-25 50-25 49 0H14',null,navy,11);
+    oval(c,84,0,18,19.5,0,null,navy,11);
+    line(c,103,-18,103,19,11,navy);
+  }
+  function seaFrame(c,t){
+    const swell=Math.sin(t*tau),sky=gradient(c,0,0,640,820,['#123bb2','#007ffa','#00c3f9','#224ada']);
+    squareRim(c,20,46,sky);squareRim(c,41,8,'#d3fdff');squareRim(c,6,6,'#91eaff');
+    // Two bright currents pass one another along the upper and side edges.
+    edges(c,k=>{
+      if(k===2)return;
+      for(let j=0;j<2;j++){
+        const f=phase(t+j/2+k*.29),x=80+640*f;
+        at(c,x,22,Math.sin(f*Math.PI),0,()=>{
+          line(c,-69,0,31,0,11,'#7aefff');
+          line(c,49,0,61,0,11,'#fff');
+        });
+      }
+    });
+    for(const s of [-1,1]){
+      const x=400+s*344;
+      gleam(c,x,56,38+13*pulse(2*t+s/4),'#1476d9');
+      gleam(c,x,56,31+13*pulse(2*t+s/4),'#fff');
+      gleam(c,x-s*53,36,9+8*pulse(t*2),'#abfbff');
+    }
+    c.beginPath();c.moveTo(-5,815);
+    for(let i=-2;i<4;i++){
+      const x=(i+t)*400,y=720;
+      c.lineTo(x,y);c.bezierCurveTo(x+107,y-80,x+293,y+80,x+400,y);
+    }
+    c.lineTo(820,820);c.closePath();paint(c,'#0b7dee','#ddffff',13);
+    at(c,400,800,1,0,()=>mirror(c,sign=>{
+      const f=t+sign*.17,dy=12*Math.sin(tau*f);
+      at(c,398+7*Math.sin(tau*f),dy,1,0,()=>{
+        ink(c,'M33 45L-455 45V-24C-366-87-225-19-173-90C-121-164-218-183-240-143C-235-221-105-245-50-149Q-22-114 33-115Z',
+          gradient(c,0,-202,0,3,['#72f1ff','#08b4fc','#1456ce']),'#e3fdff',12);
+        ink(c,'M20 26H-396V-32C-258-30-123-26-98-104C-80-156-144-200-208-163C-158-224-53-161-52-108Q-43-51 16-83Z','#2682f2');
+        ink(c,'M19 8H-346C-217-33-97-19-31-94Q-52-53 19-68Z','#0f43ad');
+        ink(c,'M-213-171C-128-233-75-177-62-155Q-111-209-170-166Q-195-163-213-171Z','#f9ffff');
+        ink(c,'M-312-56Q-258-79-190-54M-139-75Q-107-95-114-127',null,'#8cffff',8);
+      });
+      for(const [j,x,y,r] of [[0,132,-149,8],[1,175,-133,11],[2,246,-157,9],[3,92,-122,7]]){
+        const q=2*f+j*.18;
+        oval(c,x+9*Math.sin(tau*q),y-26*pulse(q),r*.8,r,sign*.45,'#d1ffff','#3588e3',3);
+      }
+    }));
+    at(c,400,723+3*swell,1.22,0,()=>{
+      box(c,-137,-52,274,105,52,'#fff','#133eab',6);
+      seaWordmark(c);
+    });
+  }
+  function reefFish(c,coral,t){
+    const edge=coral?'#9f3e1e':'#123b8d',body=coral?'#ff9022':'#16c5ef';
+    at(c,-18,0,1,.2*Math.sin(4*tau*t),()=>ink(c,'M5 0L-24-19Q-19-1-24 17Z',body,edge,5));
+    ink(c,'M-23 0Q2-40 37 0Q4 41-23 0Z',body,edge,5);
+    ink(c,'M2-15Q-7 0 2 15',null,'#fff8d0',8);disc(c,19,-2,4.3,edge);
+  }
+  function shoal(c,t){
+    for(let i=0;i<6;i++){
+      const sign=i%2?1:-1,p=phase(t+i*.167);
+      const x=400+sign*(277+39*Math.sin(tau*(p*2+i/3))),y=810-820*p;
+      at(c,x,y,i%3?.84:1.14,-1.12+.38*Math.sin(tau*p*2),()=>{
+        c.globalAlpha=clamp(8*Math.min(p,1-p),0,1);
+        reefFish(c,i%3===0,p);
+        disc(c,54,-17,6,'#a7eeff');paint(c,null,'#138fe6',3);
+        disc(c,69,-5,4,'#f7ffff');
+      });
+    }
+  }
+
+  // New Year. A vermilion paper-cut border, swaying gold cloud scrolls
+  // and the lion's blinking eyes all share the same loop clock.
+  function scroll(c,x,y,r,angle){
+    at(c,x,y,r,angle,()=>{
+      ink(c,'M-86 18C-108 15-98-28-63-18C-62-50-18-55-3-29C26-62 75-27 63-7Q91-12 101 20Z',
+        '#ffb035','#861732',7);
+      ink(c,'M-83 11C-99-4-68-22-61-7Q-53-39-23-31Q5-23-12-8C-26 4-49-11-31-17M-7 8Q15-40 45-22C61-8 37 12 32-3Q29-9 39-11M40 9Q75-10 87 12',
+        null,'#fff4ad',7);
+    });
+  }
+  function festival(c,t){
+    const cherry='#ae1230',shine=gradient(c,0,0,742,800,['#ffcc50','#fff7b0','#e5891f','#fff0a2','#ffbd43']);
+    squareRim(c,22,49,cherry);squareRim(c,21,29,'#f52e29');
+    squareRim(c,8,5,shine);squareRim(c,42,9,shine);
+    edges(c,k=>{
+      for(let i=0;i<10;i++){
+        const x=103+i*66,lit=pulse(2*t-(i+10*k)/10)**4;
+        at(c,x,23,1,0,()=>{
+          ink(c,'M-22 0L0-12L22 0L0 12Z',lit>.5?'#fff7b2':'#ff9226','#ffdf74',3);
+          if(lit>.2)gleam(c,0,0,26*lit,'#fffce6');
+        });
+      }
+    });
+    for(const s of [-1,1]){
+      const swing=.07*Math.sin(2*tau*t+s);
+      scroll(c,400+s*311,47,.96,s*.07+swing);
+      // Lion faces are inlaid into the bottom corners below the crop.
+      at(c,400+s*286,714+3*Math.sin(2*tau*t+s),1.02,s*.06,()=>lion(c,t));
+      scroll(c,400+s*321,774,.93,-s*.045+swing);
+      scroll(c,400+s*366,737,.48,-s*.1+swing);
+      for(const k of [0,1]){
+        const x=400+s*(k?289:347),y=k?55:65;
+        at(c,x,y,k?.64:1,swing*2,()=>{
+          line(c,0,3,0,70,6,cherry);
+          for(const dx of [-11,0,11])line(c,dx*.35,58,dx,110-Math.abs(dx),8,'#c91333');
+          disc(c,0,42,18,'#a1162a');disc(c,0,42,13,'#ffe168');disc(c,0,42,6,cherry);
+          line(c,-7,64,7,64,5,'#ffdb5b');
+        });
+      }
+    }
+    // Hand-lettered numerals keep the same widths in both locales.
+    at(c,400,731,1,0,()=>{
+      ink(c,'M-212 73Q-211 0-148-12Q-131-60-54-47Q0-88 54-47Q131-60 148-12Q211 0 212 73Z','#ac142e','#7d1023',15);
+      ink(c,'M-212 73Q-211 0-148-12Q-131-60-54-47Q0-88 54-47Q131-60 148-12Q211 0 212 73Z','#e82722',shine,8);
+      const two='M-21-12C-22-35 21-36 21-13Q21-1 4 8Q-17 18-21 31H22';
+      const digits=[two,'M0-29C-31-29-31 31 0 31S31-29 0-29Z',two,'M-21-28H23Q-6-2-11 31'];
+      digits.forEach((d,i)=>at(c,-97.5+i*65,5,1,0,()=>{
+        ink(c,d,null,'#982024',22);ink(c,d,null,gradient(c,0,-28,0,34,['#fffcdc','#ffe678','#ffb72d']),15);
+      }));
+      for(const s of [-1,1])gleam(c,s*161,19,17+8*pulse(2*t+s/4),'#fff4a6');
+    });
+  }
+  function lion(c,t){
+    const red='#ef2526',dark='#6f172c',gold='#ffca37',cream='#fff8d7',coal='#2e1934';
+    const blink=1-.9*pulse(t-.45)**100;
+    ink(c,'M-39-38Q-80-57-73-3Q-79 39-31 45H31Q79 39 73-3Q80-57 39-38Q0-59-39-38Z',red,dark,5);
+    mirror(c,s=>{
+      at(c,61,-20,.98,.09*Math.sin(2*tau*t+s),()=>{
+        ink(c,'M-5-8Q27-35 25-1Q24 18 0 17Z',gold,dark,5);
+        oval(c,13,2,6,10,.52,red);
+      });
+      oval(c,38,5,30,28,-.16,cream,dark,4);
+      oval(c,36,2,24,22,0,gold,red,4);
+      at(c,34,2,1,0,()=>{
+        c.scale(1,blink);
+        disc(c,0,0,19,coal);disc(c,-6,-6,7,'#fff');disc(c,8,5,3,'#fffef7');
+      });
+      ink(c,'M13-22Q36-50 61-30Q73-19 64-12Q59-8 50-19Q36-31 23-15Z',cream,dark,4);
+      ink(c,'M45 29Q60 18 68 28Q72 37 57 40L43 42Z',gold,dark,4);
+    });
+    disc(c,0,-33,20,dark);disc(c,0,-33,16,gold);disc(c,0,-33,11,'#11bca9');
+    gleam(c,0,-34,8,'#fff9b0');
+    box(c,-40,20,80,35,16,cream,dark,5);
+    box(c,-30,27,60,20,9,dark);
+    box(c,-20,39,40,6,3,'#ff7368');
+    for(const dx of [-17,0,17])box(c,dx-6,26,12,10,3,'#fffdf3');
+    mirror(c,()=>{
+      ink(c,'M-1 14Q14 5 29 17Q43 24 52 17Q55 39 24 34L0 26Z',cream,dark,4);
+    });
+    oval(c,0,13,18,12,0,gold,dark,4);
+    oval(c,0,11,9,5,0,'#fc5445');
+  }
+  function ingot(c){
+    oval(c,0,-4,26,20,0,'#ffdd4b','#ae5313',5);
+    ink(c,'M-47-19Q0 7 47-19L34 16Q29 29 0 29Q-29 29-34 16Z',
+      gradient(c,0,-19,0,29,['#fff490','#ffb713','#ffdb4e']),'#a7481d',5);
+    ink(c,'M-33-7Q0 10 33-7',null,'#fff7c0',5);
+    gleam(c,-10,-14,12,'#ffffea');
+  }
+  function fortune(c,t){
+    for(let i=0;i<10;i++){
+      const f=phase(t+i*.3),x=400+(i%2?1:-1)*(265+43*Math.cos(tau*(f+i*.33))),y=-56+925*f;
+      at(c,x,y,i%2?.83:1,.32*Math.sin(tau*f*2),()=>{
+        if(i%3===0)ingot(c);
+        else{
+          c.scale(.43+.57*pulse(3*f),1);
+          disc(c,0,0,27,'#ffad14');paint(c,null,'#a84018',5);
+          disc(c,0,0,20,'#ffc72f');paint(c,null,'#fff093',4);
+          box(c,-7,-7,14,14,2,'#c74417','#ffef8a',3);
+        }
+        gleam(c,24,-25,6+15*pulse(4*f),'#fff5af');
+      });
+    }
+  }
+
+  // Lamb. The scallops overlap to make a single continuous band of fleece.
+  function clover(c){
+    mirror(c,()=>{
+      for(const sign of [-1,1]){
+        c.save();c.scale(1,sign);
+        ink(c,'M0 0C-4-15 4-44 21-36Q29-33 26-23C41-27 43-7 25-3Q14 1 0 0Z',
+          '#59c868','#176851',4);
+        line(c,7,-7,19,-17,3,'#ccf68c');c.restore();
+      }
+    });
+    disc(c,0,0,6,'#ffe979');
+  }
+  function buttercup(c){
+    for(let i=0;i<5;i++){
+      c.rotate(tau/5);
+      oval(c,0,-16,12,16,0,'#ffe37b','#b7652c',3);
+    }
+    disc(c,0,0,12,'#e78830');disc(c,0,0,8,'#ffc54c');disc(c,-4,-4,3,'#fffedc');
+  }
+  function fleece(c,t){
+    squareRim(c,21,48,'#559686');
+    edges(c,k=>{
+      for(const layer of [0,1]){
+        for(let i=0;i<11;i++){
+          const x=40+72*i,y=12+5*Math.sin(tau*(t*2-i/11-k/4));
+          disc(c,x,y,layer?46:51,layer?'#fff9dd':'#559686');
+        }
+      }
+      for(let i=0;i<9;i++){
+        const x=112+72*i;
+        if(i%2===0)inkCurl(c,x,24,.58,.08*Math.sin(tau*2*t+i));
+        else{
+          oval(c,x+4,22,15,8,-.48,'#81c9a1');
+          oval(c,x-12,16,10,6,.68,'#4c9880');
+        }
+      }
+    });
+    squareRim(c,6,10,'#378574');
+    edges(c,k=>{
+      const swish=.12*Math.sin(tau*(2*t+k*.25));
+      at(c,67,60,1,swish,()=>{
+        oval(c,35,-14,30,14,-.5,'#86cb75','#3f835a',5);
+        oval(c,-20,31,29,14,-1.18,'#a8da78','#3f835a',5);
+        at(c,2,2,1.43,.17,()=>buttercup(c));
+        gleam(c,43,44,13+8*pulse(2*t+k*.25),'#ffb225');
+      });
+    });
+    // Keep the lamb centred in the scalloped hem, clear of the portrait.
+    at(c,400,721+3*Math.sin(2*tau*t),1.23,0,()=>{
+      mirror(c,()=>{
+        oval(c,103,21,24,11,-.64,'#a8da78','#3f835a',4);
+        oval(c,116,29,19,9,.2,'#81c9a1','#3f835a',3);
+      });
+      lamb(c,t);
+    });
+  }
+  function inkCurl(c,x,y,r,angle){
+    at(c,x,y,r,angle,()=>{
+      ink(c,'M-25 1C-13-37 33-21 21 8C14 28-18 17-8 0Q-4-6 3-1',null,'#d7a671',7);
+    });
+  }
+  function lamb(c,t){
+    const brown='#673d39',milk='#fffde9',apricot='#ffdaa8',wink=pulse(t-.57)**140;
+    mirror(c,sign=>{
+      at(c,50,-7,1,.18*Math.sin(tau*2*t+.4*sign),()=>{
+        ink(c,'M-3-3Q39-13 40 15Q31 37 1 20Z',milk,brown,5);
+        oval(c,21,11,13,6,.36,'#ff9d98');
+      });
+      oval(c,46,-17,24,24,.3,'#e9a763',brown,5);
+      ink(c,'M31-29Q55-47 61-22C64-4 40-5 47-20',null,'#944f2b',4);
+    });
+    const puff='M-50-6Q-62-25-41-32Q-32-53-13-46Q5-61 20-44Q40-45 43-30Q63-23 53-4Q69 8 53 23Q53 38 34 39Q25 55 8 50Q-7 60-22 48Q-40 51-47 36Q-66 32-58 12Q-65 4-50-6Z';
+    ink(c,puff,milk,brown,5);
+    oval(c,0,9,45,34,0,apricot,brown,4);
+    mirror(c,sign=>{
+      oval(c,31,15,9,5,0,'#ff927c');
+      oval(c,20,5,5.4,8*(1-wink*.8),0,'#442233');
+      if(wink<.7)disc(c,18,2,1.8,'#fff');
+    });
+    ink(c,'M-6 12Q0 10 6 12L0 17Z',brown,brown,2);
+    ink(c,'M-10 19Q-5 25 0 17Q5 25 10 19',null,brown,3);
+    ink(c,'M-41-18Q-48-30-28-33Q-19-50 0-39Q19-52 30-30Q47-32 42-15Q33-4 20-13Q6 0-8-11Q-20-4-26-15Q-35-8-41-18Z',
+      milk,brown,4);
+    inkCurl(c,-2,-26,.48,.03);
+    at(c,39,-24,.35,-.13,()=>buttercup(c));
+  }
+  function meadow(c,t){
+    for(let i=0;i<10;i++){
+      const f=phase(t+i*.29),x=400+(i%2?1:-1)*(261+42*Math.sin(tau*(f+i*.17))),y=884-967*f;
+      at(c,x,y,.73+.24*pulse(f*2),tau*f+i,()=>{
+        if(i%3===0)clover(c);else buttercup(c);
+        gleam(c,42,-13,7+10*pulse(4*f),'#fffbd1');
+      });
+    }
+  }
+
+  function icon(c,id){
+    if(id==='shoal')at(c,57,58,1.1,-.36,()=>reefFish(c,true,0));
+    if(id==='fortune')at(c,56,54,1.03,-.2,()=>ingot(c));
+    if(id==='meadow')at(c,56,56,1.21,.17,()=>clover(c));
+  }
+  return {icon,
+    frames:[['sea','心 Sea 工作','Sea-rious Work',40,seaFrame],['festival','新年如意','New Year',42,festival],['fleece','小羊牧场','Lamb',39,fleece]],
+    effects:[['shoal','鱼群','Fish',shoal],['fortune','元宝雨','Fortune',fortune],['meadow','幸运草','Clover',meadow]]};
+}
+
 // Shapes are authored at 800 x 800. Keep the face clear and make the
 // silhouette readable when the finished avatar is only 32 pixels wide.
 function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,berrySprig,sugarCane,cookieTrim,brightSnow,floatingHearts,confetti}){
   const tau=TAU;
+  const phase=(n)=>n-Math.floor(n);
+  const pulse=n=>.5+.5*Math.cos(tau*n);
+  const seasonal=createStudioThemes({tau,at,paint,line,oval,gradient,gleam,disc,squareRim,edges,pulse,phase,clamp});
   const frames=[
     ['plain','无框','None',0],
+    ...seasonal.frames,
     ['candy','圣诞糖','Candy',52,sugarCane],
     ['cookie','糖霜饼干','Cookie',63,cookieTrim],
     ['pine','松枝彩灯','Pine lights',54,pine],
@@ -9181,7 +9685,8 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
     ['daisy','雏菊格纹','Daisies',48,gingham],
   ];
   const effects=[
-    ['none','无','None'],
+    ['none','无特效','None'],
+    ...seasonal.effects,
     ['visible','大雪花','Snow',brightSnow],
     ['bold','特大雪花','Blizzard',brightSnow],
     ['fireworks','烟花','Fireworks',fireworks],
@@ -9190,16 +9695,8 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
     ['petals','花瓣','Petals',petals],
     ['bubbles','泡泡','Bubbles',bubbles]
   ];
-  const pins=[
-    ['none','无','None'],
-    ['hat','圣诞帽','Santa hat',santa],
-    ['crown','小皇冠','Crown',crown],
-    ['bow','蝴蝶结','Bow',bow]
-  ];
   const index=list=>Object.fromEntries(list.map(row=>[row[0],row]));
-  const border=index(frames),fx=index(effects),pin=index(pins);
-  const phase=(n)=>n-Math.floor(n);
-  const pulse=n=>.5+.5*Math.cos(tau*n);
+  const border=index(frames),fx=index(effects);
   function at(c,x,y,r,a,fn){
     c.save();c.translate(x,y);c.rotate(a);c.scale(r,r);fn();c.restore();
   }
@@ -9535,96 +10032,6 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
       oval(c,x-r*.37,y-r*.49,r*.26,r*.13,-.59,'#fff');disc(c,x+r*.43,y+r*.51,.12*r,'#ffebfb');
     }
   }
-  // One accessory is composed in its own local coordinates. The cuff stays
-  // near the hairline while the fabric and pom-pom move on different arcs.
-  function santa(c,t,moving){
-    const stroke='#682631',flutter=moving?Math.sin(tau*(2*t-.11)):0;
-    const px=72+flutter*8,py=5+Math.cos(tau*2*t)*(moving?7:0);
-    const cap=gradient(c,-54,-48,14,28,['#ff7161','#fa393b','#de1836','#b4142b']);
-    c.beginPath();c.moveTo(-79,26);c.bezierCurveTo(-77,-14,-50,-53,-9,-53);
-    c.bezierCurveTo(41,-56,px+6,py-32,px+5,py);
-    c.quadraticCurveTo(px-16,py+14,42,-9);c.lineTo(60,26);c.closePath();paint(c,cap,stroke,5);
-    c.beginPath();c.moveTo(36,-15);c.quadraticCurveTo(50,-12,56,15);c.lineTo(26,14);c.quadraticCurveTo(32,2,36,-15);
-    paint(c,'#a31129');c.beginPath();c.moveTo(35,-17);c.quadraticCurveTo(46,-11,54,6);paint(c,null,stroke,4);
-    c.beginPath();c.moveTo(-59,-8);c.quadraticCurveTo(-47,-35,-19,-40);c.lineCap='round';paint(c,null,'#ffafa0',6);
-    for(let i=0;i<4;i++){
-      const x=-49+i*20,y=-4-Math.sin(i*1.05)*9;
-      line(c,x-3,y-3,x,y+1,3,'#ffe5b2');line(c,x,y+1,x+4,y-4,3,'#ffe5b2');
-    }
-    const fleece=gradient(c,0,7,0,47,['#fffdf0','#fff6de','#ffd4ba']);
-    c.beginPath();c.moveTo(-87,23);c.quadraticCurveTo(-86,11,-66,11);
-    c.quadraticCurveTo(-54,1,-34,6);c.quadraticCurveTo(-21,-2,-3,4);
-    c.quadraticCurveTo(14,0,27,7);c.quadraticCurveTo(49,4,58,15);
-    c.bezierCurveTo(78,18,70,53,48,45);c.quadraticCurveTo(34,49,17,41);
-    c.quadraticCurveTo(0,45,-15,39);c.quadraticCurveTo(-31,45,-49,42);
-    c.quadraticCurveTo(-65,51,-74,46);c.quadraticCurveTo(-95,45,-87,23);
-    paint(c,fleece,stroke,5);line(c,-75,26,-65,21,6,'#fff');line(c,-27,14,-11,14,5,'#fff');
-    at(c,px,py,1,.2*flutter,()=>{
-      c.beginPath();c.moveTo(0,-16);c.bezierCurveTo(9,-22,17,-11,16,-6);
-      c.quadraticCurveTo(23,6,14,10);c.quadraticCurveTo(8,24,-3,17);
-      c.quadraticCurveTo(-17,20,-17,7);c.quadraticCurveTo(-23,-4,-14,-11);
-      c.quadraticCurveTo(-9,-19,0,-16);paint(c,'#fff8e5',stroke,4);
-      disc(c,-4,-7,5,'#fff');
-    });
-    at(c,30,22,.205,-.27,()=>berrySprig(c,0,0,0));
-  }
-  function crown(c,t,moving){
-    const gold=gradient(c,0,-47,0,44,['#fff5a2','#ffce38','#f98a12','#fff27d']);
-    shape(c,[-79,-23,-39,3,0,-43,39,3,79,-23,64,39,-64,39],gold,'#7b391b',6);
-    for(const [x,y] of [[-79,-23],[0,-43],[79,-23]]){
-      disc(c,x,y,12,'#7b391b');disc(c,x,y,7.5,'#ffdc45');disc(c,x-2,y-3,3,'#fff5cc');
-    }
-    c.beginPath();c.roundRect(-72,26,144,22,9);paint(c,'#ffdd62','#773720',5);
-    line(c,-59,35,54,35,4,'#fff7b9');
-    shape(c,[0,-16,18,3,0,23,-18,3],'#ff3873','#982a45',4);
-    line(c,-4,3,1,-4,4,'#ffcec0');
-    for(const sign of [-1,1]){
-      disc(c,45*sign,10,9,'#8e4e2b');disc(c,45*sign,10,6,'#35d4c3');
-      gleam(c,sign*64,-15,7+(moving?pulse(t*2+sign*.25)*10:5),'#fff');
-    }
-  }
-  function bow(c,t,moving){
-    for(const k of [1,-1]){
-      c.save();c.scale(k,1);c.rotate(moving?.075*Math.sin(tau*t*2):0);
-      shape(c,[4,2,35,-6,64,44,42,40,30,54],'#e23764','#882044',4);
-      c.beginPath();c.moveTo(0,0);c.bezierCurveTo(18,-30,62,-60,75,-38);
-      c.bezierCurveTo(90,-12,90,32,66,32);c.quadraticCurveTo(30,33,0,8);c.closePath();
-      paint(c,gradient(c,0,-41,0,35,['#ff96aa','#ff4479','#d3235c']),'#802248',5);
-      c.beginPath();c.moveTo(15,1);c.quadraticCurveTo(50,-15,58,-6);
-      c.quadraticCurveTo(32,-6,37,13);c.lineTo(15,8);paint(c,'#bb1449');
-      line(c,46,-24,56,-29,6,'#ffdce6');disc(c,66,3,5,'#ffc4dc');
-      c.restore();
-    }
-    c.beginPath();c.roundRect(-19,-17,38,38,13);
-    paint(c,'#ff80ad','#83214a',5);gleam(c,-3,-5,11,'#fff9e1');
-  }
-  function pinBox(p){
-    const width=p.size*8;
-    return {width,height:width*.58};
-  }
-  function placePin(p){
-    // Keep the pivot reachable, but let the square canvas clip the artwork.
-    // Rotating, resizing or enabling motion must never push it away from an edge.
-    const angle=p.angle===360?360:((p.angle%360)+360)%360;
-    return {...p,size:clamp(p.size,18,80),angle,x:clamp(p.x,0,800),y:clamp(p.y,0,800),
-      flipX:!!p.flipX,flipY:!!p.flipY};
-  }
-  function flipPin(p,axis){
-    // Mirror the current pose along the screen axes, even after a quarter turn.
-    const angle=p.angle===0 || p.angle===360?p.angle:360-p.angle;
-    return {...p,angle,[axis]:!p[axis]};
-  }
-  function drawPin(c,p,t){
-    const ink=pin[p.id]?.[3];
-    if(!ink)return;
-    const swing=p.moving?Math.sin(tau*t*2):0;
-    const sx=p.flipX?-1:1,sy=p.flipY?-1:1;
-    const angle=p.angle%360+3.5*swing*sx*sy;
-    at(c,p.x,p.y-swing*p.size*.34*sy,p.size*.04,angle*tau/360,()=>{
-      c.scale(sx,sy);
-      ink(c,t,p.moving);
-    });
-  }
   const drawFrame=(c,id,t)=>border[id]?.[4]?.(c,t);
   const drawEffect=(c,state,t)=>{
     const key=state.fx==='snow'?(state.snowStyle==='bold'?'bold':'visible'):state.fx;
@@ -9650,10 +10057,10 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
         c.rotate(tau/10);const color=['#f76c32','#f5a50b','#be55c4','#ef4067'][i%4];
         line(c,0,-14,0,-34,9,color);disc(c,0,-47,5,color);
       }
-    });
+    });else seasonal.icon(c,key);
     c.restore();
   }
-  return {frames,effects,pins,effectIcon,drawFrame,drawEffect,drawPin,pinBox,placePin,flipPin,trim:id=>border[id]?.[3]||0};
+  return {frames,effects,effectIcon,drawFrame,drawEffect,trim:id=>border[id]?.[3]||0};
 }
 
 /* The preview, thumbnail and exports share one normalized square scene.
@@ -9683,8 +10090,7 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
     ctx.imageSmoothingQuality='high';
     ctx.drawImage(img,0,0,layer.width,layer.height);
     const data=ctx.getImageData(0,0,layer.width,layer.height).data;
-    // Transparent margins are part of the composition. An animation must
-    // never refit the still behind a pin once the user has placed it.
+    // Keep transparent margins in the crop when an effect starts moving.
     let opaque=0,empty=0;
     for(let i=3;i<data.length;i+=4){
       if(data[i]<12)empty++;
@@ -9695,7 +10101,7 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
       bounds:[0,0,layer.width,layer.height]};
   }
   const trimSize=s=>decor.trim(s.border);
-  const overlayMoves=s=>s.fx!=='none' || !!(s.frameMotion && trimSize(s)) || !!s.pin?.moving;
+  const overlayMoves=s=>s.fx!=='none' || !!(s.frameMotion && trimSize(s));
   const isPng=s=>!s.source.motion && !overlayMoves(s);
   function geometry(s) {
     const [, , w,h]=s.source.bounds;
@@ -9922,7 +10328,7 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
     disc(c,0,12,7,'#e62e3a');disc(c,0,31,6,'#16714b');c.restore();
   }
   // Cache the biscuit separately from the photo so its icing stays above
-  // moving accessories without repainting the crumbs on every GIF frame.
+  // moving effects without repainting the crumbs on every GIF frame.
   function bakedEdge(side){
     const rim=canvas(side),c=rim.getContext('2d');
     c.scale(side/800,side/800);
@@ -9970,7 +10376,7 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
   }
   const decor=createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,berrySprig,sugarCane,cookieTrim,brightSnow,floatingHearts,confetti});
   // Keep the frame on its own transparent surface. A still frame only needs
-  // to be painted once, even over a GIF, falling snow or a floating pin.
+  // to be painted once, even over a GIF or a moving effect.
   function frameLayer(s,side){
     if(!trimSize(s))return null;
     const layer=canvas(side),c=layer.getContext('2d');
@@ -9988,10 +10394,9 @@ function createStudioOrnaments({TAU,clamp,disc,edges,squareRim,heart,faceWeight,
     return ()=>layer;
   }
   function foreground(c,t,s) {
-    if(s.fx==='none' && !s.pin)return;
+    if(s.fx==='none')return;
     c.save();c.scale(c.canvas.width/800,c.canvas.height/800);
-    c.save();decor.drawEffect(c,s,t);c.restore();
-    if(s.pin)decor.drawPin(c,s.pin,t);
+    decor.drawEffect(c,s,t);
     c.restore();
   }
   function scene(s,side){
@@ -11474,16 +11879,25 @@ async function applyStudioStill({services,client,group,profile,bytes,ctx,stage,s
   try{
     check();
     ctx.signal.addEventListener('abort',release,{once:true});
-    id=await upload(url);
+    try{id=await upload(url);}
+    catch(error){
+      if(ctx.active())ctx.trace?.('PNG_UPLOAD_FAILED');
+      throw error;
+    }
   }finally{
     ctx.signal.removeEventListener('abort',release);
     release();
   }
   check();
-  if(!studioStillId(id))throw Error('MEDIA');
+  if(!studioStillId(id)){ctx.trace?.('PNG_UPLOAD_FAILED');throw Error('MEDIA');}
   stage('verifyPng');
-  const image=await studioReadOriginal(services,id,ctx,true);
-  if(!sameStudioBytes(bytes,image))throw Error('MEDIA');
+  try{
+    const image=await studioReadOriginal(services,id,ctx,true);
+    if(!sameStudioBytes(bytes,image))throw Error('MEDIA');
+  }catch(error){
+    if(ctx.active())ctx.trace?.('PNG_VERIFY_FAILED',error?.httpStatus);
+    throw error;
+  }
   check();
   await sameProfile(ctx);
   check();
@@ -11491,9 +11905,16 @@ async function applyStudioStill({services,client,group,profile,bytes,ctx,stage,s
   if(profile.avatar===id)return true;
   stage('submitting');
   check();
-  const outcome=await client.updater.updateUserInfo(ctx.account,{avatar:id});
+  stage('request');
+  let outcome;
+  try{outcome=await client.updater.updateUserInfo(ctx.account,{avatar:id});}
+  catch(error){
+    if(ctx.active())ctx.trace?.('UPDATE_REPLY',null,error?.errorCode??error?.ErrorCode);
+    throw error;
+  }
   requireStudioContext(ctx);
   const code=outcome?.errorCode??outcome?.ErrorCode;
+  ctx.trace?.('UPDATE_REPLY',null,code);
   if(outcome===false || outcome?.success===false || outcome?.error ||
      (code!=null && Number(code)!==0))throw Error('UNCONFIRMED');
   stage('checking');
@@ -11649,8 +12070,9 @@ function bindStudioStill({group,cardName}={}){
 
 // The editor renders a local preview before allowing any upload.
 // The session interface deliberately offers no chat or message operations.
-function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',onClose,reviewing=false,onReview}){
+function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',onClose,reviewing=false,onReview,onFavorites,diagnostics,diagnosticEnvironment}){
   const t=(zh,en)=>locale==='en'?en:zh;
+  const trace=diagnostics.record;
   const layer=document.createElement('section');
   layer.id='spga-avatar-workshop';
   const dom=layer.attachShadow({mode:'closed'});
@@ -11660,15 +12082,11 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
   const art=localStudio.AvatarArt;
   const buttons=(items,kind)=>items.map(([key,zh,en])=>{
     const name=t(zh,en);
-    const swatch=key==='none' && kind==='pin'?'<i class="blank" aria-hidden="true"></i>':
-      '<canvas width="112" height="112" aria-hidden="true"></canvas>';
+    const swatch='<canvas width="112" height="112" aria-hidden="true"></canvas>';
     return '<button type="button" data-'+kind+'="'+key+'" aria-pressed="false" title="'+name+'">'+
       swatch+'<span>'+name+'</span></button>';
   }).join('');
-  const toggle=(id,label)=>'<button type="button" role="switch" aria-checked="false" disabled id="'+id+'">'+label+'<i aria-hidden="true"></i></button>';
-  const turnIcon='<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M17 9a7 7 0 1 0-1 5M17 4v5h-5"/></svg>';
-  const flipIcon='<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v3m0 4v2m0 4v3M7 4 2 15h5zm6 0 5 11h-5z"/></svg>';
-  const borders=buttons(art.decor.frames,'border'), effects=buttons(art.decor.effects,'fx'),pins=buttons(art.decor.pins,'pin');
+  const borders=buttons(art.decor.frames,'border'), effects=buttons(art.decor.effects,'fx');
   const sizes=[32,40,45,48];
   const small=sizes.map(n=>'<div><span class="mini" style="width:'+n+'px;height:'+n+'px"><canvas width="'+(n*2)+'" height="'+(n*2)+'"></canvas><img hidden alt=""></span>'+n+' px</div>').join('');
   const closeText=t('关闭','Close');
@@ -11712,9 +12130,18 @@ progress::-webkit-progress-value{background:#1882e3}
 #status{font-size:13px;line-height:1.5;margin:9px 0 0;color:#61788f}
 #status[data-tone="warn"]{color:#a94426}
 #status[data-tone="ok"]{color:#05795a;font-weight:600}
+#diagnosticTools{margin-top:8px;font-size:12px;color:#546e86}
+.diagnosticRow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+.diagnosticRow span{margin-right:auto}
+.diagnosticRow button{color:#0867b9;font-weight:600;min-height:29px}
+.diagnosticRow button:hover{text-decoration:underline}
+#logFeedback{color:#126955}
+#manualLog{width:100%;height:90px;border:1px solid #ccdbea;border-radius:7px;padding:7px;font:11px/1.5 ui-monospace,monospace}
 footer{gap:12px;padding:14px 19px 16px;position:sticky;bottom:0;background:white}
-#note{font-size:12px;line-height:1.5;color:#546e86;flex:1}
-#apply{padding:10px 19px;border-radius:10px;color:white;background:#0876db;font-size:14px;font-weight:640;min-height:41px;min-width:110px}
+.guidance{font-size:12px;line-height:1.5;color:#546e86;flex:1;min-width:0}
+#myStickers{display:block;color:#106fcb;padding:3px 0}
+#myStickers:hover{text-decoration:underline}
+#apply{user-select:none;padding:10px 19px;border-radius:10px;color:white;background:#0876db;font-size:14px;font-weight:640;min-height:41px;min-width:110px}
 #apply:not(:disabled):hover{background:#0465c1}
 .dock{position:fixed;top:18px;right:18px;z-index:2147483647;width:min(337px,calc(100vw - 36px));padding:13px 15px;border-radius:14px;gap:12px;font-size:13px}
 .dock p{margin:0 0 4px}
@@ -11752,48 +12179,32 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
 .key button[aria-checked=true] i{background:#0876db}
 .key button[aria-checked=true] i::after{left:15px}
 .key button[aria-checked=true]{color:#0465c1}
-.tray+.tray{margin-top:11px}
-.choice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tray+.tray{margin-top:9px}
+.choice{display:grid;gap:6px}
 .choice button{border-radius:10px;font-size:12px;color:#39546e;min-width:0;line-height:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid #e0eaf4;background:#f8fbff;padding:6px 1px}
 .choice button>span{min-width:0}
 .choice button[aria-pressed=true]{background:#e8f4ff;color:#0469c8;border-color:#1381ed;box-shadow:inset 0 0 0 .5px #1381ed;font-weight:650}
 .choice button:not([aria-pressed=true]):hover{background:#f0f7ff;border-color:#88beef}
-.borders button,.pins button{flex-direction:column}
-.borders canvas{width:min(54px,85%);height:auto;aspect-ratio:1;border-radius:4px;background:#ddeafb;box-shadow:0 1px 3px #22476b18}
+.borders{grid-template-columns:repeat(5,1fr)}
+/* Reserve the width of longer names so bold selection never shifts a column. */
+dialog:lang(zh) .borders [data-border=sea]{min-width:6em}
+.borders [data-border=gala]{min-width:5.25em}
+dialog:lang(en) .borders [data-border=sea]{min-width:8.3em}
+dialog:lang(en) .borders [data-border=pixel]{min-width:4.8em}
+.motion{grid-template-columns:.84fr repeat(5,minmax(0,1fr));align-items:stretch}
+.motion [data-fx=none]{grid-row:span 2}
+.motion button{flex-direction:column;padding-block:3px;gap:1px}
+.borders button{flex-direction:column;padding-block:4px}
+.borders canvas{width:min(48px,100%);height:auto;aspect-ratio:1;border-radius:4px;background:#ddeafb;box-shadow:0 1px 3px #22476b18}
 .motion canvas{width:18px;height:18px}
-.pins canvas,.blank{height:28px;width:28px}
-.blank{position:relative}
-.blank:before{content:"";position:absolute;inset:4px;border-radius:50%;border:1.5px solid #8396ae}
-.blank:after{content:"";position:absolute;left:5px;top:13px;width:18px;height:1.5px;background:#8396ae;transform:rotate(-45deg)}
-.pins button{padding-block:3px}
-dialog[lang=en] .motion button{font-size:11.5px}
-dialog[lang=en] .motion canvas{width:16px;height:16px}
+dialog[lang=en] :is(.borders,.motion) button{font-size:11px;letter-spacing:-.15px}
+dialog[lang=en] .motion canvas{width:17px;height:17px}
 .row{gap:8px;font-size:12px;color:#526b85;padding:9px 0 3px}
 .row input{display:block;flex:1;min-width:40px;height:18px;accent-color:#117bde;cursor:pointer;margin:0}
 .row label{min-width:33px}
-.row output,#scale{width:37px;text-align:right;font-variant-numeric:tabular-nums}
-#reset,#pinReset{font-size:18px;line-height:24px;width:24px;background:#eff5fa;border-radius:8px;color:#547392}
-#reset:hover,#pinReset:hover{background:#e0eefb;color:#0876db}
-#pinPanel{margin-top:7px;border-radius:12px;padding:5px 10px 9px;background:#f0f6fd}
-#pinPanel .row{padding-block:3px}
-.pinActions{gap:6px;grid-column:1/-1}
-.pinActions button{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;min-height:29px;border:1px solid #d7e4f2;border-radius:8px;background:white;color:#24496b;white-space:nowrap;font-weight:550}
-.pinActions button:hover{background:#f8fcff;border-color:#84bced}
-.pinActions button[aria-pressed=true]{background:#e2f1ff;color:#0465c1;border-color:#1381ed}
-.pinActions svg,.grip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
-#pinFlipY svg{transform:rotate(90deg)}
-#pinTurn{flex:.75}
-#pinReset{background:white;flex:0 0 30px}
-#pinHit{position:absolute;cursor:move;touch-action:none;background:transparent;border-radius:9px;outline:1.5px dashed transparent;user-select:none}
-#pinHit::before{content:"";position:absolute;top:50%;left:50%;width:48px;height:48px;transform:translate(-50%,-50%);border-radius:50%}
-.grip{display:grid;place-items:center;position:absolute;width:22px;height:22px;color:white;background:#026ed0;box-shadow:0 1px 4px #143d6e6b;border-radius:50%;border:1.5px solid #fff}
-.grip svg{width:14px;height:14px}
-#pinHandle,#pinHit[data-drag=resize]{cursor:nwse-resize}
-#pinRotate{cursor:grab}
-#pinHit[data-drag=rotate]{cursor:grabbing}
-#pinHit:is(:focus-visible,:hover,[data-drag]),#frame:hover #pinHit{outline-color:#fff;box-shadow:0 0 0 2px #0965b6ab}
-@media(hover:hover) and (pointer:fine){#frame:not(:hover) #pinHit:not(:focus-visible,[data-drag]) .grip{opacity:0}}
-#frame:not([tabindex]) #pinHit{display:none}
+#scale{width:37px;text-align:right;font-variant-numeric:tabular-nums}
+#reset{font-size:18px;line-height:24px;width:24px;background:#eff5fa;border-radius:8px;color:#547392}
+#reset:hover{background:#e0eefb;color:#0876db}
 dialog[data-target=group] #account{white-space:normal;overflow-wrap:anywhere;color:#0d6270;font-weight:600;max-width:none}
 header>div{min-width:0}
 dialog:has(#editing:not([hidden])) #account{max-width:none}
@@ -11801,23 +12212,43 @@ dialog:has(#editing:not([hidden])) .links{margin-top:9px;min-height:30px;border-
 dialog:has(#editing:not([hidden])) footer{padding-top:10px;z-index:1}
 dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19px;width:auto}
 @media(min-width:725px){
-  dialog:has(#editing:not([hidden])){width:min(800px,calc(100vw - 32px))}
-  .workbench:has(#editing:not([hidden])){display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1fr);align-items:start;gap:22px}
+  dialog:lang(en) .borders [data-border=gala]{min-width:5.6em}
+  dialog:lang(en) .borders [data-border=pixel]{min-width:5.1em}
+  dialog:has(#editing:not([hidden])){width:min(816px,calc(100vw - 32px))}
+  .workbench:has(#editing:not([hidden])){display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);align-items:start;gap:20px}
   .workbench:has(#editing:not([hidden])) .preview{flex-direction:column;gap:13px;padding:16px 8px 10px}
   .workbench:has(#editing:not([hidden])) .sizes{width:94%;display:grid;grid-template-columns:repeat(4,1fr);align-items:end;gap:3px}
   .workbench:has(#editing:not([hidden])) .sizes>div{grid-template-columns:auto;gap:4px;font-size:11px}
-  .workbench:has(#editing:not([hidden])) #frame{width:clamp(206px,min(90%,34vh),274px)}
+  .workbench:has(#editing:not([hidden])) #frame{width:clamp(200px,min(89%,31vh),244px)}
   .workbench:has(#editing:not([hidden])) #sources{margin-bottom:10px}
-  .workbench:has(#editing:not([hidden])) .photo:has(#pinPanel:not([hidden])) #frame{width:clamp(176px,28vh,232px)}
   .workbench:has(#editing:not([hidden])) .photo{position:sticky;top:74px}
   dialog:has(#editing:not([hidden])) #apply{min-width:144px}
 }
-@media(min-width:725px) and (max-height:720px){
-  .borders canvas{width:44px}.choice{gap:4px}.borders button{padding-block:4px}
+@media(min-width:725px) and (max-height:789px){
+  .borders canvas{width:40px}.choice{gap:4px}.borders button{padding-block:3px}
   .tray+.tray{margin-top:6px}
   .workbench:has(#editing:not([hidden])) .preview{gap:9px;padding:10px 6px 5px}
-  .workbench:has(#editing:not([hidden])) .photo:has(#pinPanel:not([hidden])) #frame{width:175px}
+  .workbench:has(#editing:not([hidden])) #frame{width:clamp(182px,29vh,215px)}
   .key{margin-bottom:4px}
+}
+@media(min-width:725px) and (max-height:715px){
+  header{padding-block:10px}
+  dialog:has(#editing:not([hidden])) footer{padding-block:8px}
+  .motion button{padding-block:2px}
+  .workbench:has(#editing:not([hidden])) .photo{top:64px}
+}
+@media(min-width:725px) and (max-height:599px){
+  .workbench:has(#editing:not([hidden])) #frame{width:158px}
+}
+@media(max-width:724px),(max-height:599px){
+  .traynav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#eff4fa;border-radius:10px;padding:3px;gap:4px;margin-bottom:6px}
+  .traynav button{min-height:30px;border-radius:8px;font-size:12px;font-weight:550;color:#456079}
+  .traynav button[aria-pressed=true]{background:white;color:#066ac9;box-shadow:0 1px 4px #12386421}
+  .traynav button[data-active]::after{content:"";width:5px;height:5px;background:#0876db;display:inline-block;margin-left:5px;vertical-align:middle;border-radius:50%}
+  .workbench:not([data-tray=borders]) .tray:has(.borders),
+  .workbench:not([data-tray=motion]) .tray:has(.motion),
+  .tray .key strong,.tray .key:not(:has(button)){display:none}
+  .tray .key{justify-content:flex-end;margin-bottom:5px}
 }
 @media(max-width:724px){
   dialog:has(#editing:not([hidden])){width:min(488px,calc(100vw - 18px))}
@@ -11826,41 +12257,37 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
   .workbench:has(#editing:not([hidden])) .sizes{grid-template-columns:1fr 1fr;align-items:end;gap:8px}
   .workbench:has(#editing:not([hidden])) .sizes>div{font-size:10.5px;display:flex;flex-direction:column;gap:2px}
   #editing{margin-top:7px}
-  .traynav{display:grid;grid-template-columns:repeat(3,1fr);background:#eff4fa;border-radius:10px;padding:3px;gap:3px;margin-bottom:6px}
-  .traynav button{padding:5px 0;font-size:12px;line-height:19px;border-radius:8px;color:#456079;font-weight:550}
-  .traynav button[aria-pressed=true]{background:white;color:#066ac9;box-shadow:0 1px 4px #12386421}
-  .traynav button[data-active]::after{content:"";width:5px;height:5px;background:#0876db;display:inline-block;margin-left:4px;vertical-align:middle;border-radius:50%}
-  .workbench:not([data-tray=pins]) :is(.tray:has(.pins),#pinPanel),
-  .workbench:not([data-tray=borders]) .tray:has(.borders),
-  .workbench:not([data-tray=motion]) .tray:has(.motion),
-  .tray .key strong,.tray .key:not(:has(button)){display:none}
-  .tray .key{justify-content:flex-end;margin-bottom:5px}
-  .workbench[data-tray=pins] .photo:has(#pinPanel:not([hidden])) :is(#frame,.sizes){max-height:165px}
-  .workbench[data-tray=pins] .photo:has(#pinPanel:not([hidden])) #frame{max-width:165px}
   .motion button{padding:10px 0}
-  .pins button{padding-block:7px}
-  .borders{grid-template-columns:repeat(6,minmax(0,1fr))}
   .choice{gap:4px}
   .choice button{font-size:11px;padding:4px 0;gap:2px;line-height:14px}
   .borders canvas{width:min(40px,90%)}
-  .pins canvas,.blank{width:25px;height:25px}
   .tray+.tray{margin-top:5px}.key{margin-bottom:4px}
   .motion button,dialog[lang=en] .motion button{min-height:31px;font-size:11px}
   .motion canvas{height:15px;width:15px}
   .row{padding-block:5px 0}
-  #pinPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px;padding:4px 8px}
-  #pinPanel .row{gap:3px;min-width:0}#pinPanel .row input{width:0;min-width:20px}#pinPanel .row label,#pinPanel .row output{flex:none}
-  #pinPanel .row label{min-width:fit-content}#pinPanel output{width:34px}
-  .pinActions button{font-size:11.5px;gap:2px}
 }
 @media(max-width:420px){
-  .borders{grid-template-columns:repeat(4,minmax(0,1fr))}
   .borders canvas{width:35px}
   .choice button{font-size:11px}
-  dialog[lang=en] .motion button{flex-direction:column}
+  .motion{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:724px) and (max-height:824px){
+  header{padding-block:9px}
+  dialog:has(#editing:not([hidden])) footer{padding-block:8px}
+  dialog:has(#editing:not([hidden])) .links{padding-top:5px;margin-top:5px;min-height:24px}
+  .workbench:has(#editing:not([hidden])) #frame{width:min(49%,19vh,154px)}
+  #sources.compact{margin-bottom:8px}
+  .workbench:has(#editing:not([hidden])) .preview{padding:9px 6px}
+  .workbench:has(#editing:not([hidden])) .sizes{gap:4px}
+  .borders button{padding-block:3px}
 }
 @media(max-width:395px){main{padding:0 12px}header,footer{padding:12px}.preview{gap:11px}.sizes{min-width:91px}.sizes>div{gap:4px}.row{gap:6px}.links{gap:8px;flex-wrap:wrap}#info{font-size:11px}#account{max-width:190px}#apply{min-width:90px;padding:9px 12px}}
-@media(max-width:350px){.motion button{flex-direction:column}#pinPanel{display:block}.links{font-size:12px}}
+@media(max-width:350px){
+  .links{font-size:12px}
+  .borders{column-gap:2px;margin-inline:-6px}
+  dialog:lang(en) .borders button{letter-spacing:-.35px}
+  dialog:lang(en) .borders [data-border=sea]{min-width:8em}
+}
 @media(max-height:570px){.preview{min-height:130px;padding-block:10px}.sizes{gap:3px}#frame{max-width:142px}header,footer{padding-block:9px}}
 </style>
     <dialog aria-labelledby="heading" aria-describedby="account note" lang="${locale==='en'?'en':'zh-CN'}" data-target="${group?'group':'personal'}">
@@ -11883,10 +12310,6 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
         <section class="preview" hidden>
           <div id="frame" role="group" aria-label="${t('方形头像预览','Square avatar preview')}">
             <canvas width="512" height="512"></canvas><img hidden alt="${t('生成效果','Avatar preview')}">
-            <button id="pinHit" type="button" hidden title="${t('拖动贴饰，超出画面的部分会裁掉','Drag to move. Parts outside the square are cropped.')}" aria-label="${t('移动贴饰，方向键微调，按加减号调整大小','Move accessory with arrows, resize with plus and minus')}">
-              <span id="pinHandle" class="grip" title="${t('拖动缩放','Drag to resize')}" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 3h4m-4 0v4m10 6H9m4 0V9M3 3l10 10"/></svg></span>
-              <span id="pinRotate" class="grip" title="${t('拖动旋转','Drag to rotate')}" aria-hidden="true">${turnIcon}</span>
-            </button>
           </div>
           <div class="sizes">${small}</div>
         </section>
@@ -11896,35 +12319,20 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
             <input id="zoom" type="range" min="100" max="260" value="100" step="1">
             <span id="scale">100%</span><button id="reset" aria-label="${t('重置构图','Reset crop')}" title="${t('重置构图','Reset crop')}">↺</button>
           </div>
-          <div id="pinPanel" hidden>
-            <div class="row pinActions" role="group" aria-label="${t('调整贴饰','Adjust accessory')}">
-              <button type="button" id="pinFlipX" aria-pressed="false" title="${t('左右翻转','Flip horizontally')}" aria-label="${t('左右翻转','Flip horizontally')}">${flipIcon}${t('左右翻转','Flip H')}</button>
-              <button type="button" id="pinFlipY" aria-pressed="false" title="${t('上下翻转','Flip vertically')}" aria-label="${t('上下翻转','Flip vertically')}">${flipIcon}${t('上下翻转','Flip V')}</button>
-              <button type="button" id="pinTurn" title="${t('顺时针旋转 90°','Rotate 90° clockwise')}" aria-label="${t('顺时针旋转 90°','Rotate 90° clockwise')}">${turnIcon}90°</button>
-              <button type="button" id="pinReset" title="${t('重置贴饰','Reset accessory')}" aria-label="${t('重置贴饰','Reset accessory')}">↺</button>
-            </div>
-            <div class="row"><label for="pinSize">${t('大小','Size')}</label><input type="range" id="pinSize" min="18" max="80" step="1"><output for="pinSize" id="pinPercent"></output></div>
-            <div class="row"><label for="pinAngle">${t('角度','Angle')}</label><input type="range" id="pinAngle" min="0" max="360" step="1"><output for="pinAngle" id="pinDegrees"></output></div>
-          </div>
         </div>
         </div>
         <section id="editing" hidden>
           <div class="traynav" role="group" aria-label="${t('编辑工具','Editing tools')}">
             <button type="button" aria-pressed="true" data-tool="borders">${t('边框','Frames')}</button>
             <button type="button" aria-pressed="false" data-tool="motion">${t('特效','Effects')}</button>
-            <button type="button" aria-pressed="false" data-tool="pins">${t('贴饰','Accessories')}</button>
           </div>
           <div class="tray">
-            <div class="key"><strong>${t('边框','Frames')}</strong>${toggle('frameMotion',t('动态边框','Animate frame'))}</div>
+            <div class="key"><strong>${t('边框','Frames')}</strong><button type="button" role="switch" id="frameMotion" aria-checked="false" disabled>${t('动态边框','Animate frame')}<i aria-hidden="true"></i></button></div>
             <div class="choice borders" role="group" aria-label="${t('边框','Frames')}">${borders}</div>
           </div>
           <div class="tray">
             <div class="key"><strong>${t('特效','Effects')}</strong></div>
             <div class="choice motion" role="group" aria-label="${t('特效','Effects')}">${effects}</div>
-          </div>
-          <div class="tray">
-            <div class="key"><strong>${t('贴饰','Accessories')}</strong>${toggle('pinMotion',t('贴饰飘动','Float'))}</div>
-            <div class="choice pins" role="group" aria-label="${t('贴饰','Accessories')}">${pins}</div>
           </div>
         </section>
         </div>
@@ -11934,8 +12342,19 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
           <span id="info"></span></div>
         <progress hidden max="1" value="0" aria-label="${t('生成进度','Rendering')}"></progress>
         <div id="status" role="status" aria-live="polite" hidden></div>
+        <section id="diagnosticTools" hidden aria-label="${t('本次工坊诊断','Workshop diagnostics')}">
+          <div class="diagnosticRow">
+            <span>${t('仅本次 · 不含账号或图片','This attempt only · No account or images')}</span>
+            <button type="button" id="copyLog">${t('复制诊断','Copy report')}</button>
+            <button type="button" id="saveLog">${t('导出日志','Export JSON')}</button>
+          </div>
+          <div id="logFeedback" role="status"></div>
+          <textarea id="manualLog" readonly hidden aria-label="${t('脱敏诊断','Sanitized report')}"></textarea>
+        </section>
       </main>
-      <footer hidden><span id="note"></span><button id="apply" type="button" disabled>${action}</button></footer>
+      <footer hidden><div class="guidance"><span id="note"></span>
+        <button id="myStickers" type="button" hidden>${t('打开我的表情','Open My stickers')}</button>
+      </div><button id="apply" type="button" disabled>${action}</button></footer>
     </dialog>
     <aside class="dock" hidden>
       <img id="dockImg" alt=""><div><p>${t('作品保留 3 分钟。打开 SeaTalk 表情栏的 ♥ 收藏并滑到顶部，核对好后自动返回。','Draft kept for 3 minutes. Open ♥ Favorites in SeaTalk and scroll to the top. The preview will return when ready.')}</p>
@@ -11956,7 +12375,8 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
   };
   let serial=0,delay,renderJob,raf,watcher,parked=false,returnTimer,deadline,disposed=false,terminal=false;
   let draft,preview,prepared=false,preparing,submitting=false,drag,effect='none',border='plain',readyMode='';
-  const canEdit=()=>!disposed && !terminal && !reviewing && !submitting;
+  let nextStep,unlockTimer,showFavorites=false;
+  const canEdit=()=>!disposed && !terminal && !reviewing && !submitting && !nextStep;
   const sources=$('#sources'),current=$('#current'),choose=$('#again'),footer=$('footer');
   const sourceChoice=hasImage=>{
     sources.hidden=fromFavorite;
@@ -11968,9 +12388,34 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
     choose.setAttribute('aria-pressed',String(draft?.origin==='file'));
   };
   const guard=k=>k===serial && !disposed && !terminal;
-  const notify=(msg='',tone='')=>{status.hidden=!msg;status.textContent=msg;status.dataset.tone=tone;};
+  const tools=$('#diagnosticTools'),feedback=$('#logFeedback'),manualLog=$('#manualLog');
+  let logRequest=0;
+  async function exportLog(event){
+    if(!event.isTrusted || event.detail>1 || tools.hidden || disposed || !dlg.open || !layer.isConnected)return;
+    const request=++logRequest;
+    const report=JSON.stringify({schema:2,environment:diagnosticEnvironment,workshop:diagnostics.snapshots(locale!=='en')},null,2);
+    const download=event.currentTarget===$('#saveLog');
+    const active=()=>request===logRequest && !disposed && dlg.open && !tools.hidden;
+    manualLog.hidden=true;manualLog.value='';feedback.textContent='';
+    try{
+      if(download)downloadDiagnosticReport(report);
+      else await navigator.clipboard.writeText(report);
+      if(active())feedback.textContent=download?t('已请求下载 JSON','Download requested'):t('已复制诊断','Report copied');
+    }catch(_){
+      if(!active())return;
+      feedback.textContent=t('请手动复制下方诊断。','Copy the report below manually.');
+      manualLog.hidden=false;manualLog.value=report;manualLog.focus();manualLog.select();
+    }
+  }
+  $('#copyLog').onclick=$('#saveLog').onclick=exportLog;
+  const notify=(msg='',tone='',code='')=>{
+    status.hidden=!msg;status.textContent=msg;status.dataset.tone=tone;
+    if(code)status.dataset.code=code;else delete status.dataset.code;
+    ++logRequest;tools.hidden=tone!=='warn';feedback.textContent='';
+    manualLog.hidden=true;manualLog.value='';
+  };
   const details=()=>{
-    if(preview?.unchanged)return !draft?.source.motion?t('试试边框、特效或贴饰。','Try a frame, effect or accessory.'):t('选个装饰吧，原动画会保留。','Add a decoration. The original motion stays.');
+    if(preview?.unchanged)return !draft?.source.motion?t('试试边框或特效。','Try a frame or effect.'):t('可加边框或特效，原动画会保留。','Add a frame or effect and keep the original motion.');
     if(preview?.type==='image/png' || (!preview && draft && art.isPng(draft)))return group?
       t('PNG 不加入收藏。群成员可能收到通知。','No sticker added. Members may be notified.'):
       t('直接使用这张 PNG，不加入收藏。','Applies this PNG without adding a sticker.');
@@ -11998,16 +12443,20 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
   }
   function close(){
     if(disposed)return;
+    if(submitting && !terminal)trace('CANCELLED');
+    nextStep=null;clearTimeout(unlockTimer);
     disposed=true;cancelWork();clearInterval(watcher);clearTimeout(returnTimer);clearTimeout(deadline);
-    gripObserver?.disconnect();cancelAnimationFrame(gripRaf);
     session.close();releasePreview();releaseDraft();
     window.removeEventListener('pagehide',close);
     if(dlg.open)dlg.close();layer.remove();onClose(submitting,!terminal);
   }
   function invalidate(){
     if(disposed || terminal)return;
+    trace('TARGET_CHANGED');
     if(!layer.isConnected)return close();
     const writing=submitting;
+    nextStep=null;clearTimeout(unlockTimer);
+    $('#myStickers').hidden=true;
     submitting=false;terminal=true;cancelWork();releasePreview();clearInterval(watcher);clearTimeout(returnTimer);
     if(parked)resume();
     if(!dlg.open && layer.isConnected)dlg.showModal();
@@ -12033,8 +12482,16 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
     clearTimeout(returnTimer);parked=false;readyMode='';$('.dock').hidden=true;
     $('#dockImg').removeAttribute('src');show();sync();
   }
+  // Record blocked states on transition, never at every polling tick. A user
+  // who cannot reach Confirm still has a useful report to export.
+  const gateCodes={
+    'no-editor':'EDITOR_UNAVAILABLE',busy:'PROFILE_BUSY',missing:'FAVORITE_MISSING',
+    list:'INVENTORY_LOADING','list-row':'INVENTORY_ROW','list-conflict':'INVENTORY_CONFLICT',
+    'list-duplicate':'INVENTORY_DUPLICATE',picker:'PICKER_REQUIRED',review:'REVIEW_REQUIRED'
+  };
+  let lastGate='';
   function sync(){
-    if(terminal || disposed || submitting)return;
+    if(terminal || disposed || submitting || nextStep)return;
     if(!prepared || !preview){button.disabled=true;return;}
     if(preview.unchanged){
       note.textContent=details();button.disabled=true;return;
@@ -12042,6 +12499,13 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
     const ready=session.availability(preview.type,preview.edited);
     if(parked && !['ready','account','missing'].includes(ready))return;
     if(readyMode===ready && !parked)return;
+    const gate=gateCodes[ready]||'';
+    if(gate!==lastGate || (gate && !readyMode)){
+      if(gate)trace(gate);
+      else if(['ready','automatic','native'].includes(ready))trace('READY');
+      lastGate=gate;
+    }
+    if(ready==='no-editor' || ready.startsWith('list'))notify('','warn');
     readyMode=ready;
     button.disabled=true;button.textContent=action;note.textContent=details();
     if(ready==='account')return invalidate();
@@ -12089,16 +12553,18 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
     try{
       const data=await session.prepare();
       if(disposed || terminal)return;
+      trace('TARGET_READY');
       account.textContent=(group?t('目标群 · ','Group · '):t('我的头像 · ','My avatar · '))+data.name;
       account.title=account.textContent;prepared=true;
       current.disabled=false;
       if(fromFavorite){
-        if(reviewing){sourceChoice(true);await display(data.bytes,serial,'image/gif',{direct:true});}
+        if(reviewing){trace('SOURCE_FAVORITE');sourceChoice(true);await display(data.bytes,serial,'image/gif',{direct:true});}
         else await loadSource('favorite',data.bytes);
       }
       sync();
     }catch(error){
       if(disposed || terminal)return;
+      trace('TARGET_FAILED',error?.httpStatus);
       account.textContent=t('暂时无法应用','Cannot apply yet');
       if(group && ['SERVICE','TIMEOUT'].includes(error?.message)){
         notify(t('SeaTalk 尚未就绪。可先保存图片，刷新后再打开群设置。','SeaTalk is not ready. Save the image, reload, and reopen group settings.'),'warn');
@@ -12147,6 +12613,7 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
       for(const el of all('.preview canvas'))el.hidden=true;
       for(const img of all('.preview img'))img.hidden=false;
       preview={bytes,url,k,type,edited,unchanged};
+      trace(type==='image/png'?'PNG_READY':'GIF_READY');
       $('#format').textContent=type==='image/png'?'PNG':t('动态 GIF','Animated GIF');
       info.textContent=loaded.naturalWidth+' × '+loaded.naturalHeight+' · '+Math.ceil(bytes.length/1000)+' KB';
       progress.hidden=true;
@@ -12233,7 +12700,6 @@ function releaseDraft(){
   }
   draft=drag=null;
   swatchKey='';clearTimeout(swatchTimer);
-  pinHit.hidden=true;delete pinHit.dataset.drag;
   for(const thumb of all('.borders canvas'))thumb.width=thumb.width;
 }
 function redraw(){
@@ -12248,10 +12714,10 @@ function redraw(){
   draft.x=geom.x;draft.y=geom.y;
   const motion=draft.source.motion;
   const still=art.isPng(draft);
-  syncAdornment();
+  syncTools();
   if(!swatchKey)renderBorderChoices();
   else{clearTimeout(swatchTimer);swatchTimer=setTimeout(renderBorderChoices,160);}
-  const original=!draft.pin && effect==='none' && border==='plain' && draft.zoom===100 && !draft.x && !draft.y;
+  const original=effect==='none' && border==='plain' && draft.zoom===100 && !draft.x && !draft.y;
   const unchanged=original && ['current','sticker'].includes(draft.origin);
   const reuse=original && motion && (unchanged || fromFavorite || draft.direct);
   note.textContent=details();
@@ -12307,6 +12773,7 @@ function redraw(){
       await display(bytes,k,still?'image/png':'image/gif',{edited:true,unchanged});
     }catch(error){
       if(job.signal.aborted || !guard(k))return;
+      trace(error?.message==='GIF_TOO_LARGE'?'TOO_LARGE':'RENDER_FAILED');
       progress.hidden=true;info.textContent='';
       notify(error?.message==='GIF_TOO_LARGE'?
         t('动图仍超过 2 MB，请换一段更短的 GIF。','The result is still over 2 MB. Choose a shorter GIF.'):
@@ -12335,6 +12802,7 @@ function currentSourceWarning(error,received){
 }
 async function loadSource(origin,value){
   if(!canEdit() || (fromFavorite && origin!=='favorite'))return;
+  trace({file:'SOURCE_FILE',current:'SOURCE_CURRENT',sticker:'SOURCE_STICKER',favorite:'SOURCE_FAVORITE'}[origin]);
   cancelWork();releasePreview();releaseDraft();
   const job=renderJob=new AbortController(),k=serial;
   if(prepared)notify();
@@ -12397,12 +12865,13 @@ async function loadSource(origin,value){
     }
     // Every new selection starts clean. A previous photo's effect must
     // never turn a new local still into a GIF or add it to Favorites.
-    effect='none';border='plain';draft.frameMotion=false;draft.pin=null;setTray('borders');
+    effect='none';border='plain';draft.frameMotion=false;setTray('borders');
     sourceChoice(true);
     renderJob=null;
     redraw();
   }catch(error){
     if(job.signal.aborted || !guard(k))return;
+    trace('SOURCE_FAILED',error?.httpStatus);
     sourceChoice(false);info.textContent='';
     notify(error?.message==='GIF_LIMIT'?
       t('这张 GIF 太大或帧数太多。请用更短、更小的动图。','This GIF is too large or has too many frames. Try a smaller, shorter one.'):
@@ -12452,9 +12921,7 @@ const move=(x,y)=>{
 };
 // Preview buttons render local pixels only. They never start workers, animate
 // independently, or duplicate decoded GIFs. Cache the gallery between edits.
-const pinHit=$('#pinHit'),pinPanel=$('#pinPanel'),pinMotion=$('#pinMotion'),frameMotion=$('#frameMotion');
-const pinHandle=$('#pinHandle'),pinRotate=$('#pinRotate');
-const flipX=$('#pinFlipX'),flipY=$('#pinFlipY');
+const frameMotion=$('#frameMotion');
 let swatchKey='',swatchTimer;
 function renderBorderChoices(){
   clearTimeout(swatchTimer);
@@ -12473,160 +12940,97 @@ function renderBorderChoices(){
     render(thumb.getContext('2d'),.16,0);
   }
 }
-function renderTools(){
-  for(const b of all('[data-pin]')){
-    const thumb=b.querySelector('canvas');
-    if(!thumb)continue;
-    const c=thumb.getContext('2d');
-    c.save();c.scale(thumb.width/800,thumb.width/800);
-    art.decor.drawPin(c,{id:b.dataset.pin,size:96,x:400,y:400,angle:0,moving:false},0);c.restore();
-  }
-  for(const b of all('[data-fx]')){
-    const thumb=b.querySelector('canvas');
-    art.decor.effectIcon(thumb.getContext('2d'),b.dataset.fx);
-  }
-}
-renderTools();
-function newPin(id,moving=!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
-  return art.decor.placePin({id,x:400,y:162,size:id==='hat'?49:41,angle:id==='hat'?-7:0,moving});
+for(const b of all('[data-fx]')){
+  const thumb=b.querySelector('canvas');
+  art.decor.effectIcon(thumb.getContext('2d'),b.dataset.fx);
 }
 function setTray(name){
   $('.workbench').dataset.tray=name;
   for(const b of all('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===name));
 }
 for(const b of all('[data-tool]'))b.onclick=()=>setTray(b.dataset.tool);
-function positionGrips(){
-  const p=draft?.pin;
-  if(!p || pinHit.hidden || drag?.pin)return;
-  // Prefer opposite corners. If a corner is cropped, keep the controls
-  // inside the preview and leave room in the middle to drag the pin back.
-  const side=frame.clientWidth,box=art.decor.pinBox(p),a=p.angle*Math.PI/180;
-  const corners=[];
-  for(const [u,v] of [[1,1],[-1,-1],[-1,1],[1,-1]]){
-    const dx=u*box.width/2,dy=v*box.height/2;
-    const x=(p.x+dx*Math.cos(a)-dy*Math.sin(a))*side/800;
-    const y=(p.y+dy*Math.cos(a)+dx*Math.sin(a))*side/800;
-    if(Math.min(x,y,side-x,side-y)>=12 && Math.hypot(dx,dy)*side/800>=23)corners.push({u,v,x,y});
-  }
-  const resize=corners[0],rotate=resize && corners.find(q=>Math.hypot(q.x-resize.x,q.y-resize.y)>=26);
-  for(const [grip,q] of [[pinHandle,resize],[pinRotate,rotate]]){
-    grip.hidden=!q;
-    if(!q)continue;
-    grip.style.left=q.u>0?'100%':'0';
-    grip.style.top=q.v>0?'100%':'0';
-    grip.style.transform='translate(-50%,-50%) rotate('+(grip===pinRotate?-p.angle:q.u===q.v?0:90)+'deg)';
-  }
-}
-// Moving the grips may affect layout. Keep those writes out of the
-// ResizeObserver callback when switching between a bare photo and a pin.
-let gripRaf=0;
-const gripObserver=window.ResizeObserver?new ResizeObserver(()=>{
-  if(!gripRaf && draft?.pin)gripRaf=requestAnimationFrame(()=>{
-    gripRaf=0;positionGrips();
-  });
-}):null;
-gripObserver?.observe(frame);
-function syncAdornment(){
-  const pin=draft.pin;
+function syncTools(){
   $('[data-tool=borders]').toggleAttribute('data-active',border!=='plain');
   $('[data-tool=motion]').toggleAttribute('data-active',effect!=='none');
-  $('[data-tool=pins]').toggleAttribute('data-active',!!pin);
-  pinMotion.disabled=pinPanel.hidden=pinHit.hidden=!pin;
   frameMotion.disabled=border==='plain';
   frameMotion.setAttribute('aria-checked',String(!frameMotion.disabled && !!draft.frameMotion));
-  pinMotion.setAttribute('aria-checked',String(!!pin?.moving));
-  for(const b of all('[data-pin]'))b.setAttribute('aria-pressed',String(b.dataset.pin===(pin?.id||'none')));
-  if(!pin)return;
-  const box=art.decor.pinBox(pin);
-  pinHit.style.cssText='left:'+pin.x/8+'%;top:'+pin.y/8+'%;width:'+box.width/8+'%;height:'+box.height/8+
-    '%;transform:translate(-50%,-50%) rotate('+pin.angle+'deg)';
-  $('#pinSize').value=pin.size;$('#pinAngle').value=pin.angle;
-  $('#pinPercent').value=pin.size+'%';$('#pinDegrees').value=pin.angle+'°';
-  flipX.setAttribute('aria-pressed',String(pin.flipX));
-  flipY.setAttribute('aria-pressed',String(pin.flipY));
-  positionGrips();
-}
-function adjustPin(change){
-  if(!canEdit() || !draft?.pin)return;
-  const next=art.decor.placePin({...draft.pin,...change});
-  if(['x','y','angle','size','moving','flipX','flipY'].every(key=>next[key]===draft.pin[key]))return;
-  draft.pin=next;redraw();
 }
 frameMotion.onclick=()=>{
   if(!canEdit() || !draft || border==='plain')return;
   draft.frameMotion=!draft.frameMotion;redraw();
 };
-pinMotion.onclick=()=>adjustPin({moving:!draft?.pin?.moving});
-$('#pinSize').oninput=e=>adjustPin({size:Number(e.target.value)});
-$('#pinAngle').oninput=e=>adjustPin({angle:Number(e.target.value)});
-flipX.onclick=()=>{if(draft?.pin)adjustPin(art.decor.flipPin(draft.pin,'flipX'));};
-flipY.onclick=()=>{if(draft?.pin)adjustPin(art.decor.flipPin(draft.pin,'flipY'));};
-$('#pinTurn').onclick=()=>{if(draft?.pin)adjustPin({angle:(draft.pin.angle+90)%360});};
-$('#pinReset').onclick=()=>{
-  if(draft?.pin)adjustPin(newPin(draft.pin.id,draft.pin.moving));
-};
-function choosePin(id){
-  if(!canEdit() || !draft || id===(draft.pin?.id||'none'))return;
-  draft.pin=id==='none'?null:draft.pin?{...draft.pin,id}:newPin(id);
-  drag=null;
-  delete pinHit.dataset.drag;
-  redraw();
-}
-for(const b of all('[data-pin]'))b.onclick=()=>choosePin(b.dataset.pin);
-function pointerPosition(e){
-  const r=frame.getBoundingClientRect();
-  return {x:(e.clientX-r.left)*800/r.width,y:(e.clientY-r.top)*800/r.height};
-}
+
+// The entire preview is one crop target. Keep the drag in logical image units.
 frame.onpointerdown=e=>{
   if(e.button!==0 || drag || !canEdit() || !draft)return;
-  const pin=draft.pin && pinHit.contains(e.target)?draft.pin:null;
-  const mode=pinRotate.contains(e.target)?'rotate':pinHandle.contains(e.target)?'resize':'move';
-  const point=pointerPosition(e);
+  const {width,height}=frame.getBoundingClientRect();
+  if(!width || !height)return;
   frame.setPointerCapture(e.pointerId);
-  drag={id:e.pointerId,...point,left:draft.x,top:draft.y,pin,mode};
-  if(pin){
-    e.preventDefault();pinHit.focus({preventScroll:true});
-    pinHit.dataset.drag=mode;
-  }
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:draft.x,top:draft.y,width,height};
 };
 frame.onpointermove=e=>{
   if(drag?.id!==e.pointerId)return;
-  const {pin,mode}=drag,point=pointerPosition(e);
-  const dx=point.x-drag.x,dy=point.y-drag.y;
-  if(!pin)return move(drag.left+dx,drag.top+dy);
-  if(mode==='rotate'){
-    if(Math.hypot(point.x-pin.x,point.y-pin.y)<8)return;
-    const delta=Math.atan2(point.y-pin.y,point.x-pin.x)-Math.atan2(drag.y-pin.y,drag.x-pin.x);
-    adjustPin({angle:Math.round(pin.angle+delta*180/Math.PI)});
-  }else if(mode==='resize'){
-    const delta=Math.hypot(point.x-pin.x,point.y-pin.y)-Math.hypot(drag.x-pin.x,drag.y-pin.y);
-    adjustPin({size:Math.round(pin.size+delta/(4*Math.hypot(1,.58)))});
-  }else adjustPin({x:pin.x+dx,y:pin.y+dy});
+  move(drag.left+(e.clientX-drag.x)*800/drag.width,
+       drag.top+(e.clientY-drag.y)*800/drag.height);
 };
 frame.onpointercancel=frame.onlostpointercapture=frame.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return;
-  drag=null;delete pinHit.dataset.drag;
-  positionGrips();
+  drag=null;
   if(draft && canEdit() && !preview && !renderJob)redraw();
 };
 frame.onkeydown=e=>{
-  if(!canEdit() || !draft)return;
+  if(!canEdit() || !draft || drag || e.altKey || e.ctrlKey || e.metaKey)return;
   const step=e.shiftKey?16:4;
-  const key={ArrowUp:[0,-step],ArrowDown:[0,step],ArrowLeft:[-step,0],ArrowRight:[step,0]}[e.key];
-  const p=e.target===pinHit?draft.pin:null;
-  if(key){
-    e.preventDefault();e.stopPropagation();
-    if(p)adjustPin({x:p.x+key[0],y:p.y+key[1]});
-    else move(draft.x+key[0],draft.y+key[1]);
-  }else if(p && ['-','=','+','Delete','Backspace'].includes(e.key)){
-    e.preventDefault();e.stopPropagation();
-    if(e.key.length>1){choosePin('none');frame.focus({preventScroll:true});}
-    else adjustPin({size:p.size+(e.key==='-'?-1:1)*(e.shiftKey?5:1)});
-  }
+  const delta={ArrowUp:[0,-step],ArrowDown:[0,step],ArrowLeft:[-step,0],ArrowRight:[step,0]}[e.key];
+  if(!delta)return;
+  e.preventDefault();e.stopPropagation();
+  move(draft.x+delta[0],draft.y+delta[1]);
 };
 
 
   let reviewOffer=null;
+  const previewVisible=()=>!!preview && !preview.unchanged && dlg.open && !parked && preview.k===serial &&
+    result.complete && result.naturalWidth>0 && result.src===preview.url && !result.hidden && layer.isConnected;
+  function explain(reason){
+    const messages={
+      sync:t('收藏尚未同步，头像未更换。','Favorites have not synced yet. Your avatar is unchanged.'),
+      original:t('已看到新收藏，暂时读不到原图。头像未更换。','The new favorite is visible, but its GIF could not be read. Your avatar is unchanged.'),
+      registration:t('动图已收藏，SeaTalk 未能准备头像。','The GIF is in Favorites. SeaTalk could not prepare the avatar.'),
+      copy:t('动图已收藏，暂时读不到头像副本。头像未更换。','The GIF is in Favorites, but the avatar copy could not be read. Your avatar is unchanged.'),
+      denied:t('SeaTalk 拒绝了图片读取请求，头像未更换。','SeaTalk denied access to the image. Your avatar is unchanged.'),
+      limited:t('图片读取过于频繁，请稍后再核对。头像未更换。','Image requests are limited. Check again later. Your avatar is unchanged.'),
+      'list-changed':t('收藏列表有变化，头像未更换。','Favorites changed. Your avatar is unchanged.'),
+      ambiguous:t('无法确定哪张是刚加入的动图，头像未更换。','Could not identify a single new GIF. Your avatar is unchanged.'),
+      different:t('读取到的图片与预览不同，头像未更换。','The image differs from the preview. Your avatar is unchanged.'),
+      unsupported:t('无法验证动图格式，头像未更换。','Could not verify the file format. Your avatar is unchanged.'),
+      target:t('无法核对原账号、头像或收藏，已停止。','Could not verify the original profile or favorite. Stopped.'),
+      expired:t('核对已超时，头像未更换。','The check expired. Your avatar is unchanged.')
+    };
+    if(Object.hasOwn(messages,reason))notify(messages[reason],'warn',reason);
+    else notify(t('未提交头像更换，请核对收藏。','No avatar change submitted. Check Favorites.'),'warn','unverified');
+  }
+  function offerNext(outcome){
+    nextStep=outcome.next;
+    const matched=outcome.status==='matched';
+    $('#myStickers').hidden=matched || !onFavorites;
+    if(matched){
+      notify(t('已核对，收藏中的动图与预览完全一致。','The GIF in Favorites matches your preview.'),'ok','matched');
+      note.textContent=t('确认后只更换头像，保留这张收藏。','Confirm to change your avatar and keep this favorite.');
+    }else{
+      explain(outcome.reason);
+      note.textContent=t('核对时不会重复收藏，也不会换头像。','Checking will not add a sticker or change your avatar.');
+    }
+    button.textContent=matched?action:t('重新核对收藏','Recheck Favorites');
+    // Ignore the second half of a double-click even if a fast read has
+    // already turned the check button into a confirmation button.
+    unlockTimer=setTimeout(()=>{if(nextStep===outcome.next)button.disabled=false;},matched?650:260);
+    returnTimer=setTimeout(()=>{
+      if(nextStep!==outcome.next || disposed || terminal)return;
+      nextStep=null;terminal=true;clearInterval(watcher);session.close();$('#myStickers').hidden=true;
+      trace('EXPIRED');
+      explain('expired');note.textContent='';button.textContent=t('完成','Done');button.disabled=false;
+    },outcome.remaining);
+  }
   function reportReturn(){
     if(disposed || !terminal || !dlg.open || !layer.isConnected)return false;
     clearTimeout(deadline);
@@ -12639,20 +13043,27 @@ frame.onkeydown=e=>{
       const selected=reviewOffer;reviewOffer=null;
       close();
       if(selected)onReview?.(selected);
+      else if(showFavorites)onFavorites?.();
       return;
     }
-    if(!prepared || !preview || preview.unchanged || !dlg.open || parked || preview.k!==serial || !result.complete ||
-       !result.naturalWidth || result.src!==preview.url || result.hidden || !layer.isConnected)return;
-    const state=session.availability(preview.type,preview.edited);
-    if(state==='review' && state===readyMode){
-      session.acknowledge();button.disabled=true;
-      deadline=setTimeout(()=>{if(!disposed && !terminal)sync();},650);return;
+    if(!prepared || !previewVisible())return;
+    const step=nextStep;
+    if(step){
+      trace(status.dataset.code==='matched'?'CONFIRM_AGAIN':'RECHECK');
+      nextStep=null;clearTimeout(returnTimer);clearTimeout(unlockTimer);
+    }else{
+      const state=session.availability(preview.type,preview.edited);
+      if(state==='review' && state===readyMode){
+        session.acknowledge();button.disabled=true;
+        deadline=setTimeout(()=>{if(!disposed && !terminal)sync();},650);return;
+      }
+      if(state!==readyMode)return sync();
+      if(state==='picker' || state.startsWith('list'))return park();
+      if(!['ready','automatic','native'].includes(state))return sync();
+      trace(preview.type==='image/png'?'CONFIRM_PNG':'CONFIRM_GIF');
     }
-    if(state!==readyMode)return sync();
-    if(state==='picker' || state.startsWith('list'))return park();
-    if(!['ready','automatic','native'].includes(state))return sync();
-    submitting=true;button.disabled=true;button.textContent=t('处理中…','Working…');
-    frame.removeAttribute('tabindex');drag=null;$('#pinHit').hidden=true;
+    submitting=true;button.disabled=true;button.textContent=t('处理中…','Working…');note.textContent='';$('#myStickers').hidden=true;
+    frame.removeAttribute('tabindex');drag=null;
     $('#editing').hidden=sources.hidden=true;
     const mode=preview.type;
     const labels={
@@ -12662,21 +13073,41 @@ frame.onkeydown=e=>{
       verify:t('正在核对原图…','Verifying the GIF…'),recheck:t('正在核对头像…','Checking your profile…'),
       upload:t('正在上传 PNG…','Uploading PNG…'),verifyPng:t('正在核对上传的图片…','Verifying the uploaded PNG…'),
       apply:t('正在准备头像…','Preparing avatar…'),submitting:t('正在更换头像…','Updating avatar…'),
+      verifyCopy:t('正在核对头像副本…','Checking the avatar copy…'),
       checking:t('核对更换结果…','Checking the result…'),
       cleanup:t('头像已更换，正在核对临时表情，请稍候…','Avatar updated. Checking the temporary sticker in Favorites…')
     };
     let outcome;
     try{
-      outcome=await session.submit(preview.bytes,stage=>{if(!disposed && !terminal)notify(labels[stage]);},mode,preview.edited);
+      outcome=step?await step():await session.submit(preview.bytes,stage=>{if(!disposed && !terminal)notify(labels[stage]);},mode,preview.edited);
     }catch(_){outcome={status:'stop',applyAttempted:true};}
     if(disposed || terminal)return;
+    if(outcome.status==='applied'){
+      trace(mode==='image/png' && !outcome.applyAttempted?'UNCHANGED':'UPDATED');
+      const cleanup={returned:'RETURNED',skipped:'SKIPPED',unconfirmed:'REMOVE_UNKNOWN',removed:'REMOVED',absent:'ABSENT',linked:'LINKED',kept:'KEPT'};
+      if(cleanup[outcome.cleanup])trace(cleanup[outcome.cleanup]);
+      else if(mode==='image/gif' && fromFavorite)trace('KEPT');
+    }else if(outcome.status==='handoff')trace('NATIVE_EDITOR');
+    else if(outcome.status==='assist')trace('ASSIST');
+    else if(outcome.status==='matched')trace('MATCHED');
+    else if(outcome.applyAttempted)trace('UPDATE_UNKNOWN');
+    else{
+      const stopped={sync:'SYNC_DELAYED',original:'ORIGINAL_FAILED',registration:'REGISTER_FAILED',copy:'COPY_FAILED',
+        'list-changed':'LIST_CHANGED',ambiguous:'AMBIGUOUS',different:'DIFFERENT',unsupported:'UNSUPPORTED',
+        target:'TARGET_CHANGED',expired:'EXPIRED',denied:'READ_DENIED',limited:'RATE_LIMITED'};
+      trace(stopped[outcome.reason]||'STOPPED');
+    }
     if(outcome.status==='handoff' && mode==='image/png'){
       submitting=false;close();return;
     }
     if(outcome.status==='assist'){
       submitting=false;$('#editing').hidden=!draft;sources.hidden=fromFavorite;
-      if(draft){frame.tabIndex=0;syncAdornment();}
+      if(draft){frame.tabIndex=0;syncTools();}
       readyMode='';notify();sync();park();return;
+    }
+    if(outcome.next && (outcome.status==='recover' || outcome.status==='matched')){
+      submitting=false;
+      return offerNext(outcome);
     }
     submitting=false;terminal=true;clearInterval(watcher);session.close();note.textContent='';
     button.textContent=t('完成','Done');button.disabled=false;
@@ -12706,7 +13137,7 @@ frame.onkeydown=e=>{
         t('已看到新群头像。群头像仍在使用这张表情，已保留在收藏中。','New group avatar observed. Its sticker stays in Favorites because the group uses it.'):
         outcome.cleanup==='removed'?t('个人头像已更换。已核对当前收藏，临时表情已移除。','Avatar updated. Temporary sticker removed from the current Favorites list.'):
         outcome.cleanup==='absent'?t('个人头像已更换。临时表情已不在当前收藏中。','Avatar updated. The temporary sticker is no longer in the current Favorites list.'):
-        t('个人头像已更换，原收藏已保留。','Avatar updated. Existing favorite kept.'),'ok');
+        t('个人头像已更换，这张收藏已保留。','Avatar updated. The sticker stays in Favorites.'),'ok');
       deadline=setTimeout(close,2100);
     }
     else if(outcome.review && onReview){
@@ -12718,16 +13149,30 @@ frame.onkeydown=e=>{
       t('群头像更换结果未确认，请核对目标群。没有自动重试。','Group update unconfirmed. Check the group before trying again.'):
       t('未提交群头像更换。请核对群设置和收藏。','No group update submitted. Check group settings and Favorites.'),'warn');
     else if(outcome.applyAttempted)notify(t('更换结果未确认，请先核对当前头像。没有自动重试。','Update unconfirmed. Check your avatar before retrying.'),'warn');
-    else if(outcome.addAttempted)notify(t('未提交头像更换。请先核对「我的表情」，有这张动图时可直接选「设为头像」。','Could not match the GIF. Select the saved sticker in My stickers and choose Set as avatar.'),'warn');
+    else if(outcome.addAttempted){
+      explain(outcome.reason);
+      if(onFavorites && outcome.reason!=='target'){
+        showFavorites=true;
+        note.textContent=t('选中动图后点「设为头像」。','Select the GIF and choose Set as avatar.');
+        button.textContent=t('打开我的表情','Open My stickers');
+      }
+    }
+    else if(fromFavorite && ['registration','copy','denied','limited','different','unsupported'].includes(outcome.reason))explain(outcome.reason);
     else notify(t('当前资料或收藏无法核对，已停止，未提交头像。','Could not verify the profile or sticker. No avatar change submitted.'),'warn');
   }
   button.onclick=confirm;
+  $('#myStickers').onclick=event=>{
+    if(!event.isTrusted || event.detail>1 || !nextStep || submitting || disposed || terminal ||
+       $('#myStickers').hidden || !previewVisible())return;
+    terminal=true;close();onFavorites?.();
+  };
+  button.onkeydown=event=>{if(event.repeat && (event.key==='Enter' || event.key===' '))event.preventDefault();};
   $('#close').onclick=$('#discard').onclick=close;
   $('#resume').onclick=resume;
   dlg.addEventListener('cancel',e=>{e.preventDefault();close();});
   dlg.addEventListener('close',()=>{if(!parked && !dlg.open)close();});
   window.addEventListener('pagehide',close,{once:true});
-  const active=()=>layer.isConnected && (dlg.open || parked && !submitting);
+  const active=()=>layer.isConnected && (dlg.open || parked && !submitting) && (!(submitting || nextStep) || previewVisible());
   return {start:kind=>{
     startSession();
     if(!fromFavorite && kind){
@@ -13111,14 +13556,51 @@ function studioSupported(id) {
 function requireStudioContext(ctx) {
   if(!ctx.active() || ctx.signal.aborted)throw Error('CONTEXT');
 }
-async function waitStudioDelta(services,prior,ctx,original,cache) {
+// The Favorites row and the downloadable file can become visible on
+// different ticks. Only retry GETs for a freshly issued file, never writes.
+async function studioReadPending(services,id,ctx,check,trace=()=>{},copy=false){
+  for(const pause of [0,350,900,1800]){
+    if(pause)await new Promise(ok=>setTimeout(ok,pause));
+    requireStudioContext(ctx);
+    check();
+    if(pause)trace(copy?'COPY_RETRY':'ORIGINAL_RETRY');
+    try{
+      const bytes=await studioReadOriginal(services,id,ctx);
+      requireStudioContext(ctx);
+      check();
+      return bytes;
+    }catch(error){
+      if(ctx.active() && !ctx.signal.aborted){
+        if(error?.name==='TimeoutError')trace('READ_TIMEOUT');
+        else if(error?.name==='TypeError')trace('READ_UNAVAILABLE');
+        trace(copy?'COPY_FAILED':'ORIGINAL_FAILED',error?.httpStatus);
+      }
+      if(error?.message!=='MEDIA_PENDING')throw error;
+      requireStudioContext(ctx);
+    }
+  }
+  throw Error('MEDIA_PENDING');
+}
+async function waitStudioDelta(services,prior,ctx,original,cache,observe=()=>{},trace=()=>{}) {
   const before=new Set(prior),start=performance.now();
-  let last=null,since=0,firstChange=0;
+  let last=null,since=0,firstChange=0,incompleteSince;
+  const warming=()=>{
+    const now=performance.now();
+    incompleteSince??=now;
+    last=null;
+    return now-incompleteSince<2100 && now-start<15000;
+  };
   for(;;){
     requireStudioContext(ctx);
     let rows;
     try{rows=studioList(services);}
     catch(error){
+      // A placeholder may not have an ID yet. Never treat it as a
+      // favorite or use a thumbnail URL as an original.
+      if(error?.message==='LIST_ROW' && warming()){
+        await new Promise(ok=>setTimeout(ok,140));
+        continue;
+      }
       // After the *first* verified add, the + control is briefly busy and
       // the store can still be empty. Wait for that one upload only. This
       // is not an empty baseline or permission to repeat the file change.
@@ -13130,8 +13612,13 @@ async function waitStudioDelta(services,prior,ctx,original,cache) {
     }
     const added=rows.ids.filter(id=>!before.has(id)).sort();
     const key=added.join(' ');
-    if(added.length>6 || rows.ids.length!==before.size+added.length ||
-       added.some(id=>rows.readOnly.has(id)))throw Error('CHANGED');
+    observe(added,rows.ids.length===before.size+added.length);
+    if(added.length>6 || rows.ids.length!==before.size+added.length)throw Error('CHANGED');
+    if(added.some(id=>rows.readOnly.has(id))){
+      if(!warming())throw Error('CHANGED');
+      await new Promise(ok=>setTimeout(ok,140));
+      continue;
+    }
     if(key && !firstChange)firstChange=performance.now();
     if(key!==last){last=key;since=performance.now();}
     if(key && performance.now()-since>=420){
@@ -13142,7 +13629,10 @@ async function waitStudioDelta(services,prior,ctx,original,cache) {
         requireStudioContext(ctx);
         if(!cache.has(id)){
           if(cache.size>=6)throw Error('CHANGED');
-          const raw=await studioReadOriginal(services,id,ctx);
+          trace('CHECK_ORIGINAL');
+          const raw=await studioReadPending(services,id,ctx,()=>{
+            if(!studioHas(services,id))throw Error('CHANGED');
+          },trace);
           if(raw.length>=2000000)throw Error('UNEXPECTED_MEDIA');
           cache.set(id,raw);
         }
@@ -13173,7 +13663,14 @@ async function studioReadOriginal(services,id,ctx,current=false){
   const response=await fetch(url.href,{signal,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
   const limit=20*1024*1024;
   if(!response.ok || response.redirected || !response.body || Number(response.headers.get('Content-Length'))>limit){
-    await response.body?.cancel().catch(()=>{});throw Error('MEDIA');
+    await response.body?.cancel().catch(()=>{});
+    const fail=code=>Object.assign(Error(code),{httpStatus:response.status});
+    if(!response.redirected){
+      if([401,403].includes(response.status))throw fail('MEDIA_DENIED');
+      if(response.status===429)throw fail('MEDIA_LIMITED');
+      if([404,408,425,500,502,503,504].includes(response.status))throw fail('MEDIA_PENDING');
+    }
+    throw fail('MEDIA');
   }
   const reader=response.body.getReader(),parts=[];
   let size=0;
@@ -13231,11 +13728,13 @@ function studioMatchesName(card,actual){
   const normalize=s=>s.normalize('NFKC').replace(/\s*\((?:您|你|我|me|you)\)\s*$/i,'').replace(/\s+/g,' ').trim();
   return typeof card==='string' && typeof actual==='string' && !!normalize(card) && normalize(card)===normalize(actual);
 }
-async function applyStudioPersonal({services,client,profile,bytes,id,ctx,onStage,onVerified}){
+async function applyStudioPersonal({services,client,profile,bytes,id,ctx,onStage,onVerified,resource={},checkFavorite,trace=()=>{}}){
   const account=ctx.account;
+  let registration;
   const guard=()=>{
     requireStudioContext(ctx);
     if(!client.check() || !studioSupported(id) || !studioHas(services,id))throw Error('CONTEXT');
+    checkFavorite?.();
   };
   const readProfile=async()=>{
     guard();
@@ -13247,22 +13746,59 @@ async function applyStudioPersonal({services,client,profile,bytes,id,ctx,onStage
     active:()=>ctx.active() && client.check(),
     accountId:()=>nativeWorkspaceAccountId(services),
     profile:readProfile,
-    report:code=>{if(code==='API_PENDING')onStage('submitting');},
-    register:gifId=>{
+    report:code=>{
+      if(code==='RESOURCE_REGISTERED')onStage('verifyCopy');
+      if(code==='RESOURCE_CONTENT_VERIFIED')trace('COPY_MATCHED');
+    },
+    register:async gifId=>{
       guard();
       validatedStudioUrl(services.fileUrl,gifId);
-      return registerAvatarResource(services,gifId,ctx.signal);
+      if(resource.id===gifId && resource.registration){trace('REGISTER_REUSED');return resource.registration;}
+      trace('REGISTER_START');
+      try{registration=await registerAvatarResource(services,gifId,ctx.signal);}
+      catch(error){
+        if(ctx.active()){
+          if(error?.message==='INVALID_REPLY')trace('REGISTER_INVALID_REPLY',error.httpStatus);
+          else trace(error?.name==='TimeoutError'?'REGISTER_TIMEOUT':'REGISTER_UNAVAILABLE');
+        }
+        throw error;
+      }
+      requireStudioContext(ctx);
+      trace('REGISTER_REPLY',registration?.httpStatus,registration?.errorCode);
+      return registration;
     },
     sameContent:async(originalId,avatarId)=>{
       guard();
-      const registered=await studioReadOriginal(services,avatarId,ctx);
-      return originalId===id && sameStudioBytes(bytes,registered);
+      // applyRegisteredAvatar has already validated this registration.
+      // Retain only this session's receipt so a late copy needs no new POST.
+      if(registration){
+        resource.id=id;
+        resource.registration=Object.freeze({...registration});
+      }
+      try{
+        const registered=await studioReadPending(services,avatarId,ctx,guard,trace,true);
+        resource.failure=originalId===id && sameStudioBytes(bytes,registered)?'':'different';
+        return !resource.failure;
+      }catch(error){
+        resource.failure=studioStopReason(error,'copy');
+        throw error;
+      }
     },
     update:async(userId,payload)=>{
       guard();
       if(userId!==account || payload.name!==profile.name)throw Error('ACCOUNT');
-      const value=await Reflect.apply(client.updater.updateUserInfo,client.updater,[userId,payload]);
-      if(value===false || (value?.errorCode!=null && Number(value.errorCode)!==0))throw Error('UNCONFIRMED');
+      onStage('submitting');
+      let value;
+      onStage('request');
+      try{value=await Reflect.apply(client.updater.updateUserInfo,client.updater,[userId,payload]);}
+      catch(error){
+        if(ctx.active())trace('UPDATE_REPLY',null,error?.errorCode??error?.ErrorCode);
+        throw error;
+      }
+      requireStudioContext(ctx);
+      const code=value?.errorCode??value?.ErrorCode;
+      trace('UPDATE_REPLY',null,code);
+      if(value===false || value?.success===false || value?.error || (code!=null && Number(code)!==0))throw Error('UNCONFIRMED');
     }
   });
   // The native picker can drop a temporary row immediately after the write.
@@ -13448,7 +13984,7 @@ function studioCleanupBaseline(services,snapshot,input,panel){
 // Only an exact-match upload receipt may supply this session-local snapshot.
 // Consume it at most once, including when a native operation times out.
 const studioCleanupReceipts=new WeakSet();
-async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,verifiedBefore,input,panel,ctx,verifyTarget}={}){
+async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,verifiedBefore,input,panel,ctx,verifyTarget,trace=()=>{}}={}){
   let sent=false,returned=false,stop,timer,unsubscribe;
   const unknown=()=>returned?'returned':sent?'unconfirmed':'skipped';
   try{
@@ -13509,16 +14045,19 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
     };
     async function intact(checkSticker=false){
       const files=checkSticker?[id,avatarId]:[avatarId];
-      if(!(await Promise.all(files.map(exact))).every(Boolean))return false;
+      if(!(await Promise.all(files.map(exact))).every(Boolean)){trace('CLEANUP_CONTENT_CHANGED');return false;}
       check();
       const ok=await verifyTarget(scope);
       check();
+      if(ok!==true)trace('CLEANUP_TARGET_CHANGED');
       return ok===true;
     }
     async function run(){
       const first=observe();
-      if(!first)return 'skipped';
-      if(first.present && typeof first.actions?.actionRemoveCustomStickers!=='function')return 'skipped';
+      if(!first){trace('CLEANUP_LIST_CHANGED');return 'skipped';}
+      if(first.present && typeof first.actions?.actionRemoveCustomStickers!=='function'){
+        trace('CLEANUP_NO_ACTION');return 'skipped';
+      }
       // The store can optimistically drop the sticker and restore it before
       // the next paint. Latch that rollback, even between two observations.
       let gone=!first.present;
@@ -13538,9 +14077,16 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
         if(!current?.present || typeof current.actions?.actionRemoveCustomStickers!=='function')return 'skipped';
         check();
         sent=true;
-        const result=await current.actions.actionRemoveCustomStickers([id]);
+        trace('CLEANUP_SENT');
+        let result;
+        try{result=await current.actions.actionRemoveCustomStickers([id]);}
+        catch(error){
+          if(active())trace('CLEANUP_REPLY',null,error?.errorCode??error?.ErrorCode);
+          throw error;
+        }
         check();
         const code=result?.errorCode??result?.ErrorCode;
+        trace('CLEANUP_REPLY',null,code);
         if(result===false || result?.success===false || result?.error || (code!=null && Number(code)!==0))return 'unconfirmed';
       }
       // Allow 4.8 s for both views to catch up, then require another 2.1 s
@@ -13582,7 +14128,7 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
 // A late sync can restore a sticker after the workshop closes. Keep only the
 // last verified account and file ID in memory, never a retry or a file copy.
 let stopStudioWatch=null;
-function watchStudioRemoval(services,account,id){
+function watchStudioRemoval(services,account,id,trace=()=>{}){
   stopStudioWatch?.();
   const duration=30000,until=performance.now()+duration;
   let unsubscribe,timer;
@@ -13604,6 +14150,7 @@ function watchStudioRemoval(services,account,id){
       if(!rows.some(row=>(row?.id===id || typeof row?.url==='string' && row.url.includes(id)) &&
           studioInventoryEntry(row).id===id))return;
       stop();
+      trace('RETURNED');
       if(!studioView?.ui?.reportReturn())notifyAction(ui(
         '刚才的头像表情又出现在收藏中。助手不会再次移除，请核对收藏。',
         'The avatar sticker reappeared in Favorites. Check your list. The helper won’t remove it again.'),'info');
@@ -13831,9 +14378,16 @@ function bindStudioGroup(){
     if(!current || !studioSameProfile(current.profile,profile) || !allowed())throw Error('GROUP');
     // The action may throw after sending. Latch before calling it.
     submitted=key;
-    const outcome=await current.actions.actionChangeGroupInfo({gid:id,info:{i:[key]}});
+    stage('request');
+    let outcome;
+    try{outcome=await current.actions.actionChangeGroupInfo({gid:id,info:{i:[key]}});}
+    catch(error){
+      if(ctx.active())stage('reply',error?.errorCode??error?.ErrorCode);
+      throw error;
+    }
     requireStudioContext(ctx);
     const code=outcome?.errorCode??outcome?.ErrorCode;
+    stage('reply',code);
     if(outcome===false || outcome?.success===false || outcome?.error || (code!=null && Number(code)!==0))throw Error('UNCONFIRMED');
     stage('checking');
     for(let i=0;i<72;i++){
@@ -13850,10 +14404,26 @@ function bindStudioGroup(){
     current:()=>!!read(),close:()=>{closed=true;monitor?.disconnect();}});
 }
 
-// One preview and one confirmed action per session. All identifiers and
-// decoded bytes are closure-local. The dialog only renders the person's name.
+// One preview, at most one native add and at most one avatar write. All
+// identifiers and decoded bytes stay in the current workshop session.
 let studioNeedsReview='';
-function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInvalid,onRemoved}){
+// Only short, known failure categories cross the session/dialog boundary.
+// Never display a native exception, file identifier, or request URL.
+function studioStopReason(error,fallback){
+  switch(error?.message){
+    case 'LIST_ROW':case 'LIST':case 'UNCONFIRMED':return 'sync';
+    case 'LIST_DUPLICATE':case 'LIST_CONFLICT':case 'AMBIGUOUS':return 'ambiguous';
+    case 'CHANGED':return 'list-changed';
+    case 'MEDIA_PENDING':case 'MEDIA':return fallback==='copy'?'copy':'original';
+    case 'MEDIA_DENIED':return 'denied';
+    case 'MEDIA_LIMITED':return 'limited';
+    case 'PROFILE_CHANGED':case 'NOT_FAVORITE':case 'CONTEXT':case 'ACCOUNT':return 'target';
+    case 'DIFFERENT':return 'different';
+    case 'UNEXPECTED_MEDIA':return 'unsupported';
+    default:return fallback;
+  }
+}
+function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInvalid,onRemoved,trace=()=>{}}){
   const controller=new AbortController();
   // Freeze the real avatar input synchronously, before any file chooser opens.
   const still=favoriteId?null:bindStudioStill({group,cardName});
@@ -13879,7 +14449,7 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
     if(invalid || disposed)return;
     invalid=true;close();onInvalid();
   }
-  const ctx=()=>Object.freeze({account,profile,active:accountValid,signal:controller.signal});
+  const ctx=()=>Object.freeze({account,profile,active:accountValid,signal:controller.signal,trace});
   async function bounded(work,ms){
     let timeout;
     try{
@@ -13958,7 +14528,17 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
     consumed=true;
     const bytes=source.slice();
     let issued=false,updating=false;
-    const stage=value=>{if(value==='submitting'){updating=true;studioNeedsReview='update';}onStage(value);};
+    const stages={opening:'OPEN_PICKER',snapshot:'SNAPSHOT',wait:'WAIT_SYNC',verify:'CHECK_BYTES',
+      recheck:'CHECK_PROFILE',upload:'PNG_UPLOAD',verifyPng:'PNG_VERIFY',apply:'PREPARE_AVATAR',
+      verifyCopy:'CHECK_COPY',checking:'VERIFY_AVATAR',cleanup:'CLEANUP_CHECK'};
+    const stage=(value,errorCode)=>{
+      // A progress label can be painted before the final guard. Count only
+      // calls that actually reached the one-shot native action.
+      if(value==='request'){updating=true;studioNeedsReview='update';trace('SUBMIT');return;}
+      if(value==='reply'){trace('UPDATE_REPLY',null,errorCode);return;}
+      if(stages[value])trace(stages[value]);
+      onStage(value);
+    };
     const sameProfile=async context=>{
       requireStudioContext(context);
       const current=group?group.profile:await fetchStudioProfile(client,account,context);
@@ -13967,8 +14547,123 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
       return current;
     };
     let snapshot,reviewId,avatarId,panel,verifiedBefore=false;
-    const applyAvatar=(id,context)=>group?group.apply(id,context,services,stage):
-      applyStudioPersonal({services,client,profile,bytes,id,ctx:context,onStage:stage,onVerified:value=>{avatarId=value;}});
+    let candidate,uncertain=false,failure='',recovering=false,expires;
+    const resource={};
+    // Remember a candidate even if its first download fails. Once the
+    // inventory is ambiguous, a later sync cannot authorize removal.
+    const observe=(added,intact)=>{
+      if(!intact)verifiedBefore=false;
+      if(added.length>1 || (candidate && added[0]!==candidate)){
+        uncertain=true;verifiedBefore=false;
+      }
+      if(added.length===1 && !candidate){candidate=added[0];trace('FAVORITE_SEEN');}
+    };
+    const applyAvatar=async(id,context,checkFavorite)=>{
+      if(group)return group.apply(id,context,services,stage);
+      try{
+        return await applyStudioPersonal({services,client,profile,bytes,id,ctx:context,resource,checkFavorite,trace,
+          onStage:stage,onVerified:value=>{avatarId=value;}});
+      }catch(error){
+        if(!updating){
+          if(error?.flowCode==='RESOURCE_REGISTER_ERROR')failure='registration';
+          else if(error?.flowCode==='RESOURCE_INVALID')failure='unsupported';
+          else if(error?.flowCode==='RESOURCE_CONTENT_ERROR')failure=resource.failure || 'copy';
+          else failure=studioStopReason(error,'target');
+        }
+        throw error;
+      }
+    };
+    async function finish(id){
+      studioNeedsReview='';
+      // A group points at the sticker itself. Only the independent,
+      // verified personal avatar can authorize a one-shot cleanup.
+      if(group)return {status:'applied',cleanup:'linked'};
+      // A delayed sync or a manual re-add can produce the same ID and
+      // bytes. Recovery verifies the picture but cannot prove ownership.
+      if(recovering)return {status:'applied',cleanup:'kept'};
+      if(!verifiedBefore){
+        trace('CLEANUP_BASELINE_UNVERIFIED');
+        return {status:'applied',cleanup:'skipped'};
+      }
+      let cleanup='skipped';
+      try{
+        stage('cleanup');
+        cleanup=await cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,verifiedBefore,input,panel,ctx:ctx(),trace,
+          verifyTarget:async scope=>{
+            const p=await fetchStudioProfile(client,account,scope);
+            return p.avatar===avatarId && p.name===profile.name;
+          }});
+      }catch(_){cleanup='unconfirmed';}
+      if((cleanup==='removed' || cleanup==='absent') && accountValid()){
+        try{onRemoved?.(services,account,id,trace);}catch(_){}
+      }
+      return {status:'applied',cleanup};
+    }
+    const stopped=reason=>({status:'stop',reason,addAttempted:issued,applyAttempted:updating});
+    // Reconciliation is read-only. The second, separate action repeats
+    // every check and can only apply this exact GIF. It cannot add a file.
+    function offer(reason,confirmedList=null){
+      if(!issued || updating || group || !snapshot || !accountValid() || uncertain ||
+         !['sync','original','registration','copy','list-changed','denied','limited','matched'].includes(reason))return stopped(reason);
+      expires??=performance.now()+180000;
+      const remaining=expires-performance.now();
+      if(remaining<=0)return stopped('expired');
+      recovering=true;
+      let used=false;
+      return {status:confirmedList?'matched':'recover',reason,remaining,
+        async next(){
+          if(used || !accountValid() || performance.now()>=expires)return stopped('expired');
+          used=true;
+          failure='';
+          try{
+            return await bounded(()=>resume(confirmedList),confirmedList?45000:20000);
+          }catch(error){
+            const cause=failure || studioStopReason(error,'target');
+            return cause==='list-changed'?stopped(cause):offer(cause);
+          }
+        }};
+    }
+    async function resume(confirmedList){
+      const context=ctx(),prior=new Set(snapshot.ids);
+      const inspect=()=>{
+        requireStudioContext(context);
+        const rows=studioList(services);
+        const added=rows.ids.filter(id=>!prior.has(id));
+        const missing=prior.size+added.length-rows.ids.length;
+        if(!added.length && !candidate && !missing)throw Error('UNCONFIRMED');
+        observe(added,missing===0);
+        if(uncertain || added.length!==1 || missing>1)throw Error('AMBIGUOUS');
+        if(rows.readOnly.has(candidate))throw Error('UNCONFIRMED');
+        if(!studioSupported(candidate))throw Error('UNEXPECTED_MEDIA');
+        return rows.ids.slice().sort().join(' ');
+      };
+      stage('verify');
+      const key=inspect();
+      const check=()=>{if(inspect()!==key)throw Error('CHANGED');};
+      if(confirmedList && key!==confirmedList)throw Error('CHANGED');
+      await sameProfile(context);
+      check();
+      const matches=async(id,kind)=>{
+        try{
+          const raw=await studioReadPending(services,id,context,check,trace,kind==='copy');
+          if(!sameStudioBytes(bytes,raw))throw Error('DIFFERENT');
+        }catch(error){failure=studioStopReason(error,kind);throw error;}
+      };
+      await matches(candidate,'original');
+      // If the original attempt already registered a copy, make sure it
+      // can be verified now before offering a new confirmation.
+      if(!confirmedList && resource.id===candidate && resource.registration){
+        stage('verifyCopy');
+        await matches(resource.registration.fileName,'copy');
+      }
+      await sameProfile(context);
+      check();
+      if(!confirmedList)return offer('matched',key);
+      stage('apply');
+      const ok=await applyAvatar(candidate,context,check);
+      if(ok!==true || !accountValid())return stopped('unconfirmed');
+      return finish(candidate);
+    }
     const media=new Map();
     try{
       if(type==='image/png'){
@@ -14041,51 +14736,40 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
           // A recheck can only revoke cleanup. Later sync cannot turn an
           // uncertain pre-upload snapshot into permission to remove anything.
           verifiedBefore=verifiedBefore && studioCleanupBaseline(services,snapshot,input,panel);
-          issued=addNativeFavorite(data,context,input,()=>{studioNeedsReview='add';issued=true;});
+          issued=addNativeFavorite(data,context,input,()=>{studioNeedsReview='add';issued=true;trace('ADD_SENT');});
           return issued;
         },
         afterFavorites:async(before,context)=>{
-          const after=await waitStudioDelta(services,before,context,bytes,media);
+          let after;
+          try{after=await waitStudioDelta(services,before,context,bytes,media,observe,trace);}
+          catch(error){failure=studioStopReason(error,candidate?'original':'sync');throw error;}
           const old=new Set(before);
           const changed=after.ids.filter(id=>!old.has(id));
           if(changed.length===1 && studioSupported(changed[0]))reviewId=changed[0];
-          else verifiedBefore=false;
+          else{
+            if(changed.length===1)failure='unsupported';
+            verifiedBefore=false;
+          }
           return after;
         },
         readOriginal:(id,context)=>media.get(id)||studioReadOriginal(services,id,context),
         applyAvatar,onStage:stage
       },{timeoutMs:40000});
       const result=await receipt.start({confirmed:true,account,original:bytes});
-      if(result.status==='applied'){
-        studioNeedsReview='';
-        // A group points at the sticker itself, so there is no independent
-        // copy to prove safe removal. An existing favorite never gets here.
-        if(group)return {status:'applied',cleanup:'linked'};
-        if(!verifiedBefore)return {status:'applied',cleanup:'skipped'};
-        let cleanup='skipped';
-        try{
-          stage('cleanup');
-          cleanup=await cleanupStudioSticker({services,id:result.id,avatarId,bytes,snapshot,issued,verifiedBefore,input,panel,ctx:ctx(),
-            verifyTarget:async scope=>{
-              const p=await fetchStudioProfile(client,account,scope);
-              return p.avatar===avatarId && p.name===profile.name;
-            }});
-        }catch(_){cleanup='unconfirmed';}
-        if((cleanup==='removed' || cleanup==='absent') && accountValid()){
-          try{onRemoved?.(services,account,result.id);}catch(_){}
-        }
-        return {status:'applied',cleanup};
-      }
+      if(result.status==='applied')return await finish(result.id);
       // A different file is never silently substituted. Only a separate
       // trusted action may open the one new favorite for a fresh preview.
       const review=result.reason==='not-found' && reviewId && accountValid() &&
         media.has(reviewId) && detectAnimationFromBytes(media.get(reviewId)).animated ?
         Object.freeze({id:reviewId,account,target:group?{id:group.id,drawer:group.drawer,profile}:null}) : null;
-      return {status:result.status,reason:result.reason,addAttempted:issued,applyAttempted:updating,review};
+      if(review)return {...stopped('different'),review};
+      if(result.stage==='wait' && result.reason==='timeout')failure=candidate?'original':'sync';
+      if(result.stage==='recheck')failure='target';
+      return offer(uncertain?'ambiguous':failure || result.reason);
     }catch(_){
-      return {status:'stop',reason:'unconfirmed',addAttempted:issued,applyAttempted:updating};
+      return stopped(failure || 'unconfirmed');
     }finally{
-      media.clear();restorePicker();clearTimeout(timer);deadline=0;
+      media.clear();if(!recovering)restorePicker();clearTimeout(timer);deadline=0;
     }
   }
   const acknowledge=()=>{if(accountValid() && !consumed)studioNeedsReview='';};
@@ -14127,10 +14811,17 @@ function openAvatarStudio(cardName='',favoriteId='',review=null,groupMode=false,
     if(interrupted && studioNeedsReview)notifyAction(ui('已停止后续操作。上次请求可能已经生效，请先核对头像和收藏。','Stopped further actions. Check your avatar and Favorites before trying again.'),'error');
   };
   try{
-    const session=makeStudioSession({favoriteId,cardName,group,stickerId:intent?.id,onRemoved:watchStudioRemoval,
+    const diagnostics=createStudioDiagnostics(detail=>queueMicrotask(()=>{
+      // Never run page listeners between a write guard and its action.
+      try{window.dispatchEvent(new CustomEvent('spga:workshop-step',{detail}));}catch(_){}
+    }));
+    diagnostics.record(group?'OPEN_GROUP':'OPEN_PERSONAL');
+    const session=makeStudioSession({favoriteId,cardName,group,stickerId:intent?.id,onRemoved:watchStudioRemoval,trace:diagnostics.record,
       isCurrent:()=>studioView===current && current.ui?.active()===true,onInvalid:()=>current.ui?.invalidate()});
     current.ui=createStudioDialog({session,fromFavorite:!!favoriteId,group:!!group,locale:language.locale,onClose:release,
-      reviewing:!!review,onReview:item=>openAvatarStudio('',item.id,item,!!group)});
+      diagnostics,diagnosticEnvironment,
+      reviewing:!!review,onReview:item=>openAvatarStudio('',item.id,item,!!group),
+      onFavorites:()=>{if(host.isConnected && !busy())revealWorkspace();}});
     count();
     current.ui.start(intent?.kind);
   }catch(_){current.ui?.close();release();}
@@ -15410,6 +16101,7 @@ function startHolidayEdition(getLocale) {
   function init() {
     readSavedState();
     if (!claimHelperPage()) return;
+    window.addEventListener('spga:workshop-step',event=>workshopDiagnostics.receive(event.detail));
     window.visualViewport?.addEventListener("resize", positionPanelNearToggle);
     window.visualViewport?.addEventListener("scroll", positionPanelNearToggle);
     window.addEventListener('spga:collections-back', openAvatarPanel);
