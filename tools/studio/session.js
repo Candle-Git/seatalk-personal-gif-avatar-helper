@@ -1,7 +1,23 @@
-// One preview and one confirmed action per session. All identifiers and
-// decoded bytes are closure-local. The dialog only renders the person's name.
+// One preview, at most one native add and at most one avatar write. All
+// identifiers and decoded bytes stay in the current workshop session.
 let studioNeedsReview='';
-function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInvalid,onRemoved}){
+// Only short, known failure categories cross the session/dialog boundary.
+// Never display a native exception, file identifier, or request URL.
+function studioStopReason(error,fallback){
+  switch(error?.message){
+    case 'LIST_ROW':case 'LIST':case 'UNCONFIRMED':return 'sync';
+    case 'LIST_DUPLICATE':case 'LIST_CONFLICT':case 'AMBIGUOUS':return 'ambiguous';
+    case 'CHANGED':return 'list-changed';
+    case 'MEDIA_PENDING':case 'MEDIA':return fallback==='copy'?'copy':'original';
+    case 'MEDIA_DENIED':return 'denied';
+    case 'MEDIA_LIMITED':return 'limited';
+    case 'PROFILE_CHANGED':case 'NOT_FAVORITE':case 'CONTEXT':case 'ACCOUNT':return 'target';
+    case 'DIFFERENT':return 'different';
+    case 'UNEXPECTED_MEDIA':return 'unsupported';
+    default:return fallback;
+  }
+}
+function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInvalid,onRemoved,trace=()=>{}}){
   const controller=new AbortController();
   // Freeze the real avatar input synchronously, before any file chooser opens.
   const still=favoriteId?null:bindStudioStill({group,cardName});
@@ -27,7 +43,7 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
     if(invalid || disposed)return;
     invalid=true;close();onInvalid();
   }
-  const ctx=()=>Object.freeze({account,profile,active:accountValid,signal:controller.signal});
+  const ctx=()=>Object.freeze({account,profile,active:accountValid,signal:controller.signal,trace});
   async function bounded(work,ms){
     let timeout;
     try{
@@ -106,7 +122,17 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
     consumed=true;
     const bytes=source.slice();
     let issued=false,updating=false;
-    const stage=value=>{if(value==='submitting'){updating=true;studioNeedsReview='update';}onStage(value);};
+    const stages={opening:'OPEN_PICKER',snapshot:'SNAPSHOT',wait:'WAIT_SYNC',verify:'CHECK_BYTES',
+      recheck:'CHECK_PROFILE',upload:'PNG_UPLOAD',verifyPng:'PNG_VERIFY',apply:'PREPARE_AVATAR',
+      verifyCopy:'CHECK_COPY',checking:'VERIFY_AVATAR',cleanup:'CLEANUP_CHECK'};
+    const stage=(value,errorCode)=>{
+      // A progress label can be painted before the final guard. Count only
+      // calls that actually reached the one-shot native action.
+      if(value==='request'){updating=true;studioNeedsReview='update';trace('SUBMIT');return;}
+      if(value==='reply'){trace('UPDATE_REPLY',null,errorCode);return;}
+      if(stages[value])trace(stages[value]);
+      onStage(value);
+    };
     const sameProfile=async context=>{
       requireStudioContext(context);
       const current=group?group.profile:await fetchStudioProfile(client,account,context);
@@ -115,8 +141,123 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
       return current;
     };
     let snapshot,reviewId,avatarId,panel,verifiedBefore=false;
-    const applyAvatar=(id,context)=>group?group.apply(id,context,services,stage):
-      applyStudioPersonal({services,client,profile,bytes,id,ctx:context,onStage:stage,onVerified:value=>{avatarId=value;}});
+    let candidate,uncertain=false,failure='',recovering=false,expires;
+    const resource={};
+    // Remember a candidate even if its first download fails. Once the
+    // inventory is ambiguous, a later sync cannot authorize removal.
+    const observe=(added,intact)=>{
+      if(!intact)verifiedBefore=false;
+      if(added.length>1 || (candidate && added[0]!==candidate)){
+        uncertain=true;verifiedBefore=false;
+      }
+      if(added.length===1 && !candidate){candidate=added[0];trace('FAVORITE_SEEN');}
+    };
+    const applyAvatar=async(id,context,checkFavorite)=>{
+      if(group)return group.apply(id,context,services,stage);
+      try{
+        return await applyStudioPersonal({services,client,profile,bytes,id,ctx:context,resource,checkFavorite,trace,
+          onStage:stage,onVerified:value=>{avatarId=value;}});
+      }catch(error){
+        if(!updating){
+          if(error?.flowCode==='RESOURCE_REGISTER_ERROR')failure='registration';
+          else if(error?.flowCode==='RESOURCE_INVALID')failure='unsupported';
+          else if(error?.flowCode==='RESOURCE_CONTENT_ERROR')failure=resource.failure || 'copy';
+          else failure=studioStopReason(error,'target');
+        }
+        throw error;
+      }
+    };
+    async function finish(id){
+      studioNeedsReview='';
+      // A group points at the sticker itself. Only the independent,
+      // verified personal avatar can authorize a one-shot cleanup.
+      if(group)return {status:'applied',cleanup:'linked'};
+      // A delayed sync or a manual re-add can produce the same ID and
+      // bytes. Recovery verifies the picture but cannot prove ownership.
+      if(recovering)return {status:'applied',cleanup:'kept'};
+      if(!verifiedBefore){
+        trace('CLEANUP_BASELINE_UNVERIFIED');
+        return {status:'applied',cleanup:'skipped'};
+      }
+      let cleanup='skipped';
+      try{
+        stage('cleanup');
+        cleanup=await cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,verifiedBefore,input,panel,ctx:ctx(),trace,
+          verifyTarget:async scope=>{
+            const p=await fetchStudioProfile(client,account,scope);
+            return p.avatar===avatarId && p.name===profile.name;
+          }});
+      }catch(_){cleanup='unconfirmed';}
+      if((cleanup==='removed' || cleanup==='absent') && accountValid()){
+        try{onRemoved?.(services,account,id,trace);}catch(_){}
+      }
+      return {status:'applied',cleanup};
+    }
+    const stopped=reason=>({status:'stop',reason,addAttempted:issued,applyAttempted:updating});
+    // Reconciliation is read-only. The second, separate action repeats
+    // every check and can only apply this exact GIF. It cannot add a file.
+    function offer(reason,confirmedList=null){
+      if(!issued || updating || group || !snapshot || !accountValid() || uncertain ||
+         !['sync','original','registration','copy','list-changed','denied','limited','matched'].includes(reason))return stopped(reason);
+      expires??=performance.now()+180000;
+      const remaining=expires-performance.now();
+      if(remaining<=0)return stopped('expired');
+      recovering=true;
+      let used=false;
+      return {status:confirmedList?'matched':'recover',reason,remaining,
+        async next(){
+          if(used || !accountValid() || performance.now()>=expires)return stopped('expired');
+          used=true;
+          failure='';
+          try{
+            return await bounded(()=>resume(confirmedList),confirmedList?45000:20000);
+          }catch(error){
+            const cause=failure || studioStopReason(error,'target');
+            return cause==='list-changed'?stopped(cause):offer(cause);
+          }
+        }};
+    }
+    async function resume(confirmedList){
+      const context=ctx(),prior=new Set(snapshot.ids);
+      const inspect=()=>{
+        requireStudioContext(context);
+        const rows=studioList(services);
+        const added=rows.ids.filter(id=>!prior.has(id));
+        const missing=prior.size+added.length-rows.ids.length;
+        if(!added.length && !candidate && !missing)throw Error('UNCONFIRMED');
+        observe(added,missing===0);
+        if(uncertain || added.length!==1 || missing>1)throw Error('AMBIGUOUS');
+        if(rows.readOnly.has(candidate))throw Error('UNCONFIRMED');
+        if(!studioSupported(candidate))throw Error('UNEXPECTED_MEDIA');
+        return rows.ids.slice().sort().join(' ');
+      };
+      stage('verify');
+      const key=inspect();
+      const check=()=>{if(inspect()!==key)throw Error('CHANGED');};
+      if(confirmedList && key!==confirmedList)throw Error('CHANGED');
+      await sameProfile(context);
+      check();
+      const matches=async(id,kind)=>{
+        try{
+          const raw=await studioReadPending(services,id,context,check,trace,kind==='copy');
+          if(!sameStudioBytes(bytes,raw))throw Error('DIFFERENT');
+        }catch(error){failure=studioStopReason(error,kind);throw error;}
+      };
+      await matches(candidate,'original');
+      // If the original attempt already registered a copy, make sure it
+      // can be verified now before offering a new confirmation.
+      if(!confirmedList && resource.id===candidate && resource.registration){
+        stage('verifyCopy');
+        await matches(resource.registration.fileName,'copy');
+      }
+      await sameProfile(context);
+      check();
+      if(!confirmedList)return offer('matched',key);
+      stage('apply');
+      const ok=await applyAvatar(candidate,context,check);
+      if(ok!==true || !accountValid())return stopped('unconfirmed');
+      return finish(candidate);
+    }
     const media=new Map();
     try{
       if(type==='image/png'){
@@ -189,51 +330,40 @@ function makeStudioSession({favoriteId,cardName,group,stickerId,isCurrent,onInva
           // A recheck can only revoke cleanup. Later sync cannot turn an
           // uncertain pre-upload snapshot into permission to remove anything.
           verifiedBefore=verifiedBefore && studioCleanupBaseline(services,snapshot,input,panel);
-          issued=addNativeFavorite(data,context,input,()=>{studioNeedsReview='add';issued=true;});
+          issued=addNativeFavorite(data,context,input,()=>{studioNeedsReview='add';issued=true;trace('ADD_SENT');});
           return issued;
         },
         afterFavorites:async(before,context)=>{
-          const after=await waitStudioDelta(services,before,context,bytes,media);
+          let after;
+          try{after=await waitStudioDelta(services,before,context,bytes,media,observe,trace);}
+          catch(error){failure=studioStopReason(error,candidate?'original':'sync');throw error;}
           const old=new Set(before);
           const changed=after.ids.filter(id=>!old.has(id));
           if(changed.length===1 && studioSupported(changed[0]))reviewId=changed[0];
-          else verifiedBefore=false;
+          else{
+            if(changed.length===1)failure='unsupported';
+            verifiedBefore=false;
+          }
           return after;
         },
         readOriginal:(id,context)=>media.get(id)||studioReadOriginal(services,id,context),
         applyAvatar,onStage:stage
       },{timeoutMs:40000});
       const result=await receipt.start({confirmed:true,account,original:bytes});
-      if(result.status==='applied'){
-        studioNeedsReview='';
-        // A group points at the sticker itself, so there is no independent
-        // copy to prove safe removal. An existing favorite never gets here.
-        if(group)return {status:'applied',cleanup:'linked'};
-        if(!verifiedBefore)return {status:'applied',cleanup:'skipped'};
-        let cleanup='skipped';
-        try{
-          stage('cleanup');
-          cleanup=await cleanupStudioSticker({services,id:result.id,avatarId,bytes,snapshot,issued,verifiedBefore,input,panel,ctx:ctx(),
-            verifyTarget:async scope=>{
-              const p=await fetchStudioProfile(client,account,scope);
-              return p.avatar===avatarId && p.name===profile.name;
-            }});
-        }catch(_){cleanup='unconfirmed';}
-        if((cleanup==='removed' || cleanup==='absent') && accountValid()){
-          try{onRemoved?.(services,account,result.id);}catch(_){}
-        }
-        return {status:'applied',cleanup};
-      }
+      if(result.status==='applied')return await finish(result.id);
       // A different file is never silently substituted. Only a separate
       // trusted action may open the one new favorite for a fresh preview.
       const review=result.reason==='not-found' && reviewId && accountValid() &&
         media.has(reviewId) && detectAnimationFromBytes(media.get(reviewId)).animated ?
         Object.freeze({id:reviewId,account,target:group?{id:group.id,drawer:group.drawer,profile}:null}) : null;
-      return {status:result.status,reason:result.reason,addAttempted:issued,applyAttempted:updating,review};
+      if(review)return {...stopped('different'),review};
+      if(result.stage==='wait' && result.reason==='timeout')failure=candidate?'original':'sync';
+      if(result.stage==='recheck')failure='target';
+      return offer(uncertain?'ambiguous':failure || result.reason);
     }catch(_){
-      return {status:'stop',reason:'unconfirmed',addAttempted:issued,applyAttempted:updating};
+      return stopped(failure || 'unconfirmed');
     }finally{
-      media.clear();restorePicker();clearTimeout(timer);deadline=0;
+      media.clear();if(!recovering)restorePicker();clearTimeout(timer);deadline=0;
     }
   }
   const acknowledge=()=>{if(accountValid() && !consumed)studioNeedsReview='';};
@@ -275,10 +405,17 @@ function openAvatarStudio(cardName='',favoriteId='',review=null,groupMode=false,
     if(interrupted && studioNeedsReview)notifyAction(ui('已停止后续操作。上次请求可能已经生效，请先核对头像和收藏。','Stopped further actions. Check your avatar and Favorites before trying again.'),'error');
   };
   try{
-    const session=makeStudioSession({favoriteId,cardName,group,stickerId:intent?.id,onRemoved:watchStudioRemoval,
+    const diagnostics=createStudioDiagnostics(detail=>queueMicrotask(()=>{
+      // Never run page listeners between a write guard and its action.
+      try{window.dispatchEvent(new CustomEvent('spga:workshop-step',{detail}));}catch(_){}
+    }));
+    diagnostics.record(group?'OPEN_GROUP':'OPEN_PERSONAL');
+    const session=makeStudioSession({favoriteId,cardName,group,stickerId:intent?.id,onRemoved:watchStudioRemoval,trace:diagnostics.record,
       isCurrent:()=>studioView===current && current.ui?.active()===true,onInvalid:()=>current.ui?.invalidate()});
     current.ui=createStudioDialog({session,fromFavorite:!!favoriteId,group:!!group,locale:language.locale,onClose:release,
-      reviewing:!!review,onReview:item=>openAvatarStudio('',item.id,item,!!group)});
+      diagnostics,diagnosticEnvironment,
+      reviewing:!!review,onReview:item=>openAvatarStudio('',item.id,item,!!group),
+      onFavorites:()=>{if(host.isConnected && !busy())revealWorkspace();}});
     count();
     current.ui.start(intent?.kind);
   }catch(_){current.ui?.close();release();}

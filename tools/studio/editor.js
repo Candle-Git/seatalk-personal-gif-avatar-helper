@@ -72,7 +72,6 @@ function releaseDraft(){
   }
   draft=drag=null;
   swatchKey='';clearTimeout(swatchTimer);
-  pinHit.hidden=true;delete pinHit.dataset.drag;
   for(const thumb of all('.borders canvas'))thumb.width=thumb.width;
 }
 function redraw(){
@@ -87,10 +86,10 @@ function redraw(){
   draft.x=geom.x;draft.y=geom.y;
   const motion=draft.source.motion;
   const still=art.isPng(draft);
-  syncAdornment();
+  syncTools();
   if(!swatchKey)renderBorderChoices();
   else{clearTimeout(swatchTimer);swatchTimer=setTimeout(renderBorderChoices,160);}
-  const original=!draft.pin && effect==='none' && border==='plain' && draft.zoom===100 && !draft.x && !draft.y;
+  const original=effect==='none' && border==='plain' && draft.zoom===100 && !draft.x && !draft.y;
   const unchanged=original && ['current','sticker'].includes(draft.origin);
   const reuse=original && motion && (unchanged || fromFavorite || draft.direct);
   note.textContent=details();
@@ -146,6 +145,7 @@ function redraw(){
       await display(bytes,k,still?'image/png':'image/gif',{edited:true,unchanged});
     }catch(error){
       if(job.signal.aborted || !guard(k))return;
+      trace(error?.message==='GIF_TOO_LARGE'?'TOO_LARGE':'RENDER_FAILED');
       progress.hidden=true;info.textContent='';
       notify(error?.message==='GIF_TOO_LARGE'?
         t('动图仍超过 2 MB，请换一段更短的 GIF。','The result is still over 2 MB. Choose a shorter GIF.'):
@@ -174,6 +174,7 @@ function currentSourceWarning(error,received){
 }
 async function loadSource(origin,value){
   if(!canEdit() || (fromFavorite && origin!=='favorite'))return;
+  trace({file:'SOURCE_FILE',current:'SOURCE_CURRENT',sticker:'SOURCE_STICKER',favorite:'SOURCE_FAVORITE'}[origin]);
   cancelWork();releasePreview();releaseDraft();
   const job=renderJob=new AbortController(),k=serial;
   if(prepared)notify();
@@ -236,12 +237,13 @@ async function loadSource(origin,value){
     }
     // Every new selection starts clean. A previous photo's effect must
     // never turn a new local still into a GIF or add it to Favorites.
-    effect='none';border='plain';draft.frameMotion=false;draft.pin=null;setTray('borders');
+    effect='none';border='plain';draft.frameMotion=false;setTray('borders');
     sourceChoice(true);
     renderJob=null;
     redraw();
   }catch(error){
     if(job.signal.aborted || !guard(k))return;
+    trace('SOURCE_FAILED',error?.httpStatus);
     sourceChoice(false);info.textContent='';
     notify(error?.message==='GIF_LIMIT'?
       t('这张 GIF 太大或帧数太多。请用更短、更小的动图。','This GIF is too large or has too many frames. Try a smaller, shorter one.'):

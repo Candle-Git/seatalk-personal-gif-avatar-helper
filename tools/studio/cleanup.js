@@ -47,7 +47,7 @@ function studioCleanupBaseline(services,snapshot,input,panel){
 // Only an exact-match upload receipt may supply this session-local snapshot.
 // Consume it at most once, including when a native operation times out.
 const studioCleanupReceipts=new WeakSet();
-async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,verifiedBefore,input,panel,ctx,verifyTarget}={}){
+async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,verifiedBefore,input,panel,ctx,verifyTarget,trace=()=>{}}={}){
   let sent=false,returned=false,stop,timer,unsubscribe;
   const unknown=()=>returned?'returned':sent?'unconfirmed':'skipped';
   try{
@@ -108,16 +108,19 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
     };
     async function intact(checkSticker=false){
       const files=checkSticker?[id,avatarId]:[avatarId];
-      if(!(await Promise.all(files.map(exact))).every(Boolean))return false;
+      if(!(await Promise.all(files.map(exact))).every(Boolean)){trace('CLEANUP_CONTENT_CHANGED');return false;}
       check();
       const ok=await verifyTarget(scope);
       check();
+      if(ok!==true)trace('CLEANUP_TARGET_CHANGED');
       return ok===true;
     }
     async function run(){
       const first=observe();
-      if(!first)return 'skipped';
-      if(first.present && typeof first.actions?.actionRemoveCustomStickers!=='function')return 'skipped';
+      if(!first){trace('CLEANUP_LIST_CHANGED');return 'skipped';}
+      if(first.present && typeof first.actions?.actionRemoveCustomStickers!=='function'){
+        trace('CLEANUP_NO_ACTION');return 'skipped';
+      }
       // The store can optimistically drop the sticker and restore it before
       // the next paint. Latch that rollback, even between two observations.
       let gone=!first.present;
@@ -137,9 +140,16 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
         if(!current?.present || typeof current.actions?.actionRemoveCustomStickers!=='function')return 'skipped';
         check();
         sent=true;
-        const result=await current.actions.actionRemoveCustomStickers([id]);
+        trace('CLEANUP_SENT');
+        let result;
+        try{result=await current.actions.actionRemoveCustomStickers([id]);}
+        catch(error){
+          if(active())trace('CLEANUP_REPLY',null,error?.errorCode??error?.ErrorCode);
+          throw error;
+        }
         check();
         const code=result?.errorCode??result?.ErrorCode;
+        trace('CLEANUP_REPLY',null,code);
         if(result===false || result?.success===false || result?.error || (code!=null && Number(code)!==0))return 'unconfirmed';
       }
       // Allow 4.8 s for both views to catch up, then require another 2.1 s
@@ -181,7 +191,7 @@ async function cleanupStudioSticker({services,id,avatarId,bytes,snapshot,issued,
 // A late sync can restore a sticker after the workshop closes. Keep only the
 // last verified account and file ID in memory, never a retry or a file copy.
 let stopStudioWatch=null;
-function watchStudioRemoval(services,account,id){
+function watchStudioRemoval(services,account,id,trace=()=>{}){
   stopStudioWatch?.();
   const duration=30000,until=performance.now()+duration;
   let unsubscribe,timer;
@@ -203,6 +213,7 @@ function watchStudioRemoval(services,account,id){
       if(!rows.some(row=>(row?.id===id || typeof row?.url==='string' && row.url.includes(id)) &&
           studioInventoryEntry(row).id===id))return;
       stop();
+      trace('RETURNED');
       if(!studioView?.ui?.reportReturn())notifyAction(ui(
         '刚才的头像表情又出现在收藏中。助手不会再次移除，请核对收藏。',
         'The avatar sticker reappeared in Favorites. Check your list. The helper won’t remove it again.'),'info');

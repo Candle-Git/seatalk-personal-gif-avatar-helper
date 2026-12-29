@@ -64,7 +64,6 @@ dialog.spga-avatar-review button:focus-visible {outline:2px solid #0965bd;outlin
 #${PANEL_ID} .spga-examples[aria-expanded=true] {background:var(--st-tint)}
 #${PANEL_ID} [hidden] {display:none!important}
 #${PANEL_ID} .spga-disclosure-status:not([open]) {display:none}
-#${PANEL_ID} .spga-disclosure-status[open] {max-height:34vh;overflow:auto}
 dialog.spga-avatar-review button:disabled {background:#dfe6ef;color:#59677b;cursor:not-allowed}
 
 @container(min-width:376px) {
@@ -89,3 +88,14 @@ dialog.spga-avatar-review button:disabled {background:#dfe6ef;color:#59677b;curs
   #${PANEL_ID} .spga-art-sources small {font-size:10px;letter-spacing:-.15px}
   #${PANEL_ID} .spga-picker:has(.spga-selected) .spga-art-sources button {font-size:12px}
 }
+
+#${PANEL_ID} .spga-disclosure-status[open] {max-height:min(44vh,360px);overflow:auto}
+#${PANEL_ID} .spga-disclosure-status .spga-diagnostics {max-height:none;overflow:visible;grid-template-columns:minmax(0,1fr);gap:8px;padding:0 12px 12px;background:#fff;overflow-wrap:anywhere}
+#${PANEL_ID} .spga-diag-summary {display:grid;gap:4px;padding:10px 12px;border-radius:9px;background:var(--st-surface);color:var(--st-muted)}
+#${PANEL_ID} .spga-diag-summary strong {font-size:13px;color:var(--st-ink);line-height:1.45}
+#${PANEL_ID} .spga-diag-actions {display:flex;gap:6px;flex-wrap:wrap}
+#${PANEL_ID} .spga-diag-actions .spga-button {flex:auto;min-height:34px;padding:5px 8px;border:1px solid var(--st-line);border-radius:8px;color:var(--st-blue);background:#fff;font-size:12px}
+#${PANEL_ID} .spga-diag-actions .spga-button:first-child {background:var(--st-blue);color:white}
+#${PANEL_ID} .spga-diag-actions .spga-button:last-child {color:var(--st-muted)}
+#${PANEL_ID} .spga-diag-steps {font:11px/1.6 ui-monospace,monospace}
+#${PANEL_ID} .spga-diag-steps summary {cursor:pointer;font:600 12px/1.5 system-ui;color:var(--st-blue)}

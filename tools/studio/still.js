@@ -92,16 +92,25 @@ async function applyStudioStill({services,client,group,profile,bytes,ctx,stage,s
   try{
     check();
     ctx.signal.addEventListener('abort',release,{once:true});
-    id=await upload(url);
+    try{id=await upload(url);}
+    catch(error){
+      if(ctx.active())ctx.trace?.('PNG_UPLOAD_FAILED');
+      throw error;
+    }
   }finally{
     ctx.signal.removeEventListener('abort',release);
     release();
   }
   check();
-  if(!studioStillId(id))throw Error('MEDIA');
+  if(!studioStillId(id)){ctx.trace?.('PNG_UPLOAD_FAILED');throw Error('MEDIA');}
   stage('verifyPng');
-  const image=await studioReadOriginal(services,id,ctx,true);
-  if(!sameStudioBytes(bytes,image))throw Error('MEDIA');
+  try{
+    const image=await studioReadOriginal(services,id,ctx,true);
+    if(!sameStudioBytes(bytes,image))throw Error('MEDIA');
+  }catch(error){
+    if(ctx.active())ctx.trace?.('PNG_VERIFY_FAILED',error?.httpStatus);
+    throw error;
+  }
   check();
   await sameProfile(ctx);
   check();
@@ -109,9 +118,16 @@ async function applyStudioStill({services,client,group,profile,bytes,ctx,stage,s
   if(profile.avatar===id)return true;
   stage('submitting');
   check();
-  const outcome=await client.updater.updateUserInfo(ctx.account,{avatar:id});
+  stage('request');
+  let outcome;
+  try{outcome=await client.updater.updateUserInfo(ctx.account,{avatar:id});}
+  catch(error){
+    if(ctx.active())ctx.trace?.('UPDATE_REPLY',null,error?.errorCode??error?.ErrorCode);
+    throw error;
+  }
   requireStudioContext(ctx);
   const code=outcome?.errorCode??outcome?.ErrorCode;
+  ctx.trace?.('UPDATE_REPLY',null,code);
   if(outcome===false || outcome?.success===false || outcome?.error ||
      (code!=null && Number(code)!==0))throw Error('UNCONFIRMED');
   stage('checking');

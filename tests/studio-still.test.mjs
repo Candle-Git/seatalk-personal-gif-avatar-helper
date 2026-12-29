@@ -70,8 +70,8 @@ test('resolve only a unique image-only uploader, without executing a candidate o
 });
 
 function fixture(options={}){
-  const calls=[],stages=[],controller=new AbortController();
-  const ctx={account:17,signal:controller.signal,active:()=>!controller.signal.aborted};
+  const calls=[],stages=[],traces=[],controller=new AbortController();
+  const ctx={account:17,signal:controller.signal,active:()=>!controller.signal.aborted,trace:(...event)=>traces.push(event)};
   const profile={avatar:options.same?key(2):key(1),name:'Example'};
   let current={...profile},open=true,permitted=true,blob=null;
   const services={
@@ -91,6 +91,7 @@ function fixture(options={}){
     assert.equal(this,client.updater);assert.equal(account,17);
     assert.deepEqual(Object.keys(patch),['avatar']);assert.equal(patch.avatar,key(2));
     calls.push('write');
+    if(options.write==='throw')throw Object.assign(Error('private text'),{errorCode:41});
     if(options.write==='error')return {errorCode:41};
     if(options.write==='cancel')controller.abort();
     current.avatar=options.write==='other'?key(3):patch.avatar;
@@ -112,9 +113,12 @@ function fixture(options={}){
     sameStudioBytes:(a,b)=>Buffer.from(a).equals(b)
   };
   const apply=vm.runInNewContext(source+'\napplyStudioStill',env);
-  return {calls,stages,released:()=>blob===null,submit:()=>apply({
+  return {calls,stages,traces,released:()=>blob===null,submit:()=>apply({
     services,client,group,profile,bytes:options.bytes??good,ctx,
-    stage:value=>stages.push(value),still:{current:()=>permitted},
+    stage:value=>{
+      stages.push(value);
+      if(value==='submitting' && options.write==='late-cancel')controller.abort();
+    },still:{current:()=>permitted},
     sameProfile:async()=>{calls.push('target');if(!open)throw Error('PROFILE_CHANGED');}
   })};
 }
@@ -123,7 +127,7 @@ test('a plain PNG is verified before the avatar-only write and same-account read
   const f=fixture();
   assert.equal(await f.submit(),true);
   assert.deepEqual(f.calls,['upload','verify','target','write','read']);
-  assert.deepEqual(f.stages,['upload','verifyPng','submitting','checking']);
+  assert.deepEqual(f.stages,['upload','verifyPng','submitting','request','checking']);
   assert.ok(f.released());
 });
 
@@ -159,5 +163,20 @@ test('a rejected or unconfirmed PNG update has no retry or fallback',async()=>{
     assert.equal(f.calls.filter(x=>x==='upload').length,1);
     assert.equal(f.calls.filter(x=>x==='write').length,1);
     assert.ok(f.released());
+  }
+});
+
+test('PNG diagnostics separate upload errors, verification, final guard and dispatched updates',async()=>{
+  for(const [options,code,dispatched] of [
+    [{upload:'error'},'PNG_UPLOAD_FAILED',false],[{verify:'mismatch'},'PNG_VERIFY_FAILED',false],
+    [{write:'late-cancel'},undefined,false],[{write:'throw'},'UPDATE_REPLY',true],
+  ]){
+    const f=fixture(options);
+    await assert.rejects(f.submit());
+    assert.equal(f.calls.includes('write'),dispatched);
+    assert.equal(f.stages.includes('request'),dispatched);
+    assert.equal(f.traces.at(-1)?.[0],code);
+    if(dispatched)assert.deepEqual(f.traces,[['UPDATE_REPLY',null,41]]);
+    assert.doesNotMatch(JSON.stringify(f.traces),/private|offline|example/i);
   }
 });

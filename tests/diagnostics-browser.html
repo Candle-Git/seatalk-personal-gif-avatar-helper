@@ -32,6 +32,8 @@
     const initial = api.buildDiagnosticReport();
     const copy = document.querySelector('[data-action="copy-diagnostics"]');
     copy.click();
+    assert(!rejectClipboard, 'scripted events cannot write to the clipboard');
+    void api.copyDiagnosticReport(copy);
     event({ type: 'hook-started' }); // replaces the button while permission is pending
     assert(!copy.isConnected, 'background render replaces originating button');
     rejectClipboard(Error('Clipboard denied by fixture'));

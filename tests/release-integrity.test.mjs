@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 // 它用于防止版本号、横幅链接、中英文说明和隐私边界在发布时漏改。
 const testDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectDirectory = path.resolve(testDirectory, "..");
-const releaseVersion = "5.6.2";
+const releaseVersion = "5.7.0";
 
 function readProjectFile(relativePath) {
   return fs.readFileSync(path.join(projectDirectory, relativePath), "utf8");
@@ -146,11 +146,12 @@ for (const [name, content] of [
   assert.match(visibleCopy(content), name.includes('中文') ? /GIF 头像/ : /GIF avatars/i);
   assert.match(visibleCopy(content), name.includes('中文') ? /头像工坊 → 我的头像 → 当前头像/ : /Avatars → My avatar → Current avatar/);
   assert.match(visibleCopy(content), name.includes('中文') ? /2027 年 1 月 1 日 00:00/ : /January 1, 2027 at 00:00/);
-  assert.match(visibleCopy(content), name.includes('中文') ? /11 款边框、7 种动效、3 款贴饰/ : /11 frames, 7 effects and 3 accessories/);
+  assert.match(visibleCopy(content), name.includes('中文') ? /14 款边框、10 种特效/ : /14 frames and 10 effects/);
   assert.match(visibleCopy(content), name.includes('中文') ? /去核对收藏/ : /Check Favorites/);
   assert.match(visibleCopy(content), name.includes('中文') ? /元旦彩灯/ : /New Year lights/);
-  assert.match(visibleCopy(content), /360°/);
-  assert.match(visibleCopy(content), name.includes('中文') ? /左右翻转.*上下翻转/ : /Flip H.*Flip V/);
+  assert.match(visibleCopy(content), name.includes('中文') ? /无框.*无特效/ : /None.*Frames.*None.*Effects/);
+  assert.doesNotMatch(visibleCopy(content), /贴饰|配饰|圣诞帽|小皇冠|蝴蝶结|accessor(?:y|ies)|Santa hat|Flip H|Flip V|360°|\bFloat\b/i, name);
+  assert.match(visibleCopy(content), name.includes('中文') ? /动态边框/ : /Animate frame/);
   assert.match(visibleCopy(content), name.includes('中文') ? /边框始终在最上层/ : /frame stays on top/i);
   assert.doesNotMatch(visibleCopy(content), /彩蛋|easter[ -]eggs?|20\s*次|20 clicks/i, name);
 }

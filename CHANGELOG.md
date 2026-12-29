@@ -1,5 +1,16 @@
 # 更新日志 / Changelog
 
+## 5.7.0 - 2026-12-29
+
+- 个人和群头像现在可自由搭配 14 款边框和 10 种特效，边框动画可单独开关。新增「心 Sea 工作」「新年如意」「小羊牧场」及鱼群、元宝雨、幸运草。移除工坊配饰，保留聊天节日装饰。
+- 个人 GIF 头像遇到收藏同步延迟时可按提示重新核对。匹配后需再次确认，恢复流程不会重复添加或删除收藏。
+- 新增头像工坊诊断，可在刷新前导出本次或最近 3 次记录。
+- Mix 14 frames and 10 effects for personal and group avatars. Animate the frame independently. New choices include Sea-rious Work, New Year, Lamb, Fish, Fortune and Clover. Workshop accessories have been removed. Chat decorations remain available.
+- Recheck Favorites when prompted during a delayed personal GIF change. Confirm the match before applying it. Recovery never adds the sticker again or removes it.
+- Export the current avatar workshop report or the last three sessions before reloading.
+
+[发布说明 / Release notes](docs/release-notes-5.7.0.md)
+
 ## 5.6.2 - 2026-12-23
 
 - 修复部分旧格式收藏导致工坊跳过个人 GIF 头像临时表情清理的问题。原有收藏和群头像关联表情仍会保留。
