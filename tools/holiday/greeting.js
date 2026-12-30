@@ -1,20 +1,20 @@
 // The card owns no account state. It uses a different key than the update
 // hint so an upgrade to a later patch cannot replay this year's greeting.
 function greetingSeason(now=Date.now()){
+  if(now<new Date(2026,11,1).getTime())return '';
   if(now<new Date(2027,0,1).getTime())return 'christmas';
   return now<new Date(2027,0,4).getTime()?'newyear':'';
 }
 function startHolidayEdition(getLocale) {
-  const setting = 'spga:christmas:appearance-v1';
+  const setting = 'spga:scenes:appearance-v1';
   installHolidayScene({
-    getMode: () => GM_getValue(setting, ''),
+    getMode: () => GM_getValue(setting, GM_getValue('spga:christmas:appearance-v1', '')),
     saveMode: mode => GM_setValue(setting, mode),
   });
   const season=greetingSeason(),year=season==='newyear';
   const seen=year?'spga:newyear:greeting-2027':'spga:christmas:greeting-2026';
   if (!season || window.top !== window.self || GM_getValue(seen, false) !== false) return;
-  const preference=GM_getValue(setting, '');
-  if(year && preference==='off')return;
+  if(document.documentElement.dataset.spgaScene==='off')return;
   const id = 'spga-holiday-greeting';
   let done = false, waiting = false, host, dialog, releaseLock, expiry;
   function finish() {
@@ -33,10 +33,10 @@ function startHolidayEdition(getLocale) {
     window.dispatchEvent(new Event('spga:greeting-closed'));
   }
   function checkSeason() {
-    if (greetingSeason()!==season)return finish();
-    if(year && !done){
+    if (greetingSeason()!==season || document.documentElement.dataset.spgaScene==='off')return finish();
+    if(!done){
       clearTimeout(expiry);
-      expiry=setTimeout(checkSeason,Math.min(3600000,Math.max(1,new Date(2027,0,4).getTime()-Date.now())));
+      expiry=setTimeout(checkSeason,Math.min(3600000,Math.max(1,new Date(2027,0,year?4:1).getTime()-Date.now())));
     }
   }
   function onLeave(event) {
@@ -70,7 +70,7 @@ function startHolidayEdition(getLocale) {
     const en = getLocale() === 'en';
     dialog.lang = en ? 'en' : 'zh-CN';
     if(year)dialog.classList.add('newyear');
-    if (year ? preference==='still' : document.documentElement.dataset.spgaChristmas !== 'snow') dialog.classList.add('still');
+    if (document.documentElement.hasAttribute('data-spga-scene-still') || (!year && document.documentElement.dataset.spgaChristmas !== 'snow')) dialog.classList.add('still');
     const accept = root.querySelector('.accept'), close = root.querySelector('.close');
     root.querySelector('h2').textContent = year ? (en?'Happy 2027!':'2027，新年快乐！') : en ? 'Merry Christmas!' : '圣诞快乐！';
     root.querySelector('p').textContent = year
@@ -132,7 +132,7 @@ function startHolidayEdition(getLocale) {
   }
   window.addEventListener('spga:winter-state', checkSeason);
   document.addEventListener('visibilitychange', checkSeason);
-  if(year)checkSeason();
+  checkSeason();
   window.addEventListener('spga:legacy-conflict', finish);
   window.addEventListener('pagehide', onLeave);
   document.addEventListener('keydown', onInput, true);

@@ -1,5 +1,16 @@
 # 更新日志 / Changelog
 
+## 5.8.0 - 2026-12-30
+
+- 头像试衣间支持一次预览六套搭配、换一批和本机收藏。可回到自由搭配继续编辑。
+- 四季场景按浏览器本地时间切换，可固定季节、只保留静态装饰或关闭。
+- 统一快选、我的表情和头像工坊的导航与设置。精简双语备份操作，修复窄窗预览按钮被截断的问题。没有 ImageDecoder 的浏览器也能在收藏中识别 GIF 帧数。
+- Try six avatar looks, shuffle the set and save up to 12 styles locally. Switch to Customize to keep editing.
+- Seasonal scenes follow your local calendar. Pick a season, keep still decorations or turn them off.
+- Quick, My stickers and Avatars share the same controls. Backup actions follow the selected language. Preview buttons fit narrow windows, and GIF inspection works without ImageDecoder.
+
+[发布说明 / Release notes](docs/release-notes-5.8.0.md)
+
 ## 5.7.0 - 2026-12-29
 
 - 个人和群头像现在可自由搭配 14 款边框和 10 种特效，边框动画可单独开关。新增「心 Sea 工作」「新年如意」「小羊牧场」及鱼群、元宝雨、幸运草。移除工坊配饰，保留聊天节日装饰。

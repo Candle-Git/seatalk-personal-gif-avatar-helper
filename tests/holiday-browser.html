@@ -56,8 +56,19 @@
     check(!card() && writes.length===1, 'A new chat never repeats the greeting');
     now=end;
     window.dispatchEvent(new Event('pageshow'));
-    check(!layer() && document.documentElement.dataset.spgaChristmas==='off', 'A suspended tab stops snow on return at local midnight');
+    check(!!layer() && document.documentElement.dataset.spgaChristmas==='off' && document.documentElement.dataset.spgaSceneMode==='auto', 'New Year ends the holiday hat but keeps seasonal mode');
     check(preferences.get(setting)==='snow' && writes.length===1, 'The cutoff does not rewrite preferences');
+    const html=document.documentElement;
+    const north=html.dataset.spgaScene==='winter';
+    const scenes=north?['spring','summer','autumn','winter']:['autumn','winter','spring','summer'];
+    for(const [i,month] of [2,5,8,11].entries()){
+      now=new Date(2027,month,1).getTime();
+      window.dispatchEvent(new Event('focus'));
+      check(await wait(()=>html.dataset.spgaScene===scenes[i] && document.querySelector('#spga-winter')?.dataset.scene===scenes[i]),'Automatic season at local month '+(month+1));
+      check(document.querySelectorAll('#spga-winter').length===1 && document.querySelector('#spga-winter').inert &&
+        getComputedStyle(document.querySelector('#spga-winter')).pointerEvents==='none','Season stays decorative and never duplicates');
+    }
+    check(writes.length===1 && preferences.get(setting)==='snow','Calendar transitions never overwrite preferences');
     check(!window.__seatalkPersonalGifAvatarHookInstalled && !document.getElementById('st-favorites-curator'), 'No editor or avatar service started');
     result.textContent='PASS '+checks.length+'\n'+checks.join('\n');
   } catch (error) {result.textContent='FAIL '+error.stack+'\n'+checks.join('\n');}

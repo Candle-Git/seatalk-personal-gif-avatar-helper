@@ -55,7 +55,9 @@ function installHelperLayout() {
       const button = favorites.shadowRoot?.getElementById('dockToggle'), divider = favorites.shadowRoot?.getElementById('dockDivider');
       if (button) {
         button.disabled = !planHelperSplit(innerWidth, kind || 'favorites', preferred, available);
-        button.textContent = preferSplit && !button.disabled ? text('浮窗', 'Float') : text('分栏', 'Split view');
+        button.setAttribute('aria-checked',String(preferSplit && !button.disabled));
+        const hint = favorites.shadowRoot.getElementById('dockHint');
+        if (hint) hint.hidden = !button.disabled;
         button.title = button.disabled ? text('当前页面或窗口宽度不适合分栏，将使用浮窗', 'Split view is unavailable at this window size or on this page; using a floating window') : preferSplit && !button.disabled ? text('切换为可拖动浮窗', 'Switch to a draggable floating window') : text('在右侧分栏，SeaTalk 使用左侧空间', 'Open a sidebar on the right, with SeaTalk on the left');
       }
       if (divider) {

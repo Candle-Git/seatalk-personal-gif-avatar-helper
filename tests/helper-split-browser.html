@@ -19,15 +19,15 @@
   avatar.classList.add('spga-open');controller.refresh();
   check(root.dataset.spgaDockKind==='avatar'&&rect(original).right+10<rect(avatar).left,'avatar helper reserves a separate right sidebar');
   check(rect(original).width>=899&&rect(avatar).height>innerHeight-26,'chat keeps minimum width and sidebar uses available height');
-  check(shadow.getElementById('dockToggle').textContent==='浮窗','avatar reflects the same split setting');
+  check(shadow.getElementById('dockToggle').getAttribute('aria-checked')==='true','avatar reflects the same split setting');
   favorites.dataset.layout='floating';controller.refresh();
-  check(!root.dataset.spgaDockKind&&shadow.getElementById('dockToggle').textContent==='分栏','one floating preference also applies to avatars');
+  check(!root.dataset.spgaDockKind&&shadow.getElementById('dockToggle').getAttribute('aria-checked')==='false','one floating preference also applies to avatars');
   favorites.dataset.layout='auto';controller.refresh();
   avatar.classList.remove('spga-open');controller.refresh();
   check(!root.dataset.spgaDockKind&&Math.abs(rect(original).width-before.width)<2,'closing avatar restores native width');
   favorites.dataset.open=favorites.dataset.managed='true';favorites.style.display='';controller.refresh();
   check(root.dataset.spgaDockKind==='favorites'&&rect(original).right+10<rect(favorites).left,'favorites opens alongside native chat without overlap');
-  check(shadow.getElementById('dockToggle').textContent==='浮窗'&&!shadow.getElementById('dockDivider').hidden,'side panel exposes floating-mode switch and divider');
+  check(shadow.getElementById('dockToggle').getAttribute('aria-checked')==='true'&&!shadow.getElementById('dockDivider').hidden,'side panel exposes floating-mode switch and divider');
   favorites.dataset.dockWidth='99999';controller.refresh();
   check(rect(original).width>=899&&rect(favorites).width<=801,'extreme divider width protects native chat');
   favorites.dataset.dockWidth='-100';controller.refresh();

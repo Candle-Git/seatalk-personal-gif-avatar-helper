@@ -6,13 +6,17 @@
 
 Use **14 frames and 10 effects** on your own avatar or a group avatar. Pair Sea-rious Work with Fish, try Lamb on its own, or just crop a photo. Update the existing script and reload [SeaTalk Web](https://seatalkweb.com/) to keep your groups and notes. [First time? Follow the illustrated guide](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md#install-or-update).
 
-**New in 5.7.0.** If Favorites is slow to sync while you change your personal GIF avatar, you can recheck without adding the GIF again. If something goes wrong, export a diagnostic report before reloading.
+**New in 5.8.0**　Preview six looks with your own image. Let your chat follow the seasons or keep your favorite scene all year.
 
 ## Avatar workshop
 
 Click the **seal → Avatars → My avatar → Current avatar** to add effects to GIF avatars and keep their original motion. You can also click **Choose file** to start with a photo. For a group you can edit, keep its settings open, select **Group avatar** and check the full group name.
 
-![The Lamb frame with the Fish effect on the current avatar, shown at four chat sizes.](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/workshop.en.png)
+![The Looks panel with six options and Sea-rious Work shown at four chat sizes.](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/workshop.en.png)
+
+**Looks**　Pick an image, then open **Looks** to compare six styles. Hover to preview motion or click **Shuffle** for six more. Select a look and switch to **Customize** to fine-tune it without losing your crop.
+
+**Save look**　Click the heart to keep up to 12 looks under **Saved**. The browser stores only the frame, effect and frame motion. It keeps no photos or crop positions. SeaTalk accounts in the same browser profile share these looks. Sticker backups exclude them.
 
 - **Use a file.** Click **Choose file** for a still JPG, PNG or WebP, or an animated GIF. The workshop won’t pick a member’s picture from a group mosaic. For a mosaic or an unavailable original, use **Choose file**.
 - **Use a sticker from a chat.** Click **Get from chat** for animated stickers visible in the conversation, or try **Random GIF**. Click the change button to review the original, or choose **Add effects** in the preview to edit it first. For an attachment, download the original and use **Choose file**.
@@ -37,13 +41,15 @@ SeaTalk uploads PNGs without adding a sticker. A newly made personal GIF goes in
 
 **Diagnostics** – If you see a warning, use **Copy report** or **Export JSON** for this session. Under **Settings → About & diagnostics → Avatar diagnostics**, export up to three recent workshop sessions or choose **Clear log**. Export before reloading. Reports exclude account details, chats, images and image URLs. The helper never sends them automatically. In **My avatar**, you can also choose **Check without changing avatar**.
 
-## Holiday decorations
+## Seasonal scenes
 
-Click the seal and open **Settings → General → Holiday decorations**. Choose **Snowfall**, **Still**, **New Year lights** or **Off**. New Year lights give the seal a crown and hang lights above the chat. These decorations appear only in this browser and leave your avatar unchanged.
+Open **Seal → Settings → General → Seasonal scenes**. Try willows and a kite in spring, waves and bubbles in summer, maple leaves in autumn or snow in winter. Only you see the scene.
 
-- Each browser shows the Christmas card at most once. Snowfall pauses when your system’s Reduce Motion setting is on.
-- Snowfall stops by default on **January 1, 2027 at 00:00** in your browser’s local time. **Still**, **New Year lights** and **Off** stay as selected. You can turn snowfall back on anytime.
-- Open SeaTalk Web while signed in from January 1 through 3 to see a New Year card. It appears at most once per browser and stays hidden if you selected **Off**.
+![Seasonal scene controls with illustrations of spring, summer, autumn and winter](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/seasons.en.png)
+
+- **Auto** uses the browser’s local time zone and month without requesting location access. Spring starts in March, summer in June, autumn in September and winter in December. Recognized Southern Hemisphere time zones reverse the seasons. Time zones are approximate, so you can always choose a season yourself.
+- **Choose a scene** to keep it year-round. **Lights** turns on New Year lights. **Off** clears the scene. Turn off **Motion** to keep only still decorations. The system’s Reduce Motion setting also pauses movement.
+- **New Year card** appears at most once per browser profile when you open SeaTalk Web while signed in on January 1–3, 2027. Choosing **Off** hides the card too.
 
 ## Find the seal in a chat
 
@@ -77,7 +83,7 @@ If an older copy has no update notice, use the [original listing](https://greasy
 
 **Upgrading from 5.2?** The helper reads only `STGIF3` codes and version 3 personal backups. Generate fresh codes and export a new backup after upgrading. Previously saved sticker text and private notes remain searchable in the original browser. New backups and codes omit these two fields.
 
-[Full user guide](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md) · [5.7.0 release notes](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.7.0.md)
+[Full user guide](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.en.md) · [5.8.0 release notes](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.8.0.md)
 
 ![Three steps to install the script](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/install-sticker-helper.en.png)
 

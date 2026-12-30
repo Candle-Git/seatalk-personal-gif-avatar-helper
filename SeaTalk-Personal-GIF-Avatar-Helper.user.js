@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         SeaTalk 表情助手
-// @name:zh-CN   SeaTalk 表情助手 · v5.7.0
-// @name:en      SeaTalk Sticker Helper · v5.7.0
+// @name:zh-CN   SeaTalk 表情助手 · v5.8.0
+// @name:en      SeaTalk Sticker Helper · v5.8.0
 // @namespace    https://seatalkweb.com/
-// @version      5.7.0
+// @version      5.8.0
 // @description  快选发送、分组整理和分享表情，用头像工坊为自己或群组制作方形头像和循环 GIF。
 // @description:en Send, organize and share stickers. Create square photos or looping GIF avatars for your profile or a group you can edit.
 // @author       Yixin.Zhong × Codex
@@ -38,7 +38,7 @@
   const UPDATE_MODAL_ID = "seatalk-personal-gif-avatar-update-modal";
   const EASTER_EGG_LAYER_ID = "seatalk-personal-gif-avatar-easter-egg";
   // 界面显示已安装的脚本版本，更新提示单独记录已读状态。
-  const SCRIPT_VERSION = "5.7.0";
+  const SCRIPT_VERSION = "5.8.0";
   const UPDATE_NOTICE_VERSION = SCRIPT_VERSION;
 
   // 动图验证只读取 SeaTalk 图片域名中的候选文件，不会上传、保存或打印带签名参数的地址。
@@ -189,12 +189,12 @@
       reloadSeaTalk: "刷新 SeaTalk",
       updateBadge: "NEW",
       updateVersion: "版本 {version}",
-      updateTitle: "头像工坊 · 自由搭配",
-      updateSubtitle: "边框和特效分开选，照片和 GIF 都能用。",
-      updateHighlightOne: "新增「心 Sea 工作」「新年如意」「小羊牧场」三款边框",
-      updateHighlightTwo: "鱼群、元宝雨和幸运草可单独用，也能配任何边框",
-      updateHighlightThree: "切换边框时保留构图和特效，边框动画可单独开关",
-      updateHighlightFour: "照片只加静态边框可保存 PNG，原 GIF 保留动画",
+      updateTitle: "四季场景与头像试衣间",
+      updateSubtitle: "聊天窗口随季节变化，头像也能一次试六套。",
+      updateHighlightOne: "在头像工坊选图，打开「试衣间」试试「心 Sea 工作」",
+      updateHighlightTwo: "点爱心在当前浏览器保存搭配，最多 12 套",
+      updateHighlightThree: "在「设置 → 通用」跟随当地季节、手选场景或关闭",
+      updateHighlightFour: "试穿只更新预览，确认后才更换头像",
       updateClose: "知道了，去试试！",
       toggleLabel: "语言",
       helperToggle: "SeaTalk 表情助手",
@@ -259,12 +259,12 @@
       reloadSeaTalk: "Refresh SeaTalk",
       updateBadge: "NEW",
       updateVersion: "Version {version}",
-      updateTitle: "Avatar workshop · Mix and match",
-      updateSubtitle: "Pick frames and effects separately for a photo or GIF.",
-      updateHighlightOne: "New frames include Sea-rious Work, New Year and Lamb",
-      updateHighlightTwo: "Use Fish, Fortune or Clover alone or with any frame",
-      updateHighlightThree: "Keep your crop and effect when switching frames. Animate the frame separately.",
-      updateHighlightFour: "With effects off, a static frame keeps a photo as a PNG. GIFs keep moving.",
+      updateTitle: "Seasonal scenes and avatar looks",
+      updateSubtitle: "Seasonal chat effects and six looks to try on your avatar.",
+      updateHighlightOne: "Pick an image in the workshop, then try Sea-rious Work in Looks.",
+      updateHighlightTwo: "Tap the heart to save up to 12 looks in this browser.",
+      updateHighlightThree: "Use Settings → General to follow local seasons, choose a scene or turn it off.",
+      updateHighlightFour: "Trying a look only updates the preview. Confirm to change your avatar.",
       updateClose: "Got it — let me try!",
       toggleLabel: "Language",
       helperToggle: "SeaTalk Sticker Helper",
@@ -2629,6 +2629,8 @@ function downloadDiagnosticReport(report){
   --st-brand-size:15px; --st-ink:#18324c; --st-muted:#52677d; --st-blue:#0965bd; --st-mint:#116d60;
   --st-tint:#ecf5ff; --st-line:#dce6ee; --st-surface:#f4f8fc;
   --st-shadow:0 12px 40px #17324d24, 0 2px 6px #17324d0d;
+  --st-danger:#c62828; --st-danger-hover:#a72230; --st-radius:14px; --st-control:9px;
+  --st-backdrop:rgb(12 30 51 / .32);
   color-scheme:light;box-sizing:border-box;
   font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   color:var(--st-ink);
@@ -2647,11 +2649,11 @@ function downloadDiagnosticReport(report){
 #${PANEL_ID} .st-controls button {
   display:inline-flex;align-items:center;justify-content:center;min-width:32px;
   width:32px;height:32px;min-height:32px;margin:0;padding:0;border:1px solid transparent;
-  border-radius:9px;background:transparent;color:var(--st-muted);box-shadow:none;
+  border-radius:var(--st-control);background:transparent;color:var(--st-muted);box-shadow:none;
 }
 #${PANEL_ID} .st-controls button:hover {background:#e3edf8;color:var(--st-blue)}
-#${PANEL_ID} .st-controls .st-close {font:400 14px/1.4 system-ui;background:#c62828;border-color:#c62828;color:white}
-#${PANEL_ID} .st-controls .st-close:hover {background:#a72230;border-color:#a72230;color:white}
+#${PANEL_ID} .st-controls .st-close {font:400 14px/1.4 system-ui;background:var(--st-danger);border-color:var(--st-danger);color:white}
+#${PANEL_ID} .st-controls .st-close:hover {background:var(--st-danger-hover);border-color:var(--st-danger-hover);color:white}
 #${PANEL_ID} .st-icon {display:block;flex:none;pointer-events:none}
 #${PANEL_ID} .st-tabs {
   flex:none;display:grid;grid-template-columns:.85fr 1.1fr 1.1fr;
@@ -2855,6 +2857,8 @@ const stickerIconPaths = {
   zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7.5 10.5h6m-3-3v6"/>',
   selected: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',
   send: '<path d="m21 3-6 18-4-8-8-4 18-6Zm0 0L11 13"/>',
+  download: '<path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/>',
+  openFile: '<path d="M3 18V5h6l2 2h9v3M3 19l3-8h16l-3 8Z"/>',
   share: '<path d="M12 15V3m-4 4 4-4 4 4M6 10H4v10h16V10h-2"/>',
   trash: '<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
 };
@@ -5584,6 +5588,8 @@ const stickerIconPaths = {
   zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7.5 10.5h6m-3-3v6"/>',
   selected: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',
   send: '<path d="m21 3-6 18-4-8-8-4 18-6Zm0 0L11 13"/>',
+  download: '<path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/>',
+  openFile: '<path d="M3 18V5h6l2 2h9v3M3 19l3-8h16l-3 8Z"/>',
   share: '<path d="M12 15V3m-4 4 4-4 4 4M6 10H4v10h16V10h-2"/>',
   trash: '<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
 };
@@ -5669,14 +5675,14 @@ function paintHelperHeader(bar,locale) {
   bar.toggleAttribute('data-update',Boolean(update));
 }
 
-  const helperStyle = "/* Reused inside both shadow roots and the namespaced avatar panel. */\n:host {\n  --st-brand-size:15px; --st-ink:#18324c; --st-muted:#52677d; --st-blue:#0965bd; --st-mint:#116d60;\n  --st-tint:#ecf5ff; --st-line:#dce6ee; --st-surface:#f4f8fc;\n  --st-shadow:0 12px 40px #17324d24, 0 2px 6px #17324d0d;\n  color-scheme:light;box-sizing:border-box;\n  font:14px/1.45 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  color:var(--st-ink);\n  container-type:inline-size;\n}\n:host .st-topbar {\n  display:flex;align-items:center;flex:none;gap:8px;min-height:50px;\n  padding:8px 12px;background:var(--st-surface);border:0;color:var(--st-ink);\n}\n:host .st-topbar .st-brand {\n  font:650 var(--st-brand-size)/1.35 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  color:var(--st-ink);margin:0;overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap;\n}\n:host .st-seal {display:block;width:28px;height:28px;object-fit:contain;flex:none;pointer-events:none}\n:host .st-controls {display:flex;gap:5px;align-items:center;margin-left:auto;flex:none}\n:host .st-controls button {\n  display:inline-flex;align-items:center;justify-content:center;min-width:32px;\n  width:32px;height:32px;min-height:32px;margin:0;padding:0;border:1px solid transparent;\n  border-radius:9px;background:transparent;color:var(--st-muted);box-shadow:none;\n}\n:host .st-controls button:hover {background:#e3edf8;color:var(--st-blue)}\n:host .st-controls .st-close {font:400 14px/1.4 system-ui;background:#c62828;border-color:#c62828;color:white}\n:host .st-controls .st-close:hover {background:#a72230;border-color:#a72230;color:white}\n:host .st-icon {display:block;flex:none;pointer-events:none}\n:host .st-tabs {\n  flex:none;display:grid;grid-template-columns:.85fr 1.1fr 1.1fr;\n  background:white;padding:0 10px;margin:0;gap:4px;border-radius:0;\n  box-shadow:inset 0 -1px var(--st-line);\n}\n:host .st-tabs button {\n  display:flex;position:relative;justify-content:center;align-items:center;gap:5px;\n  min-width:0;min-height:40px;margin:0;padding:4px 0;\n  color:var(--st-muted);background:transparent;font:600 13px/1.25 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  border:0;border-radius:0;box-shadow:none;white-space:nowrap;cursor:pointer;\n}\n:host .st-tabs button:hover {color:var(--st-blue);background:var(--st-tint)}\n:host .st-tabs button[aria-current=page] {color:var(--st-blue);cursor:default;background:transparent}\n:host .st-tabs button[aria-current=page]::after {\n  content:\"\";position:absolute;inset:auto 6px 0;height:3px;border-radius:3px 3px 0 0;background:currentColor;\n}\n:host .st-tabs button .st-icon {width:16px;height:16px}\n:host :is(button,input,summary,select):focus-visible {outline:2px solid var(--st-blue);outline-offset:-2px}\n@container (max-width:360px) {\n  :host .st-topbar {gap:5px;padding-inline:8px}\n  :host .st-topbar .st-brand {--st-brand-size:14px}\n  :host .st-controls {gap:2px}\n  :host .st-tabs {padding-inline:4px;gap:2px}\n  :host .st-tabs button {font-size:12px;gap:3px}\n}\n@container (max-width:315px) {\n  :host .st-tabs button .st-icon {display:none}\n  :host .st-topbar .st-brand {--st-brand-size:13px}\n}\n:host .st-topbar .st-version {\n  display:inline-flex;flex:none;align-items:center;justify-content:center;\n  min-height:24px;padding:2px 6px;color:var(--st-muted);background:#fff;\n  font:500 11px/1.25 system-ui;border-radius:10px;border:1px solid var(--st-line);\n  cursor:pointer;white-space:nowrap;position:relative\n}\n:host .st-topbar .st-version:hover {color:var(--st-blue);border-color:#a9c9ee}\n:host .st-topbar .st-settings {position:relative;color:var(--st-muted);border:none;background:transparent}\n:host .st-topbar[data-update] .st-version::after {\n  content:'';width:8px;height:8px;border-radius:50%;background:#d12d39;\n  border:1px solid white;position:absolute;inset:-3px -3px auto auto\n}\n@container(max-width:430px) {\n  :host .st-topbar .st-version {display:none}\n  :host .st-topbar[data-update] .st-settings::after {content:'';width:8px;height:8px;border-radius:50%;background:#d12d39;position:absolute;top:1px;right:1px}\n}\n/* The same search field, group rail and tile treatment at either density. */\n:host .search-field input[type=search] {\n  width:100%;min-width:0;height:36px;background:var(--st-surface);border:1px solid var(--st-line);\n  border-radius:10px;color:var(--st-ink);padding:6px 10px 6px 36px;font-size:14px;box-sizing:border-box\n}\n:host .search-field input::placeholder {color:var(--st-muted)}\n:host .search-field>.st-icon {left:10px;top:50%;transform:translateY(-50%);color:var(--st-muted)}\n:host :is(#sort,#toolsToggle) {height:36px;min-width:36px;background:#fff;border:1px solid var(--st-line);border-radius:10px}\n:host :is(#sort,#toolsToggle):hover,:host #toolsToggle[aria-expanded=true] {color:var(--st-blue);background:var(--st-tint)}\n:host #groupTabs {display:flex;align-items:flex-start;gap:4px;--st-group-pad:3px}\n:host #groupTabs[hidden] {display:none}\n:host #groupStrip {display:flex;min-width:0;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;padding:var(--st-group-pad);scrollbar-width:thin;scrollbar-color:#9faebd transparent}\n:host #groupTabs button {\n  flex:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\n  border:1px solid var(--st-line);border-radius:16px;background:#fff;color:var(--st-muted);\n  font:500 12px/1.3 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;min-height:29px;padding:4px 10px;\n}\n:host #groupTabs button:hover,:host #groupStrip [aria-pressed=true]{background:var(--st-tint);color:#0757a6;border-color:#a9c9ee}\n:host #groupTabs #allGroups{margin-top:var(--st-group-pad);display:inline-flex;align-items:center;gap:5px;background:#edf7f5;border-color:#acd6cf;color:#176258;font-weight:600}\n:host #allGroups .st-icon{width:15px;height:15px}\n:host #groupTabs #allGroups[aria-pressed=true]{background:var(--st-mint);border-color:var(--st-mint);color:#fff}\n:host :is(.sticker,.card) {border:1px solid var(--st-line);border-radius:11px;background:white;box-shadow:none;color:var(--st-ink)}\n:host .card .preview {background:transparent}\n:host :is(.sticker,.card):hover {border-color:#9fc8ee;background:var(--st-tint)}\n:host .card.chosen,:host .card[aria-pressed=true] {background:var(--st-tint);border-color:var(--st-blue);box-shadow:inset 0 0 0 1px var(--st-blue)}\n:host .card.chosen::after {content:\"\u2713\";position:absolute;top:5px;right:5px;width:18px;height:18px;text-align:center;border-radius:50%;background:var(--st-blue);color:white;font:bold 12px/18px system-ui;pointer-events:none}\n:host .card {position:relative}\n:host .primary {background:var(--st-blue);color:white;border-color:var(--st-blue)}\n";
+  const helperStyle = "/* Reused inside both shadow roots and the namespaced avatar panel. */\n:host {\n  --st-brand-size:15px; --st-ink:#18324c; --st-muted:#52677d; --st-blue:#0965bd; --st-mint:#116d60;\n  --st-tint:#ecf5ff; --st-line:#dce6ee; --st-surface:#f4f8fc;\n  --st-shadow:0 12px 40px #17324d24, 0 2px 6px #17324d0d;\n  --st-danger:#c62828; --st-danger-hover:#a72230; --st-radius:14px; --st-control:9px;\n  --st-backdrop:rgb(12 30 51 / .32);\n  color-scheme:light;box-sizing:border-box;\n  font:14px/1.45 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  color:var(--st-ink);\n  container-type:inline-size;\n}\n:host .st-topbar {\n  display:flex;align-items:center;flex:none;gap:8px;min-height:50px;\n  padding:8px 12px;background:var(--st-surface);border:0;color:var(--st-ink);\n}\n:host .st-topbar .st-brand {\n  font:650 var(--st-brand-size)/1.35 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  color:var(--st-ink);margin:0;overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap;\n}\n:host .st-seal {display:block;width:28px;height:28px;object-fit:contain;flex:none;pointer-events:none}\n:host .st-controls {display:flex;gap:5px;align-items:center;margin-left:auto;flex:none}\n:host .st-controls button {\n  display:inline-flex;align-items:center;justify-content:center;min-width:32px;\n  width:32px;height:32px;min-height:32px;margin:0;padding:0;border:1px solid transparent;\n  border-radius:var(--st-control);background:transparent;color:var(--st-muted);box-shadow:none;\n}\n:host .st-controls button:hover {background:#e3edf8;color:var(--st-blue)}\n:host .st-controls .st-close {font:400 14px/1.4 system-ui;background:var(--st-danger);border-color:var(--st-danger);color:white}\n:host .st-controls .st-close:hover {background:var(--st-danger-hover);border-color:var(--st-danger-hover);color:white}\n:host .st-icon {display:block;flex:none;pointer-events:none}\n:host .st-tabs {\n  flex:none;display:grid;grid-template-columns:.85fr 1.1fr 1.1fr;\n  background:white;padding:0 10px;margin:0;gap:4px;border-radius:0;\n  box-shadow:inset 0 -1px var(--st-line);\n}\n:host .st-tabs button {\n  display:flex;position:relative;justify-content:center;align-items:center;gap:5px;\n  min-width:0;min-height:40px;margin:0;padding:4px 0;\n  color:var(--st-muted);background:transparent;font:600 13px/1.25 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;\n  border:0;border-radius:0;box-shadow:none;white-space:nowrap;cursor:pointer;\n}\n:host .st-tabs button:hover {color:var(--st-blue);background:var(--st-tint)}\n:host .st-tabs button[aria-current=page] {color:var(--st-blue);cursor:default;background:transparent}\n:host .st-tabs button[aria-current=page]::after {\n  content:\"\";position:absolute;inset:auto 6px 0;height:3px;border-radius:3px 3px 0 0;background:currentColor;\n}\n:host .st-tabs button .st-icon {width:16px;height:16px}\n:host :is(button,input,summary,select):focus-visible {outline:2px solid var(--st-blue);outline-offset:-2px}\n@container (max-width:360px) {\n  :host .st-topbar {gap:5px;padding-inline:8px}\n  :host .st-topbar .st-brand {--st-brand-size:14px}\n  :host .st-controls {gap:2px}\n  :host .st-tabs {padding-inline:4px;gap:2px}\n  :host .st-tabs button {font-size:12px;gap:3px}\n}\n@container (max-width:315px) {\n  :host .st-tabs button .st-icon {display:none}\n  :host .st-topbar .st-brand {--st-brand-size:13px}\n}\n:host .st-topbar .st-version {\n  display:inline-flex;flex:none;align-items:center;justify-content:center;\n  min-height:24px;padding:2px 6px;color:var(--st-muted);background:#fff;\n  font:500 11px/1.25 system-ui;border-radius:10px;border:1px solid var(--st-line);\n  cursor:pointer;white-space:nowrap;position:relative\n}\n:host .st-topbar .st-version:hover {color:var(--st-blue);border-color:#a9c9ee}\n:host .st-topbar .st-settings {position:relative;color:var(--st-muted);border:none;background:transparent}\n:host .st-topbar[data-update] .st-version::after {\n  content:'';width:8px;height:8px;border-radius:50%;background:#d12d39;\n  border:1px solid white;position:absolute;inset:-3px -3px auto auto\n}\n@container(max-width:430px) {\n  :host .st-topbar .st-version {display:none}\n  :host .st-topbar[data-update] .st-settings::after {content:'';width:8px;height:8px;border-radius:50%;background:#d12d39;position:absolute;top:1px;right:1px}\n}\n/* The same search field, group rail and tile treatment at either density. */\n:host .search-field input[type=search] {\n  width:100%;min-width:0;height:36px;background:var(--st-surface);border:1px solid var(--st-line);\n  border-radius:10px;color:var(--st-ink);padding:6px 10px 6px 36px;font-size:14px;box-sizing:border-box\n}\n:host .search-field input::placeholder {color:var(--st-muted)}\n:host .search-field>.st-icon {left:10px;top:50%;transform:translateY(-50%);color:var(--st-muted)}\n:host :is(#sort,#toolsToggle) {height:36px;min-width:36px;background:#fff;border:1px solid var(--st-line);border-radius:10px}\n:host :is(#sort,#toolsToggle):hover,:host #toolsToggle[aria-expanded=true] {color:var(--st-blue);background:var(--st-tint)}\n:host #groupTabs {display:flex;align-items:flex-start;gap:4px;--st-group-pad:3px}\n:host #groupTabs[hidden] {display:none}\n:host #groupStrip {display:flex;min-width:0;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;padding:var(--st-group-pad);scrollbar-width:thin;scrollbar-color:#9faebd transparent}\n:host #groupTabs button {\n  flex:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\n  border:1px solid var(--st-line);border-radius:16px;background:#fff;color:var(--st-muted);\n  font:500 12px/1.3 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;min-height:29px;padding:4px 10px;\n}\n:host #groupTabs button:hover,:host #groupStrip [aria-pressed=true]{background:var(--st-tint);color:#0757a6;border-color:#a9c9ee}\n:host #groupTabs #allGroups{margin-top:var(--st-group-pad);display:inline-flex;align-items:center;gap:5px;background:#edf7f5;border-color:#acd6cf;color:#176258;font-weight:600}\n:host #allGroups .st-icon{width:15px;height:15px}\n:host #groupTabs #allGroups[aria-pressed=true]{background:var(--st-mint);border-color:var(--st-mint);color:#fff}\n:host :is(.sticker,.card) {border:1px solid var(--st-line);border-radius:11px;background:white;box-shadow:none;color:var(--st-ink)}\n:host .card .preview {background:transparent}\n:host :is(.sticker,.card):hover {border-color:#9fc8ee;background:var(--st-tint)}\n:host .card.chosen,:host .card[aria-pressed=true] {background:var(--st-tint);border-color:var(--st-blue);box-shadow:inset 0 0 0 1px var(--st-blue)}\n:host .card.chosen::after {content:\"\u2713\";position:absolute;top:5px;right:5px;width:18px;height:18px;text-align:center;border-radius:50%;background:var(--st-blue);color:white;font:bold 12px/18px system-ui;pointer-events:none}\n:host .card {position:relative}\n:host .primary {background:var(--st-blue);color:white;border-color:var(--st-blue)}\n";
 /* Only authored UI copy is translated; sticker names and share-code data are never translated. */
 function createFavoritesLocalizer(initialLocale = 'zh') {
   let locale = initialLocale === 'en' ? 'en' : 'zh';
   const labels = {
     "编辑":"Edit", "分享":"Share", "更多操作":"More actions", "查看完整口令":"Show full code",
     "通用":"General", "数据备份":"Backups", "关于与诊断":"About & diagnostics", "关闭":"Close",
-    "宽屏支持左右分栏。重置布局不会刷新收藏。":"Wide windows support split view. Resetting the layout keeps your collection.",
+    "分栏暂不可用，已使用浮窗。":"Split view is unavailable here.",
     "每天最多检查一次版本。更新后请保存草稿并刷新 SeaTalk。":"Checks run at most once a day. Save drafts and reload SeaTalk after updating.",
     "前往 Greasy Fork":"Open Greasy Fork", "忽略此版本":"Skip this version",
     "有多个副本？先备份备注和分组，再在油猴中仅启用最新版。":"Multiple copies? Back up notes and groups. Keep only the newest copy enabled in Tampermonkey.",
@@ -5695,7 +5701,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "移到分组": "Move to group",
     "新分组名称": "New group name",
     "统一显示名称": "Display name for selected stickers",
-    "例如「奶龙」，留空保留原名称": "e.g. Laughing. Leave blank to keep existing names",
+    "例如「奶龙」，留空保留原名称": "Leave blank to keep names",
     "追加搜索关键字": "Add search keywords",
     "留空保留原备注": "Leave blank to keep existing notes",
     "保存整理": "Save changes",
@@ -5704,18 +5710,22 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "多选后点「批量整理」，可改名、选分组或追加搜索关键字。重复的关键字会合并。留空可保留原值，覆盖已有名称前会显示数量。": "Use Organize to rename stickers, change their group or add search keywords. Duplicate keywords are merged. Leave fields blank to keep their values. The preview shows how many existing names will be replaced.",
     "单击选一张，Ctrl 或 ⌘ 加单击可增减选择，Shift 加单击可连续选择。从网格空白处拖动可框选，按住 Shift 拖动可追加。选中一张后可放大预览或编辑名称、搜索关键字和分组。在「工具」内可全选本页或筛选。": "Click to select one sticker. Ctrl-click or ⌘-click to add or remove one, or Shift-click for a range. Drag from a gap to select an area. Hold Shift while dragging to add to your selection. Select one sticker to preview it or edit its name, keywords and group. Open Tools to select a page or change filters.",
     "每个口令最多分享 100 张表情。勾选「附带名称和搜索关键字」即可一起分享。": "Each code can contain up to 100 stickers. Select Include names and search keywords to share those details.",
-    "备份包含表情包名称、搜索关键字、分组、图片形式及复核状态。导入只更新本机设置。": "Backups include sticker names, search keywords, groups, image formats and review status. Imports update local settings only.",
+    "含名称、关键字、分组、图片形式和复核状态。导入仅在本机生效。": "Back up names, keywords, groups, formats and review status. Preview imports before updating local settings.",
     "已有备注和分组优先保留，可逐条选择使用备份内容。需复核项默认不勾选。": "Keep existing notes and groups by default, or choose the backup for individual entries. Items needing review start unchecked.",
     "确认导入所选设置": "Import selected settings",
     "Yixin.Zhong × Codex 制作": "Made by Yixin.Zhong × Codex",
     "查看 GitHub 项目": "View GitHub project",
     "设为头像": "Set as avatar",
     "设为我的头像": "Set as my avatar",
-    "节日装饰": "Holiday decorations",
-    "元旦彩灯": "New Year lights",
-    "全屏飘雪": "Snowfall",
-    "仅装饰": "Still",
-    "关闭装饰": "Off",
+    "四季场景": "Seasonal scenes",
+    "动态效果": "Motion",
+    "自动": "Auto",
+    "春": "Spring",
+    "夏": "Summer",
+    "秋": "Autumn",
+    "冬": "Winter",
+    "彩灯": "Lights",
+    "关": "Off",
     "窗口布局": "Window layout",
     "个人数据": "Personal data",
     "备份与恢复": "Backup and restore",
@@ -5731,15 +5741,15 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "图片形式": "Image format",
     "全部形式": "All formats",
     "未知": "Unknown",
-    "备注状态": "Note status",
+    "备注状态": "Notes",
     "全部备注": "All notes",
     "已备注": "With notes",
     "未备注": "Without notes",
     "需复核": "Needs review",
-    "检测状态": "Inspection status",
-    "全部检测状态": "All inspection states",
+    "检测状态": "Inspection",
+    "全部检测状态": "All results",
     "已识别": "Inspected",
-    "识别失败": "Inspection failed",
+    "识别失败": "Failed",
     "自动识别": "Automatic detection",
     "动图（手动）": "Animated (manual)",
     "静态图（手动）": "Still image (manual)",
@@ -5821,12 +5831,12 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "表情预览": "Sticker preview",
     "关闭预览": "Close preview",
     "放大预览": "Enlarged preview",
-    "返回管理": "Back to favorites",
+    "返回管理": "Back",
     "分享所选表情": "Share selected stickers",
     "关闭分享": "Close sharing",
-    "复制完整口令发给朋友，对方可在「导入口令」中预览并添加。": "Copy the complete code and send it to a friend. They can preview and add it with Import code.",
+    "复制完整口令发给朋友，对方可在「导入口令」中预览并添加。": "Share the code with a friend. They can preview the stickers under Import code.",
     "分享口令": "Share code",
-    "复制分享口令": "Copy share code",
+    "复制分享口令": "Copy code",
     "关闭导入": "Close import",
     "粘贴好友的完整口令，先预览并选择，再确认添加。": "Paste the complete code, preview and select stickers, then confirm adding them.",
     "粘贴分享口令": "Paste share code",
@@ -5919,7 +5929,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "搜索名称或关键字": "Search names or keywords",
     "发送所选表情": "Send selected",
     "发送": "Send",
-    "发送到当前会话": "Send to this conversation",
+    "发送到当前会话": "Send to chat…",
     "附带名称和搜索关键字": "Include names and search keywords",
     "同时导入名称和搜索关键字，默认保留已有名称": "Import names and search keywords. Keep existing names by default",
     "编辑表情": "Edit sticker",
@@ -5929,7 +5939,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "搜索关键字": "Search keywords",
     "分组": "Group",
     "标记为已复核": "Mark as reviewed",
-    "用逗号分隔，例如：工作，上班，打工人": "Separate keywords with commas, e.g. work, office, busy",
+    "用逗号分隔，例如：工作，上班，打工人": "e.g. work, office, busy",
     "表情文字": "Text on the sticker",
     "私人说明（默认不分享）": "Private note (not shared by default)",
     "保存在当前账号的油猴本地存储中，不会修改 SeaTalk 收藏原名称。": "Saved in Tampermonkey for the current account. SeaTalk favorite names are not changed.",
@@ -5937,7 +5947,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
     "个人备注备份与恢复": "Back up and restore notes",
     "关闭个人设置": "Close settings",
     "备份包含全部备注、关键词、表情文字与私人说明，不含图片、账号或登录凭据。导入只恢复备注，不会添加、删除或发送表情。": "Backups contain all names, keywords, sticker text and private notes, without images, accounts or credentials. Import restores notes only; it does not add, remove or send stickers.",
-    "导出个人备份": "Export personal backup",
+    "导出备份": "Export backup", "导入文件": "Import file",
     "选择备份或标签文件": "Choose a backup or label file",
     "已有备注默认保留；可逐条选择使用导入备注。AI 需复核项默认不勾选。": "Keep existing notes by default, or choose imported notes individually. AI items needing review are not selected by default.",
     "合并并去重关键词": "Merge and deduplicate keywords",
@@ -5992,7 +6002,7 @@ function createFavoritesLocalizer(initialLocale = 'zh') {
 
   const language = createFavoritesLocalizer(initialLocale);
   const { ui, tr } = language;
-  const helperVersion = "5.7.0";
+  const helperVersion = "5.8.0";
 /* Metadata only. This module never stores preview URLs, credentials or account identifiers in exports. */
 function validMetadataId(id) { return typeof id === 'string' && /^[a-zA-Z0-9]{64}$/.test(id) && ['b0701','b0702','b0705'].includes(id.slice(33,38)); }
 function metadataText(value, max, multiline = false) {
@@ -6657,8 +6667,25 @@ function getFavoritesSession(namespace) {
     #personalSettings .dialog-actions, #personalSettings .dialog-header {flex:none}
     #personalSettings h3 {font-size:14px;margin-top:0}
     #personalSettings p {font-size:13px}
-    #winterSettings{display:inline-flex;max-width:100%;gap:3px;flex-wrap:wrap}
-    #winterSettings button{width:auto;min-width:0;white-space:nowrap;padding:5px 9px}
+    .scene-title {display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
+    #personalSettings .scene-title h3 {margin:0}
+    :is(#sceneMotion,#dockToggle) {display:inline-flex;gap:7px;align-items:center;border:none;padding:3px 0;background:transparent;font-size:12px;color:var(--st-muted);min-height:30px}
+    :is(#sceneMotion,#dockToggle) i {display:block;width:30px;height:18px;border-radius:12px;background:#778799;padding:3px}
+    :is(#sceneMotion,#dockToggle) i::before {content:"";display:block;width:12px;height:12px;border-radius:50%;background:white}
+    :is(#sceneMotion,#dockToggle)[aria-checked=true] i {background:var(--st-blue)}
+    :is(#sceneMotion,#dockToggle)[aria-checked=true] i::before {transform:translateX(12px)}
+    #winterSettings {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:4px;background:var(--st-surface);border-radius:12px;gap:2px}
+    #winterSettings button {display:flex;align-items:center;flex-direction:column;gap:4px;min-width:0;font-size:12px;white-space:nowrap;padding:8px 0 6px;color:var(--st-muted);background:transparent;border:1px solid transparent;border-radius:9px}
+    #winterSettings svg {width:20px;height:20px}
+    #winterSettings [data-spga-winter-mode=spring] svg{color:#198354}
+    #winterSettings [data-spga-winter-mode=summer] svg{color:#07859c}
+    #winterSettings [data-spga-winter-mode=autumn] svg{color:#c46022}
+    #winterSettings [data-spga-winter-mode=winter] svg{color:#2676c6}
+    #winterSettings [data-spga-winter-mode=newyear] svg{color:#ad4e62}
+    #winterSettings button:hover {background:var(--st-tint);color:var(--st-blue)}
+    #winterSettings [aria-pressed=true] {box-shadow:0 1px 4px #17324c14;background:#fff;color:var(--st-blue);border-color:#95c4f2;font-weight:600}
+    #personalSettings #winterHint {margin:7px 0 0;color:var(--st-muted);font-size:12px}
+    @media(max-width:470px){#winterSettings{grid-template-columns:repeat(4,minmax(0,1fr))}#winterSettings button:first-child{grid-row:span 2;justify-content:center}}
     .settings-nav{display:flex;gap:3px;background:var(--st-surface);padding:4px;margin:10px 14px 0;border-radius:10px}
     .settings-nav button{flex:1 1 auto;padding:5px;font-size:13px;color:var(--st-muted);border:none;background:transparent;white-space:normal}
     .settings-nav button[aria-pressed=true]{background:#fff;color:var(--st-blue);font-weight:600;box-shadow:0 1px 4px #12293e22}
@@ -6670,9 +6697,15 @@ function getFavoritesSession(namespace) {
     #personalSettings #updateListing{display:inline-flex;align-items:center;min-height:36px}
     #personalSettings #updateListing.st-available{background:var(--st-blue);color:white;text-decoration:none;border-radius:8px;padding:6px 12px;font-weight:600}
     #personalSettings #updateListing.st-available:hover{background:#0757a6}
-    #personalSettings input[type=file]{box-sizing:border-box;width:100%}
-    #personalSettings .file-label{min-width:0}
-    #personalSettings .dialog-actions:has(#personalImportConfirm[hidden]){justify-content:flex-end}
+    #personalSettings .backup-copy {margin:0 0 12px}
+    #personalSettings .backup-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    #personalSettings .backup-actions button {display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--st-blue);font-weight:600;padding:7px 4px}
+    #personalSettings .backup-actions svg {flex:none;width:16px;height:16px}
+    #personalSettings #personalSettingsStatus {font-size:12px;overflow-wrap:anywhere;color:var(--st-muted);margin:10px 0 0}
+    #personalSettings [data-pane=about] .inline-actions {margin-bottom:0}
+    #personalSettings #diagnosticsOpen {margin-left:auto}
+    #personalSettings .dialog-actions:has(#personalImportConfirm[hidden]){display:none}
+    #personalSettings .dialog-actions{justify-content:flex-end}
     .guide details {border-bottom:1px solid var(--st-line)}
     .guide summary,#shareText summary {padding:11px 0;font-weight:600;cursor:pointer;color:var(--st-ink)}
     .guide details[open] summary,#shareText summary {color:var(--st-blue)}
@@ -6701,6 +6734,46 @@ function getFavoritesSession(namespace) {
       .selection-bar{justify-content:space-between}
       .pagination{padding:4px 2px;gap:2px}
     }
+    dialog {background:white;border:1px solid var(--st-line);border-radius:var(--st-radius);color:var(--st-ink);box-shadow:var(--st-shadow)}
+    dialog::backdrop {background:var(--st-backdrop)}
+    dialog .dialog-header {padding:10px 14px;background:var(--st-surface);border-color:var(--st-line)}
+    dialog .dialog-header h2 {font-size:16px;line-height:1.35;font-weight:650}
+    dialog .dialog-header button {display:grid;place-items:center;flex:none;padding:0;border:0;width:32px;min-height:32px;height:32px;line-height:1;font:400 20px/1 system-ui;border-radius:var(--st-control);color:white;background:var(--st-danger)}
+    dialog .dialog-header button:hover {background:var(--st-danger-hover)}
+    dialog .dialog-actions {border-color:var(--st-line);flex-wrap:wrap;align-items:center}
+    dialog .dialog-actions .right-actions {flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+    dialog .dialog-actions button {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+    @media(max-width:440px) {
+      dialog .dialog-actions {padding:10px 12px;gap:6px}
+      dialog .dialog-actions button {font-size:13px;padding:6px 9px}
+    }
+    dialog :is(button:not(.primary,.danger),select,input,textarea,.file-label) {border-color:var(--st-line)}
+    dialog .primary {background:var(--st-blue);border-color:var(--st-blue);border-radius:var(--st-control)}
+    #personalSettings .settings-line {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+    #personalSettings .settings-line h3 {margin:0}
+    #personalSettings h3 {color:var(--st-ink)}
+    #personalSettings .settings-line .inline-actions {gap:14px;align-items:center;margin:0}
+    #personalSettings #resetPosition {min-height:30px;font-size:12px;padding:4px 8px;color:var(--st-blue);background:var(--st-tint);border:0}
+    #personalSettings #dockHint {flex-basis:100%;color:var(--st-muted);font-size:12px;margin:0}
+    #personalSettings .settings-section {border-color:var(--st-line);margin-bottom:12px;padding-bottom:12px}
+    #personalSettings .settings-section:last-child{margin:0;padding-bottom:0}
+    #personalSettings .workspace-language {background:var(--st-surface);border:0}
+    #personalSettings .workspace-language button {min-width:44px;color:var(--st-muted)}
+    #personalSettings .workspace-language [aria-pressed=true] {color:var(--st-blue)}
+    #toolsPanel {padding:12px}
+    #toolsPanel :is(select,button) {border-color:var(--st-line);color:var(--st-ink);background:#fff}
+    #toolsPanel select {width:auto;min-width:0;max-width:100%}
+    #toolsPanel .filter-toolbar select {width:100%}
+    #toolsPanel .filter-toolbar label {min-width:110px;color:var(--st-muted)}
+    #toolsPanel .inline-actions {margin:0}
+    #toolsPanel .inline-actions button:hover {background:var(--st-tint);color:var(--st-blue)}
+    #toolsPanel #summary,#toolsPanel #selectionDetails {color:var(--st-muted);line-height:1.5}
+    #toolsPanel #summary {margin-top:9px}
+    @media(max-width:370px){
+      #personalSettings .dialog-body {padding:12px}
+      #personalSettings .settings-nav {margin:8px 10px 0}
+      #personalSettings .settings-nav button {font-size:12px}
+    }
 
   </style>
   <button id="dockDivider" role="separator" aria-orientation="vertical" aria-label="调整侧栏宽度" hidden></button><section class="app">
@@ -6712,7 +6785,7 @@ function getFavoritesSession(namespace) {
       <div id="activeFilters" role="group" aria-label="生效的筛选条件" hidden></div>
       <div id="toolsPanel" class="st-flyout" hidden>
         <div class="inline-actions"><select id="filter" aria-label="显示范围"><option value="all">全部收藏</option><option value="selected">已选择</option></select><button id="syncFavorites">同步收藏</button><button id="scan">识别动图</button><button id="importOpen">导入口令</button><button id="selectPage">全选本页</button></div>
-        <div class="filter-toolbar"><label>图片形式<select id="animation" aria-label="图片形式"><option value="all">全部形式</option><option value="animated">动图</option><option value="static">静态图</option><option value="unknown">未知</option></select></label><label>备注状态<select id="metadataFilter" aria-label="备注状态"><option value="all">全部备注</option><option value="annotated">已备注</option><option value="unannotated">未备注</option><option value="review">需复核</option></select></label><label>检测状态<select id="detectionFilter" aria-label="检测状态"><option value="all">全部检测状态</option><option value="unknown">未检测</option><option value="recognized">已识别</option><option value="failed">识别失败</option></select></label></div><div class="status-row"><span id="syncStatus" role="status">收藏自动同步；无需刷新网页。</span></div><div class="status-row"><span id="scanStatus" role="status">浏览和分享无需先识别动图。</span><button id="scanStop" hidden>停止识别</button></div><p id="summary"></p><p id="selectionDetails" hidden></p>
+        <div class="filter-toolbar"><label>图片形式<select id="animation" aria-label="图片形式"><option value="all">全部形式</option><option value="animated">动图</option><option value="static">静态图</option><option value="unknown">未知</option></select></label><label>备注状态<select id="metadataFilter" aria-label="备注状态"><option value="all">全部备注</option><option value="annotated">已备注</option><option value="unannotated">未备注</option><option value="review">需复核</option></select></label><label>检测状态<select id="detectionFilter" aria-label="检测状态"><option value="all">全部检测状态</option><option value="unknown">未检测</option><option value="recognized">已识别</option><option value="failed">识别失败</option></select></label></div><div class="status-row"><span id="syncStatus" role="status"></span></div><div class="status-row"><span id="scanStatus" role="status"></span><button id="scanStop" hidden>停止识别</button></div><p id="summary"></p><p id="selectionDetails" hidden></p>
       </div><details id="hiddenTools" hidden><summary>开发工具</summary><button id="export">导出已选 JSON</button></details>
     </header>
     <main><div class="grid" role="group" aria-label="收藏表情"></div><div id="rubberBand" hidden></div><div id="emptyState" class="empty" hidden><h2 id="emptyTitle"></h2><p id="emptyMessage"></p><button id="emptyScan" hidden>识别动图</button><button id="emptyReset">查看全部收藏</button></div></main>
@@ -6761,7 +6834,7 @@ function getFavoritesSession(namespace) {
     <details><summary>删除不需要的收藏</summary><p>选择表情 → 点击「···」→ 删除所选表情 → 核对图片和数量 → 确认删除。</p><p>删除只影响你的收藏，不会删除聊天消息。本助手无法撤销删除，分享口令也不保证能恢复。筛选之外的已选表情也会包括在确认清单中。</p></details>
     <details><summary>收起、关闭和结果核对</summary><p>点击顶栏「−」保留页码、筛选和选择。下次通过「快选 → 我的表情」可以继续整理。宽屏时助手与聊天并排，拖动分隔线可调整宽度；在「设置 → 通用」可切换为浮窗。</p><p>操作结果不确定时，先刷新 SeaTalk 核对收藏，再决定是否重试。刷新会清空本次勾选。添加或删除进行中时，停止会等待当前表情的结果，再停止后续操作。</p></details>
 <details><summary>备注、备份与发送</summary><p>名称和搜索关键字保存在当前账号的油猴本地存储。个人备份还包含分组、图片形式和复核状态。到「设置 → 数据备份」可以导出备份或预览导入。分享口令可按需附带名称和搜索关键字。发送前请核对目标会话。</p></details></div><div class="dialog-actions"><span></span><button id="guideClose" class="primary">知道了，返回管理</button></div></dialog>
-  <dialog id="zoom" aria-labelledby="zoomTitle"><div class="dialog-header"><h2 id="zoomTitle">表情预览</h2><button data-close="zoom" aria-label="关闭预览">×</button></div><div class="dialog-body"><img class="zoom-image" alt="放大预览"><p></p></div><div class="dialog-actions"><span></span><button id="zoomClose">返回管理</button><button id="sendZoom" class="primary">发送到当前会话</button></div></dialog>
+  <dialog id="zoom" aria-labelledby="zoomTitle"><div class="dialog-header"><h2 id="zoomTitle">表情预览</h2><button data-close="zoom" aria-label="关闭预览">×</button></div><div class="dialog-body"><img class="zoom-image" alt="放大预览"><p></p></div><div class="dialog-actions"><button id="zoomClose">返回管理</button><button id="sendZoom" class="primary">发送到当前会话</button></div></dialog>
   <dialog id="sharing" aria-labelledby="shareTitle"><div class="dialog-header"><h2 id="shareTitle">分享所选表情</h2><button data-close="sharing" aria-label="关闭分享">×</button></div><div class="dialog-body"><p>复制完整口令发给朋友，对方可在「导入口令」中预览并添加。</p><label class="metadata-choice"><input id="shareIncludeMetadata" type="checkbox" checked> 附带名称和搜索关键字</label><div id="shareThumbs" class="thumb-list"></div><details id="shareText"><summary>查看完整口令</summary><textarea id="shareCode" readonly aria-label="分享口令"></textarea></details><p id="shareStatus" role="status"></p></div><div class="dialog-actions"><button id="shareClose">返回管理</button><button id="shareCopy" class="primary">复制分享口令</button></div></dialog>
   <dialog id="importing" aria-labelledby="importTitle"><div class="dialog-header"><h2 id="importTitle">导入口令</h2><button data-close="importing" aria-label="关闭导入">×</button></div><div class="dialog-body"><p>粘贴好友的完整口令，先预览并选择，再确认添加。</p><textarea id="importCode" aria-label="粘贴分享口令" maxlength="2097152" placeholder="STGIF3.…"></textarea><div class="inline-actions"><button id="importParse">解析并预览</button><button id="importSelect">全选可添加</button></div><label class="metadata-choice"><input id="shareImportMetadata" type="checkbox" checked> 同时导入名称和搜索关键字，默认保留已有名称</label><div id="importPreview" class="import-grid"></div><p id="importStatus" role="status"></p></div><div class="dialog-actions"><button id="importCancel">取消</button><div class="right-actions"><button id="importStop" hidden>停止后续添加</button><button id="importConfirm" class="primary" disabled>确认添加所选表情</button></div></div></dialog>
   <dialog id="deletion" aria-labelledby="deleteTitle"><div class="dialog-header"><h2 id="deleteTitle">从我的表情中移除</h2><button data-close="deletion" aria-label="关闭删除确认">×</button></div><div class="dialog-body"><p id="deleteSummary"></p><p>删除后无法在本助手撤销。口令不保证能恢复，请核对以下表情。</p><div id="deletePreview" class="thumb-list"></div><p id="deleteProgress" role="status"></p></div><div class="dialog-actions"><button id="deleteCancel">取消</button><div class="right-actions"><button id="deleteStop" hidden>停止后续删除</button><button id="deleteConfirm" class="danger-fill">确认删除</button></div></div></dialog>
@@ -6792,36 +6865,45 @@ function getFavoritesSession(namespace) {
   </div>
   <div class="dialog-body">
     <div data-pane="general">
-      <section class="settings-section"><h3>语言</h3>
+      <section class="settings-section settings-line"><h3>语言</h3>
       <div class="workspace-language" role="group" aria-label="语言"><button data-workspace-locale="zh" aria-pressed="false">中文</button><button data-workspace-locale="en" aria-pressed="false">EN</button></div></section>
-      <section class="settings-section"><h3>节日装饰</h3>
-        <div id="winterSettings" class="workspace-language" role="group" aria-label="节日装饰">
-          <button type="button" data-spga-winter-mode="snow">全屏飘雪</button>
-          <button type="button" data-spga-winter-mode="still">仅装饰</button>
-          <button type="button" data-spga-winter-mode="newyear">元旦彩灯</button>
-          <button type="button" data-spga-winter-mode="off">关闭装饰</button>
+      <section class="settings-section" id="seasonSection">
+        <div class="scene-title"><h3 id="sceneTitle">四季场景</h3>
+          <button type="button" role="switch" aria-checked="true" data-spga-winter-mode="motion" id="sceneMotion"><span>动态效果</span><i aria-hidden="true"></i></button>
         </div>
-        <p id="winterHint"></p>
+        <div id="winterSettings" role="group" aria-labelledby="sceneTitle">
+          <button type="button" data-spga-winter-mode="auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 11a9 9 0 1 0-9 10M12 7v5l3 2M18 13q.4 4.6 5 5-4.6.4-5 5-.4-4.6-5-5 4.6-.4 5-5Z"/></svg><span>自动</span></button>
+          <button type="button" data-spga-winter-mode="spring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 16C1 7 12 8 20 3q1 19-13 15M3 21l12-11M9 15l5 .5"/></svg><span>春</span></button>
+          <button type="button" data-spga-winter-mode="summer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 14a6 6 0 1 1 10 0M12 1v2M2 10h1m18 0h1M4 3l2 2m12 0 2-2M2 17q2.5-2 5 0t5 0 5 0 5 0M2 21q2.5-2 5 0t5 0 5 0 5 0"/></svg><span>夏</span></button>
+          <button type="button" data-spga-winter-mode="autumn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2l2.4 5 3-2-1 6 5-1-1.5 4 2 1-6 3v1l-4-1-4 1v-1l-6-3 2-1-1.5-4 5 1-1-6 3 2Z M12 22v-9"/></svg><span>秋</span></button>
+          <button type="button" data-spga-winter-mode="winter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M3 11l4-1-1-4m12 0-1 4 4 1M3 13l4 1-1 4m12 0-1-4 4-1"/></svg><span>冬</span></button>
+          <button type="button" data-spga-winter-mode="newyear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 5q10 9 20 0M5 7v4m7-1v5m7-8v4M7 13a2 2 0 1 1-4 0 2 2 0 1 1 4 0m7 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0m7-4a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg><span>彩灯</span></button>
+          <button type="button" data-spga-winter-mode="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M6 6l12 12"/></svg><span>关</span></button>
+        </div>
+        <p id="winterHint" role="status"></p>
       </section>
-      <section class="settings-section"><h3>窗口布局</h3>
-        <div class="inline-actions"><button id="dockToggle" aria-label="切换分栏与浮窗" disabled>分栏</button><button id="resetPosition" aria-label="重置布局" title="恢复默认分栏、窗口位置和大小">重置布局</button></div>
-        <p>宽屏支持左右分栏。重置布局不会刷新收藏。</p>
+      <section class="settings-section settings-line"><h3>窗口布局</h3>
+        <div class="inline-actions"><button id="dockToggle" role="switch" aria-checked="false" disabled><span>分栏</span><i aria-hidden="true"></i></button><button id="resetPosition" aria-label="重置布局" title="恢复默认分栏、窗口位置和大小">重置布局</button></div>
+        <p id="dockHint" hidden>分栏暂不可用，已使用浮窗。</p>
       </section>
     </div>
     <section data-pane="data" hidden>
-      <h3>备份与恢复</h3><p>备份包含表情包名称、搜索关键字、分组、图片形式及复核状态。导入只更新本机设置。</p>
-      <div class="inline-actions"><button id="personalExport">导出个人备份</button><label class="file-label">选择备份或标签文件<input id="personalImportFile" type="file" accept=".json,application/json"></label></div><p id="personalSettingsStatus" role="status"></p><section id="personalImportPanel" hidden><p>已有备注和分组优先保留，可逐条选择使用备份内容。需复核项默认不勾选。</p><label><input id="personalMergeKeywords" type="checkbox" checked> 合并并去重关键词</label><div class="inline-actions"><button id="personalSelectAll">全选（含需复核项）</button><button id="personalSelectSafe">选择无需复核项</button><button id="personalClearImport">清空勾选</button></div><div id="personalImportRows" class="metadata-import-list"></div></section>
+      <p class="backup-copy">含名称、关键字、分组、图片形式和复核状态。导入仅在本机生效。</p>
+      <div class="backup-actions">
+        <button type="button" id="personalExport" disabled>导出备份</button>
+        <button type="button" id="personalImportButton" title="选择备份或标签文件" disabled>导入文件</button>
+        <input id="personalImportFile" type="file" accept=".json,application/json" hidden disabled>
+      </div>
+      <p id="personalSettingsStatus" role="status"></p><section id="personalImportPanel" hidden><p>已有备注和分组优先保留，可逐条选择使用备份内容。需复核项默认不勾选。</p><label><input id="personalMergeKeywords" type="checkbox" checked> 合并并去重关键词</label><div class="inline-actions"><button id="personalSelectAll">全选（含需复核项）</button><button id="personalSelectSafe">选择无需复核项</button><button id="personalClearImport">清空勾选</button></div><div id="personalImportRows" class="metadata-import-list"></div></section>
     </section>
     <section data-pane="about" hidden>
       <strong id="versionStatus" role="status"></strong>
       <p>每天最多检查一次版本。更新后请保存草稿并刷新 SeaTalk。</p>
-      <div class="inline-actions"><a id="updateListing" target="_blank" rel="noopener noreferrer">前往 Greasy Fork</a><button id="skipVersion" hidden>忽略此版本</button></div>
-      <p>有多个副本？先备份备注和分组，再在油猴中仅启用最新版。</p>
-      <button id="diagnosticsOpen">头像诊断</button>
-      <div class="helper-credit-row"><button id="helperCredit" class="helper-credit">Yixin.Zhong × Codex 制作</button><span class="helper-version" title="SeaTalk Sticker Helper">v${helperVersion}</span><a class="helper-github" href="https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper" target="_blank" rel="noopener noreferrer" title="查看 GitHub 项目" aria-label="查看 GitHub 项目"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg></a></div>
+      <div class="inline-actions"><a id="updateListing" target="_blank" rel="noopener noreferrer">前往 Greasy Fork</a><button id="skipVersion" hidden>忽略此版本</button><button id="diagnosticsOpen">头像诊断</button></div>
+      <div class="helper-credit-row"><button id="helperCredit" class="helper-credit">Yixin.Zhong × Codex 制作</button><a class="helper-github" href="https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper" target="_blank" rel="noopener noreferrer" title="查看 GitHub 项目" aria-label="查看 GitHub 项目"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg></a></div>
     </section>
   </div>
-  <div class="dialog-actions"><button data-close="personalSettings">关闭</button><button id="personalImportConfirm" class="primary" hidden disabled>确认导入所选设置</button></div>
+  <div class="dialog-actions"><button id="personalImportConfirm" class="primary" hidden disabled>确认导入所选设置</button></div>
 </dialog>
 <dialog id="sendConfirmation" aria-labelledby="sendTitle"><div class="dialog-header"><h2 id="sendTitle">确认发送表情</h2><button id="sendClose" aria-label="关闭发送确认">×</button></div><div class="dialog-body"><p id="sendTarget" class="notice"></p><p id="sendSummary"></p><div id="sendPreview" class="thumb-list"></div><p id="sendStatus" role="status"></p><p>切换会话或账号会停止发送。结果未确认时不会自动重发。</p></div><div class="dialog-actions"><button id="sendCancel">取消</button><div class="right-actions"><button id="sendStop" hidden>停止后续发送</button><button id="sendConfirm" class="primary">确认发送</button></div></div></dialog>
 `;
@@ -6931,7 +7013,7 @@ function getFavoritesSession(namespace) {
     }
     $('#sendSelected').disabled = locked || scanning || sendUncertain || !selected.length || selected.length > 100 || !accountReady;
     $('#sendZoom').disabled = locked || sendUncertain || !zoomItem || !accountReady;
-    $('#personalImportFile').disabled = $('#personalExport').disabled = metadataSaving || !personalReady || !accountReady;
+    $('#personalImportButton').disabled = $('#personalImportFile').disabled = $('#personalExport').disabled = metadataSaving || !personalReady || !accountReady;
     for (const selector of ['#personalSelectAll','#personalSelectSafe','#personalClearImport','#personalMergeKeywords','#personalName','#personalKeywords','#personalGroup','#personalNewGroupName','#personalReviewAccept','#personalAnimation']) $(selector).disabled = metadataSaving;
     for (const close of $('#personalEditor').querySelectorAll('[data-close]')) close.disabled = metadataSaving;
     for (const entry of personalDraft?.rows || []) { entry.check.disabled = metadataSaving; entry.mode.disabled = metadataSaving || !entry.hasConflict; }
@@ -7172,27 +7254,37 @@ function getFavoritesSession(namespace) {
     $('#personalSettings .dialog-body').scrollTop=0;
   }
   for(const btn of root.querySelectorAll('[data-section]')) btn.onclick=()=>selectSettingsPane(btn.dataset.section);
-  function syncWinterSettings() {
-    const selected = document.documentElement.dataset.spgaChristmas || 'off';
-    for (const button of root.querySelectorAll('[data-spga-winter-mode]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.spgaWinterMode === selected));
+  function syncSceneSettings() {
+    const html=document.documentElement;
+    const selected=html.dataset.spgaSceneMode || 'off';
+    const mode=html.dataset.spgaScene;
+    for(const button of root.querySelectorAll('#winterSettings button')){
+      button.setAttribute('aria-pressed',String(button.dataset.spgaWinterMode===selected));
     }
-    $('#winterHint').textContent = selected === 'newyear'
-      ? ui('小海豹戴上皇冠，聊天窗口挂上彩灯。没有飘雪。','A crown for the seal and lights above the chat. No snow.')
-      : selected === 'snow' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      ? ui('已跟随系统减少动态效果，暂停飘雪。', 'Snowfall paused to respect Reduce Motion.')
-      : Date.now() < new Date(2027, 0, 1).getTime()
-        ? ui('元旦零点自动停雪。只影响此浏览器。', 'Snowfall stops at local midnight on Jan 1. Only this browser changes.')
-        : ui('仅影响此浏览器，不改变聊天或头像。', 'Only this browser changes. Chats and avatars are unaffected.');
+    const motion=$('#sceneMotion');
+    const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const passive=mode==='newyear' || selected==='off';
+    motion.hidden=passive;
+    motion.disabled=reduced;
+    motion.setAttribute('aria-checked',String(!reduced && !html.hasAttribute('data-spga-scene-still')));
+    const scenes={
+      spring:ui('柳风纸鸢','Willows & kite'), summer:ui('海风泡泡','Sea bubbles'),
+      autumn:ui('金秋枫叶','Maple leaves'), winter:ui('冬日飘雪','Winter snow'),
+      newyear:ui('元旦彩灯','New Year lights'),off:ui('已关闭','Off')
+    };
+    const hint=selected==='auto'?ui('跟随本地时区','Local time')+' · '+scenes[mode]:scenes[mode];
+    $('#winterHint').textContent=html.hasAttribute('data-spga-scene-unsaved')
+      ? ui('无法保存，仅本页生效。','Could not save. Applies to this tab only.')
+      : (hint||'')+(!passive && reduced?ui(' · 系统已减少动态效果',' · Reduce Motion is on'):'');
   }
-  window.addEventListener('spga:winter-state', syncWinterSettings);
+  window.addEventListener('spga:winter-state',syncSceneSettings);
   function syncChrome() {
-    syncWinterSettings();
+    syncSceneSettings();
     paintHelperHeader(chromeBar,language.locale);
     quickView?.updateBar?.();
     const data=document.getElementById('seatalk-personal-gif-avatar-panel')?.dataset || {};
     const latest = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(data.available) ? data.available : '';
-    let status=ui('查看公开版本','View public version');
+    let status=ui('已安装','Installed');
     if (latest) status=(data.update===latest ? ui('发现新版本','New version') : ui('已忽略','Skipped'))+' v'+latest;
     else if (data.checked==='failed') status=ui('暂时无法检查，可手动查看。','Check unavailable. Open the listing to verify.');
     else if (data.checked==='current' && data.publicVersion===helperVersion) status=ui('已是最新版本','Up to date');
@@ -7438,6 +7530,9 @@ function getFavoritesSession(namespace) {
       updatePersonalImportCount();
     }
   }
+  $('#personalExport').insertAdjacentHTML('afterbegin',stickerIcon('download'));
+  $('#personalImportButton').insertAdjacentHTML('afterbegin',stickerIcon('openFile'));
+  $('#personalImportButton').onclick=()=>$('#personalImportFile').click();
   $('#personalExport').onclick=()=>{
     try{assertWorkspaceAccount();
       const filename='seatalk-personal-settings-'+new Date().toISOString().slice(0,10)+'.json';
@@ -7456,7 +7551,9 @@ function getFavoritesSession(namespace) {
   }
   $('#personalImportFile').onchange=async()=>{
     if(metadataSaving)return;const generation=++personalImportGeneration;
-    const file=$('#personalImportFile').files?.[0];personalDraft=null;$('#personalImportRows').replaceChildren();$('#personalImportPanel').hidden=true;$('#personalImportConfirm').disabled=true;
+    const file=$('#personalImportFile').files?.[0];
+    $('#personalImportFile').value=''; // Allow retrying the same file after a correction.
+    personalDraft=null;$('#personalImportRows').replaceChildren();$('#personalImportPanel').hidden=true;$('#personalImportConfirm').disabled=true;
     $('#personalImportConfirm').hidden=true;
     if(!file)return;
     try{
@@ -7521,8 +7618,11 @@ function getFavoritesSession(namespace) {
     const item = selected[0];
     const form = ({animated:tr('动图'),static:tr('静态图'),unknown:tr('未知')})[effectiveAnimation(item)];
     const noteState = item.metadata?.needsReview ? tr('需复核') : item.metadata ? tr('已备注') : tr('未备注');
-    details.textContent = ui('图片形式：'+form+' · 备注状态：'+noteState+' · 检测：'+detectionText(item),
-      'Format: '+form+' · Notes: '+noteState+' · Inspection: '+detectionText(item));
+    const manual = item.metadata?.animationOverride && item.metadata.animationOverride !== 'auto';
+    const fields = manual
+      ? [form + ui('（手动）',' (manual)'), noteState, ui('检测：','Detected: ') + detectionText(item)]
+      : [noteState, detectionText(item)];
+    details.textContent = [ui('已选','Selected'), ...fields].join(' · ');
   }
   function renderGroupTabs() {
     const active = activeItems(), names = personalGroupNames();
@@ -8723,9 +8823,15 @@ function getFavoritesSession(namespace) {
       for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
       const ascii = (start, end) => String.fromCharCode(...bytes.slice(start, end));
       const type = ascii(0, 3) === 'GIF' ? 'image/gif' : ascii(1, 4) === 'PNG' ? 'image/png' : ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP' ? 'image/webp' : bytes[0] === 255 && bytes[1] === 216 ? 'image/jpeg' : '';
-      if (!type || !('ImageDecoder' in window)) throw Error('unsupported');
-      decoder = new ImageDecoder({ data: bytes, type }); await decoder.tracks.ready;
-      const frames = decoder.tracks.selectedTrack?.frameCount;
+      let frames;
+      if (type && typeof window.ImageDecoder === 'function') {
+        decoder = new ImageDecoder({ data: bytes, type }); await decoder.tracks.ready;
+        frames = decoder.tracks.selectedTrack?.frameCount;
+      } else if (type === 'image/gif' && (bytes[6] || bytes[7]) && (bytes[8] || bytes[9])) {
+        // The workspace embeds the workshop's full GIF block reader. It
+        // requires a trailer, even after a second image descriptor.
+        frames = countGifFrames(bytes);
+      }
       if (!Number.isInteger(frames) || frames < 1) throw Error('unknown');
       if (!scanCancelled && !controller.signal.aborted) item.animation = frames > 1 ? 'animated' : 'static';
     } catch (_) {
@@ -9043,7 +9149,7 @@ function getFavoritesSession(namespace) {
       }));
       $('#shareCode').value = encodeStickerShare(selected.map((item,index) => $('#shareIncludeMetadata').checked ?
         {gifId:item.gifId,label:item.label,keywords:item.metadata?.keywords || []} : {gifId:item.gifId,label:'Sticker '+(index+1)}));
-      $('#shareStatus').textContent = ui(`共 ${selected.length} 个表情${selectionOutside() ? `，其中 ${selectionOutside()} 个不在当前筛选中` : ''}。`, `${selected.length} stickers${selectionOutside() ? `, including ${selectionOutside()} outside the current filter` : ''}.`);
+      $('#shareStatus').textContent = ui(`共 ${selected.length} 个表情${selectionOutside() ? `，其中 ${selectionOutside()} 个不在当前筛选中` : ''}。`, `${selected.length} ${selected.length===1?'sticker':'stickers'}${selectionOutside() ? `, including ${selectionOutside()} outside the current filter` : ''}.`);
       if (openDialog($('#sharing'))) $('#shareCopy').focus();
     } catch (error) { $('#scanStatus').textContent = tr(error.message); notifyAction($('#scanStatus').textContent,'error'); }
   };
@@ -9138,7 +9244,7 @@ function getFavoritesSession(namespace) {
         $('#importPreview').append(card);
         image.src = item.url;
       }
-      $('#importStatus').textContent = ui(`共 ${imported.length} 个表情，已收藏 ${imported.filter(item => item.saved).length} 个。请勾选预览成功的表情，确认后添加。`, `${imported.length} stickers; ${imported.filter(item => item.saved).length} already saved. Select stickers with ready previews, then confirm adding them.`);
+      $('#importStatus').textContent = ui(`共 ${imported.length} 个表情，已收藏 ${imported.filter(item => item.saved).length} 个。请勾选预览成功的表情，确认后添加。`, `${imported.length} ${imported.length===1?'sticker':'stickers'}. Already saved: ${imported.filter(item => item.saved).length}. Select the ready previews, then confirm.`);
     } catch (error) {
       if (generation !== importGeneration) return;
       imported = []; $('#importPreview').replaceChildren();
@@ -9313,9 +9419,11 @@ function getFavoritesSession(namespace) {
       for (const old of items) if (!ids.has(old.gifId)) { old.deleted = true; old.selected = false; }
       items.splice(0, items.length, ...next.map(({item,url,number}) => { item.url = url; item.number = number; return item; }));
       refreshPersonalLabels();
-      $('#syncStatus').textContent = ui(`收藏已同步：新增 ${added} 个，移除 ${removed} 个。`, `Favorites synced: ${added} added, ${removed} removed.`);
-    } else if (manual || !$('#syncStatus').textContent.includes(ui('收藏已同步', 'Favorites synced'))) {
+      $('#syncStatus').textContent = firstRead && !manual ? '' : ui(`收藏已同步：新增 ${added} 个，移除 ${removed} 个。`, `Favorites synced: ${added} added, ${removed} removed.`);
+    } else if (manual) {
       $('#syncStatus').textContent = ui('收藏已同步，无新增或移除。', 'Favorites synced. No additions or removals.');
+    } else if ($('#syncStatus').textContent && !$('#syncStatus').textContent.includes(ui('收藏已同步', 'Favorites synced'))) {
+      $('#syncStatus').textContent = '';
     }
     if (firstRead && !changed) renderEmpty();
     if (manual) notifyAction($('#syncStatus').textContent);
@@ -11785,6 +11893,299 @@ function studioMotionPlan(source,fx) {
   return {steps,duration};
 }
 
+// A look describes decoration only. Use the picker IDs (visible / bold for
+// snow) so it can be applied to a different image, crop, size and locale.
+function createStudioLooks(decor){
+  const limit=12;
+  const ids=rows=>new Set(rows.map(([id])=>id));
+  const borders=ids(decor.frames),effects=ids(decor.effects);
+  const look=(border,fx,frameMotion=false)=>({border,fx,frameMotion});
+  function pick(value){
+    if(!value || typeof value!=='object' || Array.isArray(value) ||
+       !['border','fx','frameMotion'].every(key=>Object.hasOwn(value,key)))return null;
+    const {border,fx,frameMotion}=value;
+    if(!borders.has(border) || !effects.has(fx) || typeof frameMotion!=='boolean' ||
+       (border==='plain' && frameMotion))return null;
+    return look(border,fx,frameMotion);
+  }
+  const same=(a,b)=>!!a && !!b && a.border===b.border && a.fx===b.fx && a.frameMotion===b.frameMotion;
+  function read(raw){
+    if(typeof raw!=='string' || raw.length>4096)return [];
+    let values;
+    try{values=JSON.parse(raw);}catch(_){return [];}
+    if(!Array.isArray(values))return [];
+    const saved=[];
+    for(const entry of values){
+      // Read favorites stored by the first local preview. All new writes
+      // are plain decoration objects, with no image or crop information.
+      let value=entry;
+      if(typeof entry==='string'){
+        const old=/^STLOOK1\.([a-z]+)\.([a-z]+)\.([01])$/.exec(entry);
+        if(!old)continue;
+        value=look(old[1],old[2],old[3]==='1');
+      }
+      const item=pick(value);
+      if(item && !saved.some(a=>same(a,item)))saved.push(item);
+      if(saved.length===limit)break;
+    }
+    return saved;
+  }
+  const curated=[
+    look('sea','shoal',true),look('festival','fortune'),look('fleece','meadow'),
+    look('daisy','none'),look('aurora','visible',true),look('pixel','none')
+  ];
+  function shuffle(previous=curated,random=Math.random){
+    const batch=Array.isArray(previous)?previous.slice(0,curated.length):curated;
+    const seen=new Set(batch.map(item=>item?.border));
+    const frames=Array.from(borders).filter(id=>id!=='plain' && id!=='sakura' && !seen.has(id));
+    const overlays=Array.from(effects).filter(id=>id!=='none');
+    // Draw without replacement. Each row includes a still option and two
+    // animated options. Never retry random draws in search of a new frame.
+    function draw(list){
+      const index=Math.floor(random()*list.length);
+      return list.splice(index>=0 && index<list.length?index:0,1)[0];
+    }
+    const result=[];
+    for(let row=0;row<2;row++){
+      const styles=[['none',false],[draw(overlays),false],[draw(overlays),true]];
+      while(styles.length)result.push(look(draw(frames),...draw(styles)));
+    }
+    return result;
+  }
+  return {pick,same,curated,shuffle,read,limit};
+}
+
+// Save only the decoration settings that apply across different images.
+function createStudioLookPanel({$,t,art,enabled,current,apply}){
+  const model=createStudioLooks(art.decor);
+  const storageKey='seatalk-studio-looks-v1';
+  const langIndex=t(1,2);
+  const editing=$('#editing');
+  const el=id=>$('#looks'+id);
+  const paths={
+    sparkle:'M9 3q1 7 7 8-6 1-7 9-1-8-7-9 6-1 7-8Z M18 3v5m-2.5-2.5h5M18 15v5m-2.5-2.5h5',
+    adjust:'M3 7h5m5 0h8M3 17h9m5 0h4M8 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0m4 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+    heart:'M12 21C8 18 2 14 2 8.4A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 10 2.4C22 14 16 18 12 21Z',
+    shuffle:'M19 9a8 8 0 0 0-14-2L3 10m0-6v6h6m-4 5a8 8 0 0 0 14 2l2-3m0 6v-6h-6',
+    check:'m5 12 4 4L19 6',
+    undo:'M3 5v6h6M4 10C10 0 22 6 20 14q-1 6-9 6',
+  };
+  const icon=name=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+  const btn=(id,name,label,visible=true)=>`<button type="button" id="looks${id}" title="${label}" aria-label="${label}">${name?icon(name):''}${visible?'<span>'+label+'</span>':''}</button>`;
+  const host=el('Host');
+  host.innerHTML=`
+    <div class="lookBar">
+      <div class="lookTabs" role="group" aria-label="${t('搭配方式','Styling mode')}">
+        ${btn('Open','sparkle',t('试衣间','Looks'))}
+        ${btn('Back','adjust',t('自由搭配','Customize'))}
+      </div>
+      <div class="lookActions">
+        ${btn('Star','heart',t('喜欢这套','Save look'))}
+      </div>
+    </div>
+    <div id="looksGallery" hidden>
+      <div class="lookStrip">
+        ${btn('Picks','',t('推荐','For you'))}
+        ${btn('Mine','',t('喜欢','Saved'))}
+        ${btn('Undo','undo',t('上一个搭配','Previous look'),false)}
+        ${btn('Next','shuffle',t('换一批','Shuffle'))}
+      </div>
+      <div id="looksGrid" role="group" aria-label="${t('搭配预览','Look previews')}"></div>
+      <div id="looksEmpty" hidden>${icon('heart')}<b>${t('还没有喜欢的搭配','No saved looks yet')}</b>
+        <span>${t('点爱心保存搭配，不存照片。','Tap the heart to save a look without the photo.')}</span>
+        ${btn('Explore','',t('去挑一套','Explore looks'))}</div>
+    </div>
+    <div id="looksMessage" role="status" aria-live="polite" hidden></div>`;
+  $('.preview').append(el('Message'));
+  let page='edit',mine=false,picks=model.curated,saved=[],memoryOnly=false,previous=null;
+  let messageTimer,paintTimer,previewKey='',inFlight=0;
+  const pressed=(node,on)=>node.setAttribute('aria-pressed',String(on));
+  const active=()=>enabled() && current() && !editing.hidden;
+  const items=()=>mine?saved:picks;
+  function readSaved(){
+    if(memoryOnly)return;
+    try{saved=model.read(localStorage.getItem(storageKey));}
+    catch(_){memoryOnly=true;}
+  }
+  function message(value=''){
+    clearTimeout(messageTimer);
+    el('Message').textContent=value;
+    el('Message').hidden=!value;
+    if(value)messageTimer=setTimeout(()=>message(),3200);
+  }
+  const label=(rows,id)=>rows.find(row=>row[0]===id)[langIndex];
+  const labels=look=>({frame:label(art.decor.frames,look.border),effect:label(art.decor.effects,look.fx)});
+  const titles=[
+    t('心 Sea 工作','Sea-rious Work'),t('新年暴富','Good Fortune'),t('小羊踏青','Lucky Lamb'),
+    t('雏菊晴天','Sunny Daisy'),t('极光初雪','First Snow'),t('像素心动','Pixel Crush')
+  ];
+  function describe(look){
+    const l=labels(look);
+    return l.frame+' · '+l.effect+(look.frameMotion?' · '+t('动态边框','Animated frame'):'');
+  }
+  // The normalized crop follows trim changes just like manual frame selection.
+  function sample(look,base){
+    const s={source:base.source,x:base.x,y:base.y,zoom:base.zoom,density:6,...look};
+    const old=art.geometry(base),next=art.geometry(s);
+    s.x*=next.width/old.width;s.y*=next.height/old.height;
+    s.snowStyle=s.fx==='bold'?'bold':'visible';
+    if(s.fx==='bold'||s.fx==='visible')s.fx='snow';
+    return s;
+  }
+  function paint(c,s,phase=.17){
+    art.scene(s,c.width)(c.getContext('2d'),phase,0);
+  }
+  function stopHover(){
+    cancelAnimationFrame(inFlight);inFlight=0;
+  }
+  function over(tile,item){
+    stopHover();
+    if(!active() || page!=='grid' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+    const s=sample(item,current());
+    if(art.isPng(s))return;
+    const canvas=tile.querySelector('canvas'),scene=art.scene(s,canvas.width),ctx=canvas.getContext('2d');
+    const plan=s.source.motion?studioMotionPlan(s.source,art.overlayMoves(s)?'animated':'none'):null;
+    let last=-100;
+    const start=performance.now();
+    const tick=now=>{
+      if(!active() || page!=='grid' || !tile.isConnected || !tile.matches(':hover') || document.hidden)return;
+      if(now-last>=66){
+        last=now;
+        let phase=.17+(now-start)/4320,index=0;
+        if(plan){
+          let elapsed=(now-start)%plan.duration;
+          const step=plan.steps.find(a=>(elapsed-=a.delay)<0)||plan.steps[0];
+          phase=step.phase;index=step.index;
+        }
+        scene(ctx,phase,index);
+      }
+      inFlight=requestAnimationFrame(tick);
+    };
+    inFlight=requestAnimationFrame(tick);
+  }
+  function paintGrid(){
+    if(!active()||page!=='grid')return;
+    const base=current();
+    const key=[base.zoom,base.x,base.y,base.border].join('/');
+    if(key===previewKey)return;
+    previewKey=key;
+    const list=items();
+    for(const [i,tile] of Array.from(el('Grid').children).entries()){
+      paint(tile.querySelector('canvas'),sample(list[i],base));
+    }
+  }
+  function refresh(){
+    if(!current())return;
+    const selected=current(),liked=saved.some(x=>model.same(x,selected));
+    pressed(el('Star'),liked);
+    el('Star').querySelector('span').textContent=liked?t('已喜欢','Saved'):t('喜欢这套','Save look');
+    el('Star').title=liked?t('取消喜欢','Remove from saved'):t('喜欢这套搭配','Save this look');
+    el('Star').setAttribute('aria-label',el('Star').title);
+    el('Mine').querySelector('span').textContent=t('喜欢','Saved')+(saved.length?' '+saved.length:'');
+    el('Undo').disabled=!previous || model.same(previous,selected);
+    const list=items();
+    for(const [i,tile] of Array.from(el('Grid').children).entries()){
+      pressed(tile,model.same(list[i],selected));
+      tile.toggleAttribute('data-liked',saved.some(x=>model.same(x,list[i])));
+    }
+  }
+  function buildGrid(){
+    stopHover();
+    previewKey='';
+    const grid=el('Grid'),list=items();
+    grid.replaceChildren();
+    pressed(el('Mine'),mine);pressed(el('Picks'),!mine);
+    el('Next').hidden=mine;
+    el('Empty').hidden=!!list.length;
+    grid.hidden=!list.length;
+    grid.scrollTop=0;
+    for(const item of list){
+      const tile=document.createElement('button'),title=describe(item),l=labels(item);
+      const name=titles[model.curated.findIndex(x=>model.same(x,item))]||(item.border==='plain'?(item.fx==='none'?t('原图','Original'):l.effect):l.frame);
+      tile.type='button';tile.dataset.look=item.border;tile.title=title;
+      tile.setAttribute('aria-label',name+' · '+title);
+      tile.innerHTML=`<div class="lookShot"><canvas width="240" height="240" aria-hidden="true"></canvas>
+        <i class="lookCheck">${icon('check')}</i><i class="lookLiked">${icon('heart')}</i></div><span></span>`;
+      tile.querySelector('span').textContent=name;
+      tile.onclick=()=>{if(active()&&page==='grid')tryOn(item);};
+      tile.onpointerenter=e=>{if(e.pointerType==='mouse')over(tile,item);};
+      tile.onpointerleave=()=>{
+        stopHover();
+        if(page==='grid'&&active()&&tile.isConnected)paint(tile.querySelector('canvas'),sample(item,current()));
+      };
+      grid.append(tile);
+    }
+    refresh();paintGrid();
+  }
+  function tryOn(look){
+    if(!active()||!look)return;
+    message();
+    stopHover();
+    const before=model.pick(current());
+    if(!model.same(before,look)){
+      previous=before;
+      apply(look);
+    }
+    refresh();
+  }
+  function star(){
+    if(!active())return;
+    const selected=model.pick(current()),remove=el('Star').getAttribute('aria-pressed')==='true';
+    if(!selected)return;
+    // Keep the intent of this click if another tab changed the same look.
+    readSaved();
+    const other=saved.filter(x=>!model.same(x,selected));
+    if(!remove && other.length>=model.limit){
+      if(mine && page==='grid')buildGrid();else refresh();
+      message(t('已喜欢 12 套，先取消一套再添加。','12 looks saved. Remove one first.'));return;
+    }
+    saved=remove?other:[selected,...other];
+    if(!memoryOnly){
+      try{localStorage.setItem(storageKey,JSON.stringify(saved));}
+      catch(_){memoryOnly=true;}
+    }
+    if(mine && page==='grid')buildGrid();else refresh();
+    message(memoryOnly?t('无法写入浏览器，这次调整仅在本次工坊生效。','Storage unavailable. Changes last for this session only.'):
+      remove?t('已取消喜欢','Removed from saved'):
+      t('搭配已保存在此浏览器，不含照片。','Saved in this browser without your photo.'));
+  }
+  function switchTo(next){
+    if(!active())return;
+    stopHover();message();
+    page=next;
+    const grid=page==='grid';
+    editing.dataset.looks=page;
+    el('Gallery').hidden=!grid;
+    pressed(el('Back'),!grid);pressed(el('Open'),grid);
+    readSaved();
+    if(grid)buildGrid();
+    else{el('Grid').replaceChildren();refresh();}
+  }
+  el('Star').onclick=star;
+  el('Open').onclick=()=>{mine=false;switchTo('grid');};
+  el('Back').onclick=()=>switchTo('edit');
+  el('Next').onclick=()=>{
+    if(!active()||page!=='grid'||mine)return;
+    picks=model.shuffle(picks);buildGrid();message();
+  };
+  el('Mine').onclick=()=>{mine=true;switchTo('grid');};
+  el('Picks').onclick=el('Explore').onclick=()=>{mine=false;switchTo('grid');};
+  el('Undo').onclick=()=>tryOn(previous);
+  function sync(){
+    if(!active())return;
+    if(!editing.dataset.looks)return switchTo('edit');
+    refresh();stopHover();clearTimeout(paintTimer);
+    if(page==='grid')paintTimer=setTimeout(paintGrid,115);
+  }
+  function reset(){
+    clearTimeout(paintTimer);stopHover();message();
+    page='edit';mine=false;picks=model.curated;previous=null;previewKey='';
+    el('Grid').replaceChildren();el('Gallery').hidden=true;
+    delete editing.dataset.looks;
+  }
+  return {sync,reset,open:()=>switchTo('grid')};
+}
+
 // The workshop decodes the preview separately. Accept only the static RGB(A)
 // PNG layout produced by its canvas, never a renamed GIF, APNG or trailer.
 function validStudioStill(bytes){
@@ -12092,7 +12493,14 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
   const closeText=t('关闭','Close');
   // WebKit may reuse stale viewport units across separate shadow roots.
   // Include the layout size so reopening after resize gets a fresh sheet.
-  dom.innerHTML=`<style>/* region ${innerWidth} ${innerHeight} */*{box-sizing:border-box}
+  dom.innerHTML=`<style>/* region ${innerWidth} ${innerHeight} */:host {
+  --st-brand-size:15px; --st-ink:#18324c; --st-muted:#52677d; --st-blue:#0965bd; --st-mint:#116d60;
+  --st-tint:#ecf5ff; --st-line:#dce6ee; --st-surface:#f4f8fc;
+  --st-shadow:0 12px 40px #17324d24, 0 2px 6px #17324d0d;
+  --st-danger:#c62828; --st-danger-hover:#a72230; --st-radius:14px; --st-control:9px;
+  --st-backdrop:rgb(12 30 51 / .32);
+}
+*{box-sizing:border-box}
 :host{all:initial;color-scheme:light}
 [hidden]{display:none!important}
 button,input,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
@@ -12100,16 +12508,16 @@ button,a{cursor:pointer}
 button{background:transparent;padding:0;border:0}
 button:disabled{cursor:default;opacity:.52}
 :focus-visible{outline:3px solid #71b7ff;outline-offset:2px}
-dialog,.dock{font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;color:#1b3550;background:#fff;border:1px solid #dde8f4;box-shadow:0 14px 62px #0823442b;overflow-wrap:anywhere}
-dialog{border-radius:19px;max-height:calc(100dvh - 24px);padding:0;width:min(452px,calc(100vw - 24px));max-width:none;margin:auto;overscroll-behavior:contain;scrollbar-width:thin}
-dialog::backdrop{background:rgb(12 30 51 / .32)}
+dialog,.dock{font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;color:var(--st-ink);background:#fff;border:1px solid var(--st-line);box-shadow:var(--st-shadow);overflow-wrap:anywhere}
+dialog{border-radius:var(--st-radius);max-height:calc(100dvh - 24px);padding:0;width:min(452px,calc(100vw - 24px));max-width:none;margin:auto;overscroll-behavior:contain;scrollbar-width:thin}
+dialog::backdrop{background:var(--st-backdrop)}
 header,footer,.row,.links,.dock,.sizes>div,.controls,.choice,.avatar-title{display:flex;align-items:center}
-header{gap:10px;padding:15px 19px 12px;position:sticky;top:0;z-index:2;background:#fff}
-h2{font-size:17px;line-height:1.35;font-weight:680;margin:0}
-#account{max-width:275px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#56718a;display:block;margin-top:2px;unicode-bidi:plaintext}
-.mark{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#e8f4ff;color:#1375d1;flex:none}
-.close{width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;display:grid;place-items:center;margin-left:auto;color:#4e657d;background:#f1f5f9;flex:none}
-.close:hover{color:#d03f4e;background:#fff1f1}
+header{gap:10px;padding:10px 16px;position:sticky;top:0;z-index:2;background:var(--st-surface);border-bottom:1px solid var(--st-line);margin-bottom:12px}
+h2{font-size:16px;line-height:1.35;font-weight:650;margin:0}
+#account{max-width:275px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--st-muted);display:block;margin-top:2px;unicode-bidi:plaintext}
+.mark{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--st-tint);color:var(--st-blue);flex:none}
+.close{width:32px;height:32px;border-radius:var(--st-control);font:400 20px/1 system-ui;display:grid;place-items:center;margin-left:auto;color:white;background:var(--st-danger);flex:none}
+.close:hover{background:var(--st-danger-hover)}
 main{padding:0 19px}
 .preview{display:flex;align-items:center;justify-content:center;gap:22px;border-radius:15px;min-height:180px;background:linear-gradient(120deg,#eaf4ff 0%,#f1f7ff 65%,#e9f3ff);padding:15px 10px}
 #frame{position:relative;width:min(200px,53%);aspect-ratio:1;border-radius:12px;overflow:hidden;background:#dceafb;box-shadow:0 0 0 4px #fff,0 7px 16px #0e427f1a}
@@ -12120,14 +12528,14 @@ img,canvas{display:block;width:100%;height:100%;object-fit:cover;pointer-events:
 .sizes{display:grid;gap:7px;min-width:102px;justify-items:start}
 .sizes>div{display:grid;grid-template-columns:48px auto;gap:8px;color:#506c89;font-size:12px;justify-items:center}
 .mini{display:block;border-radius:4px;overflow:hidden;position:relative;box-shadow:0 0 0 2px #fff;background:#dceafb}
-.links{min-height:27px;gap:12px;color:#106fcb;font-size:13px}
-.links button,.links a,.dock button{color:#106fcb;text-decoration:none;white-space:nowrap}
+.links{min-height:27px;gap:12px;color:var(--st-blue);font-size:13px}
+.links button,.links a,.dock button{color:var(--st-blue);text-decoration:none;white-space:nowrap}
 .links a:hover,.links button:hover{text-decoration:underline}
-#info{margin-left:auto;font-size:12px;color:#71869a;text-align:right}
+#info{margin-left:auto;font-size:12px;color:var(--st-muted);text-align:right}
 progress{display:block;appearance:none;border:0;border-radius:5px;width:100%;height:3px;overflow:hidden;accent-color:#1882e3;background:#e2edfa}
 progress::-webkit-progress-bar{background:#e2edfa}
 progress::-webkit-progress-value{background:#1882e3}
-#status{font-size:13px;line-height:1.5;margin:9px 0 0;color:#61788f}
+#status{font-size:13px;line-height:1.5;margin:9px 0 0;color:var(--st-muted)}
 #status[data-tone="warn"]{color:#a94426}
 #status[data-tone="ok"]{color:#05795a;font-weight:600}
 #diagnosticTools{margin-top:8px;font-size:12px;color:#546e86}
@@ -12139,9 +12547,9 @@ progress::-webkit-progress-value{background:#1882e3}
 #manualLog{width:100%;height:90px;border:1px solid #ccdbea;border-radius:7px;padding:7px;font:11px/1.5 ui-monospace,monospace}
 footer{gap:12px;padding:14px 19px 16px;position:sticky;bottom:0;background:white}
 .guidance{font-size:12px;line-height:1.5;color:#546e86;flex:1;min-width:0}
-#myStickers{display:block;color:#106fcb;padding:3px 0}
+#myStickers{display:block;color:var(--st-blue);padding:3px 0}
 #myStickers:hover{text-decoration:underline}
-#apply{user-select:none;padding:10px 19px;border-radius:10px;color:white;background:#0876db;font-size:14px;font-weight:640;min-height:41px;min-width:110px}
+#apply{user-select:none;padding:10px 19px;border-radius:10px;color:white;background:var(--st-blue);font-size:14px;font-weight:640;min-height:41px;min-width:110px}
 #apply:not(:disabled):hover{background:#0465c1}
 .dock{position:fixed;top:18px;right:18px;z-index:2147483647;width:min(337px,calc(100vw - 36px));padding:13px 15px;border-radius:14px;gap:12px;font-size:13px}
 .dock p{margin:0 0 4px}
@@ -12149,8 +12557,8 @@ footer{gap:12px;padding:14px 19px 16px;position:sticky;bottom:0;background:white
 #sources{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
 #sources button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;padding:21px 4px;border:1px solid #dbe7f3;border-radius:14px;background:#f6faff;min-width:0;color:#194e79}
 #sources button:not(:disabled):hover{background:#edf6ff;border-color:#91c7ff}
-#sources button[aria-pressed=true]{background:#e8f4ff;color:#086bc4;border-color:#b1d9ff}
-#sources svg{width:28px;height:28px;margin-bottom:3px;fill:none;stroke:#1477c3;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#sources button[aria-pressed=true]{background:var(--st-tint);color:var(--st-blue);border-color:#b1d9ff}
+#sources svg{width:28px;height:28px;margin-bottom:3px;fill:none;stroke:var(--st-blue);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 #sources strong{font-size:14px;font-weight:620}
 #sources small{color:#516b84;font-size:12px}
 #sources.compact{margin-top:0}
@@ -12158,6 +12566,7 @@ footer{gap:12px;padding:14px 19px 16px;position:sticky;bottom:0;background:white
 #sources.compact svg{width:17px;height:17px;margin:0}
 #sources.compact strong{font-size:13px}
 #sources.compact small{display:none}
+.links:has(#save:not([hidden])) #format{display:none}
 #format{font-size:12px;font-weight:600;color:#176b60}
 .links:not(:has(#format:not(:empty),#info:not(:empty),a:not([hidden]))){display:none}
 main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
@@ -12174,16 +12583,16 @@ main:last-of-type:has(+footer[hidden]){padding-bottom:10px}
 .key{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;min-height:22px;font-size:13px;color:#24435f}
 .key strong{font-weight:650}
 .key button{display:flex;gap:7px;align-items:center;font-size:12px;color:#4a647e;min-height:23px}
-.key button i{display:block;width:30px;height:17px;background:#b0bfd1;border-radius:20px;position:relative}
-.key button i::after{content:"";position:absolute;width:13px;height:13px;left:2px;top:2px;border-radius:50%;background:white;box-shadow:0 1px 3px #133b6333}
-.key button[aria-checked=true] i{background:#0876db}
+.key button i{display:block;width:30px;height:18px;background:#778799;border-radius:20px;position:relative}
+.key button i::after{content:"";position:absolute;width:12px;height:12px;left:3px;top:3px;border-radius:50%;background:white;box-shadow:0 1px 3px #133b6333}
+.key button[aria-checked=true] i{background:var(--st-blue)}
 .key button[aria-checked=true] i::after{left:15px}
 .key button[aria-checked=true]{color:#0465c1}
 .tray+.tray{margin-top:9px}
 .choice{display:grid;gap:6px}
 .choice button{border-radius:10px;font-size:12px;color:#39546e;min-width:0;line-height:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid #e0eaf4;background:#f8fbff;padding:6px 1px}
 .choice button>span{min-width:0}
-.choice button[aria-pressed=true]{background:#e8f4ff;color:#0469c8;border-color:#1381ed;box-shadow:inset 0 0 0 .5px #1381ed;font-weight:650}
+.choice button[aria-pressed=true]{background:var(--st-tint);color:var(--st-blue);border-color:var(--st-blue);box-shadow:inset 0 0 0 .5px var(--st-blue);font-weight:650}
 .choice button:not([aria-pressed=true]):hover{background:#f0f7ff;border-color:#88beef}
 .borders{grid-template-columns:repeat(5,1fr)}
 /* Reserve the width of longer names so bold selection never shifts a column. */
@@ -12200,11 +12609,11 @@ dialog:lang(en) .borders [data-border=pixel]{min-width:4.8em}
 dialog[lang=en] :is(.borders,.motion) button{font-size:11px;letter-spacing:-.15px}
 dialog[lang=en] .motion canvas{width:17px;height:17px}
 .row{gap:8px;font-size:12px;color:#526b85;padding:9px 0 3px}
-.row input{display:block;flex:1;min-width:40px;height:18px;accent-color:#117bde;cursor:pointer;margin:0}
+.row input{display:block;flex:1;min-width:40px;height:18px;accent-color:var(--st-blue);cursor:pointer;margin:0}
 .row label{min-width:33px}
 #scale{width:37px;text-align:right;font-variant-numeric:tabular-nums}
 #reset{font-size:18px;line-height:24px;width:24px;background:#eff5fa;border-radius:8px;color:#547392}
-#reset:hover{background:#e0eefb;color:#0876db}
+#reset:hover{background:#e0eefb;color:var(--st-blue)}
 dialog[data-target=group] #account{white-space:normal;overflow-wrap:anywhere;color:#0d6270;font-weight:600;max-width:none}
 header>div{min-width:0}
 dialog:has(#editing:not([hidden])) #account{max-width:none}
@@ -12241,10 +12650,10 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
   .workbench:has(#editing:not([hidden])) #frame{width:158px}
 }
 @media(max-width:724px),(max-height:599px){
-  .traynav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#eff4fa;border-radius:10px;padding:3px;gap:4px;margin-bottom:6px}
+  .traynav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--st-surface);border-radius:10px;padding:3px;gap:4px;margin-bottom:6px}
   .traynav button{min-height:30px;border-radius:8px;font-size:12px;font-weight:550;color:#456079}
   .traynav button[aria-pressed=true]{background:white;color:#066ac9;box-shadow:0 1px 4px #12386421}
-  .traynav button[data-active]::after{content:"";width:5px;height:5px;background:#0876db;display:inline-block;margin-left:5px;vertical-align:middle;border-radius:50%}
+  .traynav button[data-active]::after{content:"";width:5px;height:5px;background:var(--st-blue);display:inline-block;margin-left:5px;vertical-align:middle;border-radius:50%}
   .workbench:not([data-tray=borders]) .tray:has(.borders),
   .workbench:not([data-tray=motion]) .tray:has(.motion),
   .tray .key strong,.tray .key:not(:has(button)){display:none}
@@ -12288,7 +12697,79 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
   dialog:lang(en) .borders button{letter-spacing:-.35px}
   dialog:lang(en) .borders [data-border=sea]{min-width:8em}
 }
+@media(max-height:740px){header{margin-bottom:7px;padding-block:7px}}
 @media(max-height:570px){.preview{min-height:130px;padding-block:10px}.sizes{gap:3px}#frame{max-width:142px}header,footer{padding-block:9px}}
+
+/* Looks share the existing preview. Only the editor rail changes modes. */
+#editing[data-looks=grid]>:is(.traynav,.tray){display:none}
+#looksHost{position:relative;font-size:13px;--ink:var(--st-ink);--blue:var(--st-blue);--line:var(--st-line);--ice:var(--st-tint);color:var(--ink)}
+#looksHost button,.lookBar,.lookTabs,.lookActions,.lookStrip{display:flex;align-items:center;gap:5px}
+#looksHost button{justify-content:center;min-height:32px;white-space:nowrap;font-size:inherit;line-height:1.25;border-radius:9px;padding:0 8px;font-weight:580;text-decoration:none}
+#looksHost button:not(:disabled):hover{background:var(--ice);color:var(--blue)}
+#looksHost button[aria-pressed=true]{color:var(--blue)}
+#looksHost svg{display:block;flex:none}
+.lookBar{justify-content:space-between;margin-bottom:10px;gap:4px}
+.lookTabs{background:var(--st-surface);border-radius:12px;padding:3px;gap:2px}
+#looksHost .lookTabs button{padding:0 10px}
+#looksHost .lookTabs button[aria-pressed=true]{background:white;box-shadow:0 2px 5px #1d406513;color:var(--blue);font-weight:680}
+.lookActions{gap:2px}
+#looksHost .lookActions button{font-size:12px;padding:0 7px;color:var(--ink)}
+#looksHost .lookActions button[aria-pressed=true]{background:var(--ice);color:var(--blue)}
+#looksHost #looksStar{min-width:88px;padding:0 9px;border:1px solid var(--line);border-radius:10px}
+#looksHost #looksStar[aria-pressed=true]{border-color:#fbd2db}
+#looksHost #looksStar[aria-pressed=true]{background:#fff0f2;color:#c42549}
+#looksStar[aria-pressed=true] svg,.lookLiked svg{fill:currentColor}
+#looksStar svg{width:19px;height:19px}
+#looksHost #looksUndo{margin-left:auto;padding:0;width:28px}
+#looksHost #looksNext{color:var(--blue);padding:0 9px;background:var(--ice)}
+#looksHost #looksNext:hover{background:#e1efff}
+.lookStrip{margin-bottom:9px;min-height:30px;font-size:12px}
+#looksHost .lookStrip button[aria-pressed=true]{background:var(--ice)}
+#looksHost #looksGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:auto;max-height:clamp(230px,44vh,344px);padding:2px;scrollbar-width:thin;overscroll-behavior:contain}
+#looksGrid button[data-look]{display:flex;flex-direction:column;padding:6px 5px 7px;gap:6px;overflow:hidden;background:#f7faff;border:1px solid var(--line);border-radius:13px;min-width:0;position:relative;transition:background .18s,border-color .18s}
+#looksGrid button[data-look]:focus-visible{outline-offset:-3px}
+#looksGrid button[data-look] span{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#looksGrid button[data-look]:hover{border-color:#95c7f8}
+#looksGrid button[data-look][aria-pressed=true]{border-color:var(--st-blue);box-shadow:inset 0 0 0 1px var(--st-blue);background:#eaf4ff}
+.lookShot{position:relative;width:min(100%,clamp(66px,15vh,111px))}
+.lookShot canvas{border-radius:8px;aspect-ratio:1;background:#dcecf8}
+.lookCheck,.lookLiked{display:none;align-items:center;justify-content:center;width:20px;height:20px;border:2px solid #fff;position:absolute;top:-3px;box-shadow:0 1px 4px #0a39551c;border-radius:50%}
+.lookCheck{right:-3px;color:white;background:var(--st-blue)}
+.lookLiked{left:-3px;color:#c42549;background:white}
+#looksHost .lookCheck svg{stroke-width:3;width:14px}
+#looksHost .lookLiked svg{width:13px}
+[data-look][aria-pressed=true] .lookCheck,[data-look][data-liked] .lookLiked{display:flex}
+#looksEmpty{display:flex;align-items:center;justify-content:center;gap:12px;background:#f5f9fe;border-radius:16px;padding:16px;min-width:0}
+#looksEmpty{flex-direction:column;min-height:230px;text-align:center}
+#looksEmpty span{font-size:12px;color:#4d6982}
+#looksEmpty>svg{width:34px;height:34px;color:#fc7e8e;fill:#ffe6e8}
+#looksHost #looksExplore{background:var(--st-blue);color:white;padding:9px 14px;font-weight:630}
+#looksHost #looksExplore:hover:not(:disabled){background:#0664c0;color:#fff}
+.preview{position:relative}
+#looksMessage{position:absolute;top:10px;left:50%;transform:translateX(-50%);text-align:center;width:max-content;max-width:calc(100% - 18px);padding:7px 12px;border-radius:9px;background:#173b58;color:white;font-size:12px;line-height:1.5;box-shadow:0 4px 18px #123b6126;z-index:4;pointer-events:none}
+@media(max-width:860px){
+ #looksHost .lookActions button{padding:0 6px}
+ #looksHost .lookActions button svg{height:18px;width:18px}
+ #looksHost .lookTabs button{padding:0 9px}
+ #looksHost #looksGrid{gap:6px}
+ dialog:lang(en) #looksGrid button[data-look] span{font-size:11px}
+}
+@media(max-height:740px),(max-width:724px){
+ #looksHost .lookBar{margin-bottom:5px}
+ #looksHost .lookStrip{margin-bottom:4px}
+ .lookShot{width:min(100%,clamp(65px,12vh,98px))}
+ #looksGrid button[data-look]{padding:5px 4px;gap:4px}
+ #looksHost #looksGrid{max-height:clamp(210px,38vh,278px)}
+}
+@media(max-width:395px){
+ #looksHost .lookTabs button{font-size:12px;padding:0 6px}
+ #looksHost #looksGrid{gap:4px}
+ #looksHost .lookTabs svg{display:none}
+ #looksHost .lookActions button{padding:0 5px}
+ #looksGrid button[data-look] span{font-size:11px}
+ dialog:lang(en) #looksGrid button[data-look] span{font-size:10px;letter-spacing:-.28px}
+}
+@media(prefers-reduced-motion:reduce){#looksGrid button[data-look]{transition:none}}
 </style>
     <dialog aria-labelledby="heading" aria-describedby="account note" lang="${locale==='en'?'en':'zh-CN'}" data-target="${group?'group':'personal'}">
       <header><span class="mark">${icon}</span><div><h2 id="heading">${label}</h2><span id="account"></span></div>
@@ -12322,6 +12803,7 @@ dialog:has(#editing:not([hidden])) progress{position:absolute;left:19px;right:19
         </div>
         </div>
         <section id="editing" hidden>
+          <div id="looksHost"></div>
           <div class="traynav" role="group" aria-label="${t('编辑工具','Editing tools')}">
             <button type="button" aria-pressed="true" data-tool="borders">${t('边框','Frames')}</button>
             <button type="button" aria-pressed="false" data-tool="motion">${t('特效','Effects')}</button>
@@ -12694,6 +13176,7 @@ async function makePng(s,signal,progress) {
 const ctx=canvas.getContext('2d');
 const thumb=all('.mini canvas');
 function releaseDraft(){
+  wardrobe.reset();
   if(draft){
     const source=draft.source;
     for(const layer of source.motion?.frames||[source.layer])layer.width=0;
@@ -12727,6 +13210,7 @@ function redraw(){
   $('#zoom').min=draft.source.hasTransparency && !motion?'50':'100';$('#zoom').value=draft.zoom;
   $('#scale').textContent=draft.zoom+'%';
   $('#editing').hidden=false;
+  wardrobe.sync();
   frame.tabIndex=0;frame.title=t('拖动或按方向键调整构图','Drag or use arrow keys to frame the photo');
   const plan=motion?studioMotionPlan(draft.source,art.overlayMoves(draft)?'animated':'none'):null;
   const scene=art.scene({...draft},canvas.width);
@@ -12987,6 +13471,18 @@ frame.onkeydown=e=>{
   move(draft.x+delta[0],draft.y+delta[1]);
 };
 
+const wardrobe=createStudioLookPanel({
+  $,t,art,enabled:()=>canEdit() && !drag,
+  current:()=>draft && ({source:draft.source,zoom:draft.zoom,x:draft.x,y:draft.y,border,fx:effect,frameMotion:!!draft.frameMotion}),
+  apply(look){
+    if(!canEdit() || !draft || drag)return;
+    const old=art.geometry(draft);
+    border=look.border;effect=look.fx;draft.frameMotion=look.frameMotion;
+    const next=art.geometry({...draft,border});
+    draft.x*=next.width/old.width;draft.y*=next.height/old.height;
+    redraw();
+  }
+});
 
   let reviewOffer=null;
   const previewVisible=()=>!!preview && !preview.unchanged && dlg.open && !parked && preview.k===serial &&
@@ -14899,7 +15395,9 @@ function planHelperSplit(viewportWidth, kind, preferredWidth, nativeAvailable = 
       const button = favorites.shadowRoot?.getElementById('dockToggle'), divider = favorites.shadowRoot?.getElementById('dockDivider');
       if (button) {
         button.disabled = !planHelperSplit(innerWidth, kind || 'favorites', preferred, available);
-        button.textContent = preferSplit && !button.disabled ? text('浮窗', 'Float') : text('分栏', 'Split view');
+        button.setAttribute('aria-checked',String(preferSplit && !button.disabled));
+        const hint = favorites.shadowRoot.getElementById('dockHint');
+        if (hint) hint.hidden = !button.disabled;
         button.title = button.disabled ? text('当前页面或窗口宽度不适合分栏，将使用浮窗', 'Split view is unavailable at this window size or on this page; using a floating window') : preferSplit && !button.disabled ? text('切换为可拖动浮窗', 'Switch to a draggable floating window') : text('在右侧分栏，SeaTalk 使用左侧空间', 'Open a sidebar on the right, with SeaTalk on the left');
       }
       if (divider) {
@@ -15745,25 +16243,53 @@ function watchGroupStudio(activate){
     watchOwnProfile(activate);
     watchGroupStudio(activate);
   }
-// The Date constructor takes calendar fields in the browser's current time zone.
-// Recompute it after sleep, navigation and time-zone changes. A preference for
-// snow saved before New Year must not silently opt a user in after New Year.
-function holidayTimeLeft() {
-  return new Date(2027, 0, 1).getTime() - Date.now();
+// Use the browser's local calendar. A time-zone city approximates a hemisphere,
+// not a location. Fixed offsets and unknown zones use northern seasons.
+function southernZone(zone){
+  if(typeof zone!=='string')return false;
+  const [area,city]=zone.split('/');
+  if(area==='Australia' || area==='Antarctica')return true;
+  const south={
+    Africa:'Blantyre Brazzaville Bujumbura Dar_es_Salaam Gaborone Harare Johannesburg Kigali Kinshasa Luanda Lubumbashi Lusaka Maputo Maseru Mbabane Nairobi Windhoek',
+    America:'Araguaina Argentina Asuncion Bahia Belem Buenos_Aires Campo_Grande Catamarca Cordoba Coyhaique Cuiaba Eirunepe Fortaleza Guayaquil Jujuy La_Paz Lima Maceio Manaus Mendoza Montevideo Noronha Porto_Acre Porto_Velho Punta_Arenas Recife Rio_Branco Rosario Santarem Santiago Sao_Paulo',
+    Asia:'Dili Jakarta Jayapura Makassar Pontianak Ujung_Pandang',
+    Atlantic:'South_Georgia St_Helena Stanley',
+    Indian:'Antananarivo Chagos Christmas Cocos Comoro Kerguelen Mahe Mauritius Mayotte Reunion',
+    Pacific:'Apia Auckland Bougainville Chatham Easter Efate Enderbury Fakaofo Fiji Funafuti Galapagos Gambier Guadalcanal Kanton Marquesas Nauru Niue Norfolk Noumea Pago_Pago Pitcairn Port_Moresby Rarotonga Samoa Tahiti Tongatapu Wallis',
+    Brazil:'Acre DeNoronha East West', Chile:'Continental EasterIsland'
+  };
+  return area==='NZ' || area==='NZ-CHAT' ||
+    (Object.hasOwn(south,area) && south[area].split(' ').includes(city));
 }
-function holidayAppearance(saved, inSeason) {
-  if (saved === 'off' || saved === 'still' || saved === 'newyear') return saved;
-  return inSeason || saved === 'snow-after-2026' ? 'snow' : 'off';
+function localSeason(date,zone){
+  if(zone===undefined){
+    try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone;}catch(_){}
+  }
+  const quarter=Math.floor((date.getMonth()+1)/3);
+  return ['winter','spring','summer','autumn'][(quarter+(southernZone(zone)?2:0))%4];
+}
+function scenePreference(value){
+  // Older versions stored a single Christmas mode. Keep intentional choices
+  // without ever rewriting them when a window opens or the date changes.
+  if(value==='still')return {choice:'winter',still:true};
+  if(value==='snow-after-2026')return {choice:'winter',still:false};
+  const item=typeof value==='string' && /^(still:)?(auto|spring|summer|autumn|winter|newyear|off)$/.exec(value);
+  return {choice:item?item[2]:'auto',still:!!item?.[1]};
+}
+function resolveScene(preference,date=new Date(Date.now()),zone){
+  const scene=preference.choice==='auto'?localSeason(date,zone):preference.choice;
+  const christmas=scene==='winter' && date.getMonth()===11;
+  return {scene,hat:scene==='newyear'?'newyear':christmas?(preference.still?'still':'snow'):'off'};
 }
 
 // A decorative, inert layer. No changes to native layout or chat contents.
 function installHolidayScene({getMode,saveMode,container='#root .home-main-window',onMode}){
   const html=document.documentElement;
-  const choices=['snow','still','newyear','off'];
-  let saved,active,observer,pending=0,stopped=false,clock=0;
+  const choices=['auto','spring','summer','autumn','winter','newyear','off'];
+  let saved,active,observer,pending=0,stopped=false,clock=0,unsaved=false;
   try{saved=getMode?.();}catch(_){}
-  let inSeason=holidayTimeLeft()>0;
-  let mode=holidayAppearance(saved,inSeason);
+  const preferenceState=scenePreference(saved);
+  let mode,hat;
   const style=document.createElement('style');
   style.textContent="html[data-spga-christmas=\"snow\"],html[data-spga-christmas=\"still\"]{--spga-hat:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-18%2096%20114%22%3E%0A%20%20%3Cg%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M10%2010Q19-22%2048-11Q61-9%2076%208L22%2031Q20%2014%2021%208L14%2015Z%22%20fill%3D%22%23e82139%22%20stroke%3D%22%23fff9ed%22%20stroke-width%3D%226%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M10%2010Q19-22%2048-11Q61-9%2076%208L22%2031Q20%2014%2021%208L14%2015Z%22%20fill%3D%22%23ec2336%22%20stroke%3D%22%23582335%22%20stroke-width%3D%222.8%22%2F%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%23be112c%22%20d%3D%22M21%207Q32%200%2038%204Q25%205%2025%2017L22%2023Z%22%2F%3E%0A%20%20%20%20%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23ff9382%22%20stroke-width%3D%223.7%22%20d%3D%22M34-7Q46-9%2056-1%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M15%2025C25%2011%2048-1%2071%201C81%202%2085%2013%2076%2016Q46%2016%2025%2037C18%2043%208%2034%2015%2025Z%22%20fill%3D%22%23fffbee%22%20stroke%3D%22%23492431%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2031Q41%2010%2074%209%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2211%22%20cy%3D%2212%22%20r%3D%229.2%22%20fill%3D%22%23fff8e9%22%20stroke%3D%22%23512b37%22%20stroke-width%3D%222.7%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%228%22%20cy%3D%2210%22%20r%3D%224.3%22%20fill%3D%22white%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E\")}\nhtml[data-spga-christmas]:not([data-spga-christmas=\"off\"]) #spga-quick-toggle{position:relative;overflow:visible}\nhtml[data-spga-christmas]:not([data-spga-christmas=\"off\"]) #spga-quick-toggle::before{content:\"\";display:block;position:absolute;z-index:1;left:6.25%;top:-10.15625%;width:87.5%;height:103.90625%;pointer-events:none;background:var(--spga-hat) center/contain no-repeat}\n#spga-quick-toggle[data-update]::after{z-index:2}\n@media print{#spga-winter{display:none!important}}\nhtml[data-spga-christmas=\"newyear\"]{--spga-hat:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-18%2096%20114%22%3E%0A%20%20%3Cg%20transform%3D%22rotate(-11%2045%2014)%22%20stroke%3D%22%235f3322%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%201L34%2010%2047-10%2059%209%2078-2%2071%2022%2024%2024Z%22%20stroke%3D%22%23fff9df%22%20stroke-width%3D%227%22%20fill%3D%22%23ffdc42%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M17%201L34%2010%2047-10%2059%209%2078-2%2071%2022%2024%2024Z%22%20fill%3D%22%23ffca33%22%2F%3E%0A%20%20%20%20%3Crect%20x%3D%2221%22%20y%3D%2218%22%20width%3D%2254%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%23ffe779%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2217%22%20cy%3D%221%22%20r%3D%224%22%20fill%3D%22%23fff194%22%2F%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%22-10%22%20r%3D%224.6%22%20fill%3D%22%23fff194%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2278%22%20cy%3D%22-2%22%20r%3D%224%22%20fill%3D%22%23fff194%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M47%203L53%209%2047%2015%2041%209Z%22%20stroke%3D%22%23ab2246%22%20stroke-width%3D%221.8%22%20fill%3D%22%23ff5051%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%3C%2Fsvg%3E\")}\n";
   document.head.append(style);
@@ -15771,25 +16297,31 @@ function installHolidayScene({getMode,saveMode,container='#root .home-main-windo
   root.id='spga-winter';root.inert=true;root.setAttribute('aria-hidden','true');
   root.style.cssText='position:fixed;inset:0;z-index:750;isolation:isolate;pointer-events:none!important;user-select:none;overflow:hidden;contain:strict';
   const shade=root.attachShadow({mode:'open'});
-  shade.innerHTML="<style>\n:host,*{pointer-events:none!important;user-select:none!important}\n[hidden],:host([hidden]){display:none!important}\n.cap,.festoon{position:absolute;filter:drop-shadow(0 1px 1px #0c416429)}\n.field{position:absolute;inset:0;overflow:hidden}\ni{position:absolute;background:#fff;box-shadow:inset 0 -.45px .8px #cdeaff,0 0 1.8px #6997b8bf;top:-14px;border-radius:50%;animation:spga-fall linear infinite}\ni:nth-child(7n+1){box-shadow:none;background:transparent url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%202V14M2.8%205L13.2%2011M2.8%2011L13.2%205M6.1%203.1L8%205L9.9%203.1M6.1%2012.9L8%2011L9.9%2012.9%22%20stroke%3D%22%23719cbd%22%20stroke-opacity%3D%22.73%22%20stroke-width%3D%223.1%22%2F%3E%3Cpath%20d%3D%22M8%202V14M2.8%205L13.2%2011M2.8%2011L13.2%205M6.1%203.1L8%205L9.9%203.1M6.1%2012.9L8%2011L9.9%2012.9%22%20stroke%3D%22white%22%20stroke-width%3D%221.65%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}\n@keyframes spga-fall{\n 0%{transform:translate3d(0,0,0)}\n 24%{transform:translate3d(var(--drift),25vh,0)}\n 52%{transform:translate3d(0,53vh,0)}\n 74%{transform:translate3d(calc(-.55 * var(--drift)),75vh,0)}\n 100%{transform:translate3d(0,calc(100vh + 29px),0)}\n}\n@media (prefers-reduced-motion:reduce){.field{display:none}i{animation:none}}\n@media print{.cap,.field{display:none}}\n</style>\n<div class=\"field\" hidden></div>\n<svg class=\"cap\" viewBox=\"0 0 1024 32\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n<defs><linearGradient id=\"ice\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\"><stop stop-color=\"#fff\"/><stop offset=\".67\" stop-color=\"#fbfdff\"/><stop offset=\"1\" stop-color=\"#cee7f8\"/></linearGradient></defs>\n<path d=\"M1 27Q5 15 24 16Q41 2 75 10Q90 4 106 12Q127 7 147 15Q158 20 188 17Q211 12 237 16Q252 14 277 19C324 24 329 7 366 12Q390 -3 430 8Q455 6 468 14C504 20 521 11 565 17Q606 24 642 16C670 11 690 16 717 13Q737 4 756 12Q773 12 788 16Q819 19 840 15Q855 7 878 11Q912 -2 939 10C951 14 954 9 969 14C1005 18 1011 12 1023 26Q1017 29 1001 28L976 28Q956 31 940 28L865 28Q852 27 842 29Q831 32 814 28L696 28Q670 26 649 29C625 33 615 26 589 28L505 28Q475 26 450 30Q431 33 410 28L361 28Q324 31 305 28L199 28Q172 25 156 29Q139 32 126 28L53 28Q30 27 16 29Q6 30 1 27Z\" fill=\"url(#ice)\" stroke=\"#aacbe0\" stroke-width=\".75\"/>\n<g fill=\"none\" stroke=\"#daebfb\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M21 20Q37 12 55 13M90 14Q107 16 115 20M359 17Q387 8 404 10M688 20Q715 17 724 20M887 13Q904 7 920 10\"/></g>\n<g fill=\"#fff\" stroke=\"#cfdfed\" stroke-width=\".7\"><circle cx=\"169\" cy=\"12\" r=\"3.2\"/><circle cx=\"178\" cy=\"8\" r=\"1.6\"/><circle cx=\"528\" cy=\"13\" r=\"2.2\"/><circle cx=\"863\" cy=\"7.5\" r=\"2.1\"/><circle cx=\"973\" cy=\"9.5\" r=\"3\"/></g>\n</svg>\n<svg class=\"festoon\" hidden viewBox=\"0 0 1024 32\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n <defs>\n   <pattern id=\"cord\" width=\"128\" height=\"32\" patternUnits=\"userSpaceOnUse\" viewBox=\"0 0 128 32\">\n     <path d=\"M0 4Q64 46 128 4\" fill=\"none\" stroke=\"#af5b28\" stroke-width=\"2.5\"/>\n     <path d=\"M0 3Q64 45 128 3\" fill=\"none\" stroke=\"#ffde72\" stroke-width=\"1.5\"/>\n     <g stroke=\"#e99032\" stroke-width=\"1\"><circle cx=\"32\" cy=\"20\" r=\"5\" fill=\"#ffdf66\"/>\n       <circle cx=\"96\" cy=\"20\" r=\"5\" fill=\"#ffdf66\"/><circle cx=\"64\" cy=\"25\" r=\"4\" fill=\"#ff4d4f\"/></g>\n     <path d=\"M0 0Q0 4 6 5Q1 6 0 11Q-1 6-6 5Q-1 5 0 0\" fill=\"#ffb632\"/>\n   </pattern>\n </defs>\n <rect width=\"1024\" height=\"32\" fill=\"url(#cord)\"/>\n</svg>\n";
-  const cap=shade.querySelector('.cap'),festoon=shade.querySelector('.festoon'),field=shade.querySelector('.field');
+  shade.innerHTML="<style>\n:host,*{pointer-events:none!important;user-select:none!important}\n[hidden],:host([hidden]){display:none!important}\n.cap,.festoon{position:absolute;filter:drop-shadow(0 1px 1px #0c416429)}\n.field{position:absolute;inset:0;overflow:hidden}\ni{position:absolute;background:#fff;box-shadow:inset 0 -.45px .8px #cdeaff,0 0 1.8px #6997b8bf;top:-14px;border-radius:50%;animation:spga-fall linear infinite}\ni:nth-child(7n+1){box-shadow:none;background:transparent url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%202V14M2.8%205L13.2%2011M2.8%2011L13.2%205M6.1%203.1L8%205L9.9%203.1M6.1%2012.9L8%2011L9.9%2012.9%22%20stroke%3D%22%23719cbd%22%20stroke-opacity%3D%22.73%22%20stroke-width%3D%223.1%22%2F%3E%3Cpath%20d%3D%22M8%202V14M2.8%205L13.2%2011M2.8%2011L13.2%205M6.1%203.1L8%205L9.9%203.1M6.1%2012.9L8%2011L9.9%2012.9%22%20stroke%3D%22white%22%20stroke-width%3D%221.65%22%2F%3E%3C%2Fsvg%3E\") center/contain no-repeat}\n@keyframes spga-fall{\n 0%{transform:translate3d(0,0,0)}\n 24%{transform:translate3d(var(--drift),25vh,0)}\n 52%{transform:translate3d(0,53vh,0)}\n 74%{transform:translate3d(calc(-.55 * var(--drift)),75vh,0)}\n 100%{transform:translate3d(0,calc(100vh + 29px),0)}\n}\n@media (prefers-reduced-motion:reduce){.field{display:none}i{animation:none}}\n@media print{.cap,.field{display:none}}\n</style>\n<div class=\"field\" hidden></div>\n<svg class=\"cap\" viewBox=\"0 0 1024 32\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n<defs><linearGradient id=\"ice\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\"><stop stop-color=\"#fff\"/><stop offset=\".67\" stop-color=\"#fbfdff\"/><stop offset=\"1\" stop-color=\"#cee7f8\"/></linearGradient></defs>\n<path d=\"M1 27Q5 15 24 16Q41 2 75 10Q90 4 106 12Q127 7 147 15Q158 20 188 17Q211 12 237 16Q252 14 277 19C324 24 329 7 366 12Q390 -3 430 8Q455 6 468 14C504 20 521 11 565 17Q606 24 642 16C670 11 690 16 717 13Q737 4 756 12Q773 12 788 16Q819 19 840 15Q855 7 878 11Q912 -2 939 10C951 14 954 9 969 14C1005 18 1011 12 1023 26Q1017 29 1001 28L976 28Q956 31 940 28L865 28Q852 27 842 29Q831 32 814 28L696 28Q670 26 649 29C625 33 615 26 589 28L505 28Q475 26 450 30Q431 33 410 28L361 28Q324 31 305 28L199 28Q172 25 156 29Q139 32 126 28L53 28Q30 27 16 29Q6 30 1 27Z\" fill=\"url(#ice)\" stroke=\"#aacbe0\" stroke-width=\".75\"/>\n<g fill=\"none\" stroke=\"#daebfb\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M21 20Q37 12 55 13M90 14Q107 16 115 20M359 17Q387 8 404 10M688 20Q715 17 724 20M887 13Q904 7 920 10\"/></g>\n<g fill=\"#fff\" stroke=\"#cfdfed\" stroke-width=\".7\"><circle cx=\"169\" cy=\"12\" r=\"3.2\"/><circle cx=\"178\" cy=\"8\" r=\"1.6\"/><circle cx=\"528\" cy=\"13\" r=\"2.2\"/><circle cx=\"863\" cy=\"7.5\" r=\"2.1\"/><circle cx=\"973\" cy=\"9.5\" r=\"3\"/></g>\n</svg>\n<svg class=\"festoon\" hidden viewBox=\"0 0 1024 32\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n <defs>\n   <pattern id=\"cord\" width=\"128\" height=\"32\" patternUnits=\"userSpaceOnUse\" viewBox=\"0 0 128 32\">\n     <path d=\"M0 4Q64 46 128 4\" fill=\"none\" stroke=\"#af5b28\" stroke-width=\"2.5\"/>\n     <path d=\"M0 3Q64 45 128 3\" fill=\"none\" stroke=\"#ffde72\" stroke-width=\"1.5\"/>\n     <g stroke=\"#e99032\" stroke-width=\"1\"><circle cx=\"32\" cy=\"20\" r=\"5\" fill=\"#ffdf66\"/>\n       <circle cx=\"96\" cy=\"20\" r=\"5\" fill=\"#ffdf66\"/><circle cx=\"64\" cy=\"25\" r=\"4\" fill=\"#ff4d4f\"/></g>\n     <path d=\"M0 0Q0 4 6 5Q1 6 0 11Q-1 6-6 5Q-1 5 0 0\" fill=\"#ffb632\"/>\n   </pattern>\n </defs>\n <rect width=\"1024\" height=\"32\" fill=\"url(#cord)\"/>\n</svg>\n<style>\n.terrace,.kite{position:absolute;pointer-events:none}\n.terrace{overflow:hidden}\n.terrace svg{display:none;position:absolute;bottom:0;height:100%;max-width:49%}\n.terrace .west{left:0}\n.terrace .east{right:0;transform:scaleX(-1)}\n:host([data-scene=spring]) .willow,:host([data-scene=summer]) .swell,:host([data-scene=autumn]) .grove{display:block}\n.kite{filter:drop-shadow(0 2px 3px #153c4f19);transform-origin:50% 29%}\n:host(:not([data-still])) .kite{animation:spga-hover 7s ease-in-out infinite alternate}\n:host([data-scene=spring]) i,:host([data-scene=summer]) i,:host([data-scene=autumn]) i{top:-32px;box-shadow:none;border-radius:0;background:none}\n:host([data-scene=spring]) i{animation-name:spga-breeze}\n:host([data-scene=spring]) i::before{\n  content:\"\";position:absolute;inset:33% 0;border-radius:100% 0;transform:rotate(-18deg);\n  background:linear-gradient(165deg,#79bd52 8%,#8fcf4e 46%,#eaffae 49%,#51ae78 58%,#328671);\n}\n:host([data-scene=spring]) i:nth-child(3n)::before{background:linear-gradient(165deg,#cfe45d 20%,#8abc40 47%,#eff7aa 49%,#62ba61 59%)}\n:host([data-scene=summer]) i{\n  top:100%;animation-name:spga-rise;border-radius:50%;border:1.2px solid #399fd08c;\n  background:radial-gradient(ellipse 16% 10% at 30% 21%,white 40%,transparent 90%),\n    radial-gradient(circle at 50% 42%,transparent 41%,#6fd9f566 60%,#91e9d8b0 70%,#fff 72%);\n  box-shadow:inset 1px 1px 3px #fff,0 1px 2px #429fce29\n}\n:host([data-scene=summer]) i:nth-child(3n){border-color:#2caba284}\n:host([data-scene=autumn]) i{\n  animation-name:spga-tumble;background:linear-gradient(70deg,#e25a29,#ffc33e);\n  clip-path:polygon(50% 0,59% 24%,74% 13%,69% 43%,82% 34%,83% 43%,100% 39%,93% 55%,99% 59%,72% 74%,78% 84%,52% 79%,52% 100%,46% 100%,48% 79%,20% 85%,25% 74%,0 57%,7% 53%,0 38%,17% 43%,17% 32%,31% 43%,26% 12%,41% 24%)\n}\n:host([data-scene=autumn]) i:nth-child(3n+1){background:linear-gradient(60deg,#c73026,#fb7340)}\n:host([data-scene=autumn]) i:nth-child(3n+2){background:linear-gradient(80deg,#ed8f18,#ffd76b)}\n:host([data-scene=autumn]) i::before{content:\"\";position:absolute;left:48%;top:21%;height:60%;width:5%;background:#fff8c08a}\n@keyframes spga-hover{\n  from{transform:translate(-2px,2px) rotate(-11deg)}\n  56%{transform:translate(5px,-8px) rotate(-4deg)}\n  to{transform:translate(-1px,-4px) rotate(-7deg)}\n}\n@keyframes spga-breeze{\n  0%{transform:translate3d(calc(-1 * var(--drift)),0,0) rotate(5deg)}\n  25%{transform:translate3d(calc(.18 * var(--drift)),23vh,0) rotate(88deg) rotateX(54deg)}\n  46%{transform:translate3d(0,47vh,0) rotate(-23deg) rotateX(6deg)}\n  67%{transform:translate3d(var(--drift),68vh,0) rotate(120deg) rotateX(28deg)}\n  84%{transform:translate3d(calc(.75 * var(--drift)),85vh,0) rotate(195deg) rotateX(59deg)}\n  100%{transform:translate3d(calc(1.5 * var(--drift)),calc(100vh + 64px),0) rotate(273deg)}\n}\n@keyframes spga-rise{\n  0%{transform:translate3d(0,0,0) scale(.68)}\n  27%{transform:translate3d(var(--drift),-26vh,0) scale(.82)}\n  57%{transform:translate3d(0,-59vh,0) scale(.89)}\n  85%{transform:translate3d(calc(-.65 * var(--drift)),-87vh,0)}\n  100%{transform:translate3d(0,calc(-100vh - 34px),0)}\n}\n@keyframes spga-tumble{\n  0%{transform:translate3d(0,0,0) rotate(10deg)}\n  20%{transform:translate3d(var(--drift),21vh,0) rotate(113deg) rotateY(60deg)}\n  44%{transform:translate3d(0,44vh,0) rotate(197deg) rotateY(160deg)}\n  72%{transform:translate3d(calc(-1 * var(--drift)),74vh,0) rotate(305deg) rotateY(210deg)}\n  100%{transform:translate3d(0,calc(100vh + 64px),0) rotate(396deg) rotateY(360deg)}\n}\n@media(prefers-reduced-motion:reduce){.kite,i{animation:none!important}}\n</style>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">\n <defs>\n  <g id=\"willow-spray\">\n   <path d=\"M0 43Q38 5 106 17T245 9M59 19Q89 12 116 4M110 17Q154 14 191 35\" stroke=\"#649352\" fill=\"none\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>\n   <g fill=\"#70ba64\">\n    <path d=\"M8 35Q8 14 30 3Q23 23 8 35M43 23Q42 7 64 0Q59 13 43 23M76 16Q85 0 108 3Q98 10 76 16M112 18Q126 2 155 7Q142 16 112 18M171 19Q187 2 206 5Q195 16 171 19M215 15Q235 0 262 4Q244 12 215 15\"/>\n    <path d=\"M10 35Q25 25 49 39Q26 43 10 35M55 19Q78 14 96 36Q77 33 55 19M96 16Q117 19 137 40Q108 32 96 16M174 27Q196 24 211 40Q193 39 174 27M207 17Q227 16 248 31Q222 30 207 17\"/>\n   </g>\n   <path fill=\"#a4cf58\" d=\"M26 27Q53 24 67 40Q41 37 26 27M80 16Q97 16 111 29Q88 26 80 16M145 21Q165 21 177 39Q156 35 145 21M118 17Q141 6 168 12Q140 18 118 17M225 14Q250 13 265 23Q248 22 225 14\"/>\n  </g>\n  <g id=\"wave-crest\">\n   <path d=\"M0 44C22 43 31 1 66 7Q49 11 55 24C68 52 93 15 116 22C144 32 148 42 184 29Q200 22 223 33Q239 40 284 44\" fill=\"#8ce6db\"/>\n   <path d=\"M0 44Q21 38 35 21Q32 49 89 33T180 38Q217 34 251 44\" fill=\"#50b9e7\"/>\n   <path d=\"M4 41Q23 36 33 17Q48 2 66 7Q39 19 60 31Q76 39 99 26Q116 17 132 28\" stroke=\"white\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>\n   <g fill=\"#60c4e7\" stroke=\"white\" stroke-width=\"1.5\"><circle cx=\"83\" cy=\"13\" r=\"6\"/><circle cx=\"96\" cy=\"5\" r=\"3\"/><circle cx=\"15\" cy=\"18\" r=\"4\"/><circle cx=\"153\" cy=\"19\" r=\"4\"/></g>\n   <path d=\"M211 5Q212 15 219 15Q212 15 211 24Q210 15 203 15Q210 15 211 5\" fill=\"#ffbf43\"/>\n  </g>\n  <path id=\"maple\" d=\"M0-15 3-8 7-10 5-2 10-6 10-3 15-4 12 2 15 3 5 8 7 11 1 9 0 15-1 15-1 9-8 11-6 8-15 3-12 1-15-4-10-3-10-6-5-2-7-10-3-8Z\"/>\n  <g id=\"maple-branch\">\n   <path d=\"M3 43Q59 15 136 28T249 24M52 29L77 9M100 25L138 11M145 29L174 16M23 35L31 18\" fill=\"none\" stroke=\"#b46839\" stroke-width=\"1.8\"/>\n   <use href=\"#maple\" transform=\"translate(26 20) rotate(-29) scale(1.2)\" fill=\"#f26d38\"/>\n   <use href=\"#maple\" transform=\"translate(74 12) rotate(27) scale(.83)\" fill=\"#f3ac2d\"/>\n   <use href=\"#maple\" transform=\"translate(61 30) rotate(-20) scale(.95)\" fill=\"#de4433\"/>\n   <use href=\"#maple\" transform=\"translate(102 28) rotate(32)\" fill=\"#ff9941\"/>\n   <use href=\"#maple\" transform=\"translate(132 13) rotate(12) scale(.86)\" fill=\"#ef6b36\"/>\n   <use href=\"#maple\" transform=\"translate(169 22) rotate(28) scale(1.15)\" fill=\"#e44839\"/>\n   <use href=\"#maple\" transform=\"translate(209 31) rotate(-20) scale(.8)\" fill=\"#ffc038\"/>\n   <use href=\"#maple\" transform=\"translate(247 22) rotate(55) scale(.64)\" fill=\"#f57c48\"/>\n  </g>\n </defs>\n</svg>\n<div class=\"terrace\" hidden>\n <svg class=\"willow west\" viewBox=\"0 0 268 44\"><use href=\"#willow-spray\"/></svg>\n <svg class=\"willow east\" viewBox=\"0 0 268 44\"><use href=\"#willow-spray\"/></svg>\n <svg class=\"swell west\" viewBox=\"0 0 288 44\"><use href=\"#wave-crest\"/></svg>\n <svg class=\"swell east\" viewBox=\"0 0 288 44\"><use href=\"#wave-crest\"/></svg>\n <svg class=\"grove west\" viewBox=\"0 0 265 44\"><use href=\"#maple-branch\"/></svg>\n <svg class=\"grove east\" viewBox=\"0 0 265 44\"><use href=\"#maple-branch\"/></svg>\n</div>\n<svg class=\"kite\" viewBox=\"0 0 108 168\" aria-hidden=\"true\" hidden>\n <g stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M57 54Q60 98 36 120Q15 139 5 165\" fill=\"none\" stroke=\"#728c87\" stroke-width=\".9\" opacity=\".56\"/>\n  <path d=\"M34 76Q46 96 22 104T16 141M75 77Q84 98 64 109T61 139\" fill=\"none\" stroke=\"#e46445\" stroke-width=\"2.5\"/>\n  <path d=\"m15 106 6-6 6 7-7 5Zm48 2 9-4-2 9-8 1Z\" fill=\"#ffd166\"/>\n  <path d=\"M54 21C44 1 35 20 40 32Q18 13 3 5Q2 42 27 53L14 61 37 65 30 88 54 70 79 88 71 65 94 61 81 53Q106 42 105 5Q81 16 68 32C73 20 64 1 54 21Z\" fill=\"#ffedc2\" stroke=\"#204a58\" stroke-width=\"2\"/>\n  <path d=\"M5 10Q9 38 30 48L43 39ZM103 10Q99 38 78 48L65 39Z\" fill=\"#218e8c\"/>\n  <path d=\"M10 20 31 34 18 26 36 38 31 42ZM98 20 77 34 90 26 72 38 77 42Z\" fill=\"#ffd165\"/>\n  <path d=\"M20 60 43 46Q54 67 65 46L88 60 67 63 76 81 54 66 32 81 41 63Z\" fill=\"#e84d39\"/>\n  <path d=\"M36 32Q54 48 72 32Q69 50 54 57Q39 50 36 32\" fill=\"#204a58\"/>\n  <circle cx=\"54\" cy=\"30\" r=\"14\" fill=\"#eb5339\" stroke=\"#254a54\" stroke-width=\"1.6\"/>\n  <path d=\"M43 26Q47 21 51 28Q49 37 43 33ZM65 26Q61 21 57 28Q59 37 65 33Z\" fill=\"#fff5c7\"/>\n  <g fill=\"#204a58\"><circle cx=\"48\" cy=\"29\" r=\"2.8\"/><circle cx=\"60\" cy=\"29\" r=\"2.8\"/></g>\n  <path d=\"m50 34 4-4 4 4-4 5Z\" fill=\"#ffce48\"/>\n  <circle cx=\"54\" cy=\"57\" r=\"6\" fill=\"#ffcc4e\" stroke=\"#fff3bb\" stroke-width=\"2\"/>\n </g>\n</svg>\n";
+  const cap=shade.querySelector('.cap'),festoon=shade.querySelector('.festoon');
+  const terrace=shade.querySelector('.terrace'),kite=shade.querySelector('.kite'),field=shade.querySelector('.field');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let flakes=0;
+  let particles='';
   function setCount(count){
-    if(count===flakes)return;
-    flakes=count;
+    const key=mode+':'+count;
+    if(key===particles)return;
+    particles=key;
     const leaves=document.createDocumentFragment();
     let seed=13067;
     const next=()=>(seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
     for(let i=0;i<count;i++){
       const flake=document.createElement('i');
+      const left=100*((i+.45)*.61803398875%1);
       const near=i%7===0;
-      // Distinct six-point crystals on a light editor, with finer flakes behind.
-      const r=near?9.5+next()*3:1.6+next()*2.05;
-      const duration=(near?14:22)+next()*11;
-      const left=100*((i+.45)*.61803398875%1),drift=(i%2?-1:1)*(18+next()*39);
+      const winter=mode==='winter',spring=mode==='spring',summer=mode==='summer';
+      const r=winter?(near?9.5+next()*3:1.6+next()*2.05):
+        summer?8+next()*17:spring?13+next()*11:10+next()*9;
+      const duration=(winter?(near?14:22):summer?16:spring?17:19)+next()*11;
+      const drift=winter?18+next()*39:summer?20+next()*28:spring?65+next()*75:38+next()*48;
+      const opacity=winter?(near?.83:.36+next()*.42):.48+next()*.38;
+      const sign=spring?1:i%2?-1:1;
       flake.style.cssText='left:'+left.toFixed(2)+'%;width:'+r.toFixed(1)+'px;height:'+r.toFixed(1)+'px;opacity:'+
-        (near?.83:.36+next()*.42).toFixed(2)+';--drift:'+drift.toFixed(1)+'px;animation-duration:'+duration.toFixed(2)+'s;animation-delay:-'+
+        opacity.toFixed(2)+';--drift:'+(sign*drift).toFixed(1)+'px;animation-duration:'+duration.toFixed(2)+'s;animation-delay:-'+
         (next()*duration).toFixed(2)+'s';
       leaves.append(flake);
     }
@@ -15813,49 +16345,76 @@ function installHolidayScene({getMode,saveMode,container='#root .home-main-windo
     // Most of the cap sits above the frame. At maximum zoom the top edge
     // becomes a 5px dusting so it cannot cover any native header action.
     const capHeight=Math.round(Math.min(30,Math.max(6,y+5),Math.max(15,width*.03)));
-    cap.toggleAttribute('hidden',mode==='newyear');
+    root.dataset.scene=mode;
+    cap.toggleAttribute('hidden',mode!=='winter');
     festoon.toggleAttribute('hidden',mode!=='newyear');
-    const rim=mode==='newyear'?festoon:cap;
-    rim.style.cssText='left:'+x+'px;top:'+Math.max(0,y-capHeight+5)+'px;width:'+width+'px;height:'+capHeight+'px';
-    // This single mask dims interior flakes, leaving the margins lively.
+    terrace.hidden=!['spring','summer','autumn'].includes(mode) || y<9;
+    const rim=mode==='newyear'?festoon:mode==='winter'?cap:terrace;
+    const top=rim===terrace?Math.min(44,y+2):capHeight;
+    rim.style.cssText='left:'+x+'px;top:'+Math.max(0,y-top+(rim===terrace?2:5))+'px;width:'+width+'px;height:'+top+'px';
+    // A kite only uses spare space outside the chat. A side panel can occupy
+    // the right margin, so prefer free space to the left of the home window.
+    const room=Math.max(0,Math.min(108,x-26));
+    kite.toggleAttribute('hidden',mode!=='spring'||room<48);
+    kite.style.cssText='width:'+room+'px;left:'+Math.round((x-room)/2)+'px;top:'+Math.round(Math.max(14,y+height*.08))+'px';
+    // A feathered mask lets the margins carry the color. Keep text legible
+    // even when the chat fills the entire viewport.
     const safe='radial-gradient(ellipse '+Math.round(width*.77)+'px '+Math.round(height*.84)+'px at '+
-      Math.round(r.left+width/2)+'px '+Math.round(r.top+height/2)+'px,#0004 0%,#0005 52%,#0009 72%,#000 100%)';
+      Math.round(r.left+width/2)+'px '+Math.round(r.top+height/2)+'px,#0002 0%,#0003 49%,#0007 70%,#000 99%)';
     field.style.maskImage=safe;field.style.webkitMaskImage=safe;
-    const motion=mode==='snow' && !reduced.matches && !document.hidden && !document.fullscreenElement;
+    const motion=mode!=='newyear' && !preferenceState.still && !reduced.matches && !document.hidden && !document.fullscreenElement;
     root.hidden=!!document.fullscreenElement || document.hidden;
-    setCount(motion?Math.max(26,Math.min(116,Math.round(innerWidth*innerHeight/14700))):0);
+    root.toggleAttribute('data-still',!motion);
+    const pixels=innerWidth*innerHeight;
+    const count=mode==='winter'?Math.max(26,Math.min(116,Math.round(pixels/14700))):
+      Math.max(10,Math.min(50,Math.round(pixels/(mode==='summer'?32000:42000))));
+    setCount(motion?count:0);
     field.hidden=!motion;
   }
   function schedule(){if(!stopped && !pending && (mode!=='off' || refreshObservers))pending=requestAnimationFrame(update);}
-  const publish=()=>{
-    html.dataset.spgaChristmas=mode;
-    onMode?.(mode);
+  function publish(){
+    html.dataset.spgaChristmas=hat;
+    html.dataset.spgaScene=mode;
+    html.dataset.spgaSceneMode=preferenceState.choice;
+    html.toggleAttribute('data-spga-scene-still',preferenceState.still);
+    html.toggleAttribute('data-spga-scene-unsaved',unsaved);
+    if(mode==='off' || preferenceState.still || reduced.matches){
+      field.hidden=true;setCount(0);root.setAttribute('data-still','');
+    }
+    if(mode==='off')root.remove();
+    onMode?.(mode,preferenceState);
     window.dispatchEvent(new Event('spga:winter-state'));
     schedule();
-  };
-  function checkClock(){
+  }
+  function checkClock(force=false){
     if(stopped)return;
     clearTimeout(clock);
-    const left=holidayTimeLeft();
-    // A single bounded timeout avoids the browser's 32-bit delay limit.
-    // A visible tab can also change time zones without being reloaded.
-    if(left>0)clock=setTimeout(checkClock,Math.min(left,3600000));
-    if(inSeason===(left>0))return;
-    inSeason=left>0;
-    mode=holidayAppearance(saved,inSeason);
-    if(mode!=='snow'){setCount(0);field.hidden=true;}
-    if(mode==='off')root.remove();
-    refreshObservers=true;
+    const now=new Date(Date.now());
+    const next=resolveScene(preferenceState,now);
+    // A single bounded timer covers midnight, daylight saving and a time-zone
+    // change in a foreground tab. Background tabs resume on visibilitychange.
+    if(!document.hidden && ['auto','winter'].includes(preferenceState.choice)){
+      const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+      clock=setTimeout(checkClock,Math.max(1,Math.min(3600000,midnight-now)));
+    }
+    if(force!==true && mode===next.scene && hat===next.hat)return;
+    mode=next.scene;hat=next.hat;refreshObservers=true;
     publish();
   }
   function select(next){
-    if(stopped || !choices.includes(next))return;
-    checkClock();
-    if(next===mode)return;
-    saved=next==='snow' && !inSeason?'snow-after-2026':next;
-    mode=next;refreshObservers=true;
-    try{saveMode?.(saved);}catch(_){}
-    publish();
+    if(stopped)return;
+    if(next==='motion'){
+      if(mode==='off' || mode==='newyear' || reduced.matches)return;
+      preferenceState.still=!preferenceState.still;
+    }else{
+      if(!choices.includes(next) || next===preferenceState.choice)return;
+      preferenceState.choice=next;
+    }
+    try{
+      saveMode?.((preferenceState.still?'still:':'')+preferenceState.choice);
+      unsaved=false;
+    }catch(_){unsaved=true;}
+    checkClock(true);
   }
   function preference(e){
     if(!e.isTrusted)return;
@@ -15881,8 +16440,7 @@ function installHolidayScene({getMode,saveMode,container='#root .home-main-windo
   window.addEventListener('focus',checkClock);
   window.addEventListener('pageshow',checkClock);
   function motionChanged(){
-    window.dispatchEvent(new Event('spga:winter-state'));
-    schedule();
+    publish();
   }
   reduced.addEventListener('change',motionChanged);
   window.visualViewport?.addEventListener('resize',schedule);
@@ -15932,32 +16490,35 @@ function installHolidayScene({getMode,saveMode,container='#root .home-main-windo
     window.removeEventListener('spga:legacy-conflict',dispose);
     window.removeEventListener('pagehide',pageLeaving);
     delete html.dataset.spgaChristmas;
+    delete html.dataset.spgaScene;
+    delete html.dataset.spgaSceneMode;
+    delete html.dataset.spgaSceneStill;
+    delete html.dataset.spgaSceneUnsaved;
   };
   window.addEventListener('spga:legacy-conflict',dispose,{once:true});
   function pageLeaving(e){if(!e.persisted)dispose();}
   window.addEventListener('pagehide',pageLeaving);
-  publish();
-  checkClock();
+  checkClock(true);
   return {select,dispose};
 }
 
 // The card owns no account state. It uses a different key than the update
 // hint so an upgrade to a later patch cannot replay this year's greeting.
 function greetingSeason(now=Date.now()){
+  if(now<new Date(2026,11,1).getTime())return '';
   if(now<new Date(2027,0,1).getTime())return 'christmas';
   return now<new Date(2027,0,4).getTime()?'newyear':'';
 }
 function startHolidayEdition(getLocale) {
-  const setting = 'spga:christmas:appearance-v1';
+  const setting = 'spga:scenes:appearance-v1';
   installHolidayScene({
-    getMode: () => GM_getValue(setting, ''),
+    getMode: () => GM_getValue(setting, GM_getValue('spga:christmas:appearance-v1', '')),
     saveMode: mode => GM_setValue(setting, mode),
   });
   const season=greetingSeason(),year=season==='newyear';
   const seen=year?'spga:newyear:greeting-2027':'spga:christmas:greeting-2026';
   if (!season || window.top !== window.self || GM_getValue(seen, false) !== false) return;
-  const preference=GM_getValue(setting, '');
-  if(year && preference==='off')return;
+  if(document.documentElement.dataset.spgaScene==='off')return;
   const id = 'spga-holiday-greeting';
   let done = false, waiting = false, host, dialog, releaseLock, expiry;
   function finish() {
@@ -15976,10 +16537,10 @@ function startHolidayEdition(getLocale) {
     window.dispatchEvent(new Event('spga:greeting-closed'));
   }
   function checkSeason() {
-    if (greetingSeason()!==season)return finish();
-    if(year && !done){
+    if (greetingSeason()!==season || document.documentElement.dataset.spgaScene==='off')return finish();
+    if(!done){
       clearTimeout(expiry);
-      expiry=setTimeout(checkSeason,Math.min(3600000,Math.max(1,new Date(2027,0,4).getTime()-Date.now())));
+      expiry=setTimeout(checkSeason,Math.min(3600000,Math.max(1,new Date(2027,0,year?4:1).getTime()-Date.now())));
     }
   }
   function onLeave(event) {
@@ -16013,7 +16574,7 @@ function startHolidayEdition(getLocale) {
     const en = getLocale() === 'en';
     dialog.lang = en ? 'en' : 'zh-CN';
     if(year)dialog.classList.add('newyear');
-    if (year ? preference==='still' : document.documentElement.dataset.spgaChristmas !== 'snow') dialog.classList.add('still');
+    if (document.documentElement.hasAttribute('data-spga-scene-still') || (!year && document.documentElement.dataset.spgaChristmas !== 'snow')) dialog.classList.add('still');
     const accept = root.querySelector('.accept'), close = root.querySelector('.close');
     root.querySelector('h2').textContent = year ? (en?'Happy 2027!':'2027，新年快乐！') : en ? 'Merry Christmas!' : '圣诞快乐！';
     root.querySelector('p').textContent = year
@@ -16075,7 +16636,7 @@ function startHolidayEdition(getLocale) {
   }
   window.addEventListener('spga:winter-state', checkSeason);
   document.addEventListener('visibilitychange', checkSeason);
-  if(year)checkSeason();
+  checkSeason();
   window.addEventListener('spga:legacy-conflict', finish);
   window.addEventListener('pagehide', onLeave);
   document.addEventListener('keydown', onInput, true);

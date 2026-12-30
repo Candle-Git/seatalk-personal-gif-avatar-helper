@@ -66,6 +66,7 @@ async function makePng(s,signal,progress) {
 const ctx=canvas.getContext('2d');
 const thumb=all('.mini canvas');
 function releaseDraft(){
+  wardrobe.reset();
   if(draft){
     const source=draft.source;
     for(const layer of source.motion?.frames||[source.layer])layer.width=0;
@@ -99,6 +100,7 @@ function redraw(){
   $('#zoom').min=draft.source.hasTransparency && !motion?'50':'100';$('#zoom').value=draft.zoom;
   $('#scale').textContent=draft.zoom+'%';
   $('#editing').hidden=false;
+  wardrobe.sync();
   frame.tabIndex=0;frame.title=t('拖动或按方向键调整构图','Drag or use arrow keys to frame the photo');
   const plan=motion?studioMotionPlan(draft.source,art.overlayMoves(draft)?'animated':'none'):null;
   const scene=art.scene({...draft},canvas.width);
@@ -292,3 +294,15 @@ const move=(x,y)=>{
   draft.x=g.x;draft.y=g.y;redraw();
 };
 /*DECORATION_CONTROLS*/
+const wardrobe=createStudioLookPanel({
+  $,t,art,enabled:()=>canEdit() && !drag,
+  current:()=>draft && ({source:draft.source,zoom:draft.zoom,x:draft.x,y:draft.y,border,fx:effect,frameMotion:!!draft.frameMotion}),
+  apply(look){
+    if(!canEdit() || !draft || drag)return;
+    const old=art.geometry(draft);
+    border=look.border;effect=look.fx;draft.frameMotion=look.frameMotion;
+    const next=art.geometry({...draft,border});
+    draft.x*=next.width/old.width;draft.y*=next.height/old.height;
+    redraw();
+  }
+});

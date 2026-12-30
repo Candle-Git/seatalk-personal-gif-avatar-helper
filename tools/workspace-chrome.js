@@ -8,27 +8,37 @@
     $('#personalSettings .dialog-body').scrollTop=0;
   }
   for(const btn of root.querySelectorAll('[data-section]')) btn.onclick=()=>selectSettingsPane(btn.dataset.section);
-  function syncWinterSettings() {
-    const selected = document.documentElement.dataset.spgaChristmas || 'off';
-    for (const button of root.querySelectorAll('[data-spga-winter-mode]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.spgaWinterMode === selected));
+  function syncSceneSettings() {
+    const html=document.documentElement;
+    const selected=html.dataset.spgaSceneMode || 'off';
+    const mode=html.dataset.spgaScene;
+    for(const button of root.querySelectorAll('#winterSettings button')){
+      button.setAttribute('aria-pressed',String(button.dataset.spgaWinterMode===selected));
     }
-    $('#winterHint').textContent = selected === 'newyear'
-      ? ui('小海豹戴上皇冠，聊天窗口挂上彩灯。没有飘雪。','A crown for the seal and lights above the chat. No snow.')
-      : selected === 'snow' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      ? ui('已跟随系统减少动态效果，暂停飘雪。', 'Snowfall paused to respect Reduce Motion.')
-      : Date.now() < new Date(2027, 0, 1).getTime()
-        ? ui('元旦零点自动停雪。只影响此浏览器。', 'Snowfall stops at local midnight on Jan 1. Only this browser changes.')
-        : ui('仅影响此浏览器，不改变聊天或头像。', 'Only this browser changes. Chats and avatars are unaffected.');
+    const motion=$('#sceneMotion');
+    const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const passive=mode==='newyear' || selected==='off';
+    motion.hidden=passive;
+    motion.disabled=reduced;
+    motion.setAttribute('aria-checked',String(!reduced && !html.hasAttribute('data-spga-scene-still')));
+    const scenes={
+      spring:ui('柳风纸鸢','Willows & kite'), summer:ui('海风泡泡','Sea bubbles'),
+      autumn:ui('金秋枫叶','Maple leaves'), winter:ui('冬日飘雪','Winter snow'),
+      newyear:ui('元旦彩灯','New Year lights'),off:ui('已关闭','Off')
+    };
+    const hint=selected==='auto'?ui('跟随本地时区','Local time')+' · '+scenes[mode]:scenes[mode];
+    $('#winterHint').textContent=html.hasAttribute('data-spga-scene-unsaved')
+      ? ui('无法保存，仅本页生效。','Could not save. Applies to this tab only.')
+      : (hint||'')+(!passive && reduced?ui(' · 系统已减少动态效果',' · Reduce Motion is on'):'');
   }
-  window.addEventListener('spga:winter-state', syncWinterSettings);
+  window.addEventListener('spga:winter-state',syncSceneSettings);
   function syncChrome() {
-    syncWinterSettings();
+    syncSceneSettings();
     paintHelperHeader(chromeBar,language.locale);
     quickView?.updateBar?.();
     const data=document.getElementById('seatalk-personal-gif-avatar-panel')?.dataset || {};
     const latest = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(data.available) ? data.available : '';
-    let status=ui('查看公开版本','View public version');
+    let status=ui('已安装','Installed');
     if (latest) status=(data.update===latest ? ui('发现新版本','New version') : ui('已忽略','Skipped'))+' v'+latest;
     else if (data.checked==='failed') status=ui('暂时无法检查，可手动查看。','Check unavailable. Open the listing to verify.');
     else if (data.checked==='current' && data.publicVersion===helperVersion) status=ui('已是最新版本','Up to date');

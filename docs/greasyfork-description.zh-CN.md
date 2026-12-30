@@ -6,13 +6,17 @@
 
 个人和群头像都能用 **14 款边框、10 种特效**。试试「心 Sea 工作」配「鱼群」，也可以只加「小羊牧场」边框，或只裁剪照片。更新原脚本后刷新 [SeaTalk 网页版](https://seatalkweb.com/)，分组和备注会保留。[第一次安装？跟着图解操作](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md#安装和更新)。
 
-**5.7.0 新增**　个人 GIF 卡在收藏同步时，可按提示重新核对，无需重复添加。遇到问题，可在刷新前导出本次工坊的诊断日志。
+**5.8.0 新增**　试衣间一次预览六套搭配。聊天窗口也有了四季，可以跟着本地时间变换，或把喜欢的季节留下。
 
 ## 头像工坊
 
 点 **小海豹 → 头像工坊 → 我的头像 → 当前头像**，就能给正在使用的 GIF 头像加特效，原动画会保留。也可以点 **本地选图** 换张照片。换群头像时，请保持有编辑权限的群设置打开，在工坊选 **当前群头像**，核对完整群名。
 
-![为当前头像搭配「小羊牧场」边框和「鱼群」特效，查看四种聊天尺寸下的效果](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/workshop.zh.png)
+![打开试衣间预览六套搭配，选中心 Sea 工作后查看四种聊天尺寸](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/workshop.zh.png)
+
+**试衣间**　选好图片后点「试衣间」，一次比较六套搭配。鼠标悬停可看动效，点「换一批」再挑六套。选中一套后，切到「自由搭配」还能微调，裁剪位置会保留。
+
+**喜欢这套**　点爱心保存，在「喜欢」中可再次使用。最多保存 12 套，只记边框、特效和边框动效，不存照片或裁剪位置。同一浏览器配置下的 SeaTalk 账号共用这些搭配，表情备份不包含它们。
 
 - **换一张图**　点 **本地选图**，选择静态 JPG、PNG、WebP 或动态 GIF。工坊不会从多人拼图中挑选某位成员的照片。遇到拼图或读不到原头像时，也请在这里选图。
 - **用聊天里的表情**　点 **从聊天获取**，选择聊天中可见的动态表情，或试试 **随机示例**。可直接点更换按钮查看确认框，也可点预览里的 **加特效** 先编辑。图片附件请先下载原图，再用「本地选图」。
@@ -37,13 +41,15 @@
 
 **诊断**　出现警告时，可点 **复制诊断** 或 **导出日志** 保存本次记录。**设置 → 关于与诊断 → 头像诊断** 可导出最近 3 次工坊记录或 **清空记录**。刷新前请先导出。日志不含账号、聊天、图片或图片地址，不会自动发送。在「我的头像」还可以选 **只检查，不更换头像**。
 
-## 节日装饰
+## 四季场景
 
-点 **小海豹 → 设置 → 通用 → 节日装饰**，可以选「全屏飘雪」「仅装饰」「元旦彩灯」或「关闭装饰」。选 **元旦彩灯**，小海豹会戴上皇冠，聊天窗口上沿会挂起彩灯。装饰只在当前浏览器可见，不会改动头像。
+点 **小海豹 → 设置 → 通用 → 四季场景**。春天有柳叶和纸鸢，夏天有海浪和泡泡，秋天飘枫叶，冬天下雪。场景只在你的浏览器里显示。
 
-- 圣诞贺卡在同一浏览器最多出现一次。系统开启「减少动态效果」时，网页会暂停飘雪。
-- 从浏览器当地时间 **2027 年 1 月 1 日 00:00** 起，网页默认停雪。「仅装饰」「元旦彩灯」和「关闭装饰」会保留。想再看雪，随时可手动开启。
-- 1 月 1 日至 3 日首次打开已登录的 SeaTalk 网页版时，可以收到一张元旦贺卡。每个浏览器最多一次，已选「关闭装饰」则不弹出。
+![四季场景的设置位置和春、夏、秋、冬效果示意](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/seasons.zh.png)
+
+- **自动**　按浏览器本地时区和月份切换，不请求定位。默认 3–5 月为春、6–8 月为夏、9–11 月为秋、12–2 月为冬。识别到南半球时区时季节对调。时区只能近似判断，随时可改选。
+- **固定或关闭**　点「春」「夏」「秋」「冬」固定场景，也可选「彩灯」挂起元旦彩灯，或点「关」。只想保留静态装饰时，关掉「动态效果」。系统开启「减少动态效果」时，飘落动效也会暂停。
+- **元旦贺卡**　2027 年 1 月 1 日至 3 日打开已登录的网页时，每个浏览器配置最多显示一次。关闭场景后不弹出。
 
 ## 在聊天里找小海豹
 
@@ -77,7 +83,7 @@
 
 **从 5.2 升级**　当前版本只读取 `STGIF3` 口令和第 3 版个人备份。升级后请重新生成口令和备份。旧的「表情文字」和「私人说明」仍可在原浏览器搜索，新备份和口令均省略这两项。
 
-[完整使用说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md) · [5.7.0 发布说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.7.0.md)
+[完整使用说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/README.md) · [5.8.0 发布说明](https://github.com/Candle-Git/seatalk-personal-gif-avatar-helper/blob/main/docs/release-notes-5.8.0.md)
 
 ![安装脚本的三个步骤](https://raw.githubusercontent.com/Candle-Git/seatalk-personal-gif-avatar-helper/main/docs/images/install-sticker-helper.zh.png)
 

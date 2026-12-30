@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description='Build the SeaTalk Sticker Helper release from reviewed local sources.')
-parser.add_argument('--version', default='5.7.0')
+parser.add_argument('--version', default='5.8.0')
 parser.add_argument('--output', default='SeaTalk-Personal-GIF-Avatar-Helper.user.js')
 args = parser.parse_args()
 version = args.version
@@ -66,10 +66,12 @@ detector = detector.replace('        if (frameCount >= 2) {\n          return fr
 group_match = section(source, '    function groupAvatarMatches(editor, gifId) {', '    function refreshGroupContext() {')
 editor = embed(studio('editor.js'), '/*DECORATION_CONTROLS*/', studio('controls.js'))
 dialog = embed(studio('dialog.js'), '/*EDITOR*/', editor)
-dialog = embed(dialog, '/*STUDIO_CSS*/', studio('dialog.css'))
+tokens = module('helper-tokens.css')
+dialog = embed(dialog, '/*STUDIO_CSS*/', ':host {\n' + tokens + '}\n' + studio('dialog.css') + '\n' + studio('look-panel.css'))
 workshop = '\n'.join([
     'const localStudio={};', studio('themes.js'), studio('ornaments.js'), studio('renderer.js'), studio('encoder.js'), detector,
     studio('gif-source.js'), studio('gif-timeline.js'),
+    studio('looks.js'), studio('look-panel.js'),
     studio('still.js'), dialog, studio('receipt.js'), module('avatar-resource-discovery.js'),
     module('avatar-resource-updater.js'), studio('native.js'), studio('picker.js'),
     studio('cleanup.js'), group_match, studio('group.js'), studio('session.js'),
@@ -84,7 +86,7 @@ crown = 'data:image/svg+xml,' + quote(module('holiday/crown.svg').strip(), safe=
 style = embed(module('holiday/winter.css'), '%%HAT%%', hat)
 style = embed(style, '%%CROWN%%', crown)
 scene = embed(module('holiday/winter.js'), '"%%WINTER_STYLE%%"', json.dumps(style))
-scene = embed(scene, '"%%SNOW_SCENE%%"', json.dumps(module('holiday/snow.html')))
+scene = embed(scene, '"%%SNOW_SCENE%%"', json.dumps(module('holiday/snow.html')+module('holiday/seasons.html')))
 card = embed(module('holiday/greeting.html'), '%%SEAL%%', module('holiday/winter-seal.svg').strip())
 greeting = embed(module('holiday/greeting.js'), '"%%GREETING_CARD%%"', json.dumps(card, ensure_ascii=False))
 
@@ -94,7 +96,7 @@ workspace = embed(module('favorites-workspace.js'), '  /* AVATAR_WORKSHOP */', w
 # Both module badges use the same build version as the userscript metadata.
 workspace = workspace.replace('/* HELPER_BUILD_VERSION */ "dev"', __import__('json').dumps(version))
 controls = (root / 'tools/sticker-icons.js').read_text() + '\n' + (root / 'tools/helper-navigation.js').read_text()
-shared_style = (root / 'tools/helper-ui.css').read_text()
+shared_style = embed(module('helper-ui.css'), '  /* HELPER_TOKENS */', tokens.rstrip())
 grid_style = (root / 'tools/sticker-grid.css').read_text()
 workspace = workspace.replace('  /* STICKER_ICONS */', controls)
 workspace = workspace.replace('/* HELPER_STYLE */', __import__('json').dumps(shared_style.replace('SCOPE', ':host') + grid_style))
@@ -189,12 +191,12 @@ for line in source.splitlines(keepends=True):
 source = ''.join(product_lines)
 import re
 release_copy = {
-    'updateTitle': ['头像工坊 · 自由搭配', 'Avatar workshop · Mix and match'],
-    'updateSubtitle': ['边框和特效分开选，照片和 GIF 都能用。', 'Pick frames and effects separately for a photo or GIF.'],
-    'updateHighlightOne': ['新增「心 Sea 工作」「新年如意」「小羊牧场」三款边框', 'New frames include Sea-rious Work, New Year and Lamb'],
-    'updateHighlightTwo': ['鱼群、元宝雨和幸运草可单独用，也能配任何边框', 'Use Fish, Fortune or Clover alone or with any frame'],
-    'updateHighlightThree': ['切换边框时保留构图和特效，边框动画可单独开关', 'Keep your crop and effect when switching frames. Animate the frame separately.'],
-    'updateHighlightFour': ['照片只加静态边框可保存 PNG，原 GIF 保留动画', 'With effects off, a static frame keeps a photo as a PNG. GIFs keep moving.'],
+    'updateTitle': ['四季场景与头像试衣间', 'Seasonal scenes and avatar looks'],
+    'updateSubtitle': ['聊天窗口随季节变化，头像也能一次试六套。', 'Seasonal chat effects and six looks to try on your avatar.'],
+    'updateHighlightOne': ['在头像工坊选图，打开「试衣间」试试「心 Sea 工作」', 'Pick an image in the workshop, then try Sea-rious Work in Looks.'],
+    'updateHighlightTwo': ['点爱心在当前浏览器保存搭配，最多 12 套', 'Tap the heart to save up to 12 looks in this browser.'],
+    'updateHighlightThree': ['在「设置 → 通用」跟随当地季节、手选场景或关闭', 'Use Settings → General to follow local seasons, choose a scene or turn it off.'],
+    'updateHighlightFour': ['试穿只更新预览，确认后才更换头像', 'Trying a look only updates the preview. Confirm to change your avatar.'],
 }
 for key, values in release_copy.items():
     pattern = re.compile(r'(^      ' + key + r': )"[^\n]*",', re.M)

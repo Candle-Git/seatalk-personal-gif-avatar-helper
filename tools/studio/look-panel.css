@@ -1,0 +1,70 @@
+/* Looks share the existing preview. Only the editor rail changes modes. */
+#editing[data-looks=grid]>:is(.traynav,.tray){display:none}
+#looksHost{position:relative;font-size:13px;--ink:var(--st-ink);--blue:var(--st-blue);--line:var(--st-line);--ice:var(--st-tint);color:var(--ink)}
+#looksHost button,.lookBar,.lookTabs,.lookActions,.lookStrip{display:flex;align-items:center;gap:5px}
+#looksHost button{justify-content:center;min-height:32px;white-space:nowrap;font-size:inherit;line-height:1.25;border-radius:9px;padding:0 8px;font-weight:580;text-decoration:none}
+#looksHost button:not(:disabled):hover{background:var(--ice);color:var(--blue)}
+#looksHost button[aria-pressed=true]{color:var(--blue)}
+#looksHost svg{display:block;flex:none}
+.lookBar{justify-content:space-between;margin-bottom:10px;gap:4px}
+.lookTabs{background:var(--st-surface);border-radius:12px;padding:3px;gap:2px}
+#looksHost .lookTabs button{padding:0 10px}
+#looksHost .lookTabs button[aria-pressed=true]{background:white;box-shadow:0 2px 5px #1d406513;color:var(--blue);font-weight:680}
+.lookActions{gap:2px}
+#looksHost .lookActions button{font-size:12px;padding:0 7px;color:var(--ink)}
+#looksHost .lookActions button[aria-pressed=true]{background:var(--ice);color:var(--blue)}
+#looksHost #looksStar{min-width:88px;padding:0 9px;border:1px solid var(--line);border-radius:10px}
+#looksHost #looksStar[aria-pressed=true]{border-color:#fbd2db}
+#looksHost #looksStar[aria-pressed=true]{background:#fff0f2;color:#c42549}
+#looksStar[aria-pressed=true] svg,.lookLiked svg{fill:currentColor}
+#looksStar svg{width:19px;height:19px}
+#looksHost #looksUndo{margin-left:auto;padding:0;width:28px}
+#looksHost #looksNext{color:var(--blue);padding:0 9px;background:var(--ice)}
+#looksHost #looksNext:hover{background:#e1efff}
+.lookStrip{margin-bottom:9px;min-height:30px;font-size:12px}
+#looksHost .lookStrip button[aria-pressed=true]{background:var(--ice)}
+#looksHost #looksGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:auto;max-height:clamp(230px,44vh,344px);padding:2px;scrollbar-width:thin;overscroll-behavior:contain}
+#looksGrid button[data-look]{display:flex;flex-direction:column;padding:6px 5px 7px;gap:6px;overflow:hidden;background:#f7faff;border:1px solid var(--line);border-radius:13px;min-width:0;position:relative;transition:background .18s,border-color .18s}
+#looksGrid button[data-look]:focus-visible{outline-offset:-3px}
+#looksGrid button[data-look] span{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#looksGrid button[data-look]:hover{border-color:#95c7f8}
+#looksGrid button[data-look][aria-pressed=true]{border-color:var(--st-blue);box-shadow:inset 0 0 0 1px var(--st-blue);background:#eaf4ff}
+.lookShot{position:relative;width:min(100%,clamp(66px,15vh,111px))}
+.lookShot canvas{border-radius:8px;aspect-ratio:1;background:#dcecf8}
+.lookCheck,.lookLiked{display:none;align-items:center;justify-content:center;width:20px;height:20px;border:2px solid #fff;position:absolute;top:-3px;box-shadow:0 1px 4px #0a39551c;border-radius:50%}
+.lookCheck{right:-3px;color:white;background:var(--st-blue)}
+.lookLiked{left:-3px;color:#c42549;background:white}
+#looksHost .lookCheck svg{stroke-width:3;width:14px}
+#looksHost .lookLiked svg{width:13px}
+[data-look][aria-pressed=true] .lookCheck,[data-look][data-liked] .lookLiked{display:flex}
+#looksEmpty{display:flex;align-items:center;justify-content:center;gap:12px;background:#f5f9fe;border-radius:16px;padding:16px;min-width:0}
+#looksEmpty{flex-direction:column;min-height:230px;text-align:center}
+#looksEmpty span{font-size:12px;color:#4d6982}
+#looksEmpty>svg{width:34px;height:34px;color:#fc7e8e;fill:#ffe6e8}
+#looksHost #looksExplore{background:var(--st-blue);color:white;padding:9px 14px;font-weight:630}
+#looksHost #looksExplore:hover:not(:disabled){background:#0664c0;color:#fff}
+.preview{position:relative}
+#looksMessage{position:absolute;top:10px;left:50%;transform:translateX(-50%);text-align:center;width:max-content;max-width:calc(100% - 18px);padding:7px 12px;border-radius:9px;background:#173b58;color:white;font-size:12px;line-height:1.5;box-shadow:0 4px 18px #123b6126;z-index:4;pointer-events:none}
+@media(max-width:860px){
+ #looksHost .lookActions button{padding:0 6px}
+ #looksHost .lookActions button svg{height:18px;width:18px}
+ #looksHost .lookTabs button{padding:0 9px}
+ #looksHost #looksGrid{gap:6px}
+ dialog:lang(en) #looksGrid button[data-look] span{font-size:11px}
+}
+@media(max-height:740px),(max-width:724px){
+ #looksHost .lookBar{margin-bottom:5px}
+ #looksHost .lookStrip{margin-bottom:4px}
+ .lookShot{width:min(100%,clamp(65px,12vh,98px))}
+ #looksGrid button[data-look]{padding:5px 4px;gap:4px}
+ #looksHost #looksGrid{max-height:clamp(210px,38vh,278px)}
+}
+@media(max-width:395px){
+ #looksHost .lookTabs button{font-size:12px;padding:0 6px}
+ #looksHost #looksGrid{gap:4px}
+ #looksHost .lookTabs svg{display:none}
+ #looksHost .lookActions button{padding:0 5px}
+ #looksGrid button[data-look] span{font-size:11px}
+ dialog:lang(en) #looksGrid button[data-look] span{font-size:10px;letter-spacing:-.28px}
+}
+@media(prefers-reduced-motion:reduce){#looksGrid button[data-look]{transition:none}}
