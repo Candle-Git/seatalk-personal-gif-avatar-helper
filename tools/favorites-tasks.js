@@ -15,9 +15,15 @@
       for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
       const ascii = (start, end) => String.fromCharCode(...bytes.slice(start, end));
       const type = ascii(0, 3) === 'GIF' ? 'image/gif' : ascii(1, 4) === 'PNG' ? 'image/png' : ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP' ? 'image/webp' : bytes[0] === 255 && bytes[1] === 216 ? 'image/jpeg' : '';
-      if (!type || !('ImageDecoder' in window)) throw Error('unsupported');
-      decoder = new ImageDecoder({ data: bytes, type }); await decoder.tracks.ready;
-      const frames = decoder.tracks.selectedTrack?.frameCount;
+      let frames;
+      if (type && typeof window.ImageDecoder === 'function') {
+        decoder = new ImageDecoder({ data: bytes, type }); await decoder.tracks.ready;
+        frames = decoder.tracks.selectedTrack?.frameCount;
+      } else if (type === 'image/gif' && (bytes[6] || bytes[7]) && (bytes[8] || bytes[9])) {
+        // The workspace embeds the workshop's full GIF block reader. It
+        // requires a trailer, even after a second image descriptor.
+        frames = countGifFrames(bytes);
+      }
       if (!Number.isInteger(frames) || frames < 1) throw Error('unknown');
       if (!scanCancelled && !controller.signal.aborted) item.animation = frames > 1 ? 'animated' : 'static';
     } catch (_) {

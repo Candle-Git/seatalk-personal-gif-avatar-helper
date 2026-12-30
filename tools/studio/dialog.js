@@ -55,6 +55,7 @@ function createStudioDialog({session,fromFavorite=false,group=false,locale='zh',
         </div>
         </div>
         <section id="editing" hidden>
+          <div id="looksHost"></div>
           <div class="traynav" role="group" aria-label="${t('编辑工具','Editing tools')}">
             <button type="button" aria-pressed="true" data-tool="borders">${t('边框','Frames')}</button>
             <button type="button" aria-pressed="false" data-tool="motion">${t('特效','Effects')}</button>

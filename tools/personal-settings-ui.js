@@ -160,6 +160,9 @@
       updatePersonalImportCount();
     }
   }
+  $('#personalExport').insertAdjacentHTML('afterbegin',stickerIcon('download'));
+  $('#personalImportButton').insertAdjacentHTML('afterbegin',stickerIcon('openFile'));
+  $('#personalImportButton').onclick=()=>$('#personalImportFile').click();
   $('#personalExport').onclick=()=>{
     try{assertWorkspaceAccount();
       const filename='seatalk-personal-settings-'+new Date().toISOString().slice(0,10)+'.json';
@@ -178,7 +181,9 @@
   }
   $('#personalImportFile').onchange=async()=>{
     if(metadataSaving)return;const generation=++personalImportGeneration;
-    const file=$('#personalImportFile').files?.[0];personalDraft=null;$('#personalImportRows').replaceChildren();$('#personalImportPanel').hidden=true;$('#personalImportConfirm').disabled=true;
+    const file=$('#personalImportFile').files?.[0];
+    $('#personalImportFile').value=''; // Allow retrying the same file after a correction.
+    personalDraft=null;$('#personalImportRows').replaceChildren();$('#personalImportPanel').hidden=true;$('#personalImportConfirm').disabled=true;
     $('#personalImportConfirm').hidden=true;
     if(!file)return;
     try{

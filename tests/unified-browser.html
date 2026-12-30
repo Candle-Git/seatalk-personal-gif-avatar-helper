@@ -77,7 +77,16 @@
       root.querySelector('.st-settings').click();
       check(settings().open && settings().getBoundingClientRect().width>200,view+' opens shared settings');
       check(!settings().querySelector('[data-pane=general]').hidden,view+' shows general preferences');
+      const choices = settings().querySelectorAll('#winterSettings button');
+      check(choices.length===7 && [...choices].filter(x=>x.getAttribute('aria-pressed')==='true').length===1,
+        view+' shows one active scene preference');
+      check(settings().querySelector('#sceneTitle').textContent===ui('四季场景','Seasonal scenes') &&
+        settings().querySelector('#sceneMotion span').textContent===ui('动态效果','Motion'),view+' scene controls follow the UI language');
       settings().querySelector('[data-section=data]').click();
+      check(settings().querySelector('#personalImportFile').hidden &&
+        settings().querySelector('#personalImportButton').textContent===ui('导入文件','Import file') &&
+        settings().querySelector('#personalExport').textContent===ui('导出备份','Export backup'),
+        view+' localized backup buttons are independent of browser locale');
       check(settings().querySelector('#personalImportConfirm').hidden,view+' no empty import confirmation');
       settings().querySelector('[data-close=personalSettings]').click();
       check(await wait(()=>!settings().open && !manager().host.dataset.overlay),view+' returns from settings');

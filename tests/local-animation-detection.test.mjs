@@ -103,6 +103,26 @@ function makeWebp(animationFrameCount) {
   ]);
 }
 
+// Exercise the actual workspace (full scan, no early return at frame 2)
+// without WebCodecs. Unknown data must not turn into a static favorite.
+const parserStart = source.indexOf("  function readUint32(bytes", source.indexOf("const localStudio={};"));
+const parserEnd = source.indexOf("// Decode the original logical screen", parserStart);
+const taskStart = source.indexOf("  async function detect(item)");
+const taskEnd = source.indexOf("  $('#scanStop').onclick", taskStart);
+assert.ok(parserStart > 0 && parserEnd > parserStart && taskStart > 0 && taskEnd > taskStart);
+const scan = vm.runInNewContext(
+  source.slice(parserStart, parserEnd) + source.slice(taskStart, taskEnd) +
+  "\n(async bytes => { const item={}; fetch = async () => new Response(bytes); await detect(item); return item.animation; })",
+  { window:{}, Response, AbortController, Uint8Array, activeRequests:new Set(), scanCancelled:false, setTimeout, clearTimeout }
+);
+assert.equal(await scan(makeGif(1)), "static");
+assert.equal(await scan(makeGif(2)), "animated");
+assert.equal(await scan(makeGif(0)), "failed");
+assert.equal(await scan(makeGif(3).slice(0,-2)), "failed");
+assert.equal(await scan(makeGif(2).slice(0,-1)), "failed");
+assert.equal(await scan(new Uint8Array([71,73,70])), "failed");
+assert.equal(await scan(new Uint8Array([1,2,3])), "failed");
+
 const oneFrameGif = detectAnimationFromBytes(makeGif(1));
 assert.deepEqual(
   { verified: oneFrameGif.verified, animated: oneFrameGif.animated, format: oneFrameGif.format, frameCount: oneFrameGif.frameCount },
@@ -176,7 +196,9 @@ assert.equal(shouldShowUpdateNotice("5.6.1"), true);
 assert.equal(shouldShowUpdateNotice("5.6.2-beta.1"), true);
 assert.equal(shouldShowUpdateNotice("5.6.2"), true);
 assert.equal(shouldShowUpdateNotice("5.7.0-beta.5"), true);
-assert.equal(shouldShowUpdateNotice("5.7.0"), false, "已读本次公告的用户不应重复看到公告");
+assert.equal(shouldShowUpdateNotice("5.7.0"), true);
+assert.equal(shouldShowUpdateNotice("5.8.0-beta.2"), true);
+assert.equal(shouldShowUpdateNotice("5.8.0"), false, "已读本次公告的用户不应重复看到公告");
 
 assert.match(source, /@grant\s+GM_xmlhttpRequest/, "正式版应声明跨域读取权限");
 assert.match(source, /@connect\s+f\.haiserve\.com/, "跨域权限必须只连接 SeaTalk 图片域名");
@@ -184,8 +206,8 @@ assert.match(source, /Accept:\s*"image\/gif,image\/webp,image\/apng,image\/\*,\*
 assert.doesNotMatch(source, /anonymous:\s*true/, "读取 SeaTalk 图片时不能丢失浏览器现有会话");
 assert.match(source, /checkedCandidateCount/, "面板应单独显示进入动图验证的候选数量");
 assert.match(source, /animatedCandidateCount/, "面板应区分动图总数与最多 3 个展示结果");
-assert.match(source, /@version\s+5\.7\.0/, "正式版版本号应为 5.7.0");
-assert.match(source, /SCRIPT_VERSION\s*=\s*"5\.7\.0"/, "界面版本常量必须与脚本版本一致");
+assert.match(source, /@version\s+5\.8\.0/, "正式版版本号应为 5.8.0");
+assert.match(source, /SCRIPT_VERSION\s*=\s*"5\.8\.0"/, "界面版本常量必须与脚本版本一致");
 assert.match(source, /t\("updateVersion", \{ version: SCRIPT_VERSION \}\)/, "弹窗应显示已安装版本");
 assert.match(source, /className:\s*"spga-version-badge"/, "助手底部应显示可识别的版本号标签");
 assert.match(source, /textContent:\s*`v\$\{SCRIPT_VERSION\}`/, "版本号标签必须读取统一版本常量");

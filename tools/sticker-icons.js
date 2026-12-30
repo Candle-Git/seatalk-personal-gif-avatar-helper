@@ -28,6 +28,8 @@ const stickerIconPaths = {
   zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7.5 10.5h6m-3-3v6"/>',
   selected: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',
   send: '<path d="m21 3-6 18-4-8-8-4 18-6Zm0 0L11 13"/>',
+  download: '<path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/>',
+  openFile: '<path d="M3 18V5h6l2 2h9v3M3 19l3-8h16l-3 8Z"/>',
   share: '<path d="M12 15V3m-4 4 4-4 4 4M6 10H4v10h16V10h-2"/>',
   trash: '<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
 };

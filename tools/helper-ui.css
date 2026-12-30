@@ -1,8 +1,6 @@
 /* Reused inside both shadow roots and the namespaced avatar panel. */
 SCOPE {
-  --st-brand-size:15px; --st-ink:#18324c; --st-muted:#52677d; --st-blue:#0965bd; --st-mint:#116d60;
-  --st-tint:#ecf5ff; --st-line:#dce6ee; --st-surface:#f4f8fc;
-  --st-shadow:0 12px 40px #17324d24, 0 2px 6px #17324d0d;
+  /* HELPER_TOKENS */
   color-scheme:light;box-sizing:border-box;
   font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   color:var(--st-ink);
@@ -21,11 +19,11 @@ SCOPE .st-controls {display:flex;gap:5px;align-items:center;margin-left:auto;fle
 SCOPE .st-controls button {
   display:inline-flex;align-items:center;justify-content:center;min-width:32px;
   width:32px;height:32px;min-height:32px;margin:0;padding:0;border:1px solid transparent;
-  border-radius:9px;background:transparent;color:var(--st-muted);box-shadow:none;
+  border-radius:var(--st-control);background:transparent;color:var(--st-muted);box-shadow:none;
 }
 SCOPE .st-controls button:hover {background:#e3edf8;color:var(--st-blue)}
-SCOPE .st-controls .st-close {font:400 14px/1.4 system-ui;background:#c62828;border-color:#c62828;color:white}
-SCOPE .st-controls .st-close:hover {background:#a72230;border-color:#a72230;color:white}
+SCOPE .st-controls .st-close {font:400 14px/1.4 system-ui;background:var(--st-danger);border-color:var(--st-danger);color:white}
+SCOPE .st-controls .st-close:hover {background:var(--st-danger-hover);border-color:var(--st-danger-hover);color:white}
 SCOPE .st-icon {display:block;flex:none;pointer-events:none}
 SCOPE .st-tabs {
   flex:none;display:grid;grid-template-columns:.85fr 1.1fr 1.1fr;

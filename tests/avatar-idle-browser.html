@@ -6,10 +6,14 @@
 <pre id="result">Waiting for 15 seconds of idle time…</pre>
 <script>
   window.unsafeWindow = window;
-  window.GM_getValue = () => ({ lastSeenUpdateNoticeVersion: '5.2.2', avatarUnlocked: true, selected: {
+  window.GM_getValue = (key, fallback) => {
+    if (key.includes(':greeting-') || key.endsWith('home-hint-seen')) return true;
+    if (key !== 'seatalk-personal-gif-avatar-helper-v1') return fallback;
+    return { locale: 'zh', lastSeenUpdateNoticeVersion: '5.2.2', avatarUnlocked: true, selected: {
     gifId: '0'.repeat(33) + 'b0705' + '0'.repeat(26), source: 'chat',
     previewUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACw='
-  } });
+  } };
+  };
   const saves = [], commands = [];
   window.GM_setValue = (_key, value) => saves.push(value);
   window.addEventListener('seatalk-personal-gif-avatar:set-config', event => commands.push(event.detail.command));
@@ -55,7 +59,7 @@
     const composer = mountComposer();
     const quickButton = () => document.getElementById('spga-quick-toggle');
     const tip = () => [...document.querySelectorAll('body > span[role=status]')].find(el=>el.textContent==='表情快选');
-    check(await waitUntil(quickButton) && tip(), 'toolbar entry and hint appear only after a real composer exists');
+    check(await waitUntil(() => quickButton() && tip()), 'toolbar entry and hint appear only after a real composer exists');
     await sleep(3300); check(!tip(), 'hint disappears after about three seconds');
     composer.remove(); mountComposer();
     check(await waitUntil(()=>quickButton()?.isConnected) && document.querySelectorAll('#spga-quick-toggle').length===1 && !tip(),'toolbar remount keeps one icon and does not repeat the hint');

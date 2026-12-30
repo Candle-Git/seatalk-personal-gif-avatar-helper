@@ -127,7 +127,7 @@
       }));
       $('#shareCode').value = encodeStickerShare(selected.map((item,index) => $('#shareIncludeMetadata').checked ?
         {gifId:item.gifId,label:item.label,keywords:item.metadata?.keywords || []} : {gifId:item.gifId,label:'Sticker '+(index+1)}));
-      $('#shareStatus').textContent = ui(`共 ${selected.length} 个表情${selectionOutside() ? `，其中 ${selectionOutside()} 个不在当前筛选中` : ''}。`, `${selected.length} stickers${selectionOutside() ? `, including ${selectionOutside()} outside the current filter` : ''}.`);
+      $('#shareStatus').textContent = ui(`共 ${selected.length} 个表情${selectionOutside() ? `，其中 ${selectionOutside()} 个不在当前筛选中` : ''}。`, `${selected.length} ${selected.length===1?'sticker':'stickers'}${selectionOutside() ? `, including ${selectionOutside()} outside the current filter` : ''}.`);
       if (openDialog($('#sharing'))) $('#shareCopy').focus();
     } catch (error) { $('#scanStatus').textContent = tr(error.message); notifyAction($('#scanStatus').textContent,'error'); }
   };
@@ -222,7 +222,7 @@
         $('#importPreview').append(card);
         image.src = item.url;
       }
-      $('#importStatus').textContent = ui(`共 ${imported.length} 个表情，已收藏 ${imported.filter(item => item.saved).length} 个。请勾选预览成功的表情，确认后添加。`, `${imported.length} stickers; ${imported.filter(item => item.saved).length} already saved. Select stickers with ready previews, then confirm adding them.`);
+      $('#importStatus').textContent = ui(`共 ${imported.length} 个表情，已收藏 ${imported.filter(item => item.saved).length} 个。请勾选预览成功的表情，确认后添加。`, `${imported.length} ${imported.length===1?'sticker':'stickers'}. Already saved: ${imported.filter(item => item.saved).length}. Select the ready previews, then confirm.`);
     } catch (error) {
       if (generation !== importGeneration) return;
       imported = []; $('#importPreview').replaceChildren();

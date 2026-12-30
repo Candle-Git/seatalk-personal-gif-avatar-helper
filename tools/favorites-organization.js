@@ -5,8 +5,11 @@
     const item = selected[0];
     const form = ({animated:tr('动图'),static:tr('静态图'),unknown:tr('未知')})[effectiveAnimation(item)];
     const noteState = item.metadata?.needsReview ? tr('需复核') : item.metadata ? tr('已备注') : tr('未备注');
-    details.textContent = ui('图片形式：'+form+' · 备注状态：'+noteState+' · 检测：'+detectionText(item),
-      'Format: '+form+' · Notes: '+noteState+' · Inspection: '+detectionText(item));
+    const manual = item.metadata?.animationOverride && item.metadata.animationOverride !== 'auto';
+    const fields = manual
+      ? [form + ui('（手动）',' (manual)'), noteState, ui('检测：','Detected: ') + detectionText(item)]
+      : [noteState, detectionText(item)];
+    details.textContent = [ui('已选','Selected'), ...fields].join(' · ');
   }
   function renderGroupTabs() {
     const active = activeItems(), names = personalGroupNames();

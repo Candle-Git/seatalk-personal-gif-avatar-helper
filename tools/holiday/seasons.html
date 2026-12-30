@@ -1,0 +1,115 @@
+<style>
+.terrace,.kite{position:absolute;pointer-events:none}
+.terrace{overflow:hidden}
+.terrace svg{display:none;position:absolute;bottom:0;height:100%;max-width:49%}
+.terrace .west{left:0}
+.terrace .east{right:0;transform:scaleX(-1)}
+:host([data-scene=spring]) .willow,:host([data-scene=summer]) .swell,:host([data-scene=autumn]) .grove{display:block}
+.kite{filter:drop-shadow(0 2px 3px #153c4f19);transform-origin:50% 29%}
+:host(:not([data-still])) .kite{animation:spga-hover 7s ease-in-out infinite alternate}
+:host([data-scene=spring]) i,:host([data-scene=summer]) i,:host([data-scene=autumn]) i{top:-32px;box-shadow:none;border-radius:0;background:none}
+:host([data-scene=spring]) i{animation-name:spga-breeze}
+:host([data-scene=spring]) i::before{
+  content:"";position:absolute;inset:33% 0;border-radius:100% 0;transform:rotate(-18deg);
+  background:linear-gradient(165deg,#79bd52 8%,#8fcf4e 46%,#eaffae 49%,#51ae78 58%,#328671);
+}
+:host([data-scene=spring]) i:nth-child(3n)::before{background:linear-gradient(165deg,#cfe45d 20%,#8abc40 47%,#eff7aa 49%,#62ba61 59%)}
+:host([data-scene=summer]) i{
+  top:100%;animation-name:spga-rise;border-radius:50%;border:1.2px solid #399fd08c;
+  background:radial-gradient(ellipse 16% 10% at 30% 21%,white 40%,transparent 90%),
+    radial-gradient(circle at 50% 42%,transparent 41%,#6fd9f566 60%,#91e9d8b0 70%,#fff 72%);
+  box-shadow:inset 1px 1px 3px #fff,0 1px 2px #429fce29
+}
+:host([data-scene=summer]) i:nth-child(3n){border-color:#2caba284}
+:host([data-scene=autumn]) i{
+  animation-name:spga-tumble;background:linear-gradient(70deg,#e25a29,#ffc33e);
+  clip-path:polygon(50% 0,59% 24%,74% 13%,69% 43%,82% 34%,83% 43%,100% 39%,93% 55%,99% 59%,72% 74%,78% 84%,52% 79%,52% 100%,46% 100%,48% 79%,20% 85%,25% 74%,0 57%,7% 53%,0 38%,17% 43%,17% 32%,31% 43%,26% 12%,41% 24%)
+}
+:host([data-scene=autumn]) i:nth-child(3n+1){background:linear-gradient(60deg,#c73026,#fb7340)}
+:host([data-scene=autumn]) i:nth-child(3n+2){background:linear-gradient(80deg,#ed8f18,#ffd76b)}
+:host([data-scene=autumn]) i::before{content:"";position:absolute;left:48%;top:21%;height:60%;width:5%;background:#fff8c08a}
+@keyframes spga-hover{
+  from{transform:translate(-2px,2px) rotate(-11deg)}
+  56%{transform:translate(5px,-8px) rotate(-4deg)}
+  to{transform:translate(-1px,-4px) rotate(-7deg)}
+}
+@keyframes spga-breeze{
+  0%{transform:translate3d(calc(-1 * var(--drift)),0,0) rotate(5deg)}
+  25%{transform:translate3d(calc(.18 * var(--drift)),23vh,0) rotate(88deg) rotateX(54deg)}
+  46%{transform:translate3d(0,47vh,0) rotate(-23deg) rotateX(6deg)}
+  67%{transform:translate3d(var(--drift),68vh,0) rotate(120deg) rotateX(28deg)}
+  84%{transform:translate3d(calc(.75 * var(--drift)),85vh,0) rotate(195deg) rotateX(59deg)}
+  100%{transform:translate3d(calc(1.5 * var(--drift)),calc(100vh + 64px),0) rotate(273deg)}
+}
+@keyframes spga-rise{
+  0%{transform:translate3d(0,0,0) scale(.68)}
+  27%{transform:translate3d(var(--drift),-26vh,0) scale(.82)}
+  57%{transform:translate3d(0,-59vh,0) scale(.89)}
+  85%{transform:translate3d(calc(-.65 * var(--drift)),-87vh,0)}
+  100%{transform:translate3d(0,calc(-100vh - 34px),0)}
+}
+@keyframes spga-tumble{
+  0%{transform:translate3d(0,0,0) rotate(10deg)}
+  20%{transform:translate3d(var(--drift),21vh,0) rotate(113deg) rotateY(60deg)}
+  44%{transform:translate3d(0,44vh,0) rotate(197deg) rotateY(160deg)}
+  72%{transform:translate3d(calc(-1 * var(--drift)),74vh,0) rotate(305deg) rotateY(210deg)}
+  100%{transform:translate3d(0,calc(100vh + 64px),0) rotate(396deg) rotateY(360deg)}
+}
+@media(prefers-reduced-motion:reduce){.kite,i{animation:none!important}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <g id="willow-spray">
+   <path d="M0 43Q38 5 106 17T245 9M59 19Q89 12 116 4M110 17Q154 14 191 35" stroke="#649352" fill="none" stroke-width="1.8" stroke-linecap="round"/>
+   <g fill="#70ba64">
+    <path d="M8 35Q8 14 30 3Q23 23 8 35M43 23Q42 7 64 0Q59 13 43 23M76 16Q85 0 108 3Q98 10 76 16M112 18Q126 2 155 7Q142 16 112 18M171 19Q187 2 206 5Q195 16 171 19M215 15Q235 0 262 4Q244 12 215 15"/>
+    <path d="M10 35Q25 25 49 39Q26 43 10 35M55 19Q78 14 96 36Q77 33 55 19M96 16Q117 19 137 40Q108 32 96 16M174 27Q196 24 211 40Q193 39 174 27M207 17Q227 16 248 31Q222 30 207 17"/>
+   </g>
+   <path fill="#a4cf58" d="M26 27Q53 24 67 40Q41 37 26 27M80 16Q97 16 111 29Q88 26 80 16M145 21Q165 21 177 39Q156 35 145 21M118 17Q141 6 168 12Q140 18 118 17M225 14Q250 13 265 23Q248 22 225 14"/>
+  </g>
+  <g id="wave-crest">
+   <path d="M0 44C22 43 31 1 66 7Q49 11 55 24C68 52 93 15 116 22C144 32 148 42 184 29Q200 22 223 33Q239 40 284 44" fill="#8ce6db"/>
+   <path d="M0 44Q21 38 35 21Q32 49 89 33T180 38Q217 34 251 44" fill="#50b9e7"/>
+   <path d="M4 41Q23 36 33 17Q48 2 66 7Q39 19 60 31Q76 39 99 26Q116 17 132 28" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <g fill="#60c4e7" stroke="white" stroke-width="1.5"><circle cx="83" cy="13" r="6"/><circle cx="96" cy="5" r="3"/><circle cx="15" cy="18" r="4"/><circle cx="153" cy="19" r="4"/></g>
+   <path d="M211 5Q212 15 219 15Q212 15 211 24Q210 15 203 15Q210 15 211 5" fill="#ffbf43"/>
+  </g>
+  <path id="maple" d="M0-15 3-8 7-10 5-2 10-6 10-3 15-4 12 2 15 3 5 8 7 11 1 9 0 15-1 15-1 9-8 11-6 8-15 3-12 1-15-4-10-3-10-6-5-2-7-10-3-8Z"/>
+  <g id="maple-branch">
+   <path d="M3 43Q59 15 136 28T249 24M52 29L77 9M100 25L138 11M145 29L174 16M23 35L31 18" fill="none" stroke="#b46839" stroke-width="1.8"/>
+   <use href="#maple" transform="translate(26 20) rotate(-29) scale(1.2)" fill="#f26d38"/>
+   <use href="#maple" transform="translate(74 12) rotate(27) scale(.83)" fill="#f3ac2d"/>
+   <use href="#maple" transform="translate(61 30) rotate(-20) scale(.95)" fill="#de4433"/>
+   <use href="#maple" transform="translate(102 28) rotate(32)" fill="#ff9941"/>
+   <use href="#maple" transform="translate(132 13) rotate(12) scale(.86)" fill="#ef6b36"/>
+   <use href="#maple" transform="translate(169 22) rotate(28) scale(1.15)" fill="#e44839"/>
+   <use href="#maple" transform="translate(209 31) rotate(-20) scale(.8)" fill="#ffc038"/>
+   <use href="#maple" transform="translate(247 22) rotate(55) scale(.64)" fill="#f57c48"/>
+  </g>
+ </defs>
+</svg>
+<div class="terrace" hidden>
+ <svg class="willow west" viewBox="0 0 268 44"><use href="#willow-spray"/></svg>
+ <svg class="willow east" viewBox="0 0 268 44"><use href="#willow-spray"/></svg>
+ <svg class="swell west" viewBox="0 0 288 44"><use href="#wave-crest"/></svg>
+ <svg class="swell east" viewBox="0 0 288 44"><use href="#wave-crest"/></svg>
+ <svg class="grove west" viewBox="0 0 265 44"><use href="#maple-branch"/></svg>
+ <svg class="grove east" viewBox="0 0 265 44"><use href="#maple-branch"/></svg>
+</div>
+<svg class="kite" viewBox="0 0 108 168" aria-hidden="true" hidden>
+ <g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M57 54Q60 98 36 120Q15 139 5 165" fill="none" stroke="#728c87" stroke-width=".9" opacity=".56"/>
+  <path d="M34 76Q46 96 22 104T16 141M75 77Q84 98 64 109T61 139" fill="none" stroke="#e46445" stroke-width="2.5"/>
+  <path d="m15 106 6-6 6 7-7 5Zm48 2 9-4-2 9-8 1Z" fill="#ffd166"/>
+  <path d="M54 21C44 1 35 20 40 32Q18 13 3 5Q2 42 27 53L14 61 37 65 30 88 54 70 79 88 71 65 94 61 81 53Q106 42 105 5Q81 16 68 32C73 20 64 1 54 21Z" fill="#ffedc2" stroke="#204a58" stroke-width="2"/>
+  <path d="M5 10Q9 38 30 48L43 39ZM103 10Q99 38 78 48L65 39Z" fill="#218e8c"/>
+  <path d="M10 20 31 34 18 26 36 38 31 42ZM98 20 77 34 90 26 72 38 77 42Z" fill="#ffd165"/>
+  <path d="M20 60 43 46Q54 67 65 46L88 60 67 63 76 81 54 66 32 81 41 63Z" fill="#e84d39"/>
+  <path d="M36 32Q54 48 72 32Q69 50 54 57Q39 50 36 32" fill="#204a58"/>
+  <circle cx="54" cy="30" r="14" fill="#eb5339" stroke="#254a54" stroke-width="1.6"/>
+  <path d="M43 26Q47 21 51 28Q49 37 43 33ZM65 26Q61 21 57 28Q59 37 65 33Z" fill="#fff5c7"/>
+  <g fill="#204a58"><circle cx="48" cy="29" r="2.8"/><circle cx="60" cy="29" r="2.8"/></g>
+  <path d="m50 34 4-4 4 4-4 5Z" fill="#ffce48"/>
+  <circle cx="54" cy="57" r="6" fill="#ffcc4e" stroke="#fff3bb" stroke-width="2"/>
+ </g>
+</svg>

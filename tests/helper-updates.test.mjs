@@ -33,6 +33,9 @@ test('only a newer, stable numeric release supersedes installed or preview versi
   const {newerStableRelease:newer}=createHarness().tab();
   assert.ok(newer('5.10.0','5.9.9'));
   assert.ok(newer('5.4.1','5.4.1-beta.1'));
+  assert.ok(newer('5.8.0','5.7.0'));
+  assert.ok(newer('5.8.0','5.8.0-beta.1'));
+  assert.equal(newer('5.8.0','5.8.0'),false);
   for(const value of ['5.3.10','5.4.1','5.4.2-rc.1','5.5','6.0.0\nextra',null])
     assert.equal(newer(value,'5.4.1'),false);
 });
